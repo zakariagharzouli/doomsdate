@@ -144,6 +144,9 @@ _NOW_SQL = re.compile(r"\bnow\b|\bcurrent_(date|time)|\b(date|time|datetime|unix
 
 
 def _asks_the_time(f: Callable, args: tuple, kwargs: dict) -> bool:
+    if isinstance(f, type) and all(next(c for c in f.__mro__ if name in c.__dict__).__module__ == "builtins"
+                                   for name in ("__new__", "__init__")):
+        return False  # a kind of ``str``, for one: it may well say "today"
     me = getattr(f, "__self__", None)
     if id(me) in holders and holders[id(me)] is me or getattr(f, "__name__", "") in _NOW_NAMES:
         return True

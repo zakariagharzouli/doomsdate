@@ -172,3 +172,21 @@ def test_a_clock_read_by_another_program_while_files_are_loaded(tmp_path, lent):
     assert len(out["changes"]) == (2 if lent else 1)
     for c in out["changes"]:
         assert c["confirmed"] and c["between"][0] < "2030-01-01T00:00:00" < c["between"][1] < "2030-01-01T00:01:00"
+
+
+def test_code_that_cannot_be_followed_is_tried_at_round_instants_first(tmp_path):
+    (tmp_path / "test_a.py").write_text(
+        "import datetime, subprocess, pytest, time\n"
+        "YEAR = int(subprocess.check_output(['date', '+%Y']))\n"
+        "TODAY = datetime.date.today()\nSAME_DAY = datetime.date(2014, TODAY.month, TODAY.day)\n"
+        "@pytest.mark.parametrize('i', range(4))\ndef test_leap(i): time.sleep(0.4)\n"
+        "def test_year(): assert YEAR < 2027\n")
+    p = ephemerides("scan", "--json", "out.json", "-q", "--from", "2025-07-12", "--", sys.executable, "-m", "pytest",
+                    "-q", cwd=str(tmp_path))
+    out = json.loads((tmp_path / "out.json").read_text())
+    assert p.returncode == 1 and out["runs"]["observe"] < 25
+    found = {c["test"].partition("::")[2]: c for c in out["changes"]}
+    a, b = found["test_year"]["between"]
+    assert "2026-12-31T23:59" < a < "2027-01-01T00:00:00" < b < "2027-01-01T00:01"
+    assert all(found[f"test_leap[{i}]"]["from"].startswith(("2028-02-28T23:59", "2028-02-29T00:00")) for i in range(4))
+    assert "day is out of range" in found["test_leap[0]"]["error"]

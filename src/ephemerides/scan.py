@@ -549,16 +549,15 @@ class Scanner:
             return useful[len(useful) // 2] // SECOND * SECOND + AFTER
         if b - a < 4 * t.span or b - a < MINUTE:
             return None
-        if after[2].outcome not in GOOD:  # failing since a round hour?  Look just before it.
-            edge = b // HOUR * HOUR
-            if a < edge - t.span - AFTER and b - edge < t.span + AFTER:
-                return edge - t.span - AFTER
-        # Changes in code that cannot be followed often happen at round instants.
-        middle = when((a + b) // 2).replace(minute=0, second=0, microsecond=0)
-        for fields in ({"month": 1, "day": 1, "hour": 0}, {"day": 1, "hour": 0}, {"hour": 0}, {}):
-            x = int(middle.replace(**fields).timestamp()) * SECOND
-            if a + (b - a) // 5 < x < b - (b - a) // 5:
-                return x + AFTER
+        # Changes in code that cannot be followed often happen at round instants:
+        # the start of a year first, then of a month, of a day, of an hour.
+        for unit in ("year", "month", "day", "hour"):
+            starts = _starts(unit, a, b)
+            between = [r for r in starts if r + AFTER + t.span < b]
+            if between:
+                return between[len(between) // 2] + AFTER
+            if starts and a < starts[-1] - t.span - AFTER:  # changed since that instant: at it?
+                return starts[-1] - t.span - AFTER
         return (a + b) // 2
 
     def _earlier(self, t: Test) -> int | None:
@@ -599,10 +598,22 @@ class Scanner:
                         wanted[x].append(t)
             if not wanted:
                 return
+            wanted = self._together(wanted)
             for x, tests in sorted(wanted.items(), key=lambda kv: -len(kv[1]))[: max(1, budget)]:
                 budget -= 1
                 self.say(f"closing in: {when(x):%Y-%m-%d %H:%M:%S} on {len(tests)} tests …")
                 self.observe(x, [t.name for t in tests])
+
+    @staticmethod
+    def _together(wanted: dict[int, list[Test]]) -> dict[int, list[Test]]:
+        """One run for the tests that ask for almost the same instant."""
+        out: dict[int, list[Test]] = {}
+        first = None
+        for x, tests in sorted(wanted.items()):
+            if first is None or x - first > min(max(EXACT, t.span // 4) for t in tests) - AFTER:
+                first = x
+            out.setdefault(first, []).extend(tests)
+        return out
 
     # -- step 4: conclude ------------------------------------------------------------
 
@@ -727,6 +738,22 @@ class Scanner:
         finally:
             if not self.keep:
                 shutil.rmtree(self.dir, ignore_errors=True)
+
+
+def _starts(unit: str, a: int, b: int) -> list[int]:
+    """The years, months, days or hours (UTC) that start between two instants."""
+    if unit in ("day", "hour"):
+        step = DAY if unit == "day" else HOUR
+        return list(range(a // step * step + step, b + 1, step))
+    year, out = when(a).year, []
+    while True:
+        for month in range(1, 13 if unit == "month" else 2):
+            r = int(datetime(year, month, 1, tzinfo=timezone.utc).timestamp()) * SECOND
+            if r > b:
+                return out
+            if r > a:
+                out.append(r)
+        year += 1
 
 
 def _within(sp: Spans, lo: int, hi: int) -> list[tuple[int, int]]:

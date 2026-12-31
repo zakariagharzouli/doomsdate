@@ -32,7 +32,9 @@ from ephemerides import timeline, until  # noqa: E402
 from ephemerides.api import _us  # noqa: E402
 
 UNSEEN = "--unseen" in sys.argv
-library_functions = importlib.import_module("unseen_functions" if UNSEEN else "library_functions")
+THIRD = "--third" in sys.argv
+library_functions = importlib.import_module(
+    "unseen_functions" if UNSEEN else "third_functions" if THIRD else "library_functions")
 
 START = datetime(2026, 12, 31, 7, 30, tzinfo=timezone.utc)
 DAYS = {"croniter_next_run": 120}  # two years otherwise
@@ -60,7 +62,7 @@ def steps(name: str, target: datetime) -> tuple[int, int, list[tuple[int, str, s
 
 
 def main() -> int:
-    names = [a for a in sys.argv[1:] if a != "--unseen"] or [n for n, f in vars(library_functions).items()
+    names = [a for a in sys.argv[1:] if not a.startswith("--")] or [n for n, f in vars(library_functions).items()
                              if inspect.isfunction(f) and f.__module__ == library_functions.__name__]
     bad = 0
     print(f"{'function':30} {'periods':>7} {'runs':>5} {'seconds':>8} {'checked':>8} {'wrong':>6}  complete")
@@ -76,7 +78,7 @@ def main() -> int:
             continue
         try:
             t = timeline(getattr(library_functions, name), START, START + timedelta(days=DAYS.get(name, 730)),
-                         max_seconds=10 if UNSEEN else 60)
+                         max_seconds=10 if UNSEEN or THIRD else 60)
         except ValueError as e:
             print(f"{name:30} refused: {e}")
             continue

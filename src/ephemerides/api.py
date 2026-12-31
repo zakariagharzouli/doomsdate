@@ -23,15 +23,19 @@ from .nodes import DAY, EPOCH_UTC, EVERY, FAR, LIN, TICK, YEAR, Local, Raised, r
 from .spans import Spans
 from .solver import Memo
 from .trace import PACKAGE_DIR, Folded, Trace, current, follow_pools, rt, tracing
-from .values import ATOMS, MANY, TRACKED, TFloat, TInt, _rewrap, pin, plain, remade
+from .values import ATOMS, MANY, TRACKED, TStr, _attributes, _set, pin, plain, remade
 
 _monotonic = _time.monotonic
 _time_ns = _time.time_ns  # genuine: this module is imported before any patching
 
 
-def _now_us() -> int:
+def _now_ns() -> int:
     """The time as the program sees it (``freezegun`` and the like included)."""
-    return int(plain(_time.time_ns())) // 1000
+    return int(plain(_time.time_ns()))
+
+
+def _now_us() -> int:
+    return -(-_now_ns() // 1000)  # rounded up: what the program has read before must not be later
 
 
 def _outer() -> Trace | None:
@@ -115,8 +119,8 @@ def _settle(x: Any, tr: Trace, moving: list) -> Any:
             n = x._n
             if n is not None and n.trace is tr and (n.kind == LIN or EVERY in n.src):
                 moving.append(n)
-                return _rewrap(None, t._plain(x))
-            return _rewrap(None, pin(x, "returned"))
+                return t._plain(x)
+            return pin(x, "returned")
         if id(x) in seen:
             return seen[id(x)]
         if len(seen) > MANY:
@@ -156,41 +160,18 @@ def _settle(x: Any, tr: Trace, moving: list) -> Any:
         return x
 
 
-def _set(x: Any, name: str, value: Any) -> None:
-    try:
-        object.__setattr__(x, name, value)
-    except (AttributeError, TypeError):
-        pass
-
-
-def _attributes(x: Any) -> list[tuple[str, Any]]:
-    out = []
-    try:
-        d = object.__getattribute__(x, "__dict__")
-        if type(d) is dict and not isinstance(x, (type, types.ModuleType)):
-            out += d.items()
-    except AttributeError:
-        pass
-    for c in type(x).__mro__:
-        names = c.__dict__.get("__slots__", ())
-        for name in (names,) if isinstance(names, str) else names:
-            f = c.__dict__.get(name)
-            if isinstance(f, types.MemberDescriptorType):
-                try:
-                    out.append((name, f.__get__(x)))
-                except AttributeError:
-                    pass
-    return out
-
-
 def _release(tr: Trace) -> None:
-    """Make ordinary the followed numbers that the program has stored somewhere.
+    """Make ordinary the followed numbers and dates that the program has stored somewhere.
 
-    They are not real ``int``: native code called later, when nobody watches any
+    They are not real ``int`` or ``datetime``: native code called later, when nobody watches any
     more, would not take them.
     """
     made, tr.made = tr.made, None
     held: list = [x for x in made or () if sys.getrefcount(x) > 3]  # ``made``, ``x``, the argument
+    if held:  # usually in objects that point to one another and that nobody else knows
+        gc.collect(0)
+        made, held = held, []
+        held = [x for x in made if sys.getrefcount(x) > 3]
     del made
     for _ in range(4):  # a tuple cannot be changed, but what holds it can
         if not held:
@@ -224,7 +205,7 @@ def _release(tr: Trace) -> None:
 
 
 def _usual(x: Any) -> Any:
-    if type(x) is TInt or type(x) is TFloat:
+    if type(x) in TRACKED and type(x) is not TStr:
         return x._v
     if isinstance(x, (tuple, frozenset)):
         new = [_usual(y) for y in x]
@@ -536,10 +517,10 @@ def cached(fn: Callable | None = None, *, maxsize: int = 1024) -> Any:
             rewrite.instrument_function(fn)
             return fn(*args, **kwargs)
         key = (args, tuple(sorted(kwargs.items()))) if kwargs else args
-        now = _now_us()
+        now = _now_ns()
         with lock:
             hit = store.get(key)
-            if hit is not None and hit[0] <= now < hit[1]:
+            if hit is not None and hit[0] <= now <= hit[1]:
                 stats["hits"] += 1
                 store.move_to_end(key)
                 return hit[2]
@@ -548,7 +529,8 @@ def cached(fn: Callable | None = None, *, maxsize: int = 1024) -> Any:
         end = FAR if f.valid_until is None else _us(f.valid_until)
         with lock:
             stats["misses"] += 1
-            store[key] = (_us(f.computed_at), end, value)
+            # ``time.time()`` sees fractions of the last microsecond, where the change may already have happened
+            store[key] = (_us(f.computed_at) * 1000, (end - 1) * 1000, value)
             store.move_to_end(key)
             while len(store) > maxsize:
                 store.popitem(last=False)

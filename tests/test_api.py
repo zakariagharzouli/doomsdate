@@ -6,17 +6,23 @@ import asyncio
 import copy
 import ctypes
 import functools
+import io
 import json
 import linecache
+import logging
 import operator
 import os
 import pickle
+import sqlite3
 import subprocess
 import sys
 import textwrap
 import threading
 import time
+import uuid
+import warnings
 from datetime import date, datetime, timedelta, timezone
+from datetime import time as dt_time
 
 import freezegun
 import pytest
@@ -131,6 +137,23 @@ def test_cached_expires_at_the_right_moment():
             seen.append(v == (t0 < limit))
     assert all(seen) and len(seen) > 1000
     assert len(calls) == 2
+
+
+def test_cached_is_right_within_the_last_microsecond():
+    """``time.time()`` is finer than a microsecond: 2 % of these calls used to be wrong."""
+    for _ in range(500):
+        limit = time.time() + 0.0004
+
+        @cached
+        def before():
+            return time.time() < limit
+        while time.time() < limit - 2e-5:
+            before()
+        while True:
+            late, answer = time.time() >= limit, before()
+            if late:
+                assert answer is False
+                break
 
 
 def test_cached_does_not_keep_exceptions():
@@ -599,3 +622,64 @@ def test_a_source_edited_since_it_was_loaded_is_not_trusted(tmp_path, monkeypatc
     r = until(eph_edited.f)
     assert r.value == date.today().day + 1 and r.valid_until == r.computed_at and "changed" in r.cause.expression
     assert until(eph_edited.g).valid_until > r.valid_until
+
+
+def _reads_its_log():
+    out = io.StringIO()
+    handler = logging.StreamHandler(out)
+    handler.setFormatter(logging.Formatter("%(asctime)s %(message)s", "%Y-%m-%d"))
+    log = logging.Logger("mine")
+    log.addHandler(handler)
+    log.warning("hello")
+    return out.getvalue()
+
+
+def _only_logs():
+    log = logging.Logger("theirs")
+    log.addHandler(logging.StreamHandler(open(os.devnull, "w")))
+    log.warning("the time of this record is nobody's business")
+    return date.today().year
+
+
+def test_a_log_that_the_program_reads_again_is_part_of_the_result():
+    r = until(_reads_its_log)
+    midnight = datetime.combine(date.today() + timedelta(1), dt_time(0)).astimezone(timezone.utc)
+    assert r.valid_until <= midnight  # long before, in the versions where ``logging`` rounds milliseconds
+    r = until(_only_logs)
+    assert (r.valid_until.astimezone().month, r.valid_until.astimezone().day) == (1, 1)
+
+
+def test_identifiers_made_of_the_time_last_no_time():
+    r = until(lambda: str(uuid.uuid1()))
+    assert r.valid_until - r.computed_at < timedelta(milliseconds=1)
+
+
+def test_the_rest_of_the_program_keeps_genuine_dates():
+    """Once installed, the package must change nothing for code that looks at types, native code first."""
+    until(lambda: 1)
+    for x in (datetime.now(), datetime(2020, 1, 1), date.today(), timedelta(1),
+              datetime.fromtimestamp(0), datetime.combine(date.today(), dt_time(8)),
+              until(date.today).value, until(lambda: date.today() - date(2020, 1, 1)).value):
+        assert type(x) in (datetime, date, timedelta)
+    db = sqlite3.connect(":memory:")
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        assert db.execute("select ?", (date(2020, 1, 1),)).fetchone() == ("2020-01-01",)
+
+    class Mine(datetime):
+        pass
+    assert type(Mine.now()) is type(Mine.today()) is type(Mine.fromtimestamp(0)) is type(Mine.utcnow()) is Mine
+    assert pickle.loads(pickle.dumps(datetime.max)) == datetime.max
+
+
+def test_what_the_program_keeps_from_a_followed_call_is_genuine():
+    kept = {}
+
+    def f():
+        now = datetime.now()
+        kept.update(now=now, day=now.date(), age=now - datetime(2020, 1, 1), year=now.year)
+        kept["me"] = kept  # a cycle
+        return now.year
+    until(f)
+    assert [type(kept[k]) for k in ("now", "day", "age", "year")] == [
+        datetime, date, timedelta, int]

@@ -44,11 +44,11 @@ from .clock import holders, ours, unseen
 from .nodes import EVERY, LIN
 from .trace import PACKAGE_DIR, current, rt
 from .values import (
-    ATOMS, DOORS, TRACKED, TDateTime, TFloat, TInt, TStr, consume, contains, door, format_map, format_value, fstring,
+    ATOMS, DOORS, TRACKED, WRAPPERS, TDateTime, emptied, TFloat, TInt, TStr, consume, contains, door, format_map, format_value, fstring,
     join, lift, lookup_key, ordinary, percent, pin, plain, str_format, to_float, to_int, to_repr, to_round, to_sign, to_str,
 )
 
-VERSION = "15"
+VERSION = "20"
 
 # --------------------------------------------------------------------------
 # Runtime helpers
@@ -62,7 +62,7 @@ def _len(x: Any) -> Any:
     return lift(len, x, op="len") if type(x) is TStr else len(x)
 
 
-_BASE_OF = {TInt: int, TFloat: float, TStr: str}
+_BASE_OF = {ours_: genuine for genuine, ours_ in WRAPPERS.items()}
 
 
 def _type(*a: Any, **k: Any) -> Any:
@@ -138,7 +138,7 @@ _function_kind: dict[int, tuple] = {}  # by identity: two equal functions may li
 
 
 #: Native code that is asked for the time in words, with no call to ``time`` that we could see.
-_NOW_NAMES = {"now", "today", "utcnow", "localtime", "gmtime", "get_current_time"}
+_NOW_NAMES = {"generate_time_safe", "UuidCreate", "now", "today", "utcnow", "localtime", "gmtime", "get_current_time"}
 _NOW_WORDS = {"now", "today"}
 _NOW_SQL = re.compile(r"\bnow\b|\bcurrent_(date|time)|\b(date|time|datetime|unixepoch|julianday)\s*\(\s*\)", re.I)
 
@@ -164,7 +164,7 @@ def _is_familiar(f: Callable) -> bool:
     known = _familiar.get(name)
     if known is None:
         top = name.partition(".")[0]
-        known = _familiar[name] = top in sys.stdlib_module_names and "sqlite3" not in top
+        known = _familiar[name] = top in sys.stdlib_module_names and "sqlite3" not in top and top != "_uuid"
     return known
 
 
@@ -180,7 +180,7 @@ def _opaque(f: Callable) -> Callable:
             a = tuple([x if type(x) in ATOMS else ordinary(x) for x in a])
             if k:
                 k = {n: ordinary(x) for n, x in k.items()}
-        return f(*a, **k)
+        return f(*a, **k) if k else f(*a)  # some extensions refuse even an empty ``**k``
     return call
 
 
@@ -194,9 +194,10 @@ def _foreign(f: Callable) -> Callable:
                 a = tuple([x if type(x) in ATOMS else ordinary(x) for x in a])
                 if k:
                     k = {n: ordinary(x) for n, x in k.items()}
+                emptied((*a, *k.values(), getattr(f, "__self__", None)))
             if _asks_the_time(f, a, k):
                 unseen(f"{getattr(f, '__qualname__', f)} may ask the system for the time")
-        return f(*a, **k)
+        return f(*a, **k) if k else f(*a)
     return call
 
 
@@ -388,6 +389,8 @@ def call_target(f: Any) -> Any:
             return ours(f) or _opaque(f)
         if f.__name__ in ("utcoffset", "dst", "tzname") and isinstance(me, tzinfo):
             return _zone_method(f)
+        if tm in WRAPPERS and f.__name__ in ("replace", "__replace__"):
+            return _replacing(f)
         for base in tm.__mro__:
             if base in _CARRIER_TYPES and base is not object:
                 return f
@@ -409,6 +412,8 @@ def call_target(f: Any) -> Any:
         return _unbound(f)
     elif t is _Cached:  # its key would be observed anyway
         return _bare(f)
+    elif t is types.MethodWrapperType and f.__objclass__ in _KEEPS:  # super().__init__(message)
+        return _drawing(f, 0, 1) if f.__name__ == "__init__" and f.__objclass__ in (list, dict, set) else f
     else:
         kind = _instance_kind.get(t)
         if kind is None:  # instances of C classes: JSON encoders, regex scanners…
@@ -427,8 +432,19 @@ def call_target(f: Any) -> Any:
     return f if pinned is False else _opaque(f) if pinned is True else pinned(f)
 
 
+_KEEPS = _CARRIER_TYPES | {c for c in vars(builtins).values() if isinstance(c, type) and issubclass(c, BaseException)
+                           and c is not SystemExit}
 _Descriptor, _Slot = types.MethodDescriptorType, types.WrapperDescriptorType
 _instance_kind: dict[type, bool] = {}
+
+
+def _replacing(f: Any) -> Callable:
+    """``EPOCH.replace(year=y)``: an ordinary date, a followed year."""
+    def call(*a: Any, **k: Any) -> Any:
+        if any(type(x) in TRACKED for x in (*a, *k.values())):
+            return WRAPPERS[type(f.__self__)]._make(f.__self__, None).replace(*a, **k)
+        return f(*a, **k)
+    return call
 
 
 def _zone_method(f: Any) -> Callable:
@@ -544,9 +560,71 @@ def member(x: Any, box: Any) -> bool:
     return x in (box if hasattr(type(box), "__contains__") else iterated(box))
 
 
+_Member = types.MemberDescriptorType
+_setters: dict[tuple[type, str], bool] = {}
+
+
+def _reads_attribute(t: type, name: str) -> bool:
+    """Whether ``x.name = v`` hands ``v`` to native code, which looks into it."""
+    for c in t.__mro__:
+        f = c.__dict__.get("__setattr__")
+        if f is not None and c is not object:
+            if isinstance(f, _FunctionType) or c.__module__ in ("builtins", *_CARRIER_MODULES):
+                break
+            return True
+    for c in t.__mro__:
+        if name in c.__dict__:
+            d = type(c.__dict__[name])
+            return hasattr(d, "__set__") and d is not property and d is not _Member \
+                and not isinstance(d.__set__, _FunctionType) and c.__module__ not in ("builtins", *_CARRIER_MODULES)
+    return False
+
+
+def _reads_item(t: type) -> bool:
+    for c in t.__mro__:
+        if "__setitem__" in c.__dict__:
+            return not (isinstance(c.__dict__["__setitem__"], _FunctionType) or c in _CARRIER_TYPES
+                        or c.__module__ in ("builtins", *_CARRIER_MODULES))
+    return False
+
+
+def put_attribute(v: Any, x: Any, name: str) -> None:
+    """``x.name = v``"""
+    if type(v) not in ATOMS and rt.live:
+        key = (type(x), name)
+        reads = _setters.get(key)
+        if reads is None:
+            reads = _setters[key] = _reads_attribute(*key)
+        if reads:
+            v = ordinary(v)
+    setattr(x, name, v)
+
+
+def put_item(v: Any, x: Any, key: Any) -> None:
+    """``x[key] = v``"""
+    if type(v) not in ATOMS and rt.live and type(x) is not dict and type(x) is not list:
+        reads = _setters.get((type(x), ""))
+        if reads is None:
+            reads = _setters[type(x), ""] = _reads_item(type(x))
+        if reads:
+            v = ordinary(v)
+    x[key] = v
+
+
+def _setattr(x: Any, name: str, v: Any, /) -> None:
+    put_attribute(v, x, pin(name))
+
+
+SUMMARIES[setattr] = _setattr
+_IN_PLACE = {ast.Add: "iadd", ast.Sub: "isub", ast.Mult: "imul", ast.Div: "itruediv", ast.FloorDiv: "ifloordiv",
+             ast.Pow: "ipow", ast.LShift: "ilshift", ast.RShift: "irshift", ast.BitOr: "ior", ast.BitXor: "ixor",
+             ast.BitAnd: "iand", ast.MatMult: "imatmul"}
+
 HELPERS: dict[str, Callable] = {
     "__eph_f__": call_target, "__eph_i__": index, "__eph_m__": modulo, "__eph_p__": path_part,
     "__eph_in__": member, "__eph_s__": fstring, "__eph_r__": returned, "__eph_x__": source, "__eph_l__": iterated,
+    "__eph_a__": put_attribute, "__eph_k__": put_item, "__eph_slice__": slice,
+    **{f"__eph_{name}__": getattr(operator, name) for name in _IN_PLACE.values()},
 }
 
 # --------------------------------------------------------------------------
@@ -555,7 +633,7 @@ HELPERS: dict[str, Callable] = {
 
 _UNTOUCHED_CALLS = {
     "super", "locals", "globals", "vars", "dir", "eval", "exec", "isinstance", "issubclass", "hasattr",
-    "getattr", "setattr", "callable", "id", "iter", "property", "staticmethod", "classmethod",
+    "getattr", "callable", "id", "iter", "property", "staticmethod", "classmethod",
     "breakpoint", "TypeVar", "NamedTuple", "TypedDict", "NewType",
     "__import__",  # callers look at the depth of its traceback
 }
@@ -577,6 +655,8 @@ def _constant(n: ast.AST, *kinds: type) -> bool:
 
 class Transformer(ast.NodeTransformer):
     read = False  # inside __len__, __index__…
+    inside: Any = None  # the function, or class, whose body this is
+    me = ""  # the name of ``self``, in a class that derives from nothing
 
     def _call(self, name: str, args: list, at: ast.AST) -> ast.Call:
         fn = ast.copy_location(ast.Name(name, ast.Load()), at)
@@ -589,6 +669,9 @@ class Transformer(ast.NodeTransformer):
     def visit_AnnAssign(self, node: ast.AnnAssign) -> ast.AST:
         if node.value is not None:
             node.value = self.visit(node.value)
+            if isinstance(self.inside, (ast.FunctionDef, ast.AsyncFunctionDef)) and self._handled(node.target):
+                node.target = self.visit(node.target)
+                return self._put(node.value, node.target)
         return node
 
     def _function(self, node: Any) -> ast.AST:
@@ -596,15 +679,24 @@ class Transformer(ast.NodeTransformer):
         params = getattr(node, "type_params", None)
         if params:
             node.type_params = []
-        before, self.read = self.read, node.name in _READ
+        before = self.read, self.inside, self.me
+        first = node.args.posonlyargs + node.args.args
+        plain_class = isinstance(self.inside, ast.ClassDef) and not self.inside.bases and not self.inside.keywords
+        self.read, self.inside, self.me = node.name in _READ, node, first[0].arg if first and plain_class else ""
         self.generic_visit(node)
-        self.read = before
+        self.read, self.inside, self.me = before
         node.returns = returns
         if params:
             node.type_params = params
         return node
 
     visit_FunctionDef = visit_AsyncFunctionDef = _function
+
+    def visit_ClassDef(self, node: ast.ClassDef) -> ast.AST:
+        before, self.inside = self.inside, node
+        self.generic_visit(node)
+        self.inside = before
+        return node
 
     def _same(self, node: ast.AST) -> ast.AST:
         return node
@@ -661,6 +753,15 @@ class Transformer(ast.NodeTransformer):
             return value
         return self._call("__eph_l__", [value], value)
 
+    def visit_If(self, node: ast.If) -> ast.AST:
+        # ``logging`` undoes the rounding of nanoseconds here.  A time in whole microseconds has none, and to
+        # follow this question would cut every second in two.
+        if isinstance(node.test, ast.BoolOp) and ast.unparse(node.test) == \
+                "self.msecs == 999.0 and int(self.created) != ct // 1000000000":
+            return ast.copy_location(ast.Pass(), node)
+        self.generic_visit(node)
+        return node
+
     def visit_For(self, node: ast.For) -> ast.AST:
         self.generic_visit(node)
         node.iter = self._iterated(node.iter)
@@ -683,10 +784,59 @@ class Transformer(ast.NodeTransformer):
             node.value = self._iterated(node.value)
         return node
 
-    def visit_Assign(self, node: ast.Assign) -> ast.AST:
+    # ``x.name = v`` and ``x[k] = v`` hand ``v`` over when ``x`` is a native object.
+
+    def _handled(self, target: ast.AST) -> bool:
+        """Whether something is to be done when storing there."""
+        if isinstance(target, (ast.Tuple, ast.List)):
+            return any(map(self._handled, target.elts))
+        if isinstance(target, ast.Starred):
+            return self._handled(target.value)
+        if isinstance(target, ast.Attribute):
+            private = target.attr.startswith("__") and not target.attr.endswith("__")
+            return not private and not (isinstance(target.value, ast.Name) and target.value.id == self.me)
+        return isinstance(target, ast.Subscript)
+
+    def _key(self, s: ast.expr) -> ast.expr:
+        if isinstance(s, ast.Slice):
+            parts = [p if p is not None else ast.copy_location(ast.Constant(None), s) for p in (s.lower, s.upper, s.step)]
+            return self._call("__eph_slice__", parts, s)
+        if isinstance(s, ast.Tuple):
+            s.elts = [self._key(x) for x in s.elts]
+        return s
+
+    def _put(self, value: ast.expr, target: Any) -> ast.stmt:
+        if isinstance(target, ast.Attribute) and self._handled(target):
+            call = self._call("__eph_a__", [value, target.value, ast.copy_location(ast.Constant(target.attr), target)], target)
+        elif isinstance(target, ast.Subscript):
+            call = self._call("__eph_k__", [value, target.value, self._key(target.slice)], target)
+        else:
+            return ast.copy_location(ast.Assign([target], value), target)
+        return ast.copy_location(ast.Expr(call), target)
+
+    def _unpacked(self, target: Any, later: list) -> Any:
+        """The target with names of ours in it, to be stored in their turn."""
+        if isinstance(target, (ast.Tuple, ast.List)):
+            target.elts = [self._unpacked(t, later) for t in target.elts]
+            return target
+        if isinstance(target, ast.Starred):
+            target.value = self._unpacked(target.value, later)
+            return target
+        name = f"__eph_{len(later)}"
+        later.append(self._put(ast.copy_location(ast.Name(name, ast.Load()), target), target))
+        return ast.copy_location(ast.Name(name, ast.Store()), target)
+
+    def visit_Assign(self, node: ast.Assign) -> Any:
         self.generic_visit(node)
         if any(isinstance(t, (ast.Tuple, ast.List)) for t in node.targets) and len(node.targets) == 1:
             node.value = self._iterated(node.value)
+        if isinstance(self.inside, (ast.FunctionDef, ast.AsyncFunctionDef)) and not isinstance(
+                node.value, (ast.Constant, ast.Compare)) and any(map(self._handled, node.targets)):
+            if len(node.targets) == 1 and not isinstance(node.targets[0], (ast.Tuple, ast.List)):
+                return self._put(node.value, node.targets[0])
+            later: list = []
+            node.targets = [self._unpacked(t, later) for t in node.targets]
+            return [node, *later]
         return node
 
     def visit_Subscript(self, node: ast.Subscript) -> ast.AST:
@@ -726,10 +876,30 @@ class Transformer(ast.NodeTransformer):
         self.generic_visit(node)
         if isinstance(node.op, ast.Div) and not _constant(node.value):
             node.value = self._call("__eph_p__", [node.value], node.value)
-        if not isinstance(node.op, ast.Mod) or not isinstance(node.target, ast.Name):
+        t = node.target
+        if isinstance(t, ast.Name):
+            if not isinstance(node.op, ast.Mod):
+                return node
+            cur: Any = ast.copy_location(ast.Name(t.id, ast.Load()), t)
+            return ast.copy_location(ast.Assign([t], self._call("__eph_m__", [cur, node.value], node)), node)
+        if not isinstance(self.inside, (ast.FunctionDef, ast.AsyncFunctionDef)) or _constant(node.value) \
+                or not self._handled(t):
             return node
-        cur = ast.copy_location(ast.Name(node.target.id, ast.Load()), node.target)
-        return ast.copy_location(ast.Assign([node.target], self._call("__eph_m__", [cur, node.value], node)), node)
+
+        def once(name: str, x: ast.expr) -> ast.expr:
+            return ast.copy_location(ast.NamedExpr(ast.copy_location(ast.Name(name, ast.Store()), x), x), x)
+
+        def again(name: str) -> ast.expr:
+            return ast.copy_location(ast.Name(name, ast.Load()), t)
+        cur = ast.Attribute(once("__eph_0", t.value), t.attr, ast.Load()) if isinstance(t, ast.Attribute) else \
+            ast.Subscript(once("__eph_0", t.value), once("__eph_1", self._key(t.slice)), ast.Load())
+        helper = "__eph_m__" if isinstance(node.op, ast.Mod) else f"__eph_{_IN_PLACE[type(node.op)]}__"
+        new = self._call(helper, [ast.copy_location(cur, t), node.value], node)
+        if isinstance(t, ast.Attribute):
+            call = self._call("__eph_a__", [new, again("__eph_0"), ast.copy_location(ast.Constant(t.attr), t)], node)
+        else:
+            call = self._call("__eph_k__", [new, again("__eph_0"), again("__eph_1")], node)
+        return ast.copy_location(ast.Expr(call), node)
 
     def _handed(self, value: ast.expr) -> ast.expr:
         if isinstance(value, (ast.Constant, ast.Compare)) or isinstance(value, ast.UnaryOp) \
@@ -997,7 +1167,10 @@ def _local_functions(path: str) -> list:
 
 
 def swap_code(f: Any, table: dict) -> bool:
-    new = table.get(_identity(f.__code__))
+    code = f.__code__
+    if marked(code):  # by another thread, a moment ago
+        return True
+    new = table.get(_identity(code))
     if new is not None:
         f.__code__ = new
     return new is not None

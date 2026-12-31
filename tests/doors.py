@@ -606,3 +606,45 @@ def rows_of_rows():
     a, b = Rows(); return list(Rows()), [*Rows()], a, b, dict(csv.reader(f"{x},{x}" for x in [text()]))
 from concurrent.futures import ThreadPoolExecutor
 POOL = ThreadPoolExecutor(1); POOL.submit(int).result()
+# -- ordinary dates on the left of an operator, or as the owner of a method
+EPOCH, BIRTH, HOUR, EIGHT = datetime(2020, 1, 1), date(2020, 1, 1), timedelta(hours=1), __import__("datetime").time(8)
+def genuine_plus(): return str((EPOCH + (datetime.now() - EPOCH)).date()), BIRTH + (date.today() - BIRTH)
+def genuine_minus(): return str(EPOCH - (EPOCH - datetime.now()))[:10], BIRTH - (BIRTH - date.today())
+def genuine_in_place():
+    x = BIRTH; x += date.today() - BIRTH; y = HOUR; y *= day(); return x, y
+def genuine_replace(): return EPOCH.replace(day=day()), BIRTH.replace(day=day()), EIGHT.replace(minute=day())
+def genuine_combine(): return datetime.combine(date.today(), EIGHT), datetime.combine(BIRTH, EIGHT.replace(minute=day()))
+def genuine_deltas():
+    d = date.today() - BIRTH
+    return d + HOUR, HOUR + d, HOUR - d, HOUR * day(), d / HOUR, HOUR / d, d // HOUR, HOUR // d, divmod(HOUR * 90_000, d), divmod(d, HOUR)
+def genuine_compare(): return max(BIRTH, date.today()), sorted([date.today(), BIRTH]), BIRTH < date.today(), sum([date.today() - BIRTH, HOUR], timedelta(0))
+def genuine_unbound(): return datetime.__add__(EPOCH, date.today() - BIRTH), date.__sub__(BIRTH, date.today() - BIRTH), date.strftime(BIRTH, "%Y" + text())
+def genuine_key(): return {date(2026, 12, 31): "last", date(2027, 1, 1): "first"}.get(date.today()), date.today() in {date(2027, 1, 1)}
+class Stamp(datetime):
+    pass
+STAMP = Stamp(2020, 1, 1)
+def subclass_plus(): return STAMP + (date.today() - BIRTH), type(STAMP + (date.today() - BIRTH)).__name__, STAMP - (date.today() - BIRTH), Stamp.combine(date.today(), EIGHT), Stamp.fromisoformat(text()), Stamp.strptime(text(), "%Y-%m-%d")
+def date_types(): return type(date.today()) is date, type(datetime.now()) is datetime, isinstance(datetime.now(), date), datetime.now().__class__, {date: "d"}[type(date.today())], day()
+def date_class_methods(): return list(map(date.fromisoformat, [text()])), list(map(datetime.strptime, [text()], ["%Y-%m-%d"])), date.today().max, date.today().fromordinal(700_000 + day())
+def date_pickles(): return pickle.dumps([date.today(), day(), text(), date.today() - BIRTH]), copy.deepcopy({"d": date.today()})
+# -- what is stored into native objects
+import ctypes, xml.etree.ElementTree as ET
+class Struct(ctypes.Structure): _fields_ = [("n", ctypes.c_int), ("s", ctypes.c_wchar_p)]
+def native_attribute(): e = ET.Element("a"); e.text = text(); e.tail = text(); return ET.tostring(e)
+def native_setattr(): e = ET.Element("a"); setattr(e, "text", text()); return ET.tostring(e)
+def native_in_place(): e = ET.Element("a"); e.text = "it is "; e.text += text(); return ET.tostring(e)
+def native_unpacked():
+    e, f = ET.Element("a"), [0, 0]; e.text, (f[0], *f[1:]) = text(), (day(), day()); f[0], f[1] = f[1], f[0]; return ET.tostring(e), f
+def native_chained(): e = ET.Element("a"); x = e.text = y = text(); return ET.tostring(e), x, y
+def native_mapping(): e = ET.Element("a"); e.attrib["x"] = text(); e.set("y", text()); return ET.tostring(e)
+def native_structure(): p = Struct(); p.n = day(); p.s = text(); p.n += day(); return p.n, p.s
+def native_array(): a = array.array("i", [0] * 40); a[0] = day(); a[1:3] = array.array("i", [day(), 1]); a[day()] = 7; return a.tolist()
+def native_bytes(): b = bytearray(4); b[0] = day(); memoryview(b)[1] = day(); b[2:3] = text().encode(); b[3] |= day(); return bytes(b)
+class Counter:
+    total = 0
+    def add(self, n): self.total += n; self.seen = [0] * 3; self.seen[n % 3] += n; self.seen[1:] = [n]; self.seen[0:1] += [n]; return self
+def ordinary_objects(): c = Counter().add(day()).add(1); c.name = "%s"; c.name %= day(); return vars(c)
+def order_of_evaluation():
+    log = []; say = lambda n, x: (log.append(n), x)[1]; o, l = types.SimpleNamespace(a=1), [1, 2, 3]
+    say(1, o).a = say(2, day()); say(3, l)[say(4, 0)] = say(5, day()); say(6, o).a += say(7, day()); say(8, l)[say(9, 1)] -= say(10, day())
+    i = 0; i, l[i] = 2, day(); l[i], i = 5, day(); return log, o.a, l, i

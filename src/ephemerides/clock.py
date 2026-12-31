@@ -8,14 +8,14 @@ measure durations, which do not depend on when the program is launched.
 
 from __future__ import annotations
 
-import builtins
 import collections
-import copyreg
+import ctypes
 import datetime as _dt
 import functools
 import gc
 import importlib
 import importlib.util
+import io
 import sys
 import threading
 import time as _time
@@ -28,8 +28,8 @@ from .nodes import (
 )
 from .trace import PACKAGE_DIR, Trace, current, follow_threads, rt
 from .values import (
-    ATOMS, DOORS, TRACKED, WRAPPERS, ClockHooks, TDate, TDateTime, TDelta, TInt, TStruct, TTime, _day_mono,
-    _from_timestamp, lift, lifted, node_of, operand, ordinary, pin, plain, staircase, struct_from, to_str, wrap,
+    ATOMS, DOORS, FOLLOWED, REPLACED, TRACKED, WRAPPERS, ClockHooks, TInt, TStruct, _day_mono, _from_timestamp,
+    lift, lifted, node_of, operand, ordinary, pin, plain, staircase, struct_from, to_str, wrap,
 )
 
 real = {name: getattr(_time, name) for name in
@@ -74,7 +74,8 @@ def _reading() -> tuple[int, Trace | None]:
     f = sys._getframe(1)
     while f is not None and f.f_code.co_filename.startswith(PACKAGE_DIR):
         f = f.f_back
-    if f is None or str(f.f_globals.get("__name__", "")).partition(".")[0] in EXEMPT:
+    root = str(f.f_globals.get("__name__", "")).partition(".")[0] if f is not None else "logging"
+    if f is None or root in EXEMPT and (rt.scan is not None or not _comes_back(root, f)):
         return us, None
     if tr.strangers:
         while f is not None:
@@ -82,6 +83,34 @@ def _reading() -> tuple[int, Trace | None]:
                 unseen(tr.strangers[id(f.f_code)])
             f = f.f_back
     return us, tr
+
+
+def _comes_back(root: str, f: Any) -> bool:
+    """Whether a time read as bookkeeping may end up in the result after all."""
+    if root == "uuid":
+        return True
+    if root != "logging" or f.f_code.co_name != "__init__":
+        return False
+    logger = None
+    while f is not None and logger is None and f.f_globals.get("__name__") == "logging":
+        me = f.f_locals.get("self")
+        logger, f = me if hasattr(me, "handlers") else None, f.f_back
+    if logger is None:  # a record made by hand
+        return True
+    while logger is not None:
+        if any(map(_kept_in_memory, logger.handlers)):
+            return True
+        logger = logger.parent if logger.propagate else None
+    return False
+
+
+def _kept_in_memory(handler: Any) -> bool:
+    """A log that the program can read again, unlike a file or a terminal."""
+    if type(handler).__module__.startswith("_pytest"):
+        return False
+    stream = getattr(handler, "stream", None)
+    return isinstance(stream, (io.StringIO, io.BytesIO)) or isinstance(getattr(stream, "buffer", None), io.BytesIO) \
+        or any(c.__name__ in ("BufferingHandler", "QueueHandler") for c in type(handler).__mro__)
 
 
 def _asked(f: Callable) -> Callable:
@@ -169,16 +198,18 @@ def _unfollowed(tr: Trace | None, us: int) -> None:
                    "clock read into a datetime subclass")
 
 
+_genuine_now = rdatetime.__dict__["now"]
+
+
 @_asked
 def _now(cls: type, tz: Any = None) -> Any:
     us, tr = _reading()
-    if tr is None or cls is not TDateTime:
-        if current() is None and cls is TDateTime:
-            v = rdatetime.now(tz)
-            return TDateTime._make(v, None)
+    if tr is None or cls is not rdatetime:
+        if current() is None:
+            return _genuine_now.__get__(None, cls)(tz)
         v = _local_naive(us) if tz is None else _in_zone(us, tz)
-        if cls is TDateTime:
-            return TDateTime._make(v, None)
+        if cls is rdatetime:
+            return v
         _unfollowed(tr, us)
         return cls(v.year, v.month, v.day, v.hour, v.minute, v.second, v.microsecond, v.tzinfo,
                    fold=v.fold)
@@ -191,11 +222,11 @@ def _now(cls: type, tz: Any = None) -> Any:
 def _utcnow(cls: type) -> Any:
     us, tr = _reading()
     v = _utc_naive(us)
-    if tr is None or cls is not TDateTime:
-        if cls is not TDateTime:
-            _unfollowed(tr, us)
-        return TDateTime._make(v, None) if cls is TDateTime else cls(
-            v.year, v.month, v.day, v.hour, v.minute, v.second, v.microsecond)
+    if cls is not rdatetime:
+        _unfollowed(tr, us)
+        return cls(v.year, v.month, v.day, v.hour, v.minute, v.second, v.microsecond)
+    if tr is None:
+        return v
     return wrap(v, Node(_utc_naive, (tr.read(us),), LIN, (), 1, UP, "id"))
 
 
@@ -204,10 +235,10 @@ def _today(cls: type) -> Any:
     us, tr = _reading()
     v = _local_naive(us).date()
     if tr is None:
-        return TDate._make(v, None) if cls is TDate else cls(v.year, v.month, v.day)
+        return v if cls is rdate else cls(v.year, v.month, v.day)
     w = _local_node(tr.read(us))
     day = wrap(v, staircase(rdatetime.date, w, "day", ".date()", mono=_day_mono(w)))
-    if cls is not TDate:  # a class of the program: its instances cannot be followed, but the day is enough
+    if cls is not rdate:  # a class of the program: its instances cannot be followed, but the day is enough
         day = pin(day)
         return cls(day.year, day.month, day.day)
     return day
@@ -240,7 +271,7 @@ def _datetime_for(secs: Any, utc: bool) -> Any:
         return wrap(n.ev(0), n), us
     if node_of(secs) is None:
         return None, None
-    return _from_timestamp(TDateTime, secs, None, utc), None
+    return _from_timestamp(rdatetime, secs, None, utc), None
 
 
 @_asked
@@ -324,16 +355,14 @@ def _genuine(f: Any) -> Any:
         for name in _PATCHED_TIME:
             if name in real:
                 setattr(_time, name, real[name])
-        for old in _CLASSES:
-            setattr(_dt, old.__name__, old)
+        _edit_classes(_GENUINE)
         try:
             return f(*args)
         finally:
             for name, g in _PATCHED_TIME.items():
                 if name in real:
                     setattr(_time, name, g)
-            for old, new in _CLASSES.items():
-                setattr(_dt, old.__name__, new)
+            _edit_classes(_OURS)
     return call
 
 
@@ -385,28 +414,26 @@ def faked() -> bool:
     if not installed:
         with _installing:  # half-installed, our own clock would look like somebody else's
             pass
-    return bool(_travelling[0]) or _dt.datetime is not (TDateTime if installed else rdatetime)
+    return bool(_travelling[0]) or _dt.datetime is not rdatetime
 
 
-def _reduce_genuine(name: type, x: Any) -> tuple:
-    """Pickle a genuine date: its class is no longer the one found under its name."""
-    return (name, *x.__reduce_ex__(4)[1:])
+_OURS = {c: {name: classmethod(f) for name, f in table.items()} for c, table in REPLACED.items()}
+_GENUINE = {c: {name: c.__dict__[name] for name in table} for c, table in REPLACED.items()}
 
 
-_build_class = builtins.__build_class__
+def _edit_classes(methods: dict[type, dict[str, Any]]) -> None:
+    """Change ``datetime.now`` in the class itself.
 
-
-def _build(func: Any, name: str, *bases: Any, **kw: Any) -> Any:
-    """Classes derived from ``datetime``, ``date``… derive from the original."""
-    if any(b.__class__ is not type and b in _ORIGINAL for b in bases if isinstance(b, type)):
-        bases = tuple(_ORIGINAL.get(b, b) if isinstance(b, type) else b for b in bases)
-    return _build_class(func, name, *bases, **kw)
+    ``datetime.datetime`` remains the genuine class: code that compares types,
+    and native code that knows no other, goes on working.
+    """
+    for c, table in methods.items():
+        gc.get_referents(c.__dict__)[0].update(table)
+        ctypes.pythonapi.PyType_Modified(ctypes.py_object(c))
 
 
 _PATCHED_TIME = {f.__name__: f for f in
                  (time, time_ns, clock_gettime, localtime, gmtime, strftime, mktime, asctime, ctime, sleep, tzset)}
-_CLASSES = {rdatetime: TDateTime, rdate: TDate, rtime: TTime, rdelta: TDelta}
-_ORIGINAL = {new: old for old, new in _CLASSES.items()}
 installed = False
 _installing = threading.RLock()
 _BuiltinType = type(len)
@@ -422,17 +449,20 @@ def ours(f: Any) -> Any:
         me, name = f.__self__, f.__name__
         if me is _time:
             return _PATCHED_TIME.get(name) if real.get(name) is f else None
-        if isinstance(me, type) and me in _CLASSES and name[0] != "_":
-            return getattr(_CLASSES[me], name)
+        if isinstance(me, type) and me in WRAPPERS:
+            if name in FOLLOWED.get(me, ()):
+                return types.MethodType(FOLLOWED[me][name], me)
+            return getattr(me, name) if any(name in REPLACED.get(c, ()) for c in me.__mro__) else None
         if isinstance(me, type) and name in ("now", "utcnow", "today"):  # inherited by a class of the program
             if issubclass(me, rdatetime):
                 return functools.partial(_utcnow if name == "utcnow" else _now, me)
             if issubclass(me, rdate):
                 return functools.partial(_today, me)
         return None
-    return _CLASSES.get(f) if isinstance(f, type) else None
+    return _DATES.get(f) if isinstance(f, type) else None
 
 
+_DATES = {c: WRAPPERS[c] for c in (rdatetime, rdate, rtime, rdelta)}
 holders: dict[int, Any] = {}  # native objects that keep a genuine clock out of our reach
 
 
@@ -521,11 +551,7 @@ def _install() -> None:
             f.__module__ = "time"
             swap[id(real[name])] = f
             setattr(_time, name, f)
-    for old, new in _CLASSES.items():
-        swap[id(old)] = new
-        setattr(_dt, old.__name__, new)
-        copyreg.pickle(old, functools.partial(_reduce_genuine, new))  # type: ignore[arg-type]
-    builtins.__build_class__ = _build
+    _edit_classes(_OURS)
     follow_threads()
     sys.addaudithook(_another_process)
     _adopt_time_machine()

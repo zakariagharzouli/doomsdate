@@ -1,9 +1,9 @@
 """Python values that remember how they depend on the clock.
 
 Each object holds the concrete value the program would normally see, plus a
-:class:`~.nodes.Node`.  Dates and strings are real ``datetime`` and ``str``;
-numbers only pass for ``int`` and ``float``, so that native code cannot read
-them unnoticed (see :func:`_number`).
+:class:`~.nodes.Node`.  Strings are real ``str``; numbers and dates only pass
+for ``int``, ``float``, ``datetime``…, so that native code cannot read them
+unnoticed (see :func:`_number`).
 Operations compute the ordinary result and derive its node.  Comparisons and
 truth tests return ordinary booleans and are reported to the current trace.
 """
@@ -152,7 +152,7 @@ def ordinary(x: Any) -> Any:
         return x
     tr = current()
     if tr is None or not tr.reads:  # nothing tracked can exist yet
-        return plain(x) if type(x) in _SCALARS else x
+        return plain(x)
     if isinstance(x, _LAZY):
         return map(ordinary, x) if type(x) is not map else (ordinary(y) for y in x)
     left = [MANY]
@@ -163,16 +163,63 @@ def ordinary(x: Any) -> Any:
         return x
 
 
-def _ordinary(x: Any, seen: dict, left: list) -> Any:
+def _attributes(x: Any) -> list[tuple[str, Any]]:
+    out = []
+    try:
+        d = object.__getattribute__(x, "__dict__")
+        if type(d) is dict and not isinstance(x, (type, types.ModuleType)):
+            out += d.items()
+    except AttributeError:
+        pass
+    for c in type(x).__mro__:
+        names = c.__dict__.get("__slots__", ())
+        for name in (names,) if isinstance(names, str) else names:
+            f = c.__dict__.get(name)
+            if isinstance(f, types.MemberDescriptorType):
+                try:
+                    out.append((name, f.__get__(x)))
+                except AttributeError:
+                    pass
+    return out
+
+
+def _set(x: Any, name: str, value: Any) -> None:
+    try:
+        object.__setattr__(x, name, value)
+    except (AttributeError, TypeError):
+        pass
+
+
+DEEP = 3  # how far native code is supposed to look into objects, from attribute to attribute
+
+
+def emptied(xs: Any) -> None:
+    """The same for what the attributes of ``xs`` hold: an extension may read them (``orjson.dumps(record)``)."""
+    tr, left, seen = current(), [20_000], {}
+    try:
+        for x in xs:
+            if type(x) not in ATOMS:
+                _ordinary(x, seen, left, DEEP)
+    except (_TooMany, RecursionError):
+        tr.bucket.incomplete = "an extension module receives more data than can be checked"
+
+
+def _ordinary(x: Any, seen: dict, left: list, deep: int = 0) -> Any:
     t = type(x)
     if t in ATOMS:
         return x
     if t in TRACKED:
-        if x._n is not None:
-            v = pin(x, "passed to native code")
-            return v if t in _SCALARS else x
-        return t._plain(x) if t in _SCALARS else x
+        return pin(x, "passed to native code")
     if not isinstance(x, _CONTAINERS):
+        if deep and id(x) not in seen and not isinstance(x, type):
+            seen[id(x)] = x
+            held = _attributes(x)
+            left[0] -= len(held)
+            if left[0] < 0:
+                raise _TooMany
+            for name, y in held:
+                if type(y) not in ATOMS and (z := _ordinary(y, seen, left, deep - 1)) is not y:
+                    _set(x, name, z)
         return x
     if id(x) in seen:
         return seen[id(x)]
@@ -183,15 +230,15 @@ def _ordinary(x: Any, seen: dict, left: list) -> Any:
     if isinstance(x, dict):
         rename = False
         for k, y in dict.items(x):
-            if type(y) not in ATOMS and (z := _ordinary(y, seen, left)) is not y:
+            if type(y) not in ATOMS and (z := _ordinary(y, seen, left, deep)) is not y:
                 dict.__setitem__(x, k, z)  # same key: allowed while iterating
-            rename = rename or type(k) not in ATOMS and _ordinary(k, seen, left) is not k
+            rename = rename or type(k) not in ATOMS and _ordinary(k, seen, left, deep) is not k
         if rename:
-            items = [(_ordinary(k, seen, left), y) for k, y in dict.items(x)]
+            items = [(_ordinary(k, seen, left, deep), y) for k, y in dict.items(x)]
             dict.clear(x)
             dict.update(x, items)
         return x
-    new = [y if type(y) in ATOMS else _ordinary(y, seen, left) for y in x]
+    new = [y if type(y) in ATOMS else _ordinary(y, seen, left, deep) for y in x]
     if all(a is b for a, b in zip(new, x)):
         return x
     if isinstance(x, (list, collections.deque)):
@@ -291,9 +338,7 @@ def _compare_methods(ns: dict, base: type) -> None:
                      ("__eq__", "=="), ("__ne__", "!=")):
         def method(self: Any, other: Any, _op: str = op, _raw: Callable = getattr(base, name)) -> Any:
             if self._n is None and (type(other) not in TRACKED or other._n is None):
-                if base is int or base is float:
-                    return PYOP[_op](self._v, plain(other))
-                return _raw(self, other)
+                return _raw(self, other) if base is str else PYOP[_op](self._v, plain(other))
             return compare(_op, self, other)
         method.__name__ = name
         ns[name] = method
@@ -963,11 +1008,36 @@ def _known(x: Any, keys: frozenset) -> str:
 
 def _reduce(self: Any, *_: Any) -> Any:
     v = pin(self, "pickled or copied")
-    return (_identity, (v,))
+    return (type(v), (v,))
 
 
 def _identity(x: Any) -> Any:
     return x
+
+
+def _other(base: type, example: Any = None) -> Callable:
+    """Attributes that we do not define: those of the genuine object, or an ``AttributeError`` like its own."""
+    of_instances = {name for c in base.__mro__ for name in c.__dict__}
+    of_class = {name for name in of_instances if isinstance(getattr(base, name), (base, _Method))}
+
+    def get(self: Any, name: str) -> Any:
+        if name in of_class:  # date.max, datetime.now
+            return getattr(base, name)
+        if name in of_instances:
+            return getattr(pin(self), name)
+        return getattr(self._v if example is None else example, name)
+    return get
+
+
+_Method = type(int.from_bytes)
+
+
+def _box(cls: type, v: Any, n: Node | None) -> Any:
+    self = object.__new__(cls)
+    self._v, self._n = v, n
+    if n is not None and n.trace.made is not None:
+        n.trace.made.append(self)
+    return self
 
 
 def _number(base: type) -> type:
@@ -977,18 +1047,11 @@ def _number(base: type) -> type:
     silently.  This way it has to call ``__index__`` or ``__float__``, where the
     reading is noticed.  ``isinstance`` and ``type(x)`` are answered as usual.
     """
-    def make(cls: type, v: Any, n: Node | None) -> Any:
-        self = object.__new__(cls)
-        self._v, self._n = v, n
-        if n is not None and n.trace.made is not None:
-            n.trace.made.append(self)
-        return self
-
     ns: dict[str, Any] = {
         "__slots__": ("_v", "_n"), "__class__": property(lambda self: base), "__module__": "builtins",
-        "_make": classmethod(make), "_plain": staticmethod(operator.attrgetter("_v")),
+        "_make": classmethod(_box), "_plain": staticmethod(operator.attrgetter("_v")),
         "__new__": lambda cls, *a: base(*a),
-        "__getattr__": lambda self, name: getattr(pin(self) if hasattr(base, name) else base(), name)}
+        "__getattr__": _other(base, base())}
     _number_methods(ns, base)
     return _scalar(base, object, ns)
 
@@ -1123,18 +1186,15 @@ def _field(name: str) -> property:
 
     def get(self: Any) -> Any:
         n = node_of(self)
+        v = getter(self._v)
         if n is None:
-            return base_get(self)
-        v = getter(plain(self))
+            return v
         w = wall(n) if isinstance(v, int) and type(self) is TDateTime else n
         if name == "microsecond" and w.kind == LIN and type(self) is TDateTime:
             return _bounded(wrap(v, Node(getter, (w,), LIN, (*w.src, CalendarSource(w, "second")), w.slope,
                                          None, ".microsecond")), name)
         mono = _day_mono(w) if name == "year" else within(w, _PARENT[name]) if name in _PARENT else None
         return _bounded(wrap(v, staircase(getter, w, name, "." + name, mono=mono, cycle=_CYCLE.get(name))), name)
-
-    def base_get(self: Any) -> Any:
-        return getattr(type(self).__mro__[1], name).__get__(self)
 
     return property(get)
 
@@ -1148,7 +1208,7 @@ def _fold_sources(n: Node, tz: Any) -> tuple:
 
 def _fold(self: Any) -> int:
     n = node_of(self)
-    v = rdatetime.fold.__get__(plain(self))  # type: ignore[attr-defined]
+    v = self._v.fold
     if n is None:
         return v
     get = operator.attrgetter("fold")
@@ -1232,13 +1292,12 @@ def _formatted(self: Any, f: Callable, args: tuple, unit: str, op: str, layout: 
 def _strftime(self: Any, fmt: Any) -> Any:
     fmt = pin(fmt)
     if node_of(self) is None:
-        return type(self).__mro__[1].strftime(self, fmt)
+        return self._v.strftime(fmt)
     unit, layout, sorts = _scan_format(fmt)
     if unit is None:
         return plain(self).strftime(fmt)
     need_tz = "%z" in fmt or "%Z" in fmt or "%s" in fmt or "%c" in fmt
-    base = type(self).__mro__[1]
-    return _formatted(self, base.strftime, (fmt,), unit, ".strftime", layout, sorts, need_tz)
+    return _formatted(self, self._base.strftime, (fmt,), unit, ".strftime", layout, sorts, need_tz)
 
 
 _ISO_UNITS = [(0, 4, "year"), (4, 5, None), (5, 7, "month"), (7, 8, None), (8, 10, "day"),
@@ -1248,7 +1307,7 @@ _ISO_UNITS = [(0, 4, "year"), (4, 5, None), (5, 7, "month"), (7, 8, None), (8, 1
 
 def _isoformat(self: Any, sep: Any = "T", timespec: Any = "auto") -> Any:
     if node_of(self) is None:
-        return rdatetime.isoformat(self, sep, timespec)
+        return self._v.isoformat(pin(sep), pin(timespec))
     ts = pin(timespec)
     unit = {"hours": "hour", "minutes": "minute", "seconds": "second"}.get(ts, "microsecond")
     n = node_of(self)
@@ -1271,7 +1330,7 @@ def _dt_add(self: Any, other: Any, sign: int = 1) -> Any:
     ta, tb = isinstance(a, Node), isinstance(b, Node)
     v = attempt(f, (a, b), "+" if sign > 0 else "-", tr)
     if not ta and not tb:
-        return _rewrap(self, v)
+        return v
     if ta and not tb and a.op in ("+", "-") and not isinstance(a.args[1], Node) \
             and isinstance(a.args[0], Node) and isinstance(a.args[1], rdelta) and isinstance(v, rdatetime):
         # (x ± c1) ± c2 → x + c: keeps loops over days from growing the tree.
@@ -1302,12 +1361,6 @@ def _fixed_node(a: Any) -> bool:
     return _tz_fixed(getattr(v, "tzinfo", None))
 
 
-def _rewrap(like: Any, v: Any) -> Any:
-    """Constant results of arithmetic keep the patched class, as in CPython."""
-    t = type(v)
-    return v if t is int or t is float or t is str or t not in WRAPPERS else WRAPPERS[t]._make(v, None)
-
-
 def _dt_sub(self: Any, other: Any) -> Any:
     if isinstance(other, rdelta):
         return _dt_add(self, other, -1)
@@ -1318,25 +1371,23 @@ def _dt_sub(self: Any, other: Any) -> Any:
     ta, tb = isinstance(a, Node), isinstance(b, Node)
     v = (a.ev(0) if ta else a) - (b.ev(0) if tb else b)
     if not ta and not tb:
-        return _rewrap(self, v)
+        return v
     return wrap(v, arith_node("-", operator.sub, a, b, ta, tb))
 
 
 def _dt_rsub(self: Any, other: Any) -> Any:
     if not isinstance(other, rdate):
         return NotImplemented
-    return _dt_sub(TDateTime._make(other, None) if isinstance(other, rdatetime)
-                   else TDate._make(other, None), self)
+    return _dt_sub(other, self)
 
 
 def _replace(self: Any, *args: Any, **kw: Any) -> Any:
-    base = type(self).__mro__[1]
     names = {TDateTime: (*_UNITS, "tzinfo"), TDate: _UNITS[:3],
              TTime: (*_UNITS[3:], "tzinfo")}[type(self)]
     kw = {**dict(zip(names, args)), **kw}
     n = node_of(self)
     if n is None and not any(type(v) in TRACKED for v in kw.values()):
-        return type(self)._make(base.replace(plain(self), **kw), None)
+        return self._v.replace(**kw)
     tr = current()
     keys = tuple(kw)
     ops = [operand(v, tr) for v in kw.values()]
@@ -1428,7 +1479,7 @@ def _timestamp(self: Any) -> Any:
 def _astimezone(self: Any, tz: Any = None) -> Any:
     n = node_of(self)
     if n is None:
-        return rdatetime.astimezone(self, tz)
+        return self._v.astimezone(tz)
     v = plain(self).astimezone(tz)
     f = rdatetime.astimezone
     if n.kind == STEP:
@@ -1443,7 +1494,7 @@ def _to_date(self: Any) -> Any:
     n = node_of(self)
     v = rdatetime.date(plain(self))
     if n is None:
-        return TDate._make(v, None)
+        return v
     w = wall(n)
     return wrap(v, staircase(rdatetime.date, w, "day", ".date()", mono=_day_mono(w)))
 
@@ -1453,7 +1504,7 @@ def _to_time(self: Any, method: str = "time") -> Any:
     f = getattr(rdatetime, method)
     v = f(plain(self))
     if n is None:
-        return TTime._make(v, None)
+        return v
     w = wall(n)
     arg = n if method == "timetz" else w
     if w.kind == STEP or w.slope is None:
@@ -1467,11 +1518,10 @@ def _to_time(self: Any, method: str = "time") -> Any:
 def _dated(name: str, unit: str, cycle: int | None = None, mono: bool = False) -> Callable:
     """A method that only looks at the date."""
     def method(self: Any) -> Any:
-        base = type(self).__mro__[1]
         n = node_of(self)
-        f = getattr(base, name)
+        f = getattr(self._base, name)
         if n is None:
-            return f(self)
+            return f(self._v)
         w = wall(n) if type(self) is TDateTime else n
         m = _day_mono(w) if mono else within(w, "week") if cycle else None
         node = staircase(f, w, unit, f".{name}()", mono=m, cycle=cycle)
@@ -1493,9 +1543,9 @@ def _week_period(w: Node) -> tuple[int | None, tuple]:
 
 def _isocalendar(self: Any) -> Any:
     n = node_of(self)
-    base = type(self).__mro__[1]
+    base = self._base
     if n is None:
-        return base.isocalendar(self)
+        return self._v.isocalendar()
     w = wall(n) if type(self) is TDateTime else n
     v = plain(self).isocalendar()
     parts = []
@@ -1515,8 +1565,7 @@ class _IsoCalendar(tuple):
 def _timetuple(self: Any, utc: bool = False) -> Any:
     n = node_of(self)
     name = "utctimetuple" if utc else "timetuple"
-    base = type(self).__mro__[1]
-    v = getattr(base, name)(plain(self))
+    v = getattr(self._v, name)()
     if n is None:
         return v
     if utc and plain(self).tzinfo is not None:
@@ -1562,20 +1611,6 @@ class TStruct(tuple):
 
 for _i, (_name, _) in enumerate(_STRUCT):
     setattr(TStruct, _name, property(operator.itemgetter(_i)))
-
-
-class _Meta(type):
-    """Make genuine C instances pass ``isinstance`` checks on patched classes."""
-
-    def __instancecheck__(cls, obj: Any) -> bool:
-        if cls in _REAL:
-            return isinstance(obj, _REAL[cls])
-        return type.__instancecheck__(cls, obj)
-
-    def __subclasscheck__(cls, sub: type) -> bool:
-        if cls in _REAL:
-            return issubclass(sub, _REAL[cls])
-        return type.__subclasscheck__(cls, sub)
 
 
 def _reassembled(cls: type, args: tuple, kw: dict) -> Any:
@@ -1645,7 +1680,7 @@ def _construct(cls: type, base: type, args: tuple, kw: dict) -> Any:
         k = len(args)
         f = lambda *v: base(*v[:k], **dict(zip(keys, v[k:])))  # noqa: E731
         v = attempt(f, ops, base.__name__, tr)
-        if nodes and cls in _REAL:
+        if nodes:
             if base is rdelta and any(n.kind == LIN for n in nodes):
                 scale = {"days": DAY, "seconds": 1e6, "microseconds": 1, "milliseconds": 1e3,
                          "minutes": 60e6, "hours": 3600e6, "weeks": WEEK}
@@ -1669,42 +1704,23 @@ def _construct(cls: type, base: type, args: tuple, kw: dict) -> Any:
                         tr.observe("ok", lifted(f, doubtful, base.__name__), None, True)
             return wrap(v, n)
         args, kw = tuple(plain(a) for a in args), {k_: plain(x) for k_, x in kw.items()}
-    self = base.__new__(cls, *args, **kw)
-    if type(self) in TRACKED:
-        self._n = None
-    return self
-
-
-def _make_dt(cls: type, v: Any, n: Node | None) -> Any:
-    self = rdatetime.__new__(cls, v.year, v.month, v.day, v.hour, v.minute, v.second,
-                             v.microsecond, v.tzinfo, fold=v.fold)
-    self._n = n
-    return self
-
-
-def _plain_dt(x: Any) -> rdatetime:
-    n = x._n
-    if n is not None:
-        return n.ev(0)
-    return rdatetime.combine(x, rdatetime.timetz(x))
+    return base(*args, **kw)
 
 
 def _date_common(ns: dict, real: type) -> None:
+    """Dates pass for genuine ones in the same way as numbers, see :func:`_number`."""
     _compare_methods(ns, real)
-    ns["__slots__"] = ("_n",)
-    ns["__module__"] = "datetime"
-    ns["__hash__"] = _hash
-    ns["__str__"] = lambda self: pin(to_str(self)) if self._n is not None else real.__str__(self)
-    ns["__repr__"] = lambda self: repr(pin(self))
-    ns["__format__"] = lambda self, spec: pin(format_value(self, spec))
-    ns["__getattr__"] = _missing("datetime." + real.__name__)
-    ns["__copy__"] = lambda self: self
-    ns["__deepcopy__"] = lambda self, memo: self
-
-    def reduce_ex(self: Any, protocol: int) -> Any:
-        pin(self, "pickled")
-        return real.__reduce_ex__(self, protocol)  # by name: unpickled anywhere as the genuine class
-    ns["__reduce_ex__"] = reduce_ex
+    ns.update({
+        "__slots__": ("_v", "_n"), "__class__": property(lambda self: real), "__module__": "datetime",
+        "__qualname__": real.__name__, "__doc__": real.__doc__, "_base": real,
+        "_make": classmethod(_box), "_plain": staticmethod(operator.attrgetter("_v")),
+        "__new__": lambda cls, *a, **k: _construct(cls, real, a, k),
+        "__hash__": _hash, "__str__": lambda self: pin(to_str(self)), "__repr__": lambda self: repr(pin(self)),
+        "__format__": lambda self, spec: pin(format_value(self, spec)),
+        "__copy__": lambda self: self, "__deepcopy__": lambda self, memo: self,
+        "__reduce_ex__": lambda self, protocol: pin(self, "pickled").__reduce_ex__(protocol),
+        "__getattr__": _other(real),
+    })
 
 
 # -- clock-reading constructors, filled in by :mod:`.clock` ------------------
@@ -1715,25 +1731,34 @@ class ClockHooks:
     utcnow: Callable[..., Any]
 
 
+def _raw(real: type, name: str) -> Any:
+    """The genuine class method, kept from before ``install`` puts ours in its place."""
+    return next(c.__dict__[name] for c in real.__mro__ if name in c.__dict__)
+
+
+_FROM_TIMESTAMP, _FROM_UTC = _raw(rdatetime, "fromtimestamp"), _raw(rdatetime, "utcfromtimestamp")
+_COMBINE = _raw(rdatetime, "combine")
+_from_seconds, _combined = rdatetime.fromtimestamp, rdatetime.combine
+
+
 def _from_timestamp(cls: type, t: Any, tz: Any = None, utc: bool = False) -> Any:
-    if type(t) not in TRACKED:
-        up = super(TDateTime, cls)
-        return up.utcfromtimestamp(t) if utc else up.fromtimestamp(t, tz)
+    if type(t) not in TRACKED or cls is not rdatetime:
+        return _FROM_UTC.__get__(None, cls)(pin(t)) if utc else _FROM_TIMESTAMP.__get__(None, cls)(pin(t), tz)
     tr = current()
     n = operand(t, tr)
     if utc:
-        f = lambda x: rdatetime.fromtimestamp(x, UTC).replace(tzinfo=None)  # noqa: E731
+        f = lambda x: _from_seconds(x, UTC).replace(tzinfo=None)  # noqa: E731
     else:
-        f = lambda x: rdatetime.fromtimestamp(x, tz)  # noqa: E731
+        f = lambda x: _from_seconds(x, tz)  # noqa: E731
     v = f(plain(t))
     if not isinstance(n, Node):
-        return _rewrap(None, v)
+        return v
     if n.kind == STEP:
         return wrap(v, lifted(f, (n,), "fromtimestamp"))
     slope = None if n.slope is None else round(n.slope * 1e6, 9)
     src, mono = n.src, mono_of(n)
     if tz is None and not utc:
-        abs_node = Node(lambda x: rdatetime.fromtimestamp(x, UTC), (n,), LIN, n.src, slope, mono_of(n), "id")
+        abs_node = Node(lambda x: _from_seconds(x, UTC), (n,), LIN, n.src, slope, mono_of(n), "id")
         tzs = TzSource(abs_node, None)
         if tzs.tr.after(num_abs(abs_node)) < FAR:
             src, mono = (*src, tzs), None
@@ -1745,45 +1770,45 @@ def num_abs(n: Node) -> int:
     return (n.ev(0) - EPOCH_UTC) // TICK
 
 
-def _lifted_classmethod(name: str, real: type) -> classmethod:
+def _lifted_classmethod(name: str, real: type) -> Callable:
+    raw = _raw(real, name)
+    f = raw.__get__(None, real)
+
     def method(cls: type, *args: Any, **kw: Any) -> Any:
-        if not any(type(a) in TRACKED and a._n is not None for a in (*args, *kw.values())):
-            args = tuple(plain(a) if type(a) in (TStr, TInt, TFloat) else a for a in args)
-            return getattr(super(WRAPPERS[real], cls), name)(*args, **kw)
         kw = {k: pin(v) for k, v in kw.items()}
-        return lift(getattr(real, name), *args, op=name, may_raise=True)
-    return classmethod(method)
+        if cls is not real or not any(type(a) in TRACKED and a._n is not None for a in args):
+            return raw.__get__(None, cls)(*map(pin, args), **kw)
+        return lift(f if not kw else functools.partial(f, **kw), *args, op=name, may_raise=True)
+    method.__name__ = name
+    return method
 
 
 def _combine(cls: type, d: Any, t: Any, tzinfo: Any = True) -> Any:
     extra = () if tzinfo is True else (tzinfo,)
-    if node_of(d) is None and node_of(t) is None:
-        return super(TDateTime, cls).combine(d, t, *extra)
+    if node_of(d) is None and node_of(t) is None or cls is not rdatetime:
+        return _COMBINE.__get__(None, cls)(pin(d), pin(t), *extra)
     tr = current()
     a, b = operand(d, tr), operand(t, tr)
-    v = rdatetime.combine(plain(d), plain(t), *extra)
-    n = lifted(rdatetime.combine, (a, b, *extra), "combine",
+    v = _combined(plain(d), plain(t), *extra)
+    n = lifted(_combined, (a, b, *extra), "combine",
                mono=mono_of(a) if not isinstance(b, Node) and _tz_fixed(v.tzinfo) else None)
     if isinstance(b, Node) and b.kind == LIN:
-        n = Node(rdatetime.combine, (a, b, *extra), LIN, union((a, b)), b.slope, None, "combine")
+        n = Node(_combined, (a, b, *extra), LIN, union((a, b)), b.slope, None, "combine")
     return wrap(v, n)
 
 
-def _plain_date(x: Any) -> rdate:
-    if x._n is not None:
-        return x._n.ev(0)
-    return rdate(rdate.year.__get__(x), rdate.month.__get__(x), rdate.day.__get__(x))
+_DATE_FROM_TIMESTAMP = _raw(rdate, "fromtimestamp")
 
 
-def _make_date(cls: type, v: Any, n: Node | None) -> Any:
-    self = rdate.__new__(cls, v.year, v.month, v.day)
-    self._n = n
-    return self
+def _date_from_timestamp(cls: type, t: Any) -> Any:
+    if type(t) not in TRACKED or cls is not rdate:
+        return _DATE_FROM_TIMESTAMP.__get__(None, cls)(pin(t))
+    v = _from_timestamp(rdatetime, t)
+    return v.date()
 
 
 def _date_ns() -> dict:
-    ns: dict[str, Any] = {"__new__": lambda cls, *a, **k: _construct(cls, rdate, a, k),
-                          "_make": classmethod(_make_date), "_plain": staticmethod(_plain_date)}
+    ns: dict[str, Any] = {}
     _date_common(ns, rdate)
     for u in _UNITS[:3]:
         ns[u] = _field(u)
@@ -1802,18 +1827,11 @@ def _date_ns() -> dict:
     ns["ctime"] = _dated("ctime", "day")
     ns["isocalendar"] = _isocalendar
     ns["timetuple"] = _timetuple
-    ns["today"] = classmethod(lambda cls: ClockHooks.today(cls))
-    ns["fromtimestamp"] = classmethod(
-        lambda cls, t: _to_date(_from_timestamp(TDateTime, t)) if type(t) in TRACKED
-        else super(TDate, cls).fromtimestamp(t))
-    for name in ("fromordinal", "fromisoformat", "fromisocalendar"):
-        ns[name] = _lifted_classmethod(name, rdate)
     return ns
 
 
 def _datetime_ns() -> dict:
-    ns: dict[str, Any] = {"__new__": lambda cls, *a, **k: _construct(cls, rdatetime, a, k),
-                          "_make": classmethod(_make_dt), "_plain": staticmethod(_plain_dt)}
+    ns: dict[str, Any] = {"tzinfo": property(lambda self: self._v.tzinfo)}
     _date_common(ns, rdatetime)
     for u in _UNITS:
         ns[u] = _field(u)
@@ -1847,32 +1865,10 @@ def _datetime_ns() -> dict:
         return method
     for name in ("utcoffset", "dst", "tzname"):
         ns[name] = tz_method(name)
-    ns["now"] = classmethod(lambda cls, tz=None: ClockHooks.now(cls, tz))
-    ns["today"] = classmethod(lambda cls: ClockHooks.now(cls, None))
-    ns["utcnow"] = classmethod(lambda cls: ClockHooks.utcnow(cls))
-    ns["fromtimestamp"] = classmethod(_from_timestamp)
-    ns["utcfromtimestamp"] = classmethod(lambda cls, t: _from_timestamp(cls, t, None, True))
-    ns["combine"] = classmethod(_combine)
-    for name in ("strptime", "fromordinal", "fromisoformat", "fromisocalendar"):
-        ns[name] = _lifted_classmethod(name, rdatetime)
     return ns
 
 
 # -- time of day -------------------------------------------------------------
-
-def _plain_time(x: Any) -> rtime:
-    if x._n is not None:
-        return x._n.ev(0)
-    g = rtime
-    return g(g.hour.__get__(x), g.minute.__get__(x), g.second.__get__(x),
-             g.microsecond.__get__(x), g.tzinfo.__get__(x), fold=g.fold.__get__(x))
-
-
-def _make_time(cls: type, v: Any, n: Node | None) -> Any:
-    self = rtime.__new__(cls, v.hour, v.minute, v.second, v.microsecond, v.tzinfo, fold=v.fold)
-    self._n = n
-    return self
-
 
 def _time_field(name: str) -> property:
     getter = operator.attrgetter(name)
@@ -1880,9 +1876,9 @@ def _time_field(name: str) -> property:
 
     def get(self: Any) -> Any:
         n = node_of(self)
+        v = getter(self._v)
         if n is None:
-            return getattr(rtime, name).__get__(self)
-        v = getter(plain(self))
+            return v
         if n.kind == STEP or unit is None:
             return wrap(v, lifted(getter, (n,), "." + name))
         grid = GridSource(n, unit)
@@ -1894,8 +1890,7 @@ def _time_field(name: str) -> property:
 
 
 def _time_ns() -> dict:
-    ns: dict[str, Any] = {"__new__": lambda cls, *a, **k: _construct(cls, rtime, a, k),
-                          "_make": classmethod(_make_time), "_plain": staticmethod(_plain_time)}
+    ns: dict[str, Any] = {"tzinfo": property(lambda self: self._v.tzinfo)}
     _date_common(ns, rtime)
     for u in _UNITS[3:]:
         ns[u] = _time_field(u)
@@ -1903,32 +1898,17 @@ def _time_ns() -> dict:
     ns["strftime"] = lambda self, fmt: lift(rtime.strftime, self, fmt, op=".strftime")
     ns["isoformat"] = lambda self, timespec="auto": lift(rtime.isoformat, self, timespec,
                                                          op=".isoformat")
-    ns["fromisoformat"] = _lifted_classmethod("fromisoformat", rtime)
-    if hasattr(rtime, "strptime"):
-        ns["strptime"] = _lifted_classmethod("strptime", rtime)
     return ns
 
 
 # -- durations -----------------------------------------------------------------
-
-def _plain_delta(x: Any) -> rdelta:
-    if x._n is not None:
-        return x._n.ev(0)
-    return rdelta(rdelta.days.__get__(x), rdelta.seconds.__get__(x), rdelta.microseconds.__get__(x))
-
-
-def _make_delta(cls: type, v: Any, n: Node | None) -> Any:
-    self = rdelta.__new__(cls, v.days, v.seconds, v.microseconds)
-    self._n = n
-    return self
-
 
 def _delta_field(name: str, unit: int) -> property:
     getter = operator.attrgetter(name)
 
     def get(self: Any) -> Any:
         if node_of(self) is None:
-            return getattr(rdelta, name).__get__(self)
+            return getter(self._v)
         n = node_of(self)
         if n is not None and n.kind == STEP and name != "days":
             node, m = lifted(getter, (n,), "." + name), n.mono
@@ -1959,7 +1939,7 @@ def _delta_arith(sym: str, f: Callable, a: Any, b: Any) -> Any:
     pa, pb = (na.ev(0) if ta else na), (nb.ev(0) if tb else nb)
     v = attempt(f, (na, nb), sym, tr)
     if not ta and not tb:
-        return _rewrap(None, v)
+        return v
     if sym in ("*", "/") and ta != tb:
         n, c = (na, pb) if ta else (nb, pa)
         k: Any = c
@@ -1985,8 +1965,7 @@ def _delta_arith(sym: str, f: Callable, a: Any, b: Any) -> Any:
 
 
 def _delta_ns() -> dict:
-    ns: dict[str, Any] = {"__new__": lambda cls, *a, **k: _construct(cls, rdelta, a, k),
-                          "_make": classmethod(_make_delta), "_plain": staticmethod(_plain_delta)}
+    ns: dict[str, Any] = {}
     _date_common(ns, rdelta)
     ns["days"] = _delta_field("days", DAY)
     ns["seconds"] = _delta_field("seconds", 1_000_000)
@@ -2006,11 +1985,15 @@ def _delta_ns() -> dict:
 
     def binary(sym: str, f: Callable, others: tuple) -> tuple[Callable, Callable]:
         def fwd(self: Any, o: Any) -> Any:
+            if isinstance(o, rdate) and sym == "+":
+                return _dt_add(o, self)
             if isinstance(o, rdate) or not isinstance(o, others):
                 return NotImplemented
             return _delta_arith(sym, f, self, o)
 
         def rev(self: Any, o: Any) -> Any:
+            if isinstance(o, rdate) and sym in "+-":  # a genuine date on the left
+                return _dt_add(o, self, 1 if sym == "+" else -1)
             if isinstance(o, rdate) or not isinstance(o, others):
                 return NotImplemented
             return _delta_arith(sym, f, o, self)
@@ -2022,49 +2005,37 @@ def _delta_ns() -> dict:
     ns["__floordiv__"], ns["__rfloordiv__"] = binary("//", operator.floordiv, (rdelta, int))
     ns["__mod__"], ns["__rmod__"] = binary("%", operator.mod, (rdelta,))
     ns["__divmod__"] = lambda self, o: (self // o, self % o) if isinstance(o, rdelta) else NotImplemented
+    ns["__rdivmod__"] = lambda self, o: (o // self, o % self) if isinstance(o, rdelta) else NotImplemented
     ns["__neg__"] = lambda self: _delta_arith("*", operator.mul, self, -1)
     ns["__pos__"] = lambda self: self
     ns["__abs__"] = to_abs
     return ns
 
 
-_REAL: dict[type, type] = {}
-
-
-def _patched(name: str, real: type, ns: dict) -> Any:
-    ns.setdefault("__doc__", real.__doc__)
-    ns["__qualname__"] = name
-
-    def guarded(attr: str, f: Callable) -> Callable:
-        """``datetime.__sub__(x, y)`` called by hand on an instance of a subclass."""
-        original = getattr(real, attr)
-
-        def call(self: Any, *args: Any, **kw: Any) -> Any:
-            if type(self) is not cls:
-                if not any(type(a) in TRACKED and a._n is not None for a in args):
-                    return original(self, *args, **kw)
-                self = cls._make(self, None)
-            return f(self, *args, **kw)
-        return functools.update_wrapper(call, original)
-
-    for attr, f in list(ns.items()):
-        if isinstance(f, types.FunctionType) and attr not in ("__new__", "_make", "_plain") \
-                and hasattr(real, attr):
-            ns[attr] = guarded(attr, f)
-    cls: Any = _Meta(name, (real,), ns)
-    _REAL[cls] = real
-    return cls
-
-
-TDate = _patched("date", rdate, _date_ns())
-TTime = _patched("time", rtime, _time_ns())
-TDelta = _patched("timedelta", rdelta, _delta_ns())
-TDateTime = _patched("datetime", rdatetime, _datetime_ns())
+TDate = type("date", (), _date_ns())
+TTime = type("time", (), _time_ns())
+TDelta = type("timedelta", (), _delta_ns())
+TDateTime = type("datetime", (), _datetime_ns())
 
 TRACKED = frozenset({TInt, TFloat, TStr, TDate, TTime, TDelta, TDateTime})
-_SCALARS = frozenset({TInt, TFloat, TStr})
 WRAPPERS = {int: TInt, float: TFloat, str: TStr, rdate: TDate, rtime: TTime, rdelta: TDelta,
             rdatetime: TDateTime}
+
+#: Class methods that take the place of the genuine ones, in ``datetime.datetime`` itself.
+REPLACED: dict[type, dict[str, Callable]] = {
+    rdatetime: {"now": lambda cls, tz=None: ClockHooks.now(cls, tz), "utcnow": lambda cls: ClockHooks.utcnow(cls),
+                "fromtimestamp": _from_timestamp, "combine": _combine,
+                "utcfromtimestamp": lambda cls, t: _from_timestamp(cls, t, None, True)},
+    rdate: {"today": lambda cls: ClockHooks.now(cls, None) if issubclass(cls, rdatetime) else ClockHooks.today(cls),
+            "fromtimestamp": _date_from_timestamp},
+    rtime: {},
+}
+for _c in REPLACED:
+    REPLACED[_c].update({_name: _lifted_classmethod(_name, _c) for _name in ("strptime", "fromisoformat")
+                         if _name in _c.__dict__})
+#: These take numbers, which native code cannot read unnoticed: replaced where the code is rewritten only.
+FOLLOWED = {_c: {_name: _lifted_classmethod(_name, _c) for _name in ("fromordinal", "fromisocalendar")}
+            for _c in (rdate, rdatetime)}
 
 
 def __dir__() -> list[str]:

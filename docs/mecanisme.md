@@ -167,6 +167,12 @@ les nombres : le code C ne peut pas les lire sans qu'on le sache, et la classe
 
 La batterie compte maintenant 351 fonctions.
 
+Le parcours des suites de tests avait ses propres angles morts. Un fichier qui ne
+se charge **plus du tout** à partir d'une date ne lance aucun test : l'outil
+n'apprenait rien et recommençait. Une heure lue par un autre programme
+**pendant le chargement** n'était pas comptée. Les deux ont été trouvés en
+rejouant de vraies pannes, et corrigés.
+
 **Rien ne prouve que la liste est complète.** Chaque campagne sur des
 bibliothèques nouvelles a trouvé quelque chose ; la suivante le ferait peut-être
 encore. C'est la principale réserve à garder en tête ; voir

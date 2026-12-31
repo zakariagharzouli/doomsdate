@@ -123,7 +123,8 @@ static int asker(void *from) {
     return who;
 }
 
-/* Does this call of time() come from the random generator of OpenSSL?  While
+/* Does this call of time() come from the random generator of OpenSSL (or from
+ * the start of libxml2, which draws a number as well)?  While
  * numbers are drawn on purpose, the places that ask are remembered.  Other
  * copies of OpenSSL are recognised if the functions they are entered by have a
  * visible name. */
@@ -149,11 +150,11 @@ static int for_random(void *from) {
     }
     busy = 1;
     int n = backtrace(f, 24);
-    for (int i = 2; i < n && !found; i++) {
+    for (int i = 0; i < n && !found; i++) {
         Dl_info info;
         if (dladdr(f[i], &info) && info.dli_sname)
             found = !strncmp(info.dli_sname, "EVP_RAND_", 9) || !strncmp(info.dli_sname, "RAND_", 5) ||
-                    !strncmp(info.dli_sname, "ossl_prov_drbg_", 15);
+                    !strncmp(info.dli_sname, "ossl_prov_drbg_", 15) || strstr(info.dli_sname, "xmlInit");
     }
     busy = 0;
     return found;

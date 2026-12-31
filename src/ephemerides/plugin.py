@@ -11,6 +11,7 @@ import contextlib
 import json
 import os
 import pickle
+import re
 import sys
 import time
 from typing import Any
@@ -146,8 +147,12 @@ class Observer(Outcomes):
         if self.native:
             clock.native_reads = self.native
         self.spawned = 0
-        self.within = False
-        self.loading = [0, 0]  # what native code and other programs may have read while files were loaded
+        # What native code and other programs may have read while files were loaded:
+        # by one test file, or under "" by a module that several may share.
+        self.loading: dict[str, list[int]] = {}
+        self.inner: list[list[int]] = []
+        self.modules: dict[str, Any] = {}
+        self.root = ""
         sys.addaudithook(self._audit)
         self._isolate_imports()
         rt.scan = self.trace
@@ -162,37 +167,81 @@ class Observer(Outcomes):
     def _isolate_imports(self) -> None:
         """A module imported by a test may serve the following ones as well."""
         import importlib.machinery as machinery
-        original = machinery.SourceFileLoader.exec_module
+
+        from _pytest.assertion.rewrite import AssertionRewritingHook
         observer = self
 
-        def exec_module(loader: Any, module: Any) -> None:
-            trace, previous = observer.trace, observer.trace.bucket
-            trace.bucket = observer.imports
-            try:
-                with observer.at_loading():
-                    original(loader, module)
-            finally:
-                trace.bucket = previous
+        def isolated(original: Any) -> Any:
+            def exec_module(loader: Any, module: Any) -> None:
+                trace, previous = observer.trace, observer.trace.bucket
+                trace.bucket = observer.imports
+                file = ""
+                if len(observer.inner) == 1 and original is by_pytest:  # collected, not imported by another file
+                    file = os.path.relpath(module.__spec__.origin, observer.root).replace(os.sep, "/")
+                    observer.modules[file] = module
+                try:
+                    with observer.at_loading(file):
+                        original(loader, module)
+                finally:
+                    trace.bucket = previous
+            return exec_module
 
-        machinery.SourceFileLoader.exec_module = exec_module  # type: ignore[method-assign]
+        by_pytest = AssertionRewritingHook.exec_module
+        for loader in (machinery.SourceFileLoader, AssertionRewritingHook):
+            loader.exec_module = isolated(loader.exec_module)  # type: ignore[method-assign]
 
     @contextlib.contextmanager
-    def at_loading(self) -> Any:
-        if self.within:
-            yield
-            return
-        self.within, native, spawned = True, self._foreign(), self.spawned
+    def at_loading(self, file: str) -> Any:
+        native, spawned = self._foreign(), self.spawned
+        self.inner.append([0, 0])
         try:
             yield
         finally:
-            self.within = False
-            self.loading[0] += self._foreign() - native
-            self.loading[1] += self.spawned - spawned
+            both = [self._foreign() - native, self.spawned - spawned]
+            within = self.inner.pop()
+            own = self.loading.setdefault(file, [0, 0])
+            for i in (0, 1):
+                own[i] += both[i] - within[i]
+                if self.inner:
+                    self.inner[-1][i] += both[i]
 
     @pytest.hookimpl(hookwrapper=True, tryfirst=True)
     def pytest_collection(self, session: Any) -> Any:
-        with self.at_loading():
+        self.root = str(session.config.rootpath)
+        with self.at_loading(""):
             yield
+
+    def _loaded(self) -> dict[str, str]:
+        """Why nothing can be proved about the tests of a file, or of all files (``""``)."""
+        out: dict[str, str] = {}
+
+        def note(file: str, why: str) -> None:
+            module = self.modules.get(file)
+            if file and (module is None or file.endswith("conftest.py") or self._lent(module)):
+                file = ""
+            out.setdefault(file, why + " while files were loaded")
+
+        for file, (native, spawned) in self.loading.items():
+            if native > 0:
+                note(file, f"{native} clock readings by native code")
+            if spawned:
+                note(file, f"{spawned} processes started")
+        paths = {getattr(m, "__file__", None): f for f, m in self.modules.items()}
+        for site, what, _ in self.imports.volatile.values():
+            module = next((f[0] for f in site.frames if f[2] == "<module>"), None)
+            note(paths.get(module, ""), f"{what[:200]} at {os.path.basename(site.frames[0][0])}:{site.frames[0][1]}")
+        return out
+
+    def _lent(self, module: Any) -> bool:
+        """Whether another file of the project names this one: it may use what was read there."""
+        name = re.compile(r"\b" + re.escape(module.__name__.rpartition(".")[2]) + r"\b")
+        for other in list(sys.modules.values()):
+            file = getattr(other, "__file__", None) or ""
+            if other is not module and file.startswith(self.root + os.sep) and file.endswith(".py"):
+                with contextlib.suppress(OSError), open(file, encoding="utf-8", errors="replace") as f:
+                    if name.search(f.read()):
+                        return True
+        return False
 
     def _foreign(self) -> int:
         """Readings of the wall clock that did not come through Python."""
@@ -243,9 +292,8 @@ class Observer(Outcomes):
                        if b.incomplete]
             t["incomplete"] = stopped[0] if stopped else ""
             t.update(region=region.pack(), guards=guards, leaks=leaked)
-        return {"sets": rec.sets, "imports": seen, "import_leaks": leaks(self.imports),
-                "import_region": base.shift(self.launch).pack(), "import_incomplete": self.imports.incomplete,
-                "import_native": self.loading[0], "import_spawned": self.loading[1]}
+        return {"sets": rec.sets, "imports": seen, "loaded": self._loaded(),
+                "import_region": base.shift(self.launch).pack(), "import_incomplete": self.imports.incomplete}
 
 
 def _timeless(command: Any) -> bool:

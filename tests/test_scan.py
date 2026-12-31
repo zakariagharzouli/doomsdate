@@ -159,12 +159,16 @@ def test_names_that_contain_the_date(tmp_path):
     assert p.returncode == 0 and "1  behave differently when observed, or do not run at every date" in p.stdout
 
 
-def test_a_clock_read_by_another_program_while_files_are_loaded(tmp_path):
+@pytest.mark.parametrize("lent", [False, True])
+def test_a_clock_read_by_another_program_while_files_are_loaded(tmp_path, lent):
     (tmp_path / "test_a.py").write_text(
         "import ctypes.util, subprocess\nctypes.util.find_library('c')\n"
         "YEAR = int(subprocess.check_output(['date', '+%Y']))\ndef test_a(): assert YEAR < 2030\n")
+    (tmp_path / "test_b.py").write_text(("from test_a import YEAR\n" if lent else "YEAR = 0\n") +
+                                        "def test_b(): assert YEAR < 2030\n")
     p = ephemerides("scan", "--json", "out.json", "-q", "--", sys.executable, "-m", "pytest", "-q", cwd=str(tmp_path))
     out = json.loads((tmp_path / "out.json").read_text())
-    assert p.returncode == 1 and out["never_look_at_the_clock"] == 0
-    (c,) = out["changes"]
-    assert c["confirmed"] and c["between"][0] < "2030-01-01T00:00:00" < c["between"][1] < "2030-01-01T00:01:00"
+    assert p.returncode == 1 and out["never_look_at_the_clock"] == (0 if lent else 1)
+    assert len(out["changes"]) == (2 if lent else 1)
+    for c in out["changes"]:
+        assert c["confirmed"] and c["between"][0] < "2030-01-01T00:00:00" < c["between"][1] < "2030-01-01T00:01:00"

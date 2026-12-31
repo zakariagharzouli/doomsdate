@@ -281,7 +281,7 @@ class Scanner:
                 if name not in data["tests"] and _belongs(name, node):
                     data["tests"][name] = {
                         "start": data["launch"], "duration": 0, "outcome": "failed", "error": _brief(text, node),
-                        "region": data.get("import_region"), "guards": [], "leaks": data.get("import_leaks"),
+                        "region": data.get("import_region"), "guards": [], "leaks": [],
                         "native": 0, "spawned": 0, "incomplete": data.get("import_incomplete")}
 
     def observe(self, launch: int | None, only: Iterable[str] | None) -> dict[str, Seen]:
@@ -320,10 +320,10 @@ class Scanner:
             test.opaque["leak"] = f"{k['what']} at {os.path.basename(f[0])}:{f[1]}"
         if t["native"] > 0:
             test.opaque["native"] = f"{t['native']} clock readings by native code"
-        if data.get("import_native"):
-            test.opaque["import"] = f"{data['import_native']} clock readings by native code while files were loaded"
-        elif data.get("import_spawned"):
-            test.opaque["import"] = f"{data['import_spawned']} processes started while files were loaded"
+        loaded = data.get("loaded") or {}
+        for file in ("", test.name.partition("::")[0]):
+            if file in loaded:
+                test.opaque["import"] = loaded[file]
         if t["incomplete"]:
             test.opaque["incomplete"] = t["incomplete"]
         if t["spawned"]:

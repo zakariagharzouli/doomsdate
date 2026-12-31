@@ -15,6 +15,7 @@ import functools
 import importlib
 import importlib.util
 import sys
+import threading
 import time as _time
 from typing import Any, Callable
 
@@ -87,7 +88,7 @@ def _asked(f: Callable) -> Callable:
             return x
         caller = sys._getframe(1)
         while caller is not None and caller.f_code.co_filename.startswith(PACKAGE_DIR):
-            if caller.f_code in DOORS:
+            if id(caller.f_code) in DOORS:
                 return ordinary(x)
             caller = caller.f_back
         return x
@@ -362,6 +363,9 @@ def tzset() -> None:
 
 def faked() -> bool:
     """True while a test tool imposes its own clock."""
+    if not installed:
+        with _installing:  # half-installed, our own clock would look like somebody else's
+            pass
     return bool(_travelling[0]) or _dt.datetime is not (TDateTime if installed else rdatetime)
 
 
@@ -385,16 +389,22 @@ _PATCHED_TIME = {f.__name__: f for f in
 _CLASSES = {rdatetime: TDateTime, rdate: TDate, rtime: TTime, rdelta: TDelta}
 _ORIGINAL = {new: old for old, new in _CLASSES.items()}
 installed = False
+_installing = threading.RLock()
 
 
 def install() -> None:
     """Patch the clock in the whole process, including modules already imported."""
+    if not installed:
+        with _installing:
+            _install()
+
+
+def _install() -> None:
     global installed
     if installed:
         return
     if faked():
         raise RuntimeError("cannot start following the clock while freezegun or time-machine is active")
-    installed = True
     swap: dict[int, Any] = {}
     for name, f in _PATCHED_TIME.items():
         if name in real:
@@ -423,6 +433,7 @@ def install() -> None:
                     setattr(mod, key, new)
                 except (AttributeError, TypeError):
                     pass
+    installed = True
 
 
 __all__ = ["install", "FrozenClockError", "EXEMPT", "real", "TInt", "TRACKED", "WRAPPERS", "STEP",

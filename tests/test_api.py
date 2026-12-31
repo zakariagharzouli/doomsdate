@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import asyncio
 import copy
 import ctypes
 import functools
 import json
+import linecache
 import operator
 import os
 import pickle
@@ -343,6 +345,77 @@ def test_an_exception_provoked_by_us_is_never_a_result():
     assert r.exception is None and r.value >= date.today().year
 
 
+def test_asynchronous_functions_are_refused():
+    async def f():
+        return date.today().day
+
+    for use in (until, cached):
+        with pytest.raises(TypeError, match="asynchronous"):
+            use(f)
+    r = until(lambda: asyncio.run(f()))
+    assert r.value == date.today().day and r.valid_until is not None
+
+    def g():
+        return f()
+
+    r = until(g)
+    r.value.close()
+    assert r.valid_until == r.computed_at
+
+
+def test_our_own_functions_are_left_alone():
+    """``until(date.today)`` used to instrument this very package."""
+    for f, args in ((date.today, ()), (time.time, ()), (time.strftime, ("%Y",)), (datetime.now, ())):
+        assert until(f, *args).exception is None
+    assert until(date.today).valid_until - until(date.today).computed_at < timedelta(days=1.01)
+
+    class Call:
+        def __call__(self):
+            return f"{date.today().year}" + "x" * date.today().year
+
+    new_year = datetime(date.today().year + 1, 1, 1).astimezone()
+    for f in (Call(), functools.partial(lambda k: date.today().year + k, 3)):
+        assert abs(until(f).valid_until - new_year) < timedelta(seconds=1)
+
+
+def test_followed_functions_may_use_this_package_themselves():
+    @cached
+    def inner(k):
+        return date.today().day + k
+
+    @cached
+    def outer():
+        return inner(1) * 10
+
+    midnight = datetime.combine(date.today() + timedelta(days=1), datetime.min.time()).astimezone()
+    inner(1)  # already in the cache: the outer call must notice the date all the same
+    r = until(outer.__wrapped__)
+    assert r.value == (date.today().day + 1) * 10 and abs(r.valid_until - midnight) < timedelta(seconds=1)
+    assert outer() == r.value and inner.cache_info()["misses"] == 1
+
+    def ask():
+        return until(inner.__wrapped__, 1).valid_until
+
+    r = until(ask)
+    assert r.valid_until == r.computed_at
+    start = datetime(2027, 3, 1, 12, tzinfo=timezone.utc)
+    t = timeline(outer.__wrapped__, start, start + timedelta(days=2))
+    assert [p.value for p in t] == [20, 30, 40]
+
+
+def test_a_function_without_source_promises_nothing():
+    text = "import datetime, re\ndef f():\n    return re.sub('x', lambda m: str(datetime.date.today()), 'x')\n"
+    known, unknown = {}, {}
+    exec(compile(text, "<ephemerides test 1>", "exec"), unknown)
+    r = until(unknown["f"])
+    assert r.value == str(date.today()) and r.valid_until == r.computed_at
+
+    linecache.cache["<cell 2>"] = (len(text), None, text.splitlines(True), "<cell 2>")  # as notebooks do
+    exec(compile(text, "<cell 2>", "exec"), known)
+    r = until(known["f"])
+    assert r.value == str(date.today()) and timedelta(0) < r.valid_until - r.computed_at < timedelta(days=1.01)
+
+
 def test_a_doubtful_failure_is_checked_without_us():
     """Native code that insists on a genuine ``int``, deep inside an object."""
     import marshal
@@ -364,7 +437,7 @@ def test_a_doubtful_failure_is_checked_without_us():
     assert "unsupported operand type(s) for +: 'int' and 'str'" in str(r.exception)
 
 
-def test_genuine_dates_can_still_be_pickled():
+def test_genuine_dates_can_still_be_pickled(tmp_path):
     code = textwrap.dedent("""
         import pickle, copy, datetime as dt
         d = dt.datetime(2030, 1, 2, 3, 4, tzinfo=dt.timezone.utc)
@@ -376,7 +449,9 @@ def test_genuine_dates_can_still_be_pickled():
         assert copy.deepcopy(kept) == kept
         print(pickle.dumps(kept, 2).hex())
     """)
-    p = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True,
+    file = tmp_path / "dates.py"
+    file.write_text(code)
+    p = subprocess.run([sys.executable, str(file)], capture_output=True, text=True,
                        env={"PYTHONPATH": ephemerides.__path__[0] + "/..", "PATH": ""})
     assert p.returncode == 0, p.stderr
     read = "import pickle; print(pickle.loads(bytes.fromhex(input()))[0])"  # where nothing is patched
@@ -430,3 +505,27 @@ def test_functions_that_change_the_local_zone():
     assert abs(lima.valid_until - datetime(2100, 1, 1, 5, tzinfo=UTC)) < timedelta(seconds=1)
     assert not new_year_in("Asia/Tokyo", both=True).exact  # two zones in one value: no promise
     assert time.tzname == name
+
+
+def test_several_threads_at_once(tmp_path):
+    """The very first calls, which install everything, may come together."""
+    code = """if True:
+        import sys, time
+        from concurrent.futures import ThreadPoolExecutor
+        from datetime import datetime, timedelta, timezone
+        from zoneinfo import ZoneInfo
+        from ephemerides import until
+        zones = [ZoneInfo(z) for z in ("Europe/Paris", "Asia/Kolkata", "UTC", "America/New_York")]
+        def one(i):
+            z, at = zones[i % 4], datetime(2027, 1, 4, tzinfo=timezone.utc) + timedelta(hours=i * 7)
+            r = until(lambda: f"{datetime.now(z):%A}", _at=at)
+            midnight = datetime.combine(at.astimezone(z).date() + timedelta(days=1), datetime.min.time(), z)
+            return r.value == at.astimezone(z).strftime("%A") and r.valid_until == midnight
+        with ThreadPoolExecutor(8) as ex:
+            print(all(ex.map(one, range(400))))
+    """
+    file = tmp_path / "threads.py"  # given with -c, the program would have no source
+    file.write_text(code)
+    p = subprocess.run([sys.executable, str(file)], capture_output=True, text=True, env={
+        **os.environ, "PYTHONPATH": os.path.join(os.path.dirname(__file__), "..", "src")})
+    assert p.stdout == "True\n", p.stderr

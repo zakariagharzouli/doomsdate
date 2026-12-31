@@ -24,6 +24,7 @@ import hashlib
 import importlib.machinery as machinery
 import importlib.util
 import itertools
+import linecache
 import marshal
 import math
 import operator
@@ -35,7 +36,7 @@ from datetime import tzinfo
 from typing import Any, Callable, Iterator
 
 from .nodes import EVERY, LIN
-from .trace import current, rt
+from .trace import PACKAGE_DIR, current, rt
 from .values import (
     ATOMS, DOORS, TRACKED, TDateTime, TFloat, TInt, TStr, consume, contains, door, format_map, format_value, fstring,
     join, lift, lookup_key, ordinary, percent, pin, plain, str_format, to_float, to_int, to_repr, to_round, to_sign, to_str,
@@ -127,7 +128,7 @@ def _is_pinned(module: Any) -> bool:
 
 
 _builtin_kind: dict[Any, Any] = {}
-_function_kind: dict[Any, bool] = {}
+_function_kind: dict[int, tuple] = {}  # by identity: two equal functions may live in different modules
 
 
 def _opaque(f: Callable) -> Callable:
@@ -252,7 +253,7 @@ def returned(x: Any) -> Any:
         caller = sys._getframe(2)
     except ValueError:  # first function of a thread
         return x
-    if caller.f_code in DOORS or _is_pinned(caller.f_globals.get("__name__")):
+    if id(caller.f_code) in DOORS or _is_pinned(caller.f_globals.get("__name__")):
         return ordinary(x)
     return x
 
@@ -354,13 +355,16 @@ def call_target(f: Any) -> Any:
             kind = _instance_kind[t] = (isinstance(getattr(t, "__call__", None), _Slot) and t not in _CARRIER_TYPES
                                         and t.__module__ not in _CARRIER_MODULES | {"functools", "operator"})
         return _opaque(f) if kind else f
-    pinned = _function_kind.get(f0.__code__)
-    if pinned is None:
+    known = _function_kind.get(id(f0.__code__))
+    if known is None:
         name = f0.__globals__.get("__name__", "")
         _follow(name)
-        pinned = _function_kind[f0.__code__] = \
+        if name == "__main__":
+            instrument_function(f0)  # each cell of a notebook has its own source
+        known = _function_kind[id(f0.__code__)] = (
             _is_pinned(name) or (str(name).partition(".")[0] in _PATIENT
-                                 and not str(name).startswith("_pytest.assertion") and _bare)
+                                 and not str(name).startswith("_pytest.assertion") and _bare), f0.__code__)
+    pinned = known[0]
     return f if pinned is False else _opaque(f) if pinned is True else pinned(f)
 
 
@@ -841,11 +845,11 @@ def instrument_module(module: types.ModuleType) -> bool:
     except (OSError, SyntaxError):
         return False
     install_helpers()
-    _done.add(name)
     table: dict = {}
     _codes(top, table)
     for f in _functions(vars(module), name, set()):
         swap_code(f, table, path)
+    _done.add(name)  # last: other threads must not believe it too early
     return True
 
 
@@ -858,29 +862,56 @@ def swap_code(f: Any, table: dict, path: str) -> bool:
     return True
 
 
-def instrument_function(f: Any) -> bool:
-    """Make sure ``f`` (and its module) follows time through f-strings and calls."""
-    f = getattr(f, "func", f) if isinstance(f, functools.partial) else f
-    f = getattr(f, "__func__", f)
-    if not isinstance(f, _FunctionType) or "__eph_f__" in f.__code__.co_names:
-        return isinstance(f, _FunctionType)
-    mod = sys.modules.get(f.__module__)
-    path = f.__code__.co_filename
-    if not os.path.isfile(path):
-        return False
-    if mod is not None and getattr(mod, "__file__", None) == path:
-        instrument_module(mod)
-    if "__eph_f__" not in f.__code__.co_names:  # local function or decorated away
+_followed: dict[int, tuple] = {}  # functions looked at one by one, by identity of their code
+
+
+def _text(path: str, globals_: dict) -> bytes | str | None:
+    if os.path.isfile(path):
         try:
             with open(path, "rb") as fh:
-                top = compile_rewritten(fh.read(), path)
-        except (OSError, SyntaxError):
-            return False
-        install_helpers()
-        table: dict = {}
-        _codes(top, table)
-        swap_code(f, table, path)
-    return True
+                return fh.read()
+        except OSError:
+            return None
+    return "".join(linecache.getlines(path, globals_)) or None  # typed in a notebook or at the prompt
+
+
+def instrument_function(f: Any) -> bool:
+    """Make ``f`` follow time, and its module with it.  ``False``: its source cannot be found."""
+    while isinstance(f, functools.partial):
+        f = f.func
+    f = getattr(f, "__func__", f)
+    if isinstance(f, type):
+        _follow(f.__module__)
+        return True
+    if not isinstance(f, _FunctionType):
+        f = getattr(type(f), "__call__", None)
+        if not isinstance(f, _FunctionType):
+            return True  # native code: it gets ordinary values
+    code = f.__code__
+    known = _followed.get(id(code))
+    if known is not None or code.co_filename.startswith(PACKAGE_DIR):
+        return known is None or known[0]
+    if not _rewritten(code):
+        _follow(f.__globals__.get("__name__"))
+    done = _rewritten(f.__code__)
+    if not done:  # local function, or decorated away
+        text = _text(code.co_filename, f.__globals__)
+        if text is not None:
+            try:
+                top = compile_rewritten(text, code.co_filename)
+            except SyntaxError:
+                top = None
+            if top is not None:
+                install_helpers()
+                table: dict = {}
+                _codes(top, table)
+                done = swap_code(f, table, code.co_filename)
+    _followed[id(code)] = _followed[id(f.__code__)] = done, code, f.__code__
+    return done
+
+
+def _rewritten(code: types.CodeType) -> bool:
+    return any(n.startswith("__eph_") for n in code.co_names)
 
 
 __all__ = ["install_import_hook", "instrument_function", "instrument_module", "transform", "current",

@@ -657,13 +657,13 @@ def format_value(x: Any, spec: Any = "", /) -> Any:
     return lift(format, x, spec, op="format")
 
 
-DOORS: set[types.CodeType] = set()
+DOORS: set[int] = set()  # identities: comparing code objects is slow, and equal ones may differ in origin
 
 
 def door(f: Callable) -> Callable:
     """Mark a function that runs native code: what Python functions called from
     there return is read by native code (see :func:`rewrite.returned`)."""
-    DOORS.add(f.__code__)  # type: ignore[attr-defined]
+    DOORS.add(id(f.__code__))  # type: ignore[attr-defined]
     return f
 
 

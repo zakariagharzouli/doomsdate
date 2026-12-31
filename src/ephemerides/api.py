@@ -6,6 +6,7 @@ import collections.abc
 import dis
 import functools
 import gc
+import inspect
 import math
 import sys
 import threading
@@ -21,7 +22,7 @@ from . import clock, rewrite
 from .nodes import EPOCH_UTC, EVERY, FAR, LIN, TICK, YEAR, Local, Raised, rdatetime, rdelta
 from .spans import Spans
 from .solver import Memo
-from .trace import PACKAGE_DIR, Folded, Trace, follow_pools, rt, tracing
+from .trace import PACKAGE_DIR, Folded, Trace, current, follow_pools, rt, tracing
 from .values import ATOMS, MANY, TRACKED, TFloat, TInt, _rewrap, pin, plain, remade
 
 _monotonic = _time.monotonic
@@ -31,6 +32,12 @@ _time_ns = _time.time_ns  # genuine: this module is imported before any patching
 def _now_us() -> int:
     """The time as the program sees it (``freezegun`` and the like included)."""
     return int(plain(_time.time_ns())) // 1000
+
+
+def _outer() -> Trace | None:
+    """The call being followed, when the followed program itself uses this package."""
+    tr = current()
+    return None if tr is None or tr.closed else tr
 
 
 def _instant(us: int) -> datetime:
@@ -134,8 +141,8 @@ def _settle(x: Any, tr: Trace, moving: list) -> Any:
                 dict.clear(x)
                 for k, v in items:
                     dict.__setitem__(x, k, v)
-        elif isinstance(x, collections.abc.Iterator):
-            tr.bucket.incomplete = "the result is an iterator: what it will do is not known"
+        elif isinstance(x, (collections.abc.Iterator, collections.abc.Awaitable, collections.abc.AsyncIterator)):
+            tr.bucket.incomplete = "the result is an iterator or a coroutine: what it will do is not known"
         elif not isinstance(x, (type, types.ModuleType)):
             for k, v in _attributes(x):
                 if (z := settle(v)) is not v:
@@ -263,9 +270,10 @@ class Execution:
 def execute(fn: Callable, args: tuple = (), kwargs: dict | None = None, *, at: int | None = None,
             frozen: bool = False, hi: int = 100 * YEAR, lo: int = 0) -> Execution:
     """Run ``fn`` once with a tracked clock, optionally pretending it is ``at``."""
+    _check(fn)
     clock.install()
     follow_pools()
-    rewrite.instrument_function(fn)
+    sourced = rewrite.instrument_function(fn)
     real_now = _time_ns() // 1000
     launch = real_now if at is None else at
     tr = Trace(lo, hi, shift=launch - real_now, frozen=launch if frozen else None)
@@ -283,6 +291,8 @@ def execute(fn: Callable, args: tuple = (), kwargs: dict | None = None, *, at: i
             exc = e
     _release(tr)
     ex = Execution(value, exc, tr, launch, moving)
+    if not sourced and tr.reads:
+        tr.bucket.incomplete = "the source of this function cannot be found, or has changed since it was loaded"
     if exc is not None and _doubtful(exc):
         # Is this the program's doing, or ours?  Ask an untouched run.
         tr = Trace(lo, hi, shift=tr.shift, frozen=tr.frozen)
@@ -297,6 +307,12 @@ def execute(fn: Callable, args: tuple = (), kwargs: dict | None = None, *, at: i
             ex.trace.bucket.incomplete = f"ephemerides failed to follow this call: {exc!r}"
             ex.trace.first_read = ex.trace.first_read or launch
     return ex
+
+
+def _check(fn: Callable) -> None:
+    if inspect.iscoroutinefunction(fn) or inspect.isasyncgenfunction(fn):
+        raise TypeError(f"{getattr(fn, '__name__', fn)!r} is asynchronous: calling it runs nothing. Follow the "
+                        "ordinary function that looks at the time, or lambda: asyncio.run(…)")
 
 
 _RAISE = {dis.opmap["RAISE_VARARGS"], dis.opmap["RERAISE"]}
@@ -347,7 +363,12 @@ def until(fn: Callable, *args: Any, _at: datetime | None = None, _limit: timedel
             return Forecast(fn(*args, **kwargs), now, now, False, False, cause)
         except Exception as e:  # noqa: BLE001
             return Forecast(None, now, now, False, False, cause, e)
-    ex = execute(fn, args, kwargs, at=None if _at is None else _us(_at), hi=limit)
+    at = None if _at is None else _us(pin(_at))
+    outer = _outer()
+    if outer is not None:  # the answer tells the time: whoever asked depends on every instant
+        at = _now_us() if at is None else at
+        outer.bucket.incomplete = "until() was called inside"
+    ex = execute(fn, args, kwargs, at=at, frozen=outer is not None and outer.frozen is not None, hi=limit)
     end, exact, cause = limit, True, None
     if ex.moving or ex.trace.volatile:
         end = 0
@@ -436,6 +457,7 @@ def timeline(fn: Callable, start: datetime, end: datetime, *args: Any, max_runs:
     Functions that reason to the second (countdowns) are slow to tabulate over
     years; :func:`until` answers for one instant at a time.
     """
+    start, end = pin(start), pin(end)
     a, b = _us(start), _us(end)
     left = Spans([(a, b)])
     found: list[tuple[int, int, Execution, bool]] = []
@@ -482,15 +504,20 @@ def cached(fn: Callable | None = None, *, maxsize: int = 1024) -> Any:
 
     Meant for functions whose only changing input is the clock (plus their
     arguments).  Results that move continuously are recomputed on every call.
+    Cached functions may call one another.
     """
     if fn is None:
         return functools.partial(cached, maxsize=maxsize)
+    _check(fn)
     store: OrderedDict[Any, tuple[int, int, Any]] = OrderedDict()
     lock = threading.Lock()
     stats = {"hits": 0, "misses": 0}
 
     @functools.wraps(fn)
     def wrapper(*args: Any, **kwargs: Any) -> Any:
+        if _outer() is not None:  # called by a function being followed, which must see the reasons
+            rewrite.instrument_function(fn)
+            return fn(*args, **kwargs)
         key = (args, tuple(sorted(kwargs.items()))) if kwargs else args
         now = _now_us()
         with lock:

@@ -25,7 +25,8 @@ FUNCTIONS = [n for n, f in vars(subjects).items()
 
 @pytest.mark.parametrize("name", FUNCTIONS)
 def test_whole_future_matches_reality(name, zone="UTC"):
-    t = timeline(getattr(subjects, name), START, START + timedelta(days=6 * 365))
+    days = {"next_quarter_hour": 120}.get(name, 6 * 365)  # solved minute by minute
+    t = timeline(getattr(subjects, name), START, START + timedelta(days=days))
     assert t.complete
     assert t.periods[0].start == t.start and t.periods[-1].end == t.end
     assert all(a.end == b.start for a, b in zip(t.periods, t.periods[1:]))

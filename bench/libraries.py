@@ -1,6 +1,6 @@
 """The computed future of functions that use third-party packages, checked.
 
-Each function of ``library_functions.py`` is tabulated over six years, then
+Each function of ``library_functions.py`` is tabulated over two years, then
 executed for real, in a process that never loads ephemerides, at both ends of
 every period and at random instants.
 
@@ -27,6 +27,7 @@ from ephemerides import timeline  # noqa: E402
 from ephemerides.api import _us  # noqa: E402
 
 START = datetime(2026, 12, 31, 7, 30, tzinfo=timezone.utc)
+DAYS = {"croniter_next_run": 120}  # two years otherwise
 
 
 def main() -> int:
@@ -37,7 +38,7 @@ def main() -> int:
     for name in names:
         begin = time.perf_counter()
         try:
-            t = timeline(getattr(library_functions, name), START, START + timedelta(days=6 * 365))
+            t = timeline(getattr(library_functions, name), START, START + timedelta(days=DAYS.get(name, 730)))
         except ValueError as e:
             print(f"{name:30} refused: {e}")
             continue

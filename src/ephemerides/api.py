@@ -5,6 +5,7 @@ from __future__ import annotations
 import functools
 import threading
 import time as _time
+import warnings
 from collections import OrderedDict
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
@@ -14,7 +15,7 @@ from . import clock, rewrite
 from .nodes import EPOCH_UTC, EVERY, FAR, LIN, TICK, YEAR, Local, Raised, rdatetime, rdelta
 from .spans import Spans
 from .solver import Memo
-from .trace import Folded, Trace, tracing
+from .trace import PACKAGE_DIR, Folded, Trace, rt, tracing
 from .values import TRACKED, _rewrap, pin, plain
 
 _monotonic = _time.monotonic
@@ -130,19 +131,20 @@ class Execution:
     trace: Trace
     launch: int
     moving: list = field(default_factory=list)
+    fault: Exception | None = None  # raised by this package itself
 
-    def region(self, memo: Memo) -> tuple[Spans, bool]:
-        """Launch instants in the memo's window that reproduce this execution."""
+    def region(self, memo: Memo, within: Spans) -> tuple[Spans, bool]:
+        """Launch instants, among ``within``, that reproduce this execution."""
         here = self.launch
         if self.trace.incomplete is not None:
             return Spans([(here, here + 1)]), False
-        out, exact = Spans([(memo.lo, memo.hi)]), True
-        for g in self.trace.guards:
+        out, exact = within, True
+        for g in sorted(self.trace.guards, key=lambda g: -g.grain):  # coarse conditions first
             if isinstance(g, Folded):
                 sp, ok = g.truth(memo.lo - here, memo.hi - here)
                 sp = sp.shift(here)
             else:
-                sp, ok = memo.truth(g, here)
+                sp, ok = memo.truth(g, here, out)
             out, exact = out & sp, exact and ok
         Local.use(Local.zone)
         if not exact:
@@ -159,6 +161,8 @@ def execute(fn: Callable, args: tuple = (), kwargs: dict | None = None, *, at: i
     real_now = _time_ns() // 1000
     launch = real_now if at is None else at
     tr = Trace(lo, hi, shift=launch - real_now, frozen=launch if frozen else None)
+    if not rt.live:
+        Local.used.clear()  # conversions made for earlier calls do not concern this one
     moving: list = []
     value = exc = None
     with tracing(tr):
@@ -168,7 +172,28 @@ def execute(fn: Callable, args: tuple = (), kwargs: dict | None = None, *, at: i
             raise
         except Exception as e:  # noqa: BLE001 - an exception is a result like another
             exc = e
-    return Execution(value, exc, tr, launch, moving)
+    ex = Execution(value, exc, tr, launch, moving)
+    if exc is not None and _raised_here(exc):
+        # Raised by the operation it stands for, or by a bug of ours?  Ask an untouched run.
+        tr = Trace(lo, hi, shift=tr.shift, frozen=tr.frozen)
+        tr.passive = True
+        with tracing(tr):
+            try:
+                value, again = fn(*args, **(kwargs or {})), None
+            except Exception as e:  # noqa: BLE001
+                value, again = None, e
+        if type(again) is not type(exc):
+            ex.value, ex.exception, ex.fault = value, again, exc
+            ex.trace.bucket.incomplete = f"ephemerides failed to follow this call: {exc!r}"
+            ex.trace.first_read = ex.trace.first_read or launch
+    return ex
+
+
+def _raised_here(exc: BaseException) -> bool:
+    tb = exc.__traceback__
+    while tb is not None and tb.tb_next is not None:
+        tb = tb.tb_next
+    return tb is not None and tb.tb_frame.f_code.co_filename.startswith(PACKAGE_DIR)
 
 
 def _cause(g: Any) -> Cause:
@@ -215,7 +240,9 @@ def until(fn: Callable, *args: Any, _at: datetime | None = None, _limit: timedel
                 end, exact, cause = s, ok, _cause(g)
         Local.use(Local.zone)
         if ex.trace.incomplete:
-            end, exact = 0, False
+            end, exact, cause = 0, False, Cause(ex.trace.incomplete, "", 0, "")
+    if ex.fault is not None:
+        warnings.warn(f"{ex.trace.incomplete}; its result is right, but only for now", RuntimeWarning, stacklevel=2)
     never = end >= limit
     # Instants are those of the first clock reading: what happens before it
     # cannot matter, and boundaries come out as round as they were written.
@@ -286,13 +313,14 @@ def timeline(fn: Callable, start: datetime, end: datetime, *args: Any, max_runs:
         at = left.pairs[0][0]
         ex = execute(fn, args, kwargs, at=at, frozen=True, lo=a - at, hi=b - at)
         runs += 1
+        if ex.fault is not None:
+            raise RuntimeError(str(ex.trace.incomplete)) from ex.fault
         if ex.trace.volatile:
             first = next(iter(ex.trace.volatile.values()))
             raise ValueError(
                 f"the function uses the time at full resolution ({first[1]} at {first[0]}); "
                 "it has no piecewise-constant timeline")
-        region, exact = ex.region(memo)
-        mine = region & left
+        mine, exact = ex.region(memo, left)
         for lo, hi in mine:
             found.append((lo, hi, ex, exact))
         left = left - mine

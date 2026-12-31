@@ -25,7 +25,7 @@ from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "src"))
 
-from ephemerides.scan import DAY, GOOD, SECOND, ScanError, Scanner, when  # noqa: E402
+from ephemerides.scan import GOOD, ScanError, Scanner, when  # noqa: E402
 
 RESULTS = os.path.join(HERE, "results")
 ENV = {**os.environ, "SETUPTOOLS_SCM_PRETEND_VERSION": "99.0", "UV_LINK_MODE": "hardlink",

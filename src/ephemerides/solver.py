@@ -304,8 +304,11 @@ class Memo:
         self.tables: dict[Any, dict[Any, Spans] | None] = {}
         self.parts: dict[Any, int] = {}
 
-    def truth(self, g: Guard, launch: int) -> tuple[Spans, bool]:
-        """Like ``g.truth`` over the window, but on the absolute time axis."""
+    def truth(self, g: Guard, launch: int, wanted: Spans | None = None) -> tuple[Spans, bool]:
+        """Like ``g.truth`` over the window, but on the absolute time axis.
+
+        The answer only has to be right inside ``wanted``.
+        """
         lo, hi = self.lo - launch, self.hi - launch
         Local.use(g.zone)
         try:
@@ -318,6 +321,11 @@ class Memo:
         hit = self.solved.get((key, out))
         if hit is not None:
             return hit
+        if wanted is not None and key not in self.tables:
+            work = sum(1 / q.grain for q in g.src)
+            narrow = wanted.measure() * work + 8 * len(wanted.pairs)
+            if (hi - lo) * work > 500 and narrow * 6 < (hi - lo) * work:
+                return self._inside(g, launch, wanted)
         if g.op == "pin":
             if key not in self.tables:
                 self.tables[key] = self._tabulate(g, lo, hi, launch)
@@ -329,6 +337,17 @@ class Memo:
         if exact:  # otherwise the answer is local to this very run
             self.solved[key, out] = res
         return res
+
+    @staticmethod
+    def _inside(g: Guard, launch: int, wanted: Spans) -> tuple[Spans, bool]:
+        """Solve a fine-grained condition only where the others allow it."""
+        out: list[tuple[int, int]] = []
+        exact = True
+        for a, b in wanted.pairs:
+            sp, ok = g.truth(a - launch, b - launch)
+            out += sp.shift(launch).pairs
+            exact = exact and ok
+        return Spans(out) & wanted, exact
 
     def held(self, g: Guard) -> tuple[Spans, bool]:
         """Same thing, taking all the readings behind ``g`` for a single one."""

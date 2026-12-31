@@ -89,6 +89,7 @@ class Trace:
         self.bucket = Bucket()
         self.first_read: int | None = None
         self.reads = 0
+        self.passive = False  # move the clock, follow nothing
         self.muted = 0  # observations made to word an error message do not count
 
     guards = property(lambda self: self.bucket.guards)
@@ -118,7 +119,7 @@ class Trace:
             self._volatile(a, cause)
             return
         Local.look()
-        if len(Local.used) > 1 and self._abroad(g):
+        if len(Local.used) > (Local.zone in Local.used) and self._abroad(g):  # another zone was used
             self.bucket.incomplete = "the program changes its local time zone midway"
             return
         g.zone = Local.zone
@@ -221,11 +222,11 @@ class tracing:
 
     def __enter__(self) -> Trace:
         self.token = _ctx.set(self.trace)
-        rt.live += 1
+        rt.live += not self.trace.passive
         return self.trace
 
     def __exit__(self, *exc: Any) -> None:
-        rt.live -= 1
+        rt.live -= not self.trace.passive
         _ctx.reset(self.token)
 
 

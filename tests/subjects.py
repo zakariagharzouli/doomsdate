@@ -225,6 +225,23 @@ def class_with_state():
     return [bool(Lease(d)) for d in (0, 400, 900)]
 
 
+def pieces_of_text():
+    year, month, day = date.today().isoformat().split("-")
+    return int(year) % 4, month.lstrip("0"), day in ("01", "31")
+
+
+def distance_in_text():
+    """Numbers turned into text are not ordered like numbers."""
+    days = (date.today() - date(2028, 3, 1)).days
+    return f"{days / 30:.0f}" < "3", "%d" % (days // 50) > "2", abs(days) // 100, -days % 7 == 0
+
+
+def next_quarter_hour():
+    now = datetime.now().replace(second=0, microsecond=0)
+    at = now + timedelta(minutes=15 - now.minute % 15)
+    return at.hour * 60 + at.minute if now.month == 3 and now.day > 25 and now.hour < 5 else at.day
+
+
 def generator_of_years():
     y = date.today().year
     return [x for x in range(y - 2, y + 3) if calendar.isleap(x)]

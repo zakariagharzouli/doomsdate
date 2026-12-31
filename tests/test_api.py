@@ -18,7 +18,7 @@ import pytest
 import time_machine
 
 import ephemerides
-from ephemerides import cached, changes, until
+from ephemerides import cached, changes, timeline, until
 
 UTC = timezone.utc
 FAR_DAY = datetime(2126, 6, 1, 12, tzinfo=UTC)
@@ -234,6 +234,70 @@ def test_import_hook(tmp_path):
     p = subprocess.run([sys.executable, "main.py"], cwd=tmp_path, capture_output=True, text=True,
                        env={"PYTHONPATH": ephemerides.__path__[0] + "/..", "PATH": ""})
     assert p.stdout.split() == ["2101-05-01T00:00:00+00:00", "7"], p.stderr
+
+
+def test_values_kept_after_the_call_are_ordinary_ones():
+    kept = []
+
+    def f():
+        now = datetime.now()
+        kept.extend([time.time(), int(time.time()), now, now.date(), now.time(), now - datetime(2020, 1, 1),
+                     now.isoformat(), datetime.now(UTC), time.localtime()])
+
+    until(f)
+    for x in kept:
+        base = time.struct_time if isinstance(x, tuple) else type(x).__mro__[1]
+        y = pickle.loads(pickle.dumps(x))
+        assert type(y) is base or type(y) is type(x), x
+        for name in ("__repr__", "__str__", "__hash__"):
+            assert getattr(x, name)() == getattr(y, name)(), (name, type(x))
+        assert x == y and not x != y and f"{x}" == f"{y}" and [x] == [y] and copy.deepcopy(x) == x
+        for name in dir(base):  # everything that takes no argument
+            if name.startswith("_") and name not in ("__neg__", "__abs__", "__int__", "__float__", "__len__"):
+                continue
+            g = getattr(y, name, None)
+            try:
+                expected = g() if callable(g) else g
+            except (TypeError, ValueError, OverflowError):
+                continue
+            got = getattr(x, name)
+            got = got() if callable(got) else got
+            if name not in ("now", "utcnow", "today"):
+                assert got == expected and repr(got) == repr(expected), (name, type(x))
+
+
+def test_genuine_dates_can_still_be_pickled():
+    code = textwrap.dedent("""
+        import pickle, copy, datetime as dt
+        d = dt.datetime(2030, 1, 2, 3, 4, tzinfo=dt.timezone.utc)
+        kept = [d, d.date(), d.timetz(), dt.timedelta(1, 2, 3), dt.timezone.utc, {d: [d]}]
+        import ephemerides
+        ephemerides.until(lambda: dt.datetime.now().year)
+        for protocol in range(pickle.HIGHEST_PROTOCOL + 1):
+            assert pickle.loads(pickle.dumps(kept, protocol)) == kept
+        assert copy.deepcopy(kept) == kept
+        print(pickle.dumps(kept, 2).hex())
+    """)
+    p = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True,
+                       env={"PYTHONPATH": ephemerides.__path__[0] + "/..", "PATH": ""})
+    assert p.returncode == 0, p.stderr
+    read = "import pickle; print(pickle.loads(bytes.fromhex(input()))[0])"  # where nothing is patched
+    q = subprocess.run([sys.executable, "-I", "-c", read], input=p.stdout, capture_output=True, text=True)
+    assert q.stdout.strip() == "2030-01-02 03:04:00+00:00", q.stderr
+
+
+def test_a_bug_of_this_package_never_breaks_the_program(monkeypatch):
+    from ephemerides import values
+
+    def f():
+        return datetime.now().strftime("%Y-%m-%d").split("-")[0] >= "2020"
+
+    monkeypatch.setattr(values, "_whole", None)
+    with pytest.warns(RuntimeWarning, match="TypeError"):
+        r = until(f)
+    assert r.value is True and r.exception is None and not r.exact and r.valid_until == r.computed_at
+    with pytest.raises(RuntimeError, match="failed to follow"):
+        timeline(f, datetime(2030, 1, 1, tzinfo=UTC), datetime(2030, 2, 1, tzinfo=UTC))
 
 
 def test_functions_that_change_the_local_zone():

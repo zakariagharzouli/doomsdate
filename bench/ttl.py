@@ -27,14 +27,13 @@ DAYS = 30
 NAMES = ["holidays_working_day", "croniter_next_run", "dateutil_renewal", "babel_date", "humanize_natural_day"]
 
 
-def ttl_errors(ends: list[int], ttl: int, total: int) -> tuple[int, int]:
-    """Seconds answered wrongly, and recomputations, with a fixed lifetime."""
-    wrong = 0
-    for e in ends:  # the entry in use when the answer changes was made at a multiple of ttl
-        if e < total:
-            expiry = -(-e // ttl) * ttl
-            wrong += min(expiry, total) - e
-    return wrong, -(-total // ttl)
+def ttl_errors(changes: int, ttl: int, total: int) -> tuple[float, int]:
+    """Seconds answered wrongly, and recomputations, with a fixed lifetime.
+
+    The entry in use when the answer changes was made at any moment of the last
+    ``ttl`` seconds: it goes on being served (ttl - 1) / 2 seconds on average.
+    """
+    return changes * (ttl - 1) / 2, -(-total // ttl)
 
 
 def main() -> None:
@@ -45,17 +44,16 @@ def main() -> None:
     for name in NAMES:
         f = getattr(lib, name)
         t = timeline(f, START, stop)
-        ends = [-(-(p.end - START) // timedelta(seconds=1)) for p in t.periods[:-1]]
         for ttl, label in ((60, "1 minute"), (3600, "1 hour"), (86400, "1 day")):
-            wrong, runs = ttl_errors(ends, ttl, total)
-            print(f"{name:24} {label:>12} {wrong:14} {runs:9}")
+            wrong, runs = ttl_errors(len(t) - 1, ttl, total)
+            print(f"{name:24} {label:>12} {wrong:14.0f} {runs:9}")
         at, runs = START, 0
         while at < stop:
             r = until(f, _at=at)
             value, runs = r.value, runs + 1
             end = r.valid_until or stop
             period = t.at(at)
-            assert period.value == value and end <= period.end or end >= stop, (name, at, end, period)
+            assert period.value == value and (end <= period.end or end >= stop), (name, at, end, period)
             at = end
         print(f"{name:24} {'ephemerides':>12} {0:14} {runs:9}")
 

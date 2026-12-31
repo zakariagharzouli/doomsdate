@@ -9,6 +9,8 @@ measure durations, which do not depend on when the program is launched.
 from __future__ import annotations
 
 import builtins
+import copyreg
+import functools
 import datetime as _dt
 import importlib
 import importlib.util
@@ -63,6 +65,8 @@ def _reading() -> tuple[int, Trace | None]:
             raise FrozenClockError("clock read 200 000 times while frozen; use frozen=False")
     else:
         us = _real_ns() // 1000 + tr.shift
+    if tr.passive:
+        return us, None
     f = sys._getframe(1)
     while f is not None and f.f_code.co_filename.startswith(PACKAGE_DIR):
         f = f.f_back
@@ -330,6 +334,11 @@ def faked() -> bool:
     return bool(_travelling[0]) or _dt.datetime is not (TDateTime if installed else rdatetime)
 
 
+def _reduce_genuine(name: type, x: Any) -> tuple:
+    """Pickle a genuine date: its class is no longer the one found under its name."""
+    return (name, *x.__reduce_ex__(4)[1:])
+
+
 _build_class = builtins.__build_class__
 
 
@@ -364,6 +373,7 @@ def install() -> None:
     for old, new in _CLASSES.items():
         swap[id(old)] = new
         setattr(_dt, old.__name__, new)
+        copyreg.pickle(old, functools.partial(_reduce_genuine, new))  # type: ignore[arg-type]
     builtins.__build_class__ = _build
     _adopt_time_machine()
     _adopt_freezegun(swap)

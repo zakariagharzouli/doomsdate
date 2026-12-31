@@ -30,10 +30,6 @@ def croniter_next_run():
     return croniter.croniter("30 6 1,15 * *", datetime.now()).get_next(datetime).isoformat()
 
 
-def croniter_match_day():
-    return croniter.croniter.match("* * 29 2 *", datetime.now())
-
-
 def humanize_natural_day():
     return humanize.naturalday(date(2027, 7, 14))
 

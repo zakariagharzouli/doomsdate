@@ -540,7 +540,7 @@ def to_str(*args: Any, **named: Any) -> Any:
 
 def to_repr(x: Any) -> Any:
     if type(x) not in TRACKED or node_of(x) is None:
-        return repr(x)
+        return repr(plain(x))
     return lift(repr, x, op="repr")
 
 
@@ -1365,6 +1365,12 @@ class TStruct(tuple):
 
     n_fields, n_sequence_fields, n_unnamed_fields = 11, 9, 0
 
+    def __repr__(self) -> str:
+        return repr(_struct_time(tuple(self)))
+
+    def __reduce__(self) -> Any:
+        return _struct_time, (tuple(map(plain, self)), {k: plain(getattr(self, k)) for k in ("tm_zone", "tm_gmtoff")})
+
 
 for _i, (_name, _) in enumerate(_STRUCT):
     setattr(TStruct, _name, property(operator.itemgetter(_i)))
@@ -1418,7 +1424,7 @@ def _reassembled(cls: type, args: tuple, kw: dict) -> Any:
 _DELTA = ("days", "seconds", "microseconds", "milliseconds", "minutes", "hours", "weeks")
 
 
-def _whole(o: Any, name: str) -> int:
+def _multiple(o: Any, name: str) -> int:
     """What a field of ``timedelta(…)`` is always a multiple of."""
     if not isinstance(o, Node):
         return DAY
@@ -1456,7 +1462,7 @@ def _construct(cls: type, base: type, args: tuple, kw: dict) -> Any:
                 n = lifted(f, ops, base.__name__)
                 if base is rdelta:
                     n.mono = functools.reduce(add_mono, map(mono_of, nodes))
-                    n.tail = min(_whole(o, name) for o, name in zip(ops, [*_DELTA[:k], *keys]))
+                    n.tail = min(_multiple(o, name) for o, name in zip(ops, [*_DELTA[:k], *keys]))
                 else:
                     tr.observe("ok", n, None, True)
             return wrap(v, n)
@@ -1494,14 +1500,9 @@ def _date_common(ns: dict, real: type) -> None:
     ns["__deepcopy__"] = lambda self, memo: self
 
     def reduce_ex(self: Any, protocol: int) -> Any:
-        if self._n is not None:
-            return (_rebuild, (pin(self, "pickled"),))
-        return real.__reduce_ex__(self, protocol)
+        pin(self, "pickled")
+        return real.__reduce_ex__(self, protocol)  # by name: unpickled anywhere as the genuine class
     ns["__reduce_ex__"] = reduce_ex
-
-
-def _rebuild(v: Any) -> Any:
-    return _rewrap(None, v)
 
 
 # -- clock-reading constructors, filled in by :mod:`.clock` ------------------

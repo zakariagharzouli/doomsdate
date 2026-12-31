@@ -307,7 +307,7 @@ def returned(x: Any) -> Any:
     to ``writelines``, ``__str__`` called by ``print``) is read there.
     """
     t = type(x)
-    if t in ATOMS or t not in TRACKED and not isinstance(x, _BOXES):
+    if t in ATOMS or t not in TRACKED and not issubclass(t, _BOXES):
         return x
     try:
         caller = sys._getframe(2)

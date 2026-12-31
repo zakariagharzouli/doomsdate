@@ -126,28 +126,28 @@ def _settle(x: Any, tr: Trace, moving: list) -> Any:
         if len(seen) > MANY:
             raise RecursionError
         seen[id(x)] = x
-        if isinstance(x, (tuple, frozenset)):
+        if issubclass(t, (tuple, frozenset)):
             new = [settle(y) for y in x]
             if any(p is not q for p, q in zip(new, x)):
-                seen[id(x)] = x = remade(x, new) if isinstance(x, tuple) else frozenset(new)
-        elif isinstance(x, (list, collections.deque)):
+                seen[id(x)] = x = remade(x, new) if issubclass(t, tuple) else frozenset(new)
+        elif issubclass(t, (list, collections.deque)):
             for i, y in enumerate(x):
                 if (z := settle(y)) is not y:
                     x[i] = z
-        elif isinstance(x, set):
+        elif issubclass(t, set):
             new = [settle(y) for y in x]
             if any(p is not q for p, q in zip(new, x)):
                 set.clear(x)
                 set.update(x, new)
-        elif isinstance(x, dict):
+        elif issubclass(t, dict):
             items = [(settle(k), settle(v)) for k, v in dict.items(x)]
             if any(k is not p or v is not q for (k, v), (p, q) in zip(items, dict.items(x))):
                 dict.clear(x)
                 for k, v in items:
                     dict.__setitem__(x, k, v)
-        elif isinstance(x, (collections.abc.Iterator, collections.abc.Awaitable, collections.abc.AsyncIterator)):
+        elif issubclass(t, (collections.abc.Iterator, collections.abc.Awaitable, collections.abc.AsyncIterator)):
             tr.bucket.incomplete = "the result is an iterator or a coroutine: what it will do is not known"
-        elif not isinstance(x, (type, types.ModuleType)):
+        elif not issubclass(t, (type, types.ModuleType)):
             for k, v in _attributes(x):
                 if (z := settle(v)) is not v:
                     _set(x, k, z)

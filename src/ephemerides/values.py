@@ -153,7 +153,7 @@ def ordinary(x: Any) -> Any:
     tr = current()
     if tr is None or not tr.reads:  # nothing tracked can exist yet
         return plain(x)
-    if isinstance(x, _LAZY):
+    if issubclass(type(x), _LAZY):  # not ``isinstance``, which would ask a proxy what it stands for
         return map(ordinary, x) if type(x) is not map else (ordinary(y) for y in x)
     left = [MANY]
     try:
@@ -167,7 +167,7 @@ def _attributes(x: Any) -> list[tuple[str, Any]]:
     out = []
     try:
         d = object.__getattribute__(x, "__dict__")
-        if type(d) is dict and not isinstance(x, (type, types.ModuleType)):
+        if type(d) is dict and not issubclass(type(x), (type, types.ModuleType)):
             out += d.items()
     except AttributeError:
         pass
@@ -210,8 +210,8 @@ def _ordinary(x: Any, seen: dict, left: list, deep: int = 0) -> Any:
         return x
     if t in TRACKED:
         return pin(x, "passed to native code")
-    if not isinstance(x, _CONTAINERS):
-        if deep and id(x) not in seen and not isinstance(x, type):
+    if not issubclass(t, _CONTAINERS):
+        if deep and id(x) not in seen and not issubclass(t, type):
             seen[id(x)] = x
             held = _attributes(x)
             left[0] -= len(held)
@@ -227,7 +227,7 @@ def _ordinary(x: Any, seen: dict, left: list, deep: int = 0) -> Any:
     left[0] -= len(x)
     if left[0] < 0:
         raise _TooMany
-    if isinstance(x, dict):
+    if issubclass(t, dict):
         rename = False
         for k, y in dict.items(x):
             if type(y) not in ATOMS and (z := _ordinary(y, seen, left, deep)) is not y:
@@ -241,16 +241,16 @@ def _ordinary(x: Any, seen: dict, left: list, deep: int = 0) -> Any:
     new = [y if type(y) in ATOMS else _ordinary(y, seen, left, deep) for y in x]
     if all(a is b for a, b in zip(new, x)):
         return x
-    if isinstance(x, (list, collections.deque)):
+    if issubclass(t, (list, collections.deque)):
         for i, y in enumerate(new):
             x[i] = y
         return x
-    if isinstance(x, set):
+    if issubclass(t, set):
         set.clear(x)
         set.update(x, new)
         return x
-    seen[id(x)] = out = (remade(x, new) if isinstance(x, tuple) else
-                         frozenset(new) if isinstance(x, frozenset) else new)
+    seen[id(x)] = out = (remade(x, new) if issubclass(t, tuple) else
+                         frozenset(new) if issubclass(t, frozenset) else new)
     return out
 
 

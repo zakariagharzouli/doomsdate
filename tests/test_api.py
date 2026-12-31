@@ -819,3 +819,26 @@ def test_the_condition_named_is_the_one_that_turns():
     r = until(era)
     assert r.valid_until == datetime(datetime.now(UTC).year + 1, 1, 1, tzinfo=UTC)
     assert str(r.valid_until.year) in r.cause.expression
+
+
+def test_a_zone_that_no_longer_changes_did_change(monkeypatch):
+    """Iran gave up daylight saving time in 2022: a run made later must not speak for the summers before."""
+    from ephemerides.api import execute
+    from ephemerides.record import Recorder
+
+    def ahead():
+        return (datetime.now() - datetime.utcnow()).seconds // 60
+
+    at, lo, hi = (int(datetime(y, 1, 1, tzinfo=timezone.utc).timestamp()) * 10**6 for y in (2025, 2021, 2030))
+    monkeypatch.setenv("TZ", "Asia/Tehran")
+    time.tzset()
+    try:
+        ex = execute(ahead, at=at, frozen=True, lo=lo - at, hi=hi - at)
+        region = Recorder(lo, hi, at).solve(ex.trace.bucket)[0].shift(at)
+    finally:
+        monkeypatch.undo()
+        time.tzset()
+    day = 86_400 * 10**6
+    assert ex.value == 210
+    assert region.at(lo) and region.at(at) and region.at(hi - day)
+    assert region.at(lo + 200 * day) is None  # July 2021

@@ -23,7 +23,7 @@ import types
 from typing import Any, Callable
 
 from .nodes import (
-    EPOCH, EPOCH_UTC, FAR, LIN, STEP, UP, Clock, Local, Node, TzSource, TzTransitions, num, rdate, rdatetime,
+    EPOCH, EPOCH_UTC, LIN, STEP, UP, Clock, Local, Node, TzSource, TzTransitions, num, rdate, rdatetime,
     rdelta, rtime,
 )
 from .trace import PACKAGE_DIR, Trace, current, follow_threads, rt
@@ -159,8 +159,7 @@ def _local_naive(us: int) -> rdatetime:
 
 
 def _local_node(c: Clock) -> Node:
-    tr = TzTransitions.of(None)
-    if tr.after(c.base) >= FAR:
+    if TzTransitions.of(None).settled:
         return Node(_local_naive, (c,), LIN, (), 1, UP, "id")
     return Node(_local_naive, (c,), LIN, (TzSource(c, None),), 1, None, "id")
 

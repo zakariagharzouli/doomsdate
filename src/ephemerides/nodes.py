@@ -188,8 +188,22 @@ class TzTransitions:
         self.tz = tz
         self.lo = self.hi = None
         self.instants: list[int] = []
-        self.fixed = isinstance(tz, rtimezone)
+        self.fixed = self._declared_fixed(tz) if tz is not None else _time.tzname == ("UTC", "UTC") and not _time.timezone
+        self._settled: bool | None = None
         self._monotone: tuple[int, int, bool] | None = None
+
+    @staticmethod
+    def _declared_fixed(tz: Any) -> bool:
+        """``pytz.utc``, ``ZoneInfo("UTC")``, ``dateutil.tz.tzutc()``…: these libraries give the offset of
+        no date in particular only when it never changes.  Other classes make no such promise."""
+        if isinstance(tz, rtimezone):
+            return True
+        if type(tz).__module__.partition(".")[0] not in ("zoneinfo", "pytz", "dateutil", "pendulum", "backports"):
+            return False
+        try:
+            return tz.utcoffset(None) is not None
+        except Exception:  # noqa: BLE001
+            return False
 
     @classmethod
     def of(cls, tz: Any) -> "TzTransitions":
@@ -229,6 +243,16 @@ class TzTransitions:
             lo, hi = us - YEAR, us + 110 * YEAR
             m = self._monotone = (lo, hi, _day_monotone(self, lo, hi))
         return m[2]
+
+    @property
+    def settled(self) -> bool:
+        """No change at all, neither to come nor in the past: a run may speak of both."""
+        if self._settled is None:
+            if not self.fixed:
+                self._extend(-70 * YEAR)
+                self._extend(max(130 * YEAR, Local.read + 60 * YEAR))
+            self._settled = self.fixed or not self.instants
+        return self._settled
 
     def _scan(self, lo: int, hi: int) -> list[int]:
         out, a, sa = [], lo, self.state(lo)
@@ -434,7 +458,6 @@ class CalendarSource(Source):
         except Exception:  # noqa: BLE001 - e.g. year 9999
             return nxt
 
-
     def _leap(self, s: int, mono: tuple) -> int:
         v, unit = self.arg.ev(s), self.unit
         # The clock advances at its own pace: guess from the distance to go.
@@ -488,6 +511,40 @@ def _leap(arg: "Node", key: Callable, s: int, guess: int) -> int:
         else:
             lo = m
     return hi
+
+
+def _until_it_works(arg: "Node", s: int, nxt: int) -> int:
+    """``arg`` cannot be computed at ``s`` (31 April, year 10000): the next shift worth a try before ``nxt``."""
+    part, inner = None, arg
+    while inner is not part:  # down to the operation that fails by itself
+        part = inner
+        for a in part.args:
+            if isinstance(a, Node) and _fails(a, s):
+                inner = a
+                break
+    if part.kind == STEP:  # the same between two breaks
+        return nxt
+    nxt = min(nxt, s + 400 * YEAR)
+    if not part.slope or abs(part.slope) * (nxt - s) > 1_000_000 * DAY:  # could cross all the dates there are
+        return min(nxt, s + SECOND)
+    if _fails(part, nxt - 1):
+        return nxt
+    lo, hi = s, nxt - 1
+    while hi - lo > 1:
+        m = (lo + hi) // 2
+        if _fails(part, m):
+            lo = m
+        else:
+            hi = m
+    return hi
+
+
+def _fails(n: "Node", s: int) -> bool:
+    try:
+        n.ev(s)
+        return False
+    except Exception:  # noqa: BLE001
+        return True
 
 
 class ChangeSource(Source):
@@ -564,7 +621,7 @@ class GridSource(Source):
                     return t
             return max(s + 1, est + 5)  # grid point crossed without a change
         except Exception:  # noqa: BLE001
-            return min(nxt, s + 1)
+            return _until_it_works(self.arg, s, nxt) if _fails(self.arg, s) else min(nxt, s + 1)
 
 
 class SignSource(Source):
@@ -596,7 +653,7 @@ class SignSource(Source):
                     hi = m
             return hi
         except Exception:  # noqa: BLE001 - outside the range of dates
-            return min(self.arg.after(s), s + SECOND)
+            return _until_it_works(self.arg, s, nxt) if _fails(self.arg, s) else min(nxt, s + SECOND)
 
 
 # --------------------------------------------------------------------------
@@ -620,6 +677,7 @@ class Node:
         self.f, self.args, self.kind, self.src = f, args, kind, src
         self.slope, self.mono, self.op, self.layout = slope, mono, op, layout
         depth, trace, first, last = 0, None, FAR, 0
+        period, reset = 0, ()
         for a in args:
             if isinstance(a, Node):
                 trace = a.trace
@@ -629,10 +687,15 @@ class Node:
                     first = a.first
                 if a.last > last:
                     last = a.last
+                if a.period is None:
+                    period = None
+                elif period is not None:  # the periods used here (minute, hour, day, week) divide one another
+                    period = a.period if a.period > period else period
+                    reset = merge(reset, a.reset)
         self.depth, self.trace = depth + 1, trace
         self.first, self.last = first, last  # clock readings behind this value
-        self.period: int | None = None  # pattern repeats, between two ``reset``s
-        self.reset: tuple = ()
+        self.period: int | None = period or None  # the value repeats, between two ``reset``s
+        self.reset: tuple = reset if period else ()
         self.bounds: tuple | None = None  # least and greatest value it can take
         self.still: dict | None = None  # the fields of a date that never move: hour, minute after ``combine``
         self.beat: tuple | None = None  # between these breaks, a day later it is exactly one day more
@@ -760,13 +823,10 @@ def lifted(f: Callable, args: Sequence[Any], op: str, layout: Any = None,
     nodes = [a for a in args if isinstance(a, Node)]
     if any(n.kind == LIN for n in nodes):
         return Node(f, args, STEP, (EVERY,), op=op, layout=layout, mono=mono)
-    out = Node(f, args, STEP, union(nodes), op=op, layout=layout, mono=mono)
-    out.period, out.reset = common_period(nodes)
-    return out
+    return Node(f, args, STEP, union(nodes), op=op, layout=layout, mono=mono)
 
 
 def common_period(nodes: Sequence["Node"]) -> tuple[int | None, tuple]:
-    """Periods used here (minute, hour, day, week) divide one another."""
     best, reset = 0, []
     for n in nodes:
         if n.period is None:
@@ -811,6 +871,61 @@ def mono_of(a: Any) -> Any:
     if a.slope is not None:
         return ((a.slope > 0) - (a.slope < 0), a.src)
     return None
+
+
+# --------------------------------------------------------------------------
+# From one day to the next
+# --------------------------------------------------------------------------
+
+
+def tz_fixed(tz: Any) -> bool:
+    return tz is None or TzTransitions.of(tz).fixed
+
+
+def wall(n: Node, at: int = 0) -> Node:
+    """The naive wall-clock reading of a datetime node, whose value can be computed at shift ``at``."""
+    if n.wall is None:
+        v = n.ev(at)
+        if v.tzinfo is None:
+            return n
+        fixed = tz_fixed(v.tzinfo)
+        src = n.src if fixed or n.kind == STEP else (*n.src, TzSource(n, v.tzinfo))
+        n.wall = Node(strip_tz, (n,), n.kind, src, n.slope, mono_of(n) if fixed else None, "id")
+        n.wall.tail, n.wall.still, n.wall.beat = n.tail, n.still, n.beat
+    return n.wall
+
+
+def strip_tz(d: rdatetime) -> rdatetime:
+    return d.replace(tzinfo=None)
+
+
+def only_tz(src: tuple) -> bool:
+    return all(type(q) is TzSource for q in src)
+
+
+def beat_of(w: Node) -> tuple | None:
+    """Breaks between which ``w`` gains exactly one day every day: its hour, its weekday are periodic."""
+    if w.kind == LIN:
+        return w.src if w.slope == 1 and only_tz(w.src) else None
+    return w.beat
+
+
+def beside(a: Any, b: Any, at: int = 0) -> tuple | None:
+    """Breaks between which two dates move together, so that what lies between them is the same every day."""
+    if not isinstance(a, Node) or not isinstance(b, Node):
+        return None
+    try:
+        x, y = a.ev(at), b.ev(at)
+    except Exception:  # noqa: BLE001 - 30 February
+        return None
+    if isinstance(x, rdatetime) and isinstance(y, rdatetime):
+        if x.tzinfo is not y.tzinfo and not (tz_fixed(x.tzinfo) and tz_fixed(y.tzinfo)):
+            return None
+        a, b = wall(a, at), wall(b, at)
+    elif not isinstance(x, rdate) or not isinstance(y, rdate):
+        return None
+    p, q = beat_of(a), beat_of(b)
+    return None if p is None or q is None else merge(p, q)
 
 
 # --------------------------------------------------------------------------

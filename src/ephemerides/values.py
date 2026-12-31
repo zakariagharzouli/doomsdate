@@ -27,7 +27,8 @@ from .nodes import (
     DAY, EVERY, FAR, GRAIN, HOUR, LIN, MAX_DEPTH, MINUTE, SECOND, STEP, TICK, UP, UTC, WEEK,
     CalendarSource, ChangeSource, EPOCH_UTC, FoldSource, GridSource, Node, SignSource, TzSource, TzTransitions,
     TzWallSource,
-    add_mono, lifted, merge, mono_of, neg, rdate, rdatetime, rdelta, rtime, rtimezone, union,
+    add_mono, beat_of, beside, lifted, merge, mono_of, neg, only_tz, rdate, rdatetime, rdelta, rtime, strip_tz, tz_fixed,
+    union, wall,
 )
 from .trace import current
 
@@ -328,7 +329,7 @@ def compare(op: str, a: Any, b: Any) -> Any:
 def _pep495(n: Any) -> Any:
     """``==`` between two zones is always false while a local hour is repeated or
     skipped, even for the same instant: such comparisons must see these hours."""
-    if not isinstance(n, Node) or n.kind == STEP or _tz_fixed(tz := n.ev(0).tzinfo):
+    if not isinstance(n, Node) or n.kind == STEP or tz_fixed(tz := n.ev(0).tzinfo):
         return n
     return Node(_identity, (n,), LIN, (*n.src, TzSource(n, tz), TzWallSource(wall(n), tz)), n.slope, None, "id")
 
@@ -377,6 +378,11 @@ def arith(sym: str, f: Callable, a: Any, b: Any) -> Any:
     ta, tb = isinstance(na, Node), isinstance(nb, Node)
     if not ta and not tb:
         return v
+    if type(v) is int:  # nothing added: still the very same field of a date
+        if type(nb) is int and nb == 0 and sym in ("+", "-"):
+            return a
+        if type(na) is int and na == 0 and sym == "+":
+            return b
     return wrap(v, arith_node(sym, f, na, nb, ta, tb))
 
 
@@ -1097,42 +1103,10 @@ _CYCLE = {"hour": DAY, "minute": HOUR, "second": MINUTE}
 _WITHIN = {**_CYCLE, "microsecond": SECOND, "day": FAR, "month": FAR}
 
 
-def _tz_fixed(tz: Any) -> bool:
-    return tz is None or TzTransitions.of(tz).fixed
-
-
-def wall(n: Node) -> Node:
-    """The naive wall-clock reading of a datetime node."""
-    if n.wall is None:
-        v = n.ev(0)
-        if v.tzinfo is None:
-            return n
-        fixed = isinstance(v.tzinfo, rtimezone)
-        src = n.src if fixed or n.kind == STEP else (*n.src, TzSource(n, v.tzinfo))
-        n.wall = Node(_strip_tz, (n,), n.kind, src, n.slope, mono_of(n) if fixed else None, "id")
-        n.wall.tail, n.wall.still = n.tail, n.still
-    return n.wall
-
-
-def _strip_tz(d: rdatetime) -> rdatetime:
-    return d.replace(tzinfo=None)
-
-
-def _only_tz(src: tuple) -> bool:
-    return all(type(q) is TzSource for q in src)
-
-
-def _beat(w: Node) -> tuple | None:
-    """Breaks between which ``w`` gains exactly one day every day: its hour, its weekday are periodic."""
-    if w.kind == LIN:
-        return w.src if w.slope == 1 and _only_tz(w.src) else None
-    return w.beat
-
-
 def _day_mono(w: Node) -> Any:
     """Monotony of the *date* of a wall-clock node: offset changes seldom matter."""
     m = mono_of(w)
-    if m and m[1] and w.kind == LIN and w.slope == 1 and _only_tz(w.src):
+    if m and m[1] and w.kind == LIN and w.slope == 1 and only_tz(w.src):
         for q in w.src:
             try:
                 v = q.arg.ev(0)
@@ -1176,14 +1150,14 @@ def staircase(f: Callable, w: Node, unit: str | None, op: str, args: tuple = (),
         beat = w.beat
         if beat is None and cycle and cycle <= DAY and w.op == "+" and len(w.args) == 2 \
                 and all(isinstance(a, Node) for a in w.args) and w.args[1].kind == STEP and w.args[1].tail >= DAY:
-            beat = _beat(w.args[0])  # whole days, however many, do not change the time of day
+            beat = beat_of(w.args[0])  # whole days, however many, do not change the time of day
         if cycle and beat is not None:
             n.period, n.reset = cycle, beat
         return n
     if w.slope is None:
         return Node(f, (w, *args), STEP, (EVERY,), op=op, layout=layout)
     n = Node(f, (w, *args), STEP, (*w.src, CalendarSource(w, unit)), op=op, mono=mono, layout=layout)
-    if cycle and w.slope == 1 and _only_tz(w.src):
+    if cycle and w.slope == 1 and only_tz(w.src):
         n.period, n.reset = cycle, w.src
     return n
 
@@ -1229,7 +1203,7 @@ def _field(name: str) -> property:
 def _fold_sources(n: Node, tz: Any) -> tuple:
     """When ``fold`` may change: naive values keep the one of the zone they come from."""
     if tz is not None:
-        return () if _tz_fixed(tz) else (TzSource(n, tz), FoldSource(n, tz))
+        return () if tz_fixed(tz) else (TzSource(n, tz), FoldSource(n, tz))
     return tuple(FoldSource(q.arg, q.tr.tz) for q in n.src if type(q) is TzSource)
 
 
@@ -1366,7 +1340,7 @@ def _dt_add(self: Any, other: Any, sign: int = 1) -> Any:
     n = arith_node("+" if sign > 0 else "-", f, a, b, ta, tb)
     if n.kind == LIN and isinstance(v, rdatetime) and v.tzinfo is not None and not _fixed_node(a):
         # Aware arithmetic is wall-clock arithmetic: the instant moves with the offset.
-        w = Node(f, (wall(a) if isinstance(a, Node) else _strip_tz(a), b), LIN,
+        w = Node(f, (wall(a) if isinstance(a, Node) else strip_tz(a), b), LIN,
                  union((wall(a) if isinstance(a, Node) else a, b)), n.slope, None, n.op)
         n = Node(_attach, (w, v.tzinfo), LIN, (*w.src, TzWallSource(w, v.tzinfo)), n.slope, None, "id")
     if not isinstance(v, rdatetime) and n.kind == LIN:  # date ± moving timedelta
@@ -1377,7 +1351,7 @@ def _dt_add(self: Any, other: Any, sign: int = 1) -> Any:
             n.src = (*b.src, days)
             n.mono = mono_of(b) if sign > 0 else neg(mono_of(b))
     if ta and not tb and n.kind == STEP:
-        n.beat = _beat(a)
+        n.beat = beat_of(a)
     if isinstance(v, rdatetime) and (b.tail >= DAY if tb else not plain(other) % rdelta(1)):
         n.still = _still(self, _UNITS[3:])
     return wrap(v, n)
@@ -1389,7 +1363,7 @@ def _attach(d: rdatetime, tz: Any) -> rdatetime:
 
 def _fixed_node(a: Any) -> bool:
     v = a.ev(0) if isinstance(a, Node) else a
-    return _tz_fixed(getattr(v, "tzinfo", None))
+    return tz_fixed(getattr(v, "tzinfo", None))
 
 
 def _dt_sub(self: Any, other: Any) -> Any:
@@ -1403,7 +1377,11 @@ def _dt_sub(self: Any, other: Any) -> Any:
     v = (a.ev(0) if ta else a) - (b.ev(0) if tb else b)
     if not ta and not tb:
         return v
-    return wrap(v, arith_node("-", operator.sub, a, b, ta, tb))
+    n = arith_node("-", operator.sub, a, b, ta, tb)
+    together = beside(a, b)
+    if together is not None:
+        n.period, n.reset = DAY, together
+    return wrap(v, n)
 
 
 def _dt_rsub(self: Any, other: Any) -> Any:
@@ -1419,6 +1397,11 @@ def _replace(self: Any, *args: Any, **kw: Any) -> Any:
     n = node_of(self)
     if n is None and not any(type(v) in TRACKED for v in kw.values()):
         return self._v.replace(**kw)
+    if n is not None:  # its own year, its own month…: libraries often put them back
+        kw = {u: x for u, x in kw.items() if (o := node_of(x)) is None or o.op != "." + u or len(o.args) != 1
+              or o.args[0] is not n and o.args[0] is not n.wall}
+        if not kw:
+            return self
     tr = current()
     keys = tuple(kw)
     ops = [operand(v, tr) for v in kw.values()]
@@ -1440,12 +1423,12 @@ def _replace(self: Any, *args: Any, **kw: Any) -> Any:
         node = lifted(f, (me, *ops), ".replace")
         i = min((fields.index(u) for u in keys if u in fields), default=0)
         # What follows the first replaced field no longer moves: a longer staircase.
-        if i and set(kw) <= set(fields) and _tz_fixed(getattr(v, "tzinfo", None)) \
+        if i and set(kw) <= set(fields) and tz_fixed(getattr(v, "tzinfo", None)) \
                 and all(u in kw or n.tail >= _WITHIN[u] for u in fields[i:]):
             node.src, node.mono = coarse(wall(n) if type(self) is TDateTime else n, fields[i - 1]), n.mono
             node.tail = min(DAY, GRAIN[fields[i - 1]])
     elif n is not None and n.kind == STEP and n.mono and type(self) is TDateTime and set(keys) <= set(_UNITS[:3]) \
-            and all(o.kind == STEP for o in extra) and _tz_fixed(v.tzinfo):
+            and all(o.kind == STEP for o in extra) and tz_fixed(v.tzinfo):
         node = lifted(f, (me, *ops), ".replace")  # another day: time still goes the same way within it
         node.mono = (n.mono[0], merge(merge(n.mono[1], union(extra)), (CalendarSource(wall(n), "day"),)))
         node.tail = n.tail
@@ -1464,7 +1447,7 @@ def _replace(self: Any, *args: Any, **kw: Any) -> Any:
             if "fold" not in kw and type(self) is TDateTime:
                 src.extend(_fold_sources(n, n.ev(0).tzinfo))
             mono = None
-            if not extra and changed == list(fields[len(kept):]) and _tz_fixed(v.tzinfo):
+            if not extra and changed == list(fields[len(kept):]) and tz_fixed(v.tzinfo):
                 mono = _day_mono(w) if kept[-1] in ("year", "month", "day") else mono_of(w)
             node = Node(f, (me, *ops), STEP, tuple(src), op=".replace", mono=mono)
             if not extra and changed == list(fields[len(kept):]):
@@ -1476,18 +1459,18 @@ def _replace(self: Any, *args: Any, **kw: Any) -> Any:
                 unit = "month" if changed[-1] == "year" else changed[-1]
                 src.append(CalendarSource(w, unit) if type(self) is TDateTime else EVERY)
             tz = kw.get("tzinfo", getattr(v, "tzinfo", None))
-            if tz is not None and not _tz_fixed(tz):
+            if tz is not None and not tz_fixed(tz):
                 src.append(TzWallSource(w, tz))
                 if "fold" not in kw:
                     src.extend(_fold_sources(n, n.ev(0).tzinfo))
             node = Node(f, (me, *ops), LIN, tuple(src), n.slope,
-                        mono_of(n) if not changed and not extra and _tz_fixed(tz) else None, ".replace")
+                        mono_of(n) if not changed and not extra and tz_fixed(tz) else None, ".replace")
     if extra or any(u in kw for u in _UNITS[:3]) and not (keys == ("day",) and plain(kw["day"]) <= 28):
         check = node if src0 is None else Node(f, (me, *ops), STEP, src0, op=".replace")
         node.trace.observe("ok", check, None, True)
     if n is not None and node.kind == STEP and not extra and type(self) is TDateTime \
-            and set(keys) <= {*_UNITS[3:], "tzinfo", "fold"} and _tz_fixed(v.tzinfo):
-        node.beat = _beat(wall(n))
+            and set(keys) <= {*_UNITS[3:], "tzinfo", "fold"} and tz_fixed(v.tzinfo):
+        node.beat = beat_of(wall(n))
     if node is not None:
         node.still = {**{u: x for u, x in _still(self).items() if u not in kw},
                       **{u: x for u, x in kw.items() if u in _UNITS and type(x) is int}}
@@ -1505,7 +1488,7 @@ def _timestamp(self: Any) -> Any:
     mono = mono_of(n)
     if plain(self).tzinfo is None:
         src = (*src, TzWallSource(n, None), *_fold_sources(n, None))
-        if not TzTransitions.of(None).instants and TzTransitions.of(None).after(n.trace.first_read or 0) >= FAR:
+        if TzTransitions.of(None).settled:
             src = n.src
         else:
             mono = None
@@ -1534,7 +1517,7 @@ def _to_date(self: Any) -> Any:
         return v
     w = wall(n)
     node = staircase(rdatetime.date, w, "day", ".date()", mono=_day_mono(w))
-    node.beat, node.still = _beat(w), _still(self, _UNITS[:3])
+    node.beat, node.still = beat_of(w), _still(self, _UNITS[:3])
     return wrap(v, node)
 
 
@@ -1551,7 +1534,7 @@ def _to_time(self: Any, method: str = "time") -> Any:
         node.still = _still(self, _UNITS[3:])
         return wrap(v, node)
     node = Node(f, (arg,), LIN, (*w.src, CalendarSource(w, "day")), w.slope, None, f".{method}()")
-    if w.slope == 1 and _only_tz(w.src):
+    if w.slope == 1 and only_tz(w.src):
         node.period, node.reset = DAY, w.src
     return wrap(v, node)
 
@@ -1667,13 +1650,21 @@ def _reassembled(cls: type, args: tuple, kw: dict) -> Any:
         else:
             return None
     tz, fold = given.pop("tzinfo", None), given.pop("fold", 0)
-    if source is None or given or type(source.ev(0)) is not rdatetime \
+    if source is None or given or type(source.ev(0)) not in (rdatetime, rdate) \
             or not all(isinstance(v, int) for v in rest.values()):
         return None
     if source.still:
         rest = {u: v for u, v in rest.items() if source.still.get(u) != v}
     if any(u in rest for u in _UNITS[:last]):
         return None
+    if type(source.ev(0)) is rdate:
+        if node_of(fold) is not None:
+            return None
+        day = TDate._make(source.ev(0), source)
+        if any(u in rest for u in _UNITS[:3]):
+            day = day.replace(**{u: x for u, x in rest.items() if u in _UNITS[:3]})
+        return day if cls is not TDateTime else _combine(
+            rdatetime, day, rtime(*[rest.get(u, 0) for u in _UNITS[3:]], tzinfo=tz, fold=fold))
     if cls is not TDateTime:
         rest.update(hour=0, minute=0, second=0, microsecond=0)
     whole = TDateTime._make(source.ev(0), source).replace(**rest, tzinfo=tz, fold=fold)
@@ -1802,14 +1793,10 @@ def _from_timestamp(cls: type, t: Any, tz: Any = None, utc: bool = False) -> Any
     if tz is None and not utc:
         abs_node = Node(lambda x: _from_seconds(x, UTC), (n,), LIN, n.src, slope, mono_of(n), "id")
         tzs = TzSource(abs_node, None)
-        if tzs.tr.after(num_abs(abs_node)) < FAR:
+        if not tzs.tr.settled:
             src, mono = (*src, tzs), None
     return wrap(v, Node(f, (n,), LIN, src, int(slope) if slope and slope == int(slope) else slope,
                         mono, "fromtimestamp"))
-
-
-def num_abs(n: Node) -> int:
-    return (n.ev(0) - EPOCH_UTC) // TICK
 
 
 def _lifted_classmethod(name: str, real: type) -> Callable:
@@ -1833,10 +1820,15 @@ def _combine(cls: type, d: Any, t: Any, tzinfo: Any = True) -> Any:
     a, b = operand(d, tr), operand(t, tr)
     v = _combined(plain(d), plain(t), *extra)
     n = lifted(_combined, (a, b, *extra), "combine",
-               mono=mono_of(a) if not isinstance(b, Node) and _tz_fixed(v.tzinfo) else None)
+               mono=mono_of(a) if not isinstance(b, Node) and tz_fixed(v.tzinfo) else None)
     if isinstance(b, Node) and b.kind == LIN:
         n = Node(_combined, (a, b, *extra), LIN, union((a, b)), b.slope, None, "combine")
     n.still = {**_still(d, _UNITS[:3]), **_still(t, _UNITS[3:])}
+    beat = beat_of(a) if isinstance(a, Node) else None
+    if beat is not None and not isinstance(b, Node):
+        n.beat = beat
+    elif beat is not None and b.period and not DAY % b.period:
+        n.beat = merge(beat, b.reset)
     return wrap(v, n)
 
 

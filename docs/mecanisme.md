@@ -61,7 +61,9 @@ On ne teste pas chaque seconde. Entre deux « remises à zéro » (minuit pour
 locale), beaucoup d'expressions ne vont que dans un sens. Une comparaison y
 bascule donc au plus une fois, et une recherche par dichotomie trouve l'instant
 à la microseconde. Ce qui se répète à l'identique (chaque jour, chaque semaine)
-est résolu une fois puis recopié entre deux changements d'heure.
+est résolu une fois puis recopié entre deux changements d'heure. C'est aussi le cas
+de l'écart entre deux dates qui avancent ensemble : « il y a combien de temps que
+minuit est passé ? » se répète tous les jours, quoi qu'en disent les années.
 
 Certaines questions portent sur une somme de remises à zéro
 (`jours * 86400 + secondes > 1e9`) : il faudrait les examiner jour par jour. On
@@ -126,6 +128,16 @@ instants les plus probables (début d'une année, d'un mois, d'un jour, d'une
 heure), puis par dichotomie. **Un échec qui commence et finit entre deux essais
 n'est pas vu.** Le rapport compte séparément ce qui est *calculé* et ce qui est
 seulement *essayé*.
+
+**Les tests qui échouent au hasard.** Un échec n'est cru que s'il se répète à chaque
+fois à la même date. Un test qui passe ou échoue selon les fois est mis à part, puis
+essayé quand même : il peut, à partir d'un certain jour, échouer *toujours* (un
+certificat périmé, par exemple). Le rapport le dit alors dans ces termes.
+
+**La première fois.** Trouver un échec ne dit pas que c'est le premier. L'outil
+revient donc essayer les moments encore inconnus qui précèdent, en commençant par le
+plus proche d'aujourd'hui. De même, il n'annonce une fin (« jusqu'au… ») que si rien
+n'est resté inconnu entre-temps.
 
 ## Le point délicat : les frontières
 

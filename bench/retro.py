@@ -68,7 +68,7 @@ def prepare(p: dict, work: str) -> tuple[str, str]:
     return src, py
 
 
-def study(p: dict, work: str) -> dict:
+def study(p: dict, work: str, before: dict | None = None) -> dict:
     out: dict = {"name": p["name"], "repo": p["repo"], "fix": p["fix"], "said": p["said"]}
     src, py = prepare(p, work)
     fixed = datetime.fromisoformat(sh(["git", "log", "-1", "--format=%cI", p["fix"]], src).strip())
@@ -83,17 +83,20 @@ def study(p: dict, work: str) -> dict:
     begin = time.monotonic()
     report = s.scan()
     out["scan"], out["text"] = report.as_json(), str(report)
-    out["scan"]["wall"] = round(time.monotonic() - begin, 1)
+    out["scan"].update(wall=round(time.monotonic() - begin, 1), runs=dict(s.runs), log=list(s.log))
 
     def failing(at: int) -> list[str]:
         tests = s.run("plain", at)["tests"]
         return sorted(n for n, t in tests.items() if s.today.get(n) in GOOD and t["outcome"] not in GOOD)
 
     used = min(100, sum(s.runs.values()))  # whole suites, when most of ours ran a few tests: generous
-    out["plus16"] = failing(s.lo + int(16 * 365.2425 * DAY))
+    before = before or {}  # the tool has no part in these runs: those already made at the same dates still stand
+    same = before.get("from") == out["from"] and before.get("scan", {}).get("failing_today") == report.failing
+    known = before["spaced"] if same else {}
+    out["plus16"] = before["plus16"] if known else failing(s.lo + int(16 * 365.2425 * DAY))
     span = s.hi - s.lo
-    out["spaced"] = {when(x).isoformat(): failing(x)
-                     for x in (s.lo + int((i + 1) * span / (used + 1)) for i in range(used))}
+    dates = [s.lo + int((i + 1) * span / (used + 1)) for i in range(used)]
+    out["spaced"] = {d: known[d] if d in known else failing(x) for x in dates for d in [when(x).isoformat()]}
     return out
 
 
@@ -128,7 +131,11 @@ def main() -> None:
                 print(f"{p['name']:24} {time.monotonic() - t0:4.0f}s  {(text.strip().splitlines() or ['?'])[-1][:150]}",
                       flush=True)
                 return
-            r = study(p, o.work)
+            before = None
+            if os.path.exists(path):
+                with open(path, encoding="utf-8") as f:
+                    before = json.load(f)
+            r = study(p, o.work, before)
         except Exception as e:  # noqa: BLE001
             print(f"{p['name']:24} IMPOSSIBLE {type(e).__name__}: {str(e).strip().splitlines()[-1][:300]}", flush=True)
             if not o.prepare:

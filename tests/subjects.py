@@ -287,3 +287,21 @@ def one_year_later_at_the_same_hour():
     now = datetime.now()
     then = now + (now.replace(year=now.year + 1, day=min(now.day, 28)) - now)
     return then.hour == 12, then.month, (now + timedelta(days=11 - now.weekday())).hour // 6
+
+
+def how_long_ago():
+    now = datetime.now(ZoneInfo("UTC"))
+    same = now.replace(year=now.year + 0, month=now.month, day=min(31, now.day))
+    midnight = datetime(*(same + timedelta(days=1, hours=23)).date().timetuple()[:3], tzinfo=now.tzinfo)
+    seconds = abs(int(round((now - midnight).total_seconds())))
+    for limit, words in ((45, "just now"), (5400, "an hour"), (79200, "hours"), (86400, "23 hours"), (172800, "a day")):
+        if seconds < limit:
+            return words
+    return "days", now.date() < (now.astimezone(PARIS) + timedelta(hours=20)).date()
+
+
+def shop_closes_late():
+    now = datetime.now(PARIS)
+    closing = datetime.combine(now.date(), clock_time(22, 0), tzinfo=PARIS)
+    reopening = datetime.combine(now.date(), clock_time(6, 0), PARIS) + timedelta(days=1)
+    return now < closing, (reopening - now).total_seconds() > 9 * 3600, closing.date() == now.date()

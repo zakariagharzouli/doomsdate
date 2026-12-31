@@ -10,6 +10,7 @@ from .spans import Spans
 from .trace import Bucket, Folded
 
 SOLVE_SECONDS = 60.0  # for one run; what is left unsolved is reported as such
+COSTLY = 1000         # pieces above which a condition is solved after the others
 
 
 class Recorder:
@@ -37,14 +38,43 @@ class Recorder:
 
     def solve(self, bucket: Bucket) -> tuple[Spans, list[dict]]:
         """Shifts reproducing every observation of the bucket, and their list."""
-        region = Spans._raw([(self.lo - self.launch, self.hi - self.launch)])
-        out: list[dict] = []
+        whole = region = Spans._raw([(self.lo - self.launch, self.hi - self.launch)])
+        out: list[tuple[int, dict]] = []
         groups: dict[int, list] = {}  # same solution, readings a moment apart
-        for g in bucket.guards:
+
+        def close() -> None:
+            """What the conditions solved so far leave."""
+            nonlocal region
+            for sp, _, a, b in groups.values():
+                region = region & sp.shift(-a)
+                if a != b:
+                    region = region & sp.shift(-b)
+            groups.clear()
+
+        length = self.hi - self.lo
+        costs = [0.0 if isinstance(g, Folded) else g.cost(length) for g in bucket.guards]
+        for i in sorted(range(len(costs)), key=lambda i: (costs[i] > COSTLY, i)):
+            g = bucket.guards[i]
             if perf_counter() > self.deadline:
                 bucket.incomplete = "too many conditions to solve"
                 break
-            if isinstance(g, Folded):
+            narrow = None
+            if costs[i] > COSTLY and not self.memo.knows(g):
+                close()
+                share = region.measure() / length
+                if share * costs[i] + 8 * len(region.pairs) < costs[i] / 6:
+                    narrow = region
+            if narrow is not None:  # nothing to know where another condition already fails
+                Local.use(g.zone)
+                sp, exact = self.memo.inside(g, 0, narrow)
+                origin = max(x.last for x in (g.a, g.b) if isinstance(x, Node))
+                if not exact:
+                    here = sp.at(0)
+                    sp = Spans._raw([here] if here else [(0, 1)])
+                else:
+                    sp = sp | narrow.complement(*whole.pairs[0])
+                sp = sp.shift(origin)
+            elif isinstance(g, Folded):
                 sp, exact = g.truth(self.lo - self.launch, self.hi - self.launch)
                 origin = self.launch
                 sp = sp.shift(origin)
@@ -67,20 +97,17 @@ class Recorder:
                 group[2], group[3] = min(group[2], origin), max(group[3], origin)
             else:
                 region = region & sp.shift(-origin)
-            out.append({
+            out.append((i, {
                 "op": g.op, "outcome": repr(g.outcome)[:80], "expr": g.expression()[:300],
                 "frames": g.site.frames if g.site else (), "count": g.count, "truth": index,
                 "origin": origin, "exact": exact,
                 **({"ends": [x.expression()[:300] for x in g.ends]} if isinstance(g, Folded) else {}),
-            })
+            }))
         Local.use(Local.zone)
-        for sp, _, a, b in groups.values():
-            region = region & sp.shift(-a)
-            if a != b:
-                region = region & sp.shift(-b)
+        close()
         if bucket.incomplete:
             region = Spans._raw([(0, 1)])
-        return region, out
+        return region, [d for _, d in sorted(out, key=lambda p: p[0])]
 
 
 def leaks(bucket: Bucket) -> list[dict]:

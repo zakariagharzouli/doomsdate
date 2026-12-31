@@ -213,6 +213,27 @@ def test_a_failure_that_takes_several_circumstances_at_once(tmp_path):
     assert (first + timedelta(seconds=1)).strftime("%w %d %H") == "2 13 00"
 
 
+def test_the_first_night_and_its_end(tmp_path):
+    (tmp_path / "test_a.py").write_text(
+        "from datetime import datetime, timedelta, timezone\n"
+        "from zoneinfo import ZoneInfo\n"
+        "ago = lambda a, b: abs(int(round((a - b).total_seconds())))\n"
+        "def test_tomorrow():\n"
+        "    now = datetime.now(ZoneInfo('UTC'))\n"
+        "    day = min(now.day, 31)\n"
+        "    then = now.replace(year=now.year + 0, month=now.month, day=day) + timedelta(days=1, hours=23)\n"
+        "    day = datetime(*then.date().timetuple()[:3], tzinfo=now.tzinfo)\n"
+        "    for limit in (10, 45, 90, 2700, 5400, 79200, 86400):\n"
+        "        assert ago(now, day) >= limit\n")
+    p = ephemerides("scan", "--json", "out.json", "-q", "--from", "2026-07-12T12:00", "--max-runs", "16", "--",
+                    sys.executable, "-m", "pytest", "-q", cwd=str(tmp_path))
+    out = json.loads((tmp_path / "out.json").read_text())
+    assert p.returncode == 1, p.stderr
+    [c] = out["changes"]
+    assert c["from"].startswith("2026-07-13T00:00:00") and c["until"].startswith("2026-07-13T01:00:00")
+    assert c["exact"] and c["confirmed"] and c["stretches"] > 500
+
+
 def test_a_failure_by_chance_does_not_hide_a_certain_one(tmp_path):
     (tmp_path / "test_a.py").write_text(
         "import datetime, os\n"

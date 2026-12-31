@@ -46,6 +46,15 @@ La liste des frontières avec le code C a été établie à la main puis vérifi
 par 351 petites fonctions. **Rien ne garantit qu'elle soit complète** ; voir
 l'historique dans [comment ça marche](mecanisme.md#le-point-délicat--les-frontières).
 
+## Ce que `scan` peut manquer
+
+Un test compté comme « every instant of the period is accounted for » est couvert
+par le calcul. Les autres ne sont **qu'essayés**, à des dates choisies avec soin
+mais en nombre fini. Une panne qui ne dure que quelques heures, pour une
+combinaison de circonstances que le rapport n'a pas essayée, passera au travers.
+L'absence d'annonce n'est donc une preuve que pour la première catégorie, et le
+rapport donne toujours le nombre de tests dans chacune.
+
 ## Coût
 
 - Le premier appel coûte de 4 à 100 fois un appel normal, de 0,4 à 20 ms sur les
@@ -55,6 +64,10 @@ l'historique dans [comment ça marche](mecanisme.md#le-point-délicat--les-front
 - Une fois passée par `until`, une fonction reste instrumentée : appelée
   directement, elle tourne environ deux fois plus lentement sur des boucles
   serrées (de 7 à 8 fois pendant l'observation elle-même).
+- `scan` dure de quelques secondes à une demi-heure selon le projet. Une suite
+  dont les tests lisent l'heure à la seconde est le cas défavorable : 12 minutes
+  pour celle de `parsedatetime`, qui prend 2,5 secondes. `--max-runs` borne ce
+  temps.
 - `timeline` est lent pour une fonction qui raisonne à la minute ou à la seconde
   sur des années : autant de comportements, autant d'exécutions. `max_runs` et
   `max_seconds` bornent le travail, et `complete=False` signale les trous.

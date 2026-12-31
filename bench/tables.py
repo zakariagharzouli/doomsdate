@@ -46,7 +46,7 @@ def retro() -> None:
         when = instant(first["from"]) if first else "rien"
         why = f"`{first['condition'][:70]}`" if first and first["condition"] else "trouvé par essais" if first else ""
         print(f"| {r['name']} | {r['said']} | {when} | {len(found)} | {why.replace('|', '¦')} | {len(r['plus16'])} "
-              f"| {len(spaced)} | {s['runs']['observe']}+{s['runs']['plain'] - len(r['spaced']) - 1} |")
+              f"| {len(spaced)} | {s['runs']['observe']}+{s['runs']['plain']} |")
         for title, others in (("+16", set(r["plus16"])), ("dates régulières", spaced)):
             if others - found:
                 print(f"  MISSED {r['name']}: {title} finds {sorted(others - found)[:5]}", file=sys.stderr)

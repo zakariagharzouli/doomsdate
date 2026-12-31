@@ -16,8 +16,8 @@ import warnings
 from typing import Any, Callable
 
 from .nodes import (
-    DAY, EVERY, FAR, HOUR, LIN, STEP, Clock, Local, Node, Raised, Unkeyed, _constant_key, add_mono, common_period, describe, mono_of, neg,
-    num, rdate, rdelta, rtime, structural_key, union,
+    DAY, EVERY, FAR, HOUR, LIN, STEP, Clock, Local, Node, Raised, Unkeyed, _constant_key, add_mono, beside, common_period, describe,
+    mono_of, neg, num, rdate, rdelta, rtime, structural_key, union,
 )
 from .pace import frame, peel, quiet
 from .spans import Spans
@@ -145,6 +145,24 @@ class Guard:
     @property
     def grain(self) -> int:
         return min((q.grain for q in self.src), default=FAR)
+
+    def cost(self, length: int) -> float:
+        """Rough number of pieces to look at to solve this over ``length``."""
+        if self.is_duration:
+            return 0.0
+        period, outer = self._cycle()
+        if period:
+            return sum(min(period, length) / q.grain for q in self.src) * (1 + sum(length / q.grain for q in outer))
+        return sum(length / q.grain for q in self.src)
+
+    def _cycle(self, here: int = 0) -> tuple[int | None, tuple]:
+        """After how long the values compared come back, and until which breaks they do."""
+        period, outer = common_period([x for x in (self.a, self.b) if isinstance(x, Node)])
+        if period is None and self.op in CMP:
+            together = beside(self.a, self.b, here)
+            if together is not None:
+                return DAY, together
+        return period, outer
 
     # -- reduction to conditions that flip at most once between resets --------
 
@@ -303,7 +321,7 @@ class Guard:
 
     def _periodic(self, plan: tuple, lo: int, hi: int, here: int) -> Spans | None:
         """Solve one period, then tile it between two offset changes."""
-        period, outer = common_period([x for x in (self.a, self.b) if isinstance(x, Node)])
+        period, outer = self._cycle(here)
         if period is None or (hi - lo) / period > TILE_BUDGET \
                 or sum(min(period, hi - lo) / q.grain for q in plan[2]) > ENUM_BUDGET:
             return None
@@ -405,7 +423,7 @@ class Memo:
             work = sum(1 / q.grain for q in g.src)
             narrow = wanted.measure() * work + 8 * len(wanted.pairs)
             if (hi - lo) * work > 500 and narrow < min((hi - lo) * work / 6, 2 * ENUM_BUDGET):
-                return self._inside(g, launch, wanted)
+                return self.inside(g, launch, wanted)
         if g.op == "pin":
             if key not in self.tables:
                 self.tables[key] = self._table(g, lo, hi, launch)
@@ -419,7 +437,7 @@ class Memo:
         return res
 
     @staticmethod
-    def _inside(g: Guard, launch: int, wanted: Spans) -> tuple[Spans, bool]:
+    def inside(g: Guard, launch: int, wanted: Spans) -> tuple[Spans, bool]:
         """Solve a fine-grained condition only where the others allow it."""
         out: list[tuple[int, int]] = []
         exact = True
@@ -430,6 +448,17 @@ class Memo:
             if not exact:  # too many pieces: only the one around ``launch`` will be used
                 break
         return Spans(out) & wanted, exact
+
+    def knows(self, g: Guard) -> bool:
+        """Whether ``held`` has the answer at hand."""
+        Clock.held = True
+        try:
+            key = (g.zone, g.op, structural_key(g.a, 0, self.parts), structural_key(g.b, 0, self.parts))
+            return key in self.tables or (key, _constant_key(g.outcome)) in self.solved
+        except (Unkeyed, TypeError):
+            return False
+        finally:
+            Clock.held = False
 
     def held(self, g: Guard) -> tuple[Spans, bool]:
         """Same thing, taking all the readings behind ``g`` for a single one."""

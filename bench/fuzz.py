@@ -70,6 +70,24 @@ class Gen:
             fields += ", 0" * (7 - k) + self.r.choice([", n.tzinfo", ", Z", ", n.tzinfo, fold=n.fold", ", UTC"])
         return f"(lambda n: datetime({fields}))({x})"
 
+    def twice(self, d: int) -> str:
+        """Seconds between two dates that move together, for thresholds as in "3 hours ago"."""
+        r = self.r
+        near = lambda x: r.choice([  # noqa: E731
+            f"(lambda n: datetime(n.year, n.month, n.day, {r.randint(0, 23)}))({x})",
+            f"(lambda n: datetime.combine(n.date(), dtime({r.randint(0, 23)}, 15)))({x})",
+            f"(lambda n: datetime.combine(n.date() + timedelta(days={r.randint(-2, 2)}), n.time()))({x})",
+            f"(lambda n: n.replace(year=n.year + 0, month=n.month, day=n.day))({x})",
+            f"(lambda d: datetime(d.year, d.month, d.day))(({x} + timedelta(hours={r.randint(1, 60)})).date())",
+            f"{x}.replace(hour={r.randint(0, 23)}, minute=0)"])
+        if r.random() < .5:
+            a, b = near("datetime.now()"), r.choice(["datetime.now()", near("datetime.now()"), self.ndt(d - 1)])
+        else:
+            zone = r.choice(["UTC", "Z"])
+            a = f"{near('datetime.now(' + zone + ').replace(tzinfo=None)')}.replace(tzinfo={zone})"
+            b = r.choice([f"datetime.now({zone})", "datetime.now(Z)", self.adt(d - 1)])
+        return f"({a} - {b}).total_seconds()"
+
     def ndt(self, d: int) -> str:
         return self.pick(d, ["datetime.now()", "datetime.utcnow()", "datetime.today()"], [
             lambda: f"({self.ndt(d - 1)} {self.r.choice('+-')} {self.td(d - 1)})",
@@ -149,6 +167,7 @@ class Gen:
             lambda: f"({self.ndt(d - 1)}.replace(microsecond=0) + timedelta(days={self.coarse(0)} % 9)).{r.choice(['hour', 'weekday()'])}",
             lambda: f"{self.ndt(d - 1)}.{r.choice(['minute', 'hour', 'isocalendar()[1]', 'timetuple().tm_yday'])}",
             lambda: f"{self.td(d - 1)}.days",
+            lambda: f"(int({self.twice(d)}) // {r.choice([600, 3600, 86400])})",
             lambda: f"({self.td(d - 1)}.seconds // {r.choice([3600, 7200, 21600])})",
             lambda: f"int({self.td(d - 1)}.total_seconds() // 86400)",
             lambda: f"int({self.fl(d - 1)} / 86400)",
@@ -231,6 +250,8 @@ class Gen:
             lambda: f"({self.adt(d - 1)} {op} {self.adt(d - 1)})",
             lambda: f"({self.ndt(d - 1)} {op} {self.ndt(d - 1)})",
             lambda: f"({self.td(d - 1)} {op} {self.td(d - 1)})",
+            lambda: f"(abs(int(round({self.twice(d)}))) {op} {r.choice([45, 3600, 80000, 86400, 200000])})",
+            lambda: f"({self.twice(d)} {op} {r.choice([-86400, 0, 7200])})",
             lambda: f"({self.fl(d - 1)} {op} {self.fl(d - 1)})",
             lambda: f"({self.coarse(d - 1)} {op} {self.coarse(d - 1)})",
             lambda: f"({self.coarse(d - 1)} {op} {r.randint(0, 31)})",
@@ -301,7 +322,29 @@ def compute(paths: list[str]) -> None:
             rec = {"volatile": str(e)}
         rec["seconds"] = time.perf_counter() - t0
         out[path] = rec
+        if "periods" in rec:
+            rec["scanned"] = as_scan(load(path).f, us(a), us(b), path)
         json.dump(out, open(paths[0] + ".pred", "w"))
+
+
+def as_scan(f, lo: int, hi: int, path: str) -> list:
+    """What ``ephemerides scan`` would conclude from a run at a few dates: ``[from, to, result]``."""
+    from ephemerides import solver
+    from ephemerides.api import execute
+    from ephemerides.record import Recorder
+    rng, out = random.Random(path), []
+    before, solver.LOCAL_BUDGET = solver.LOCAL_BUDGET, 100
+    for _ in range(4):
+        at = rng.randrange(lo, hi) // 10 ** 6 * 10 ** 6 + rng.choice([0, 0, 123_457])
+        ex = execute(f, at=at, frozen=True, lo=lo - at, hi=hi - at)
+        if ex.moving or ex.trace.bucket.volatile or ex.trace.incomplete is not None:
+            continue
+        region, _ = Recorder(lo, hi, at).solve(ex.trace.bucket)
+        pairs = region.shift(at).pairs
+        value = f"!{type(ex.exception).__name__}" if ex.exception else repr(ex.value)
+        out += [[a, b, value] for a, b in (pairs if len(pairs) <= 12 else rng.sample(pairs, 12))]
+    solver.LOCAL_BUDGET = before
+    return out
 
 
 def verify(paths: list[str]) -> None:
@@ -331,6 +374,8 @@ def verify(paths: list[str]) -> None:
         for _ in range(40):
             a, b, v = rng.choice(ps)
             points.append((rng.randrange(a, b), v))
+        for a, b, v in rec["scanned"]:
+            points += [(a, v), (b - 1, v), (rng.randrange(a, b), v)]
         bad = []
         with time_machine.travel(0, tick=False) as traveller:
             for us, want in points:

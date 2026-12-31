@@ -96,6 +96,7 @@ class Test:
     launches: list[int] = field(default_factory=list)      # instants tried while exploring
     widths: list[int] = field(default_factory=list)        # of the doubtful stretch, while refining
     sooner: int = 0              # tries before the first known failure
+    solved: bool = False         # at least one run has all its conditions solved
     lured: bool = False          # its conditions follow the launch instead of telling when things change
 
     @property
@@ -166,7 +167,7 @@ class Change:
 
     test: str
     at: int                      # first instant (clock reading) of the new outcome
-    until: int | None            # end of that stretch, if known
+    until: int | None            # end of that stretch, or a later date with the former outcome
     before: str
     after: str
     exact: bool                  # both sides are known up to the very instant
@@ -181,13 +182,15 @@ class Change:
     all_known: bool = False      # the whole horizon is accounted for
     start: int = 0               # first test start known to give the new outcome
     last: int = 0                # end of the starts known to give the former one
+    until_known: bool = False    # nothing else was seen, nor computed, up to ``until``
     chance: bool = False         # until then, the test passes or fails by chance
 
     def as_json(self) -> dict:
         return {
             "test": self.test, "from": when(self.at).isoformat(),
             "between": [when(self.last).isoformat(), when(self.start).isoformat()],
-            "until": when(self.until).isoformat() if self.until else None,
+            "until": when(self.until).isoformat() if self.until and self.until_known else None,
+            "over_by": when(self.until).isoformat() if self.until else None,
             "before": self.before, "after": self.after, "exact": self.exact,
             "confirmed": self.confirmed, "condition": self.condition, "file": self.file,
             "line": self.line, "function": self.function, "error": self.error,
@@ -339,11 +342,14 @@ class Scanner:
         for file in ("", test.name.partition("::")[0]):
             if file in loaded:
                 test.opaque["import"] = loaded[file]
-        if t["incomplete"]:
-            test.opaque["incomplete"] = t["incomplete"]
         if t["spawned"]:
             test.opaque["process"] = f"{t['spawned']} processes started"
         self._add(test, seen)
+        if t["incomplete"] and not test.solved:
+            test.opaque["incomplete"] = t["incomplete"]
+        elif not t["incomplete"]:  # an unfinished run promises nothing, but the others stand
+            test.solved = True
+            test.opaque.pop("incomplete", None)
         for g in seen.guards:
             test.known[_key(g)].add(g["outcome"])
 
@@ -721,19 +727,32 @@ class Scanner:
             return None
         before, after = into[0]
         g, _ = self._blame(t, before, after)
-        if g is None or t.sooner > 6:
+        if t.sooner > 6:
             return None
+        if g is None:
+            return self._gap(t, before[1])
         # Either it was true as long as the test passed, or it is true since the test fails.
         sp, d = (before if g["side"] else after)[2].truth(g)
         for a, b in sp.complement(self.lo - d, before[1] - d).pairs[:2000] if g["side"] else sp.pairs[:2000]:
             a, b = a + d, b + d
             x = a // SECOND * SECOND + AFTER
             if b >= before[1]:
-                return None
+                break
             if a > self.lo and b - a > t.span + AFTER and t.covered.at(x) is None \
                     and not any(abs(s.at - x) < t.span + AFTER for s in t.seen):
                 t.sooner += 1
                 return x
+        return self._gap(t, before[1])
+
+    @staticmethod
+    def _gap(t: Test, end: int) -> int | None:
+        """The first instant before ``end`` for which nothing is known."""
+        if t.opaque or t.conflicts:
+            return None
+        for a, b in t.covered.complement(t.seen[0].at, end).pairs:
+            if b - a > t.span + AFTER and not any(abs(s.at - a - AFTER) < t.span for s in t.seen):
+                t.sooner += 1
+                return a // SECOND * SECOND + AFTER
         return None
 
     def refine(self, effort: float, lured: bool = False) -> None:
@@ -809,6 +828,11 @@ class Scanner:
             leaving = next((q for q in tr if q[0][0] >= after[0]), None)
             if leaving is not None:
                 c.until = self._blame(t, *leaving)[1]
+                unknown = t.covered.complement(after[0], max(after[0], leaving[1][0])).pairs
+                c.until_known = not t.opaque and not t.conflicts and all(
+                    b - a <= max(EXACT, t.span // 4) for a, b in unknown)
+                if not c.until_known:
+                    c.until = leaving[1][0]
             if g is not None:
                 f = _where(g["frames"])
                 c.condition, c.file, c.line, c.function = g["expr"], f[0], f[1], f[2]
@@ -1077,7 +1101,9 @@ class Report:
                  "from" if c.exact else "probably from")
         now = "passes or fails by chance now, ALWAYS" if c.chance else f"{c.before} now,"
         out = [c.test, f"    {now} {verb} {since} {text}"]
-        if c.until:
+        if c.until and not c.until_known:
+            out[-1] += f"; {c.before} again on {when(c.until):%Y-%m-%d %H:%M:%S %Z}, unknown in between"
+        elif c.until:
             more = f", {'' if c.all_known else 'at least '}{c.stretches} such stretches" if c.stretches > 1 else ""
             out[-1] += f" until {when(c.until):%Y-%m-%d %H:%M:%S %Z}{more}"
         if vague:

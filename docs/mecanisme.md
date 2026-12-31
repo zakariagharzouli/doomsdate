@@ -110,7 +110,9 @@ l'appel ne promet rien.
    sous-processus.
 
 Les tests dont le temps part vers du code qu'on ne suit pas sont seulement
-échantillonnés, puis encadrés par dichotomie. Le rapport compte séparément ce
+échantillonnés, puis encadrés en essayant d'abord les instants les plus probables
+(début d'une année, d'un mois, d'un jour, d'une heure), puis par dichotomie. Un
+changement qui commence et finit entre deux essais n'est alors pas vu. Le rapport compte séparément ce
 qui est *calculé* et ce qui est seulement *essayé*.
 
 ## Le point délicat : les frontières

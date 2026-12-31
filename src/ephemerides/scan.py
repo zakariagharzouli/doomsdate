@@ -90,6 +90,7 @@ class Test:
     known: dict[tuple, set] = field(default_factory=lambda: defaultdict(set))
     tried: dict[tuple, int] = field(default_factory=lambda: defaultdict(int))
     moods: set = field(default_factory=set)
+    launches: list[int] = field(default_factory=list)      # instants tried while exploring
     widths: list[int] = field(default_factory=list)        # of the doubtful stretch, while refining
     lured: bool = False          # its conditions follow the launch instead of telling when things change
 
@@ -208,6 +209,8 @@ class Scanner:
         self.unstable: set[str] = set()
         self.files: list[str] = []
         self.runs = {"observe": 0, "plain": 0}
+        self.effort = 0.0  # observed runs, those of a few tests counting for their share
+        self.whole = 0.0   # seconds of an observed run of all tests
         self.seconds = 0.0
         self.base_seconds = 0.0
         self.log: list[dict] = []
@@ -286,6 +289,9 @@ class Scanner:
 
     def observe(self, launch: int | None, only: Iterable[str] | None) -> dict[str, Seen]:
         data = self.run("observe", launch, only)
+        took = self.log[-1]["seconds"]
+        self.whole = self.whole or took
+        self.effort += min(1.0, max(0.25, took / self.whole)) if self.whole else 1.0
         if data["exit"] < 0:  # too slow, or killed: perhaps because of us
             data = {**self.run("plain", launch, only), "sets": [], "imports": []}
             for t in data["tests"].values():
@@ -427,17 +433,18 @@ class Scanner:
                         out.append((weight, k, away.shift(d)))
         return out
 
-    def explore(self, budget: int) -> None:
+    def explore(self, effort: float) -> None:
         moods = self._moods()
-        while budget > 0:
+        while self.effort < effort:
             tests = self.active
             if not tests:
                 return
             launch, score, chosen = self._choose(tests, moods)
             if launch is None or score < 0.5:
                 return
-            budget -= 1
             self.say(f"trying {when(launch):%Y-%m-%d %H:%M} on {len(chosen)} tests …")
+            for t in chosen:
+                t.launches.append(launch)
             self.observe(launch, [t.name for t in chosen])
             for name, at in moods:
                 if at == launch:
@@ -474,6 +481,8 @@ class Scanner:
         for x in candidates:
             score, chosen, hits = 0.0, [], []
             for t in tests:
+                if any(abs(x - y) < t.span for y in t.launches):
+                    continue  # tried already: whatever was hoped for did not happen
                 s = 0.0
                 got = set()
                 for w, k, away in targets[t.name]:
@@ -549,16 +558,7 @@ class Scanner:
             return useful[len(useful) // 2] // SECOND * SECOND + AFTER
         if b - a < 4 * t.span or b - a < MINUTE:
             return None
-        # Changes in code that cannot be followed often happen at round instants:
-        # the start of a year first, then of a month, of a day, of an hour.
-        for unit in ("year", "month", "day", "hour"):
-            starts = _starts(unit, a, b)
-            between = [r for r in starts if r + AFTER + t.span < b]
-            if between:
-                return between[len(between) // 2] + AFTER
-            if starts and a < starts[-1] - t.span - AFTER:  # changed since that instant: at it?
-                return starts[-1] - t.span - AFTER
-        return (a + b) // 2
+        return _round(a, b, t.span)
 
     def _earlier(self, t: Test) -> int | None:
         """The condition behind a failure may have turned before: check when."""
@@ -580,8 +580,8 @@ class Scanner:
                 return None
         return None
 
-    def refine(self, budget: int, lured: bool = False) -> None:
-        while budget > 0:
+    def refine(self, effort: float, lured: bool = False) -> None:
+        while self.effort < effort:
             wanted: dict[int, list[Test]] = defaultdict(list)
             for t in self.tests.values():
                 if lured and not t.lured:
@@ -599,8 +599,9 @@ class Scanner:
             if not wanted:
                 return
             wanted = self._together(wanted)
-            for x, tests in sorted(wanted.items(), key=lambda kv: -len(kv[1]))[: max(1, budget)]:
-                budget -= 1
+            for x, tests in sorted(wanted.items(), key=lambda kv: -len(kv[1])):
+                if self.effort >= effort:
+                    return
                 self.say(f"closing in: {when(x):%Y-%m-%d %H:%M:%S} on {len(tests)} tests …")
                 self.observe(x, [t.name for t in tests])
 
@@ -709,13 +710,12 @@ class Scanner:
         for x in points[: max(0, budget)]:
             self.say(f"sampling {len(names)} unfollowed tests on {when(x):%Y-%m-%d} …")
             probe(x, [n for n in names if x < first[n]] or names)
+        room = int(self.base_seconds * SECOND) + 3 * SECOND
         for _ in range(4 * budget):
-            open_ = [n for n in bad if first[n] - last[n] > MINUTE]
+            open_ = [n for n in bad if first[n] - last[n] > max(MINUTE, 3 * room)]
             if not open_:
                 break
-            a, b = last[open_[0]], first[open_[0]]
-            day = (a + b) // 2 // DAY * DAY  # dates written in programs are mostly whole days
-            x = day if a + MINUTE < day < b - MINUTE else (a + b) // 2
+            x = _round(last[open_[0]], first[open_[0]], room)
             self.say(f"closing in: {when(x):%Y-%m-%d %H:%M:%S} on unfollowed tests …")
             probe(x, [n for n in open_ if last[n] < x < first[n]])
         return [Change(n, first[n], None, self.today[n], t["outcome"], False, error=t["error"], confirmed=True,
@@ -726,11 +726,9 @@ class Scanner:
     def scan(self) -> "Report":
         try:
             self.baseline()
-            left = self.max_runs - self.runs["observe"]
-            self.explore(left // 2)
-            left = self.max_runs - self.runs["observe"]
-            self.refine(left)
-            self.refine(12, lured=True)  # those only have trials to rely on
+            self.explore(self.effort + (self.max_runs - self.effort) // 2)
+            self.refine(self.max_runs)
+            self.refine(self.effort + 12, lured=True)  # those only have trials to rely on
             changes = self.changes()
             self.confirm(changes)
             changes += self.sample_unfollowed(5)
@@ -754,6 +752,22 @@ def _starts(unit: str, a: int, b: int) -> list[int]:
             if r > a:
                 out.append(r)
         year += 1
+
+
+def _round(a: int, b: int, room: int) -> int:
+    """Where to look between two outcomes when no condition helps.
+
+    Changes in code that cannot be followed often happen at round instants: the
+    start of a year first, then of a month, of a day, of an hour.
+    """
+    for unit in ("year", "month", "day", "hour"):
+        starts = _starts(unit, a, b)
+        between = [r for r in starts if r + AFTER + room < b]
+        if between:
+            return between[len(between) // 2] + AFTER
+        if starts and a < starts[-1] - room - AFTER:  # changed since that instant: at it?
+            return starts[-1] - room - AFTER
+    return (a + b) // 2
 
 
 def _within(sp: Spans, lo: int, hi: int) -> list[tuple[int, int]]:
@@ -870,7 +884,8 @@ class Report:
         verb = "FAILS" if c.after not in GOOD else c.after
         text = f"{when(c.at):%Y-%m-%d %H:%M:%S %Z}"
         vague = not c.exact and not c.file  # no followed condition explains it
-        since = f"some time after {when(c.last):%Y-%m-%d %H:%M:%S} and before" if vague else "from"
+        since = (f"some time after {when(c.last):%Y-%m-%d %H:%M:%S} and before" if vague else
+                 "from" if c.exact else "probably from")
         out = [c.test, f"    {c.before} now, {verb} {since} {text}"]
         if c.until:
             more = f", {c.stretches} such stretches" if c.stretches > 1 else ""
@@ -879,7 +894,7 @@ class Report:
             out.append("    because of code that cannot be followed: found by trial" + c.condition)
         elif not c.exact:
             out.append(f"    observed: {c.before} until {when(c.last):%Y-%m-%d %H:%M:%S}, "
-                       f"{c.after} from {when(c.start):%Y-%m-%d %H:%M:%S}, nothing in between")
+                       f"{c.after} from {when(c.start):%Y-%m-%d %H:%M:%S}, not tried in between")
         if c.condition and not vague:
             at = f"  ({c.file.removeprefix(root)}:{c.line})" if c.file else ""
             out.append(f"    because {c.condition}{at}")

@@ -89,7 +89,7 @@ def study(p: dict, work: str) -> dict:
         tests = s.run("plain", at)["tests"]
         return sorted(n for n, t in tests.items() if s.today.get(n) in GOOD and t["outcome"] not in GOOD)
 
-    used = sum(s.runs.values())
+    used = min(100, sum(s.runs.values()))  # whole suites, when most of ours ran a few tests: generous
     out["plus16"] = failing(s.lo + int(16 * 365.2425 * DAY))
     span = s.hi - s.lo
     out["spaced"] = {when(x).isoformat(): failing(x)

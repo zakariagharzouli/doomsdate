@@ -25,7 +25,9 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--years", type=float, default=10, help="how far to look (default: 10)")
     s.add_argument("--from", type=_date, metavar="DATE", dest="start",
                    help="pretend the scan is made on that day (ISO format; default: now)")
-    s.add_argument("--max-runs", type=int, default=40, help="most observed runs (default: 40)")
+    s.add_argument("--max-runs", type=int, default=40,
+                   help="how far to dig: most observed runs of the whole suite, a run of a few tests "
+                        "counting for its share (default: 40)")
     s.add_argument("--json", metavar="FILE", help="also write the report as JSON ('-': only that, on stdout)")
     s.add_argument("--quiet", "-q", action="store_true", help="no progress messages")
     s.add_argument("--keep", metavar="DIR", help="keep the logs and records of every run there")

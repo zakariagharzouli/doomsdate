@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import builtins
 import copy
 import ctypes
 import functools
@@ -19,6 +20,7 @@ import sys
 import textwrap
 import threading
 import time
+import types
 import uuid
 import warnings
 from datetime import date, datetime, timedelta, timezone
@@ -754,3 +756,30 @@ def test_an_error_of_ours_does_not_reach_the_program(monkeypatch):
     with pytest.warns(RuntimeWarning, match="promises nothing"):
         r = until(lambda: "new year" if date.today().month == datetime.now().year - 2000 else "no")
     assert r.value == "no" and r.valid_until <= r.computed_at + timedelta(milliseconds=50)
+
+
+run, value_of = [builtins.exec, builtins.eval]  # under another name, as in ``six``
+
+
+def test_exec_and_eval_under_another_name():
+    def f():
+        x = date.today().year
+        run("MADE_BY_EXEC = 5\ndef made_by_exec(): return MADE_BY_EXEC")
+        run("global MADE_GLOBAL\nMADE_GLOBAL = 6")
+        box = {}
+        run("y = 7", None, box)
+        run("z = 8", box)
+        return (value_of("x + 1"), "MADE_BY_EXEC" in globals(), MADE_GLOBAL, box["y"], box["z"],  # noqa: F821
+                value_of("y", {"y": x}) == x)
+
+    r = until(f)
+    assert r.value == f() == (date.today().year + 1, False, 6, 7, 8, True) and r.valid_until.month == r.valid_until.day == 1
+    module = types.ModuleType("made")
+    code = rewrite.compile_rewritten(
+        "import builtins\nrun = getattr(builtins, 'exec')\nrun('def g(x): return x + 1')\nh = g(1)\n", "made.py")
+    rewrite.rt.live += 1
+    try:
+        exec(code, vars(module))  # the text of a module defines its names there
+    finally:
+        rewrite.rt.live -= 1
+    assert module.h == 2

@@ -561,6 +561,27 @@ def _power(base: Any, exp: Any, mod: Any = None) -> Any:
 
 _FUTURE = functools.reduce(operator.or_, (getattr(__future__, n).compiler_flag for n in __future__.all_feature_names))
 SUMMARIES[compile] = _compile
+
+
+def _under_another_name(run: Callable) -> Callable:
+    """``exec`` and ``eval`` work on the variables of whoever calls them (``six`` defines functions in this way)."""
+    def call(text: Any, *a: Any, **k: Any) -> Any:
+        frame = sys._getframe(1)
+        text = source(text, run.__name__, frame.f_code.co_flags & _FUTURE)
+        names = dict(zip(("globals", "locals"), a)) | k
+        if names.get("globals") is not None or len(a) > 2:
+            return run(text, *a, **k)
+        inside = names.get("locals")
+        if inside is None:
+            inside = frame.f_locals
+            if frame.f_code.co_flags & 1:  # variables of a function: a copy
+                inside = dict(inside)
+        more = {n: x for n, x in k.items() if n not in ("globals", "locals")}
+        return run(text, frame.f_globals, inside, **more)
+    return call
+
+
+SUMMARIES[exec], SUMMARIES[eval] = _under_another_name(exec), _under_another_name(eval)
 SUMMARIES[pow] = _power
 
 

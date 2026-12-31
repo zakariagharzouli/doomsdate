@@ -3,7 +3,8 @@
 One request per second during thirty days.  A fixed lifetime trades wrong
 answers against recomputations; an entry of ``cached`` lives until the instant
 computed for it.  The true answer at each second comes from the timeline, whose
-correctness ``libraries.py`` checks against untouched executions.
+correctness ``libraries.py`` checks against untouched executions.  "midnight"
+is the careful practice: everything expires at the end of the server's day.
 
     python bench/ttl.py
 """
@@ -25,7 +26,8 @@ from ephemerides import cached, timeline, until  # noqa: E402
 START = datetime(2026, 12, 20, 0, 0, 7, tzinfo=timezone.utc)
 DAYS = 30
 SECOND = timedelta(seconds=1)
-NAMES = ["holidays_working_day", "croniter_next_run", "dateutil_renewal", "babel_date", "humanize_natural_day"]
+NAMES = ["holidays_working_day", "croniter_next_run", "dateutil_renewal", "babel_date", "arrow_in_paris",
+         "humanize_natural_day"]
 
 
 def ttl_errors(changes: int, ttl: int, total: int) -> tuple[float, int]:
@@ -48,6 +50,13 @@ def main() -> None:
         for ttl, label in ((60, "1 minute"), (3600, "1 hour"), (86400, "1 day")):
             wrong, runs = ttl_errors(len(t) - 1, ttl, total)
             print(f"{name:24} {label:>12} {wrong:14.0f} {runs:9}")
+        day = timedelta(days=1)  # an entry that lives until midnight, server time
+        late = timedelta()
+        for p in t.periods[1:]:
+            midnight = p.start.replace(hour=0, minute=0, second=0, microsecond=0)
+            if p.start != midnight:
+                late += midnight + day - p.start
+        print(f"{name:24} {'midnight':>12} {late / SECOND:14.0f} {DAYS + 1:9}")
         at, runs = START, 0
         while at < stop:
             r = until(f, _at=at)

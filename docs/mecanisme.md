@@ -1,0 +1,121 @@
+# Comment ça marche
+
+## L'idée
+
+Un programme reçoit des entrées : fichiers, réseau, clavier, hasard. On ne peut
+pas connaître leur avenir. L'horloge fait exception : on sait exactement ce
+qu'elle affichera demain à 14 h 03. Le comportement futur d'un programme
+*vis-à-vis de l'horloge* peut donc se **calculer**, alors que l'usage est de le
+deviner (durée de vie d'un cache) ou de l'échantillonner (relancer les tests à
+quelques dates).
+
+## Une exécution vaut pour beaucoup d'instants
+
+Prenons :
+
+```python
+def etat():
+    n = datetime.now()
+    return "ouvert" if 9 <= n.hour < 19 else "fermé"
+```
+
+Exécutée à 10 h 12, elle a posé deux questions à l'horloge : `n.hour >= 9` ?
+oui ; `n.hour < 19` ? oui. Toute exécution lancée à un instant où ces deux
+réponses sont les mêmes suivra **le même chemin** et donnera **le même
+résultat**. Une seule exécution renseigne donc sur tout l'intervalle
+`[9 h, 19 h)` de chaque jour. L'outil :
+
+1. exécute vraiment la fonction, en faisant porter à chaque valeur issue de
+   l'horloge la formule qui la relie à l'instant de lancement ;
+2. note chaque question dont dépend la suite (une comparaison, une clé cherchée
+   dans un dictionnaire, un texte affiché…) avec sa réponse ;
+3. calcule, pour chaque question, **l'ensemble des instants de lancement** qui
+   donnent la même réponse, puis l'intersection de ces ensembles ;
+4. ne relance la fonction que dans le temps encore inexpliqué.
+
+Le nombre d'exécutions suit donc le nombre de *comportements*, pas le nombre de
+dates. Dix ans d'un programme qui a trois comportements demandent trois
+exécutions, et rien ne s'est glissé entre deux essais, puisqu'il n'y a pas
+d'essais.
+
+## Les pièces
+
+| Fichier | Rôle |
+|---|---|
+| `clock.py` | Remplace `time`, `datetime` et `date` par des versions qui se souviennent d'où vient chaque valeur. Fuseaux et heure locale compris. |
+| `values.py` | Les valeurs suivies : nombres, textes, durées, dates. |
+| `nodes.py` | La formule attachée à une valeur : elle rejoue la *vraie* opération Python pour un autre instant ; rien n'est approché ni réécrit en logique. |
+| `trace.py` | Une exécution observée, et ses questions. |
+| `solver.py` | Résout une question : quels instants donnent la même réponse ? |
+| `spans.py` | Unions d'intervalles, en microsecondes entières. |
+| `rewrite.py` | Réécrit l'arbre syntaxique des fonctions pour suivre les valeurs là où Python les confierait à du code C (`f"{x}"`, `x in d`, `return`…). |
+| `api.py` | `until`, `timeline`, `cached`, `changes`. |
+| `scan.py`, `plugin.py`, `record.py`, `shim.c` | Le parcours d'une suite pytest. |
+
+### Résoudre une question
+
+On ne teste pas chaque seconde. Entre deux « remises à zéro » (minuit pour
+`n.hour`, le 1ᵉʳ janvier pour `n.month`, un changement d'heure pour l'heure
+locale), beaucoup d'expressions ne vont que dans un sens. Une comparaison y
+bascule donc au plus une fois, et une recherche par dichotomie trouve l'instant
+à la microseconde. Ce qui se répète à l'identique (chaque jour, chaque semaine)
+est résolu une fois puis recopié entre deux changements d'heure.
+
+Quand le nombre de morceaux dépasse un plafond, le calcul s'arrête et le dit :
+`exact=False` (la valeur est valable **au moins** jusque-là) ou
+`complete=False` (il reste des trous).
+
+### Ce qu'on ne sait pas suivre
+
+Le principe est de **promettre moins plutôt que promettre faux**. Une valeur
+donnée à du code qu'on ne suit pas (extension C, `sqlite3`, sous-processus) est
+*figée* : le résultat n'est garanti que tant que cette valeur reste la même. Si
+c'est l'heure à la microseconde près, la garantie est nulle, et l'outil
+l'annonce au lieu de se taire.
+
+## Le parcours d'une suite de tests
+
+`ephemerides scan -- pytest` :
+
+1. lance la suite telle quelle : les tests déjà en échec sont mis de côté ;
+2. la relance en l'observant, et résout les questions de chaque test ;
+3. pour chaque test, relance la suite **dans le temps inexpliqué seulement**,
+   avec une horloge décalée ;
+4. affine la date de chaque changement jusqu'à l'instant exact, et désigne la
+   condition et la ligne ;
+5. **confirme par des exécutions sans aucun instrument** : juste avant, juste
+   après. L'horloge du système y est décalée par une petite bibliothèque
+   préchargée (`LD_PRELOAD`), donc valable aussi pour le code C et les
+   sous-processus.
+
+Les tests dont le temps part vers du code qu'on ne suit pas sont seulement
+échantillonnés, puis encadrés par dichotomie. Le rapport compte séparément ce
+qui est *calculé* et ce qui est seulement *essayé*.
+
+## Le point délicat : les frontières
+
+Le risque d'une telle méthode n'est pas de se tromper dans un calcul, mais de
+**ne pas voir passer** une valeur. Une première version représentait les nombres
+suivis par des sous-classes de `int` et `float`. C'était commode, et faux : le
+code C de Python lit directement l'entier contenu dans une sous-classe, sans
+prévenir. Ainsi `[0] * jours`, `sum([0.5, jours])` ou la valeur rendue par une
+fonction donnée à `re.sub` échappaient au suivi, et `until` pouvait promettre
+trop. La fonction `arrow` qui met une heure en toutes lettres était annoncée
+constante pour deux ans.
+
+La faille a été trouvée en confrontant l'outil à de vraies bibliothèques. Les
+tests aléatoires de l'époque ne la voyaient pas, car ils ne produisaient pas ce
+genre de code. Il a fallu alors :
+
+- écrire une petite fonction par façon connue d'entrer dans du code C ou d'en
+  sortir : **68 des 227 premières fuyaient** ;
+- reconstruire la représentation des nombres. Ils ne sont plus des sous-classes
+  de `int`/`float` : le code C est obligé d'appeler `__index__` ou `__float__`,
+  où la lecture est notée ;
+- noter aussi ce que du code Python rend à du code C ;
+- garder cette batterie, portée à 310 fonctions, dans les tests permanents
+  (`tests/doors.py`), et apprendre ces constructions au générateur aléatoire,
+  qui prend désormais l'ancienne version en défaut en quelques secondes.
+
+Rien ne prouve que la liste est complète. C'est la principale réserve à garder
+en tête ; voir [les limites](limites.md).

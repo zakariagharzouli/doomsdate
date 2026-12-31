@@ -752,11 +752,11 @@ class Report:
             if n:
                 lines.append(f"  {n:5d}  {text}")
 
-        row(len(self.blind), "never look at the clock")
-        row(len(self.proved), "look at it, and every instant of the period is accounted for")
+        row(len(self.blind), "never look at the clock, or only to measure durations")
+        row(len(self.proved), "look at the date, and every instant of the period is accounted for")
         if self.partial:
             mean = sum(t.covered.measure() for t in self.partial) / len(self.partial) / width
-            row(len(self.partial), f"look at it, {mean:.0%} of the period accounted for on average")
+            row(len(self.partial), f"look at the date, {mean:.0%} of the period accounted for on average")
         row(len(self.sampled), "give the time to code that cannot be followed: only sampled")
         row(len(s.unfollowed), "behave differently when observed: only sampled")
         row(len(s.unstable), "unstable today, left aside")

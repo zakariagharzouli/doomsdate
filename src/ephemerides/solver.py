@@ -1,0 +1,375 @@
+"""Where in the future does a branch keep going the same way?
+
+A :class:`Guard` is one observation the program made of a time-dependent value:
+a comparison, a truth test, or a value handed over to code we cannot follow.
+``Guard.truth(lo, hi)`` is the set of shifts at which the observation would
+have been identical.  The result is always *sound*: when the exact set is too
+expensive, a smaller verified set is returned and ``exact`` is ``False``.
+"""
+
+from __future__ import annotations
+
+import operator
+from typing import Any, Callable
+
+from .nodes import (
+    EVERY, FAR, LIN, STEP, Clock, Node, Raised, Unkeyed, _constant_key, add_mono, common_period, describe, mono_of, neg,
+    num, rdate, rdelta, rtime, structural_key, union,
+)
+from .spans import Spans
+
+LT = {"<": operator.lt, "<=": operator.le, ">": operator.gt, ">=": operator.ge}
+CMP = {**LT, "==": operator.eq, "!=": operator.ne}
+
+_ORDERABLE = (int, float, str, rdate, rdelta, rtime)
+
+ENUM_BUDGET = 60_000   # pieces enumerated for an exact answer
+LOCAL_BUDGET = 1_500   # pieces explored around the run otherwise
+TILE_BUDGET = 60_000   # repetitions of a periodic pattern (daily over 160 years)
+
+
+def _after(sources: tuple, s: int) -> int:
+    best = FAR
+    for q in sources:
+        n = q.after(s)
+        if n < best:
+            best = n
+    return best
+
+
+def _zero(a: Any, here: int) -> Any:
+    """The value whose equality decides ``bool(a)``, for numbers and durations."""
+    try:
+        v = a.ev(here)
+    except Exception:  # noqa: BLE001
+        return None
+    if isinstance(v, rdelta):
+        return rdelta(0)
+    if isinstance(v, (int, float)) and not isinstance(v, bool):
+        return 0
+    return None
+
+
+class Guard:
+    """An observation of a time-dependent value and its concrete outcome."""
+
+    __slots__ = ("op", "a", "b", "kind", "slope", "src", "outcome", "site", "count", "cause")
+
+    #: ``op`` is a comparison, or
+    #: ``"pin"``     the value was seen by code we cannot follow,
+    #: ``"bool"``    its truth was tested,
+    #: ``"ok"``      the operation did not raise,
+    #: ``"raises"``  the operation raised an exception of type ``b``.
+
+    def __init__(self, op: str, a: Any, b: Any, outcome: Any, site: Any, cause: str = ""):
+        self.op, self.a, self.b, self.outcome, self.site = op, a, b, outcome, site
+        self.count, self.cause = 1, cause
+        self.src = union((a, b))
+        ka = a.kind if isinstance(a, Node) else STEP
+        kb = b.kind if isinstance(b, Node) else STEP
+        self.kind = max(ka, kb)
+        sa = a.slope if ka == LIN else 0
+        sb = b.slope if kb == LIN else 0
+        self.slope = None if sa is None or sb is None else sa - sb
+
+    # -- evaluation ---------------------------------------------------------
+
+    def ev(self, s: int) -> Any:
+        """The outcome this observation would have had at shift ``s``."""
+        try:
+            a = self.a.ev(s) if isinstance(self.a, Node) else self.a
+            if self.op == "ok":
+                return True
+            if self.op == "raises":
+                return False
+            if self.op == "pin":
+                return a
+            if self.op == "bool":
+                return bool(a)
+            b = self.b.ev(s) if isinstance(self.b, Node) else self.b
+            return CMP[self.op](a, b)
+        except Exception as e:  # noqa: BLE001
+            if self.op == "raises":
+                return type(e) is self.b
+            return Raised(e)
+
+    def holds(self, s: int) -> bool:
+        v = self.ev(s)
+        w = self.outcome
+        return type(v) is type(w) and (v == w or (v != v and w != w))
+
+    @property
+    def is_duration(self) -> bool:
+        """True when the observation cannot depend on the launch instant."""
+        return not self.src and (self.kind == STEP or self.slope == 0)
+
+    @property
+    def grain(self) -> int:
+        return min((q.grain for q in self.src), default=FAR)
+
+    # -- reduction to conditions that flip at most once between resets --------
+
+    def _plan(self, here: int = 0) -> tuple[tuple["Guard", ...], bool, tuple]:
+        """``(orders, negate, resets)``.
+
+        Between two breaks of ``resets`` each of ``orders`` flips at most once;
+        the guard holds where all of them hold (or, if ``negate``, where not
+        all of them do).  When no order structure is known, ``orders`` is the
+        guard itself and ``resets`` are all its breaks.
+        """
+        g = self
+        if self.op == "pin" and isinstance(self.outcome, _ORDERABLE):
+            g = Guard("==", self.a, self.outcome, True, self.site)
+        elif self.op == "bool":
+            zero = _zero(self.a, here)
+            if zero is not None:
+                g = Guard("!=", self.a, zero, self.outcome, self.site)
+        if g.op in CMP:
+            mono = add_mono(mono_of(g.a), neg(mono_of(g.b)))
+            if mono is not None and (mono[0] == 0) <= (g.kind == STEP or g.slope == 0):
+                if g.op in LT:
+                    return (g,), False, mono[1]
+                if mono[0] == 0:
+                    return (g,), False, mono[1]
+                orders = []
+                for op in ("<", ">"):
+                    h = Guard(op, g.a, g.b, False, self.site)
+                    if isinstance(h.ev(here), Raised):
+                        return (g,), False, self.src
+                    orders.append(h)
+                return tuple(orders), (g.op == "==") != bool(g.outcome), mono[1]
+        return (self,), False, self.src
+
+    def _estimate(self, lo: int, hi: int, ref: bool) -> int | None:
+        """Locate the flip from the slope; ``None`` if that does not work out."""
+        k = self.slope
+        if not k:
+            return None
+        try:
+            va = self.a.ev(lo) if isinstance(self.a, Node) else self.a
+            vb = self.b.ev(lo) if isinstance(self.b, Node) else self.b
+            est = lo + int((num(vb) - num(va)) / k)
+        except Exception:  # noqa: BLE001
+            return None
+        for t in (est, est + 1, est - 1, est + 2):
+            if lo < t <= hi and self.holds(t) != ref and self.holds(t - 1) == ref:
+                return t
+        return None
+
+    def _single(self, lo: int, hi: int) -> list[tuple[int, int]]:
+        """Truth over ``[lo, hi)`` knowing there is at most one flip inside."""
+        a, b = self.holds(lo), self.holds(hi - 1)
+        if a and b:
+            return [(lo, hi)]
+        if not a and not b:
+            return []
+        cut = self._estimate(lo, hi - 1, a)
+        if cut is None:
+            x, cut = lo, hi - 1
+            while cut - x > 1:
+                m = (x + cut) // 2
+                if self.holds(m) == a:
+                    x = m
+                else:
+                    cut = m
+        return [(lo, cut)] if a else [(cut, hi)]
+
+    def _piece(self, plan: tuple, p: int, q: int, here: int = 0) -> list[tuple[int, int]]:
+        """Truth over ``[p, q)``, a range free of resets."""
+        orders, negate, _ = plan
+        if len(orders) == 1:
+            g = orders[0]
+            if g.op in LT:
+                return g._single(p, q)
+            if g.kind == STEP or g.slope == 0:
+                return [(p, q)] if g.holds(p) else []
+            if g.op in ("ok", "raises"):
+                return [(p, q)] if g.holds(p) and g.holds(q - 1) else []
+            return [(here, here + 1)] if p <= here < q else []  # moving value: true here only
+        both = Spans._raw(orders[0]._single(p, q)) & Spans._raw(orders[1]._single(p, q))
+        return (both.complement(p, q) if negate else both).pairs
+
+    # -- solving ------------------------------------------------------------
+
+    def truth(self, lo: int, hi: int, here: int = 0) -> tuple[Spans, bool]:
+        """Shifts in ``[lo, hi)`` with the same outcome, and exactness.
+
+        ``here`` is the shift of the execution that made the observation.
+        """
+        if self.is_duration:
+            return Spans._raw([(lo, hi)]), True
+        plan = self._plan(here)
+        resets = plan[2]
+        if not resets:
+            return Spans(self._piece(plan, lo, hi, here)), True
+        periodic = self._periodic(plan, lo, hi, here)
+        if periodic is not None:
+            return periodic, True
+        if sum((hi - lo) / q.grain for q in resets) <= ENUM_BUDGET:
+            out: list[tuple[int, int]] = []
+            p, left = lo, ENUM_BUDGET * 5 // 4
+            while p < hi and left:
+                q = min(_after(resets, p), hi)
+                out += self._piece(plan, p, q, here)
+                p, left = q, left - 1
+            if p >= hi:
+                return Spans(out), True
+        if EVERY in resets:  # may change at every instant: only this one is certain
+            return Spans._raw([(here, here + 1)]), False
+        out, p = [], here
+        for _ in range(LOCAL_BUDGET):  # only the neighbourhood of the run
+            if p >= hi:
+                break
+            q = min(_after(resets, p), hi)
+            piece = self._piece(plan, p, q, here)
+            out += piece
+            if piece != [(p, q)]:
+                break
+            p = q
+        return Spans(out) & Spans._raw([(max(lo, here), hi)]), False
+
+    def _periodic(self, plan: tuple, lo: int, hi: int, here: int) -> Spans | None:
+        """Solve one period, then tile it between two offset changes."""
+        period, outer = common_period([x for x in (self.a, self.b) if isinstance(x, Node)])
+        if period is None or (hi - lo) / period > TILE_BUDGET:
+            return None
+        out: list[tuple[int, int]] = []
+        p = lo
+        while p < hi:
+            q = min(_after(outer, p), hi)
+            pattern: list[tuple[int, int]] = []
+            x, end = p, min(p + period, q)
+            while x < end:
+                y = min(_after(plan[2], x), end)
+                pattern += self._piece(plan, x, y, here)
+                x = y
+            pattern = Spans(pattern).pairs
+            if pattern == [(p, end)]:
+                out.append((p, q))
+            else:
+                for base in range(0, q - p, period):
+                    for a, b in pattern:
+                        if a + base >= q:
+                            break
+                        out.append((a + base, min(b + base, q)))
+            p = q
+        return Spans(out)
+
+    def next_flip(self, limit: int) -> tuple[int, bool]:
+        """First shift ``> 0`` with another outcome (or ``limit``) and exactness."""
+        if self.is_duration:
+            return limit, True
+        plan = self._plan()
+        if EVERY in plan[2]:
+            return 0, False
+        p, left = 0, ENUM_BUDGET
+        while p < limit and left:
+            q = min(_after(plan[2], p), limit)
+            piece = self._piece(plan, p, q)
+            if piece != [(p, q)]:
+                return (piece[0][1] if piece and piece[0][0] == p else p), True
+            p, left = q, left - 1
+        return p, p >= limit
+
+    # -- presentation -------------------------------------------------------
+
+    def expression(self) -> str:
+        if self.op in CMP:
+            return f"{describe(self.a)} {self.op} {describe(self.b)}"
+        if self.op == "pin":
+            return describe(self.a)
+        if self.op == "bool":
+            return f"bool({describe(self.a)})"
+        if self.op == "raises":
+            return f"{describe(self.a)} raises {self.b.__name__}"
+        return describe(self.a)
+
+    def __repr__(self) -> str:
+        return f"<Guard {self.expression()} → {self.outcome!r} at {self.site}>"
+
+
+class Memo:
+    """Solutions shared by runs whose clock is held still.
+
+    All readings of such a run return the launch instant, so an observation is
+    a function of that instant alone and needs solving once for all runs.  For
+    values that take many different values (a formatted date…) the whole
+    ``value → instants`` table is built in one sweep.
+    """
+
+    def __init__(self, lo: int, hi: int):
+        self.lo, self.hi = lo, hi  # absolute window
+        self.solved: dict[Any, tuple[Spans, bool]] = {}
+        self.tables: dict[Any, dict[Any, Spans] | None] = {}
+        self.parts: dict[Any, int] = {}
+
+    def truth(self, g: Guard, launch: int) -> tuple[Spans, bool]:
+        """Like ``g.truth`` over the window, but on the absolute time axis."""
+        lo, hi = self.lo - launch, self.hi - launch
+        try:
+            key = (g.op, structural_key(g.a, launch, self.parts), structural_key(g.b, launch, self.parts))
+            out = _constant_key(g.outcome)
+            hash((key, out))
+        except (Unkeyed, TypeError):
+            sp, exact = g.truth(lo, hi)
+            return sp.shift(launch), exact
+        hit = self.solved.get((key, out))
+        if hit is not None:
+            return hit
+        if g.op == "pin":
+            if key not in self.tables:
+                self.tables[key] = self._tabulate(g, lo, hi, launch)
+            table = self.tables[key]
+            if table is not None and out in table:
+                return table[out], True
+        sp, exact = g.truth(lo, hi)
+        res = (sp.shift(launch), exact)
+        if exact:  # otherwise the answer is local to this very run
+            self.solved[key, out] = res
+        return res
+
+    def held(self, g: Guard) -> tuple[Spans, bool]:
+        """Same thing, taking all the readings behind ``g`` for a single one."""
+        last = max(x.last for x in (g.a, g.b) if isinstance(x, Node))
+        Clock.held = True
+        try:
+            key = (g.op, structural_key(g.a, 0, self.parts), structural_key(g.b, 0, self.parts))
+            out = _constant_key(g.outcome)
+            hash((key, out))
+            hit = self.solved.get((key, out))
+            if hit is None and g.op == "pin":
+                if key not in self.tables:
+                    self.tables[key] = self._tabulate(g, self.lo, self.hi, 0)
+                table = self.tables[key]
+                if table is not None and out in table:
+                    return table[out], True
+            if hit is None:
+                hit = g.truth(self.lo, self.hi, last)
+                if hit[1]:
+                    self.solved[key, out] = hit
+            return hit
+        except (Unkeyed, TypeError):
+            return g.truth(self.lo, self.hi, last)
+        finally:
+            Clock.held = False
+
+    @staticmethod
+    def _tabulate(g: Guard, lo: int, hi: int, launch: int) -> dict[Any, Spans] | None:
+        resets = g.src
+        if g.kind != STEP or sum((hi - lo) / q.grain for q in resets) > ENUM_BUDGET:
+            return None
+        parts: dict[Any, list[tuple[int, int]]] = {}
+        p, left = lo, ENUM_BUDGET * 5 // 4
+        while p < hi and left:
+            q = min(_after(resets, p), hi)
+            v = g.ev(p)
+            if not isinstance(v, Raised):
+                try:
+                    parts.setdefault(_constant_key(v), []).append((p + launch, q + launch))
+                except (Unkeyed, TypeError):
+                    return None
+            p, left = q, left - 1
+        return {k: Spans(v) for k, v in parts.items()} if p >= hi else None
+
+
+Evaluator = Callable[[int], Any]

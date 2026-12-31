@@ -1,0 +1,383 @@
+"""Clock readings, and the patching of ``time`` and ``datetime``.
+
+``install()`` replaces the clock functions and the date classes by equivalents
+that hand out tracked values *only while a trace is active*; otherwise they
+return what CPython would.  ``time.monotonic`` and friends are left alone: they
+measure durations, which do not depend on when the program is launched.
+"""
+
+from __future__ import annotations
+
+import builtins
+import datetime as _dt
+import importlib
+import importlib.util
+import sys
+import time as _time
+from typing import Any, Callable
+
+from .nodes import (
+    EPOCH, EPOCH_UTC, FAR, LIN, STEP, UP, Clock, Node, TzSource, TzTransitions, num, rdate, rdatetime,
+    rdelta, rtime,
+)
+from .trace import PACKAGE_DIR, Trace, current
+from .values import (
+    TRACKED, WRAPPERS, ClockHooks, TDate, TDateTime, TDelta, TInt, TStruct, TTime, _day_mono,
+    _from_timestamp, lift, lifted, node_of, operand, pin, plain, staircase, struct_from, to_str, wrap,
+)
+
+real = {name: getattr(_time, name) for name in
+        ("time", "time_ns", "localtime", "gmtime", "ctime", "strftime", "mktime", "asctime",
+         "sleep", "clock_gettime", "clock_gettime_ns") if hasattr(_time, name)}
+_real_ns = _time.time_ns
+
+#: Readings made by these packages are bookkeeping (log records, timeouts,
+#: random seeds, test durations), not program logic: they stay untracked.
+EXEMPT = {
+    "logging", "threading", "queue", "concurrent", "asyncio", "selectors", "subprocess", "socket",
+    "multiprocessing", "random", "tempfile", "_pytest", "pytest", "pluggy", "xdist", "coverage",
+    "hypothesis", "faulthandler", "cProfile", "timeit", "pdb", "pytest_timeout", "pytest_asyncio",
+    "anyio", "trio", "importlib", "py_compile", "compileall", "secrets", "uuid", "pytest_cov",
+    "pytest_rerunfailures", "pytest_benchmark", "execnet", "ephemerides",
+}
+
+
+class FrozenClockError(RuntimeError):
+    """The program waits for time to pass while the clock is held still."""
+
+
+own_reads = [0]  # how many times this package itself has asked the system
+native_reads: Callable[[], int] = lambda: 0  # set when a counter is preloaded
+_travelling: list[Any] = [()]  # the stack of time-machine, once it is loaded
+
+
+def _reading() -> tuple[int, Trace | None]:
+    """The instant, and the trace if whoever asks should get a tracked value."""
+    tr = current()
+    own_reads[0] += 1
+    if tr is None or _travelling[0]:  # a clock set by the test does not depend on the launch
+        return _real_ns() // 1000, None
+    if tr.frozen is not None:
+        us = tr.frozen
+        if tr.reads > 200_000:
+            raise FrozenClockError("clock read 200 000 times while frozen; use frozen=False")
+    else:
+        us = _real_ns() // 1000 + tr.shift
+    f = sys._getframe(1)
+    while f is not None and f.f_code.co_filename.startswith(PACKAGE_DIR):
+        f = f.f_back
+    if f is None or str(f.f_globals.get("__name__", "")).partition(".")[0] in EXEMPT:
+        return us, None
+    return us, tr
+
+
+def _seconds(us: int) -> float:
+    return us / 1e6
+
+
+def _nanoseconds(us: int) -> int:
+    return us * 1000
+
+
+def _utc_naive(us: int) -> rdatetime:
+    return EPOCH + rdelta(microseconds=us)
+
+
+def _in_zone(us: int, tz: Any) -> rdatetime:
+    return (EPOCH_UTC + rdelta(microseconds=us)).astimezone(tz)
+
+
+def _local_naive(us: int) -> rdatetime:
+    local, t = real["localtime"], us // 1_000_000
+    off = local(t).tm_gmtoff
+    v = EPOCH + rdelta(microseconds=us, seconds=off)
+    back = local(t - 86_400).tm_gmtoff - off
+    if back > 0 and local(t - back).tm_gmtoff == off + back:  # second pass over a repeated hour
+        return v.replace(fold=1)
+    return v
+
+
+def _local_node(c: Clock) -> Node:
+    tr = TzTransitions.of(None)
+    if tr.after(c.base) >= FAR:
+        return Node(_local_naive, (c,), LIN, (), 1, UP, "id")
+    return Node(_local_naive, (c,), LIN, (TzSource(c, None),), 1, None, "id")
+
+
+def time() -> float:
+    us, tr = _reading()
+    if tr is None:
+        return us / 1e6 if current() is not None else real["time"]()
+    return wrap(us / 1e6, Node(_seconds, (tr.read(us),), LIN, (), 1e-6, UP, "id"))
+
+
+def time_ns() -> int:
+    us, tr = _reading()
+    if tr is None:
+        return us * 1000 if current() is not None else real["time_ns"]()
+    return wrap(us * 1000, Node(_nanoseconds, (tr.read(us),), LIN, (), 1000, UP, "id"))
+
+
+def clock_gettime(clk: int) -> float:
+    if clk != getattr(_time, "CLOCK_REALTIME", 0):
+        return real["clock_gettime"](clk)
+    us, tr = _reading()
+    if tr is None:
+        return us / 1e6
+    return wrap(us / 1e6, Node(_seconds, (tr.read(us),), LIN, (), 1e-6, UP, "id"))
+
+
+def _now(cls: type, tz: Any = None) -> Any:
+    us, tr = _reading()
+    if tr is None or cls is not TDateTime:
+        if current() is None and cls is TDateTime:
+            v = rdatetime.now(tz)
+            return TDateTime._make(v, None)
+        v = _local_naive(us) if tz is None else _in_zone(us, tz)
+        if cls is TDateTime:
+            return TDateTime._make(v, None)
+        if tr is not None:  # user-defined subclass: value cannot be followed
+            tr.observe("pin", Node(_utc_naive, (tr.read(us),), LIN, (), 1, UP, "id"), None, v,
+                       "clock read into a datetime subclass")
+        return cls(v.year, v.month, v.day, v.hour, v.minute, v.second, v.microsecond, v.tzinfo,
+                   fold=v.fold)
+    c = tr.read(us)
+    n = _local_node(c) if tz is None else Node(_in_zone, (c, tz), LIN, (), 1, UP, "id")
+    return wrap(n.ev(0), n)
+
+
+def _utcnow(cls: type) -> Any:
+    us, tr = _reading()
+    v = _utc_naive(us)
+    if tr is None or cls is not TDateTime:
+        return TDateTime._make(v, None) if cls is TDateTime else cls(
+            v.year, v.month, v.day, v.hour, v.minute, v.second, v.microsecond)
+    return wrap(v, Node(_utc_naive, (tr.read(us),), LIN, (), 1, UP, "id"))
+
+
+def _today(cls: type) -> Any:
+    us, tr = _reading()
+    v = _local_naive(us).date()
+    if tr is None or cls is not TDate:
+        return TDate._make(v, None) if cls is TDate else cls(v.year, v.month, v.day)
+    w = _local_node(tr.read(us))
+    return wrap(v, staircase(rdatetime.date, w, "day", ".date()", mono=_day_mono(w)))
+
+
+ClockHooks.now, ClockHooks.utcnow, ClockHooks.today = _now, _utcnow, _today
+
+
+# -- the functional ``time`` API --------------------------------------------
+
+def _struct(secs: Any, utc: bool) -> Any:
+    name = "gmtime" if utc else "localtime"
+    d, us = _datetime_for(secs, utc)
+    if d is None or node_of(d) is None:
+        return real[name](us / 1e6) if secs is None and current() is not None else (
+            real[name]() if secs is None else real[name](plain(secs)))
+    n = operand(d, current())
+    return struct_from(n, real[name](plain(d).replace(tzinfo=None).timestamp()) if not utc
+                       else real[name]((plain(d) - EPOCH).total_seconds() // 1), utc)
+
+
+def _datetime_for(secs: Any, utc: bool) -> Any:
+    """The datetime for ``secs``, or for the current instant, tracked if needed."""
+    if secs is None:
+        us, tr = _reading()
+        if tr is None:
+            return None, us
+        c = tr.read(us)
+        n = Node(_utc_naive, (c,), LIN, (), 1, UP, "id") if utc else _local_node(c)
+        return wrap(n.ev(0), n), us
+    if node_of(secs) is None:
+        return None, None
+    return _from_timestamp(TDateTime, secs, None, utc), None
+
+
+def localtime(secs: Any = None) -> Any:
+    return _struct(secs, False)
+
+
+def gmtime(secs: Any = None) -> Any:
+    return _struct(secs, True)
+
+
+def _as_wall(t: Any) -> Any:
+    """The tracked wall-clock datetime behind a struct, if intact."""
+    if type(t) is TStruct and node_wall(t) is not None:
+        n = t._wall
+        return wrap(n.ev(0), n)
+    return None
+
+
+def node_wall(t: TStruct) -> Node | None:
+    n = getattr(t, "_wall", None)
+    return n if n is not None and n.trace is current() else None
+
+
+def _tuple9(t: Any) -> tuple:
+    return tuple(pin(x) for x in tuple(t)[:9])
+
+
+def strftime(fmt: Any, t: Any = None) -> str:
+    if t is None:
+        d, us = _datetime_for(None, False)
+        if d is None:
+            return real["strftime"](fmt) if current() is None else real["strftime"](
+                fmt, real["localtime"](us / 1e6))
+        return d.strftime(fmt)
+    d = _as_wall(t)
+    if d is not None:
+        return d.strftime(fmt)
+    if type(t) is TStruct or type(t) is tuple:
+        return lift(lambda f, *x: real["strftime"](f, x), fmt, *tuple(t)[:9], op="strftime")
+    return real["strftime"](pin(fmt), t)
+
+
+def mktime(t: Any) -> float:
+    d = _as_wall(t)
+    if d is not None and node_of(d) is not None:
+        return d.replace(microsecond=0).timestamp()
+    if type(t) in (TStruct, tuple):
+        return lift(lambda *x: real["mktime"](x), *tuple(t)[:9], op="mktime")
+    return real["mktime"](t)
+
+
+def asctime(t: Any = None) -> str:
+    if t is None:
+        t = _struct(None, False)
+    if type(t) in (TStruct, tuple):
+        return lift(lambda *x: real["asctime"](x), *tuple(t)[:9], op="asctime")
+    return real["asctime"](t)
+
+
+def ctime(secs: Any = None) -> str:
+    return asctime(_struct(secs, False))
+
+
+def sleep(secs: Any) -> None:
+    tr = current()
+    if tr is not None and tr.frozen is not None:
+        tr.frozen += int(plain(secs) * 1e6)  # frozen time only moves when asked to
+        return
+    real["sleep"](pin(secs))
+
+
+def _genuine(f: Any) -> Any:
+    """Call native code that wants the original objects in the modules."""
+    def call(*args: Any) -> Any:
+        for name in _PATCHED_TIME:
+            if name in real:
+                setattr(_time, name, real[name])
+        for old in _CLASSES:
+            setattr(_dt, old.__name__, old)
+        try:
+            return f(*args)
+        finally:
+            for name, g in _PATCHED_TIME.items():
+                if name in real:
+                    setattr(_time, name, g)
+            for old, new in _CLASSES.items():
+                setattr(_dt, old.__name__, new)
+    return call
+
+
+def _adopt_time_machine() -> None:
+    """time-machine edits the C functions of ``datetime``: let it find them."""
+    if "_time_machine" not in sys.modules and importlib.util.find_spec("_time_machine") is None:
+        return
+    native = _genuine(importlib.import_module)("_time_machine")
+
+    def watched(f: Any) -> Any:
+        inner = _genuine(f)
+
+        def call(*args: Any) -> Any:
+            before = native_reads()
+            result = inner(*args)
+            own_reads[0] += native_reads() - before
+            module = sys.modules.get("time_machine")
+            for name in ("traveller_stack", "coordinates_stack"):
+                if isinstance(getattr(module, name, None), list):
+                    _travelling[0] = getattr(module, name)
+            return result
+        return call
+
+    for name in dir(native):
+        f = getattr(native, name)
+        if callable(f) and not name.startswith("__"):
+            setattr(native, name, watched(f))
+
+
+def _adopt_freezegun(swap: dict[int, Any]) -> None:
+    """freezegun recognises the objects it must replace by identity."""
+    api = sys.modules.get("freezegun.api")
+    known = getattr(api, "_real_time_object_ids", None)
+    if isinstance(known, set):
+        known.update(id(new) for old, new in swap.items() if old in known)
+        getattr(api, "_GLOBAL_MODULES_CACHE", {}).clear()
+
+
+def faked() -> bool:
+    """True while a test tool imposes its own clock."""
+    return bool(_travelling[0]) or _dt.datetime is not (TDateTime if installed else rdatetime)
+
+
+_build_class = builtins.__build_class__
+
+
+def _build(func: Any, name: str, *bases: Any, **kw: Any) -> Any:
+    """Classes derived from ``datetime``, ``date``… derive from the original."""
+    if any(b.__class__ is not type and b in _ORIGINAL for b in bases if isinstance(b, type)):
+        bases = tuple(_ORIGINAL.get(b, b) if isinstance(b, type) else b for b in bases)
+    return _build_class(func, name, *bases, **kw)
+
+
+_PATCHED_TIME = {f.__name__: f for f in
+                 (time, time_ns, clock_gettime, localtime, gmtime, strftime, mktime, asctime, ctime, sleep)}
+_CLASSES = {rdatetime: TDateTime, rdate: TDate, rtime: TTime, rdelta: TDelta}
+_ORIGINAL = {new: old for old, new in _CLASSES.items()}
+installed = False
+
+
+def install() -> None:
+    """Patch the clock in the whole process, including modules already imported."""
+    global installed
+    if installed:
+        return
+    if faked():
+        raise RuntimeError("cannot start following the clock while freezegun or time-machine is active")
+    installed = True
+    swap: dict[int, Any] = {}
+    for name, f in _PATCHED_TIME.items():
+        if name in real:
+            f.__module__ = "time"
+            swap[id(real[name])] = f
+            setattr(_time, name, f)
+    for old, new in _CLASSES.items():
+        swap[id(old)] = new
+        setattr(_dt, old.__name__, new)
+    builtins.__build_class__ = _build
+    _adopt_time_machine()
+    _adopt_freezegun(swap)
+    skip = {"datetime", "_datetime", "_pydatetime", "time", "builtins", "sys", "zoneinfo._zoneinfo"}
+    for name, mod in list(sys.modules.items()):
+        if mod is None or name in skip or name.startswith("ephemerides"):
+            continue
+        d = getattr(mod, "__dict__", None)
+        if not isinstance(d, dict):
+            continue
+        for key, val in list(d.items()):
+            new = swap.get(id(val))
+            if new is not None and not key.startswith("__"):
+                try:
+                    setattr(mod, key, new)
+                except (AttributeError, TypeError):
+                    pass
+
+
+__all__ = ["install", "FrozenClockError", "EXEMPT", "real", "TInt", "TRACKED", "WRAPPERS", "STEP",
+           "lifted", "num", "to_str"]
+
+
+def __dir__() -> list[str]:
+    return ["install"]  # see nodes.__dir__

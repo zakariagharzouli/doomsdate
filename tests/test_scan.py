@@ -1,0 +1,111 @@
+"""The scanner, end to end, on a suite whose bombs are known."""
+
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+
+import pytest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+pytestmark = pytest.mark.skipif(not sys.platform.startswith("linux"), reason="needs LD_PRELOAD")
+
+
+def ephemerides(*args: str, cwd: str, **env: str) -> subprocess.CompletedProcess:
+    path = os.pathsep.join([os.path.join(HERE, "..", "src"), os.environ.get("PYTHONPATH", "")])
+    return subprocess.run([sys.executable, "-m", "ephemerides", *args], cwd=cwd, capture_output=True, text=True,
+                          env={**os.environ, "PYTHONPATH": path, "TZ": "UTC", **env}, timeout=300)
+
+
+@pytest.fixture(scope="module")
+def report(tmp_path_factory):
+    folder = tmp_path_factory.mktemp("demo")
+    shutil.copy(os.path.join(HERE, "suite_demo.py"), folder / "test_demo.py")
+    before = sorted(os.listdir(folder))
+    p = ephemerides("scan", "--from", "2026-07-01T10:00", "--years", "10", "--json", "out.json", "-q", "--",
+                    sys.executable, "-B", "-m", "pytest", "-q", cwd=str(folder))
+    assert p.returncode == 1, p.stderr
+    assert sorted(set(os.listdir(folder)) - {"out.json", "__pycache__"}) == before, "left something behind"
+    return json.loads((folder / "out.json").read_text()), p.stdout
+
+
+EXPECTED = {
+    "test_coupon": "2031-06-01T12:00:00+00:00",
+    "test_leap_day": "2028-02-29T00:00:00+00:00",
+    "test_sunday": "2026-07-05T00:00:00+00:00",
+    "test_token": "2030-01-01T00:00:00+00:00",
+    "test_age": "2030-05-17T00:00:00+00:00",
+    "test_tomorrow": "2026-07-31T00:00:00+00:00",
+    "test_licence": "2030-01-01T00:00:00+00:00",
+    "test_import_time": "2032-01-01T00:00:00+00:00",
+}
+
+
+def test_exact_instants(report):
+    changes = {c["test"].split("::")[1]: c for c in report[0]["changes"]}
+    for name, instant in EXPECTED.items():
+        c = changes[name]
+        assert c["from"][:19] == instant[:19], (name, c)
+        assert c["exact"] and c["confirmed"] and c["after"] == "failed"
+
+
+def test_condition_and_line(report):
+    lines = open(os.path.join(HERE, "suite_demo.py"), encoding="utf-8").read().splitlines()
+    for c in report[0]["changes"]:
+        name = c["test"].split("::")[1]
+        if name in EXPECTED:
+            assert c["file"].endswith("test_demo.py") and c["line"], c
+            assert "assert" in lines[c["line"] - 1] or "return" in lines[c["line"] - 1], (name, c)
+
+
+def test_native_code_is_found_by_sampling_and_said_so(report):
+    data = report[0]
+    changes = {c["test"].split("::")[1]: c for c in data["changes"]}
+    sampled = {k.split("::")[1] for k in data["sampled_only"]}
+    assert {"test_sqlite", "test_subprocess"} <= sampled
+    assert not sampled & set(EXPECTED)
+    assert changes["test_sqlite"]["from"].startswith("2033-01-01")
+    assert changes["test_subprocess"]["from"].startswith("2034-01-01")
+
+
+def test_no_false_alarm(report):
+    data = report[0]
+    names = {c["test"].split("::")[1] for c in data["changes"]}
+    assert not names & {"test_no_clock", "test_always_right", "test_relative_deadline", "test_already_broken"}
+    assert data["failing_today"] == 1
+    assert data["never_look_at_the_clock"] >= 1
+
+
+def test_text_report(report):
+    text = report[1]
+    assert "test_coupon" in text and "2031-06-01 12:00:00" in text and "confirmed" in text
+
+
+def test_exit_status_when_nothing_changes(tmp_path):
+    (tmp_path / "test_ok.py").write_text("import time\ndef test_a(): assert time.time() > 0\n")
+    p = ephemerides("scan", "-q", "--years", "2", "--", sys.executable, "-m", "pytest", cwd=str(tmp_path))
+    assert p.returncode == 0, p.stdout + p.stderr
+    assert "No test was found" in p.stdout
+
+
+def test_exit_status_when_it_cannot_run(tmp_path):
+    p = ephemerides("scan", "-q", "--", sys.executable, "-c", "print('not pytest')", cwd=str(tmp_path))
+    assert p.returncode == 2 and "not pytest" in p.stderr
+    p = ephemerides("scan", "-q", "--", "/does/not/exist", cwd=str(tmp_path))
+    assert p.returncode == 2
+
+
+def test_projects_own_options_are_kept(tmp_path):
+    (tmp_path / "pytest.ini").write_text("[pytest]\naddopts = -k chosen --maxfail=1\n")
+    (tmp_path / "test_a.py").write_text(
+        "from datetime import date\n"
+        "def test_chosen(): assert date.today().year < 2029\n"
+        "def test_other(): assert False\n")
+    p = ephemerides("scan", "-q", "--from", "2026-07-01", "--json", "-", "--", sys.executable, "-m", "pytest",
+                    cwd=str(tmp_path), PYTEST_ADDOPTS="-x")
+    data = json.loads(p.stdout)
+    assert data["tests"] == 1
+    assert [c["from"][:10] for c in data["changes"]] == ["2029-01-01"]

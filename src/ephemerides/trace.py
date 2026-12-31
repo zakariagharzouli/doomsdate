@@ -1,0 +1,206 @@
+"""The record of every time-dependent observation made during one execution."""
+
+from __future__ import annotations
+
+import os
+import sys
+from contextvars import ContextVar
+from time import perf_counter as _perf_counter
+from typing import Any
+
+from .nodes import EVERY, LIN, STEP, YEAR, Clock, Node
+from .solver import LT, Guard
+from .spans import Spans
+
+#: As it appears in our own code objects, however the package was imported.
+PACKAGE_DIR = os.path.dirname((lambda: 0).__code__.co_filename) + os.sep
+
+SITE_CAP = 256        # guards kept individually per program point
+FOLD_SECONDS = 2.0    # time spent solving further ones on the fly, in all
+
+
+class Site:
+    """Program point of an observation, with a little calling context."""
+
+    __slots__ = ("frames",)
+
+    def __init__(self, frames: tuple):
+        self.frames = frames  # ((filename, line, function), …) innermost first
+
+    @property
+    def file(self) -> str:
+        return self.frames[0][0] if self.frames else "?"
+
+    @property
+    def line(self) -> int:
+        return self.frames[0][1] if self.frames else 0
+
+    def __str__(self) -> str:
+        return f"{self.file}:{self.line}"
+
+    __repr__ = __str__
+
+
+def capture_site(depth: int = 8) -> Site:
+    f = sys._getframe(1)
+    out: list[tuple[str, int, str]] = []
+    while f is not None and len(out) < depth:
+        code = f.f_code
+        if not code.co_filename.startswith(PACKAGE_DIR):
+            out.append((code.co_filename, f.f_lineno or 0, code.co_name))
+        f = f.f_back
+    return Site(tuple(out))
+
+
+class Bucket:
+    """The observations made while one part of a program (a test…) was running."""
+
+    __slots__ = ("guards", "volatile", "per_site", "incomplete", "folding")
+
+    def __init__(self) -> None:
+        self.guards: list[Guard] = []
+        self.volatile: dict[tuple[str, int], tuple[Site, str, int]] = {}
+        self.per_site: dict[tuple, list] = {}
+        self.incomplete: str | None = None  # why this record says nothing for sure
+        self.folding = 0.0
+
+
+class Trace:
+    """Collects guards.  ``[lo, hi)`` is the window of launch shifts of interest."""
+
+    def __init__(self, lo: int = 0, hi: int = 100 * YEAR, shift: int = 0,
+                 frozen: int | None = None):
+        self.lo, self.hi, self.shift, self.frozen = lo, hi, shift, frozen
+        self.bucket = Bucket()
+        self.first_read: int | None = None
+        self.reads = 0
+        self.muted = 0  # observations made to word an error message do not count
+
+    guards = property(lambda self: self.bucket.guards)
+    volatile = property(lambda self: self.bucket.volatile)
+    incomplete = property(lambda self: self.bucket.incomplete)
+
+    # -- clock ---------------------------------------------------------------
+
+    def read(self, us: int) -> Clock:
+        if self.first_read is None:
+            self.first_read = us
+        self.reads += 1
+        return Clock(us, self)
+
+    # -- observations ----------------------------------------------------------
+
+    def observe(self, op: str, a: Any, b: Any, outcome: Any, cause: str = "") -> None:
+        if self.muted or self.bucket.incomplete:
+            return
+        g = Guard(op, a, b, outcome, None, cause)
+        if g.is_duration:
+            return
+        if op == "pin" and (g.kind == LIN or EVERY in g.src):
+            self._volatile(a, cause)
+            return
+        f = sys._getframe(1)
+        while f is not None and f.f_code.co_filename.startswith(PACKAGE_DIR):
+            f = f.f_back
+        key = (f.f_code, f.f_lineno, op, outcome if outcome.__class__ is bool else None) if f else None
+        into = self.bucket
+        slot = into.per_site.get(key)
+        if slot is None:
+            slot = into.per_site[key] = [0, None]
+        slot[0] += 1
+        if slot[0] > SITE_CAP:
+            self._fold(into, slot, g)
+            return
+        g.site = capture_site()
+        into.guards.append(g)
+
+    def _volatile(self, a: Any, cause: str) -> None:
+        site = capture_site()
+        key = (site.file, site.line)
+        volatile = self.bucket.volatile
+        seen = volatile.get(key)
+        volatile[key] = (site, cause or repr(a), (seen[2] if seen else 0) + 1)
+
+    def _fold(self, into: Bucket, slot: list, g: Guard) -> None:
+        """A loop observes time over and over: solve now, keep one summary."""
+        begin = _perf_counter()
+        summary: Folded | None = slot[1]
+        if summary is None:
+            g.site = capture_site()
+            summary = slot[1] = Folded(g, self.lo, self.hi)
+            into.guards.append(summary)
+        else:
+            summary.add(g)
+        into.folding += _perf_counter() - begin
+        if into.folding > FOLD_SECONDS:
+            into.incomplete = "the clock is observed too many times"
+
+
+class Folded(Guard):
+    """Conjunction of many guards observed at the same program point."""
+
+    __slots__ = ("region", "lo", "hi", "all_exact")
+
+    def __init__(self, g: Guard, lo: int, hi: int):
+        super().__init__(g.op, g.a, g.b, g.outcome, g.site, g.cause)
+        self.lo, self.hi = lo, hi
+        self.region, self.all_exact = g.truth(lo, hi)
+
+    def add(self, g: Guard) -> None:
+        self.count += 1
+        if g.op in LT and len(self.region) == 1 and not g._plan()[2]:
+            lo, hi = self.region.pairs[0]
+            if g.holds(lo) and g.holds(hi - 1):
+                return
+        region, exact = g.truth(self.lo, self.hi)
+        self.region = self.region & region
+        self.all_exact = self.all_exact and exact
+
+    def truth(self, lo: int, hi: int) -> tuple[Spans, bool]:
+        exact = self.all_exact and lo >= self.lo and hi <= self.hi
+        return self.region & Spans._raw([(lo, hi)]), exact
+
+    def next_flip(self, limit: int) -> tuple[int, bool]:
+        pair = self.region.at(0)
+        return (min(pair[1], limit) if pair else 0), self.all_exact
+
+
+class Runtime:
+    """Process-wide switches, read on hot paths."""
+
+    __slots__ = ("live", "scan")
+
+    def __init__(self) -> None:
+        self.live = 0          # number of traces currently able to create values
+        self.scan: Trace | None = None  # trace shared by every thread (scan mode)
+
+
+rt = Runtime()
+_ctx: ContextVar[Trace | None] = ContextVar("ephemerides_trace", default=None)
+
+
+def current() -> Trace | None:
+    return _ctx.get() or rt.scan
+
+
+class tracing:
+    """Make ``trace`` the current trace for the calling context."""
+
+    def __init__(self, trace: Trace):
+        self.trace = trace
+
+    def __enter__(self) -> Trace:
+        self.token = _ctx.set(self.trace)
+        rt.live += 1
+        return self.trace
+
+    def __exit__(self, *exc: Any) -> None:
+        rt.live -= 1
+        _ctx.reset(self.token)
+
+
+__all__ = ["Trace", "Bucket", "Site", "rt", "current", "tracing", "Node", "STEP"]
+
+
+def __dir__() -> list[str]:
+    return ["Trace"]  # see nodes.__dir__

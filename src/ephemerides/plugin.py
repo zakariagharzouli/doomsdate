@@ -1,0 +1,271 @@
+"""pytest plugin loaded in the scanned process by ``ephemerides scan``.
+
+It never talks to the user: it reads its orders from the file named by
+``EPHEMERIDES_SCAN`` and writes what it saw for the scanner.  In ``plain`` mode
+it only records outcomes, and nothing of the program is instrumented.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import pickle
+import sys
+import time
+from typing import Any
+
+import pytest
+
+_time_ns, _monotonic = time.time_ns, time.monotonic  # before anything is patched
+
+
+def __dir__() -> list[str]:  # freezegun replaces what it finds in this way
+    return [n for n in globals() if n not in ("_time_ns", "_monotonic")]
+
+
+def _now_us() -> int:
+    return _time_ns() // 1000
+
+
+def _orders() -> dict | None:
+    """Read once, then hidden from the processes started by the tests."""
+    path = os.environ.pop("EPHEMERIDES_SCAN", None)
+    if path is None:
+        return None
+    original = os.environ.pop("EPHEMERIDES_PYTEST_ADDOPTS", None)
+    if original is None:
+        os.environ.pop("PYTEST_ADDOPTS", None)
+    else:
+        os.environ["PYTEST_ADDOPTS"] = original
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+class Outcomes:
+    """Outcome, start and duration of each test (both modes)."""
+
+    def __init__(self, orders: dict):
+        self.orders = orders
+        self.launch = _now_us()
+        self.tests: dict[str, dict] = {}
+        self.errors: list[str] = []
+        only = orders.get("only")
+        self.only = None if only is None else set(only)
+        self.files = None if only is None else {n.partition("::")[0] for n in only}
+        self.known_files = set(orders.get("files") or ())
+
+    # -- which tests -------------------------------------------------------
+
+    def pytest_ignore_collect(self, collection_path: Any, config: Any) -> bool | None:
+        if self.files is None or not collection_path.is_file():
+            return None
+        try:
+            name = collection_path.relative_to(config.rootpath).as_posix()
+        except ValueError:
+            return None
+        return True if name in self.known_files and name not in self.files else None
+
+    @pytest.hookimpl(trylast=True)
+    def pytest_collection_modifyitems(self, config: Any, items: list) -> None:
+        if self.only is not None:
+            gone = [i for i in items if i.nodeid not in self.only]
+            if gone:
+                config.hook.pytest_deselected(items=gone)
+                items[:] = [i for i in items if i.nodeid in self.only]
+
+    # -- outcomes ------------------------------------------------------------
+
+    @pytest.hookimpl(hookwrapper=True, tryfirst=True)
+    def pytest_runtest_protocol(self, item: Any) -> Any:
+        begin = _monotonic()
+        self.tests[item.nodeid] = t = {"start": _now_us(), "outcome": "passed", "error": ""}
+        self.before(item, t)
+        yield
+        self.after(item, t)
+        t["duration"] = int((_monotonic() - begin) * 1e6)
+
+    def pytest_runtest_logreport(self, report: Any) -> None:
+        t = self.tests.get(report.nodeid)
+        if t is None or report.outcome == "rerun":
+            return
+        if hasattr(report, "wasxfail"):
+            outcome = "xfailed" if report.skipped else "xpassed"
+        else:
+            outcome = report.outcome
+        rank = {"passed": 0, "xpassed": 1, "xfailed": 1, "skipped": 1, "failed": 2}
+        if rank.get(outcome, 0) > rank.get(t["outcome"], 0):
+            t["outcome"] = outcome
+            if outcome == "failed":
+                crash = getattr(report.longrepr, "reprcrash", None)
+                t["error"] = (f"{crash.path}:{crash.lineno}: {crash.message}" if crash
+                              else str(report.longrepr))[:600]
+                t["phase"] = report.when
+
+    def pytest_collectreport(self, report: Any) -> None:
+        if report.failed:
+            self.errors.append(f"{report.nodeid}: {str(report.longrepr)[-1500:]}")
+
+    def before(self, item: Any, t: dict) -> None: ...
+
+    def after(self, item: Any, t: dict) -> None: ...
+
+    def payload(self) -> dict:
+        return {}
+
+    @pytest.hookimpl(trylast=True)
+    def pytest_sessionfinish(self, session: Any, exitstatus: Any) -> None:
+        data = {"launch": self.launch, "tests": self.tests, "errors": self.errors,
+                "exit": int(exitstatus), "python": sys.version.split()[0], **self.payload()}
+        tmp = self.orders["out"] + ".part"
+        with open(tmp, "wb") as f:
+            pickle.dump(data, f, protocol=4)
+        os.replace(tmp, self.orders["out"])
+
+
+class Observer(Outcomes):
+    """Follows the clock through the tests and what they call."""
+
+    def __init__(self, orders: dict):
+        super().__init__(orders)
+        from . import clock, rewrite
+        from .shim import native_counter
+        from .trace import Bucket, Trace, rt
+        self.Bucket, self.rt, self.clock = Bucket, rt, clock
+        clock.install()
+        rewrite.install_import_hook()
+        self.trace = Trace(orders["lo"] - self.launch, orders["hi"] - self.launch)
+        _follow_test_modules(self.trace)
+        self.imports = self.trace.bucket  # collection and imports: every test depends on it
+        self.buckets: dict[str, Any] = {}
+        self.fixtures: dict[Any, Any] = {}
+        self.shared: dict[str, list] = {}
+        self.native = native_counter()
+        if self.native:
+            clock.native_reads = self.native
+        self.spawned = 0
+        sys.addaudithook(self._audit)
+        self._isolate_imports()
+        rt.scan = self.trace
+        rt.live += 1
+
+    def _audit(self, event: str, args: tuple) -> None:
+        if event in ("subprocess.Popen", "os.posix_spawn", "os.fork", "os.forkpty", "os.system", "os.exec"):
+            self.spawned += 1
+
+    def _isolate_imports(self) -> None:
+        """A module imported by a test may serve the following ones as well."""
+        import importlib.machinery as machinery
+        original = machinery.SourceFileLoader.exec_module
+        observer = self
+
+        def exec_module(loader: Any, module: Any) -> None:
+            trace, previous = observer.trace, observer.trace.bucket
+            trace.bucket = observer.imports
+            try:
+                original(loader, module)
+            finally:
+                trace.bucket = previous
+
+        machinery.SourceFileLoader.exec_module = exec_module  # type: ignore[method-assign]
+
+    def _foreign(self) -> int:
+        """Readings of the wall clock that did not come through Python."""
+        return self.native() - self.clock.own_reads[0] if self.native else 0
+
+    def before(self, item: Any, t: dict) -> None:
+        self.trace.bucket = self.buckets[item.nodeid] = self.Bucket()
+        t["_n"], t["_s"] = self._foreign(), self.spawned
+
+    def after(self, item: Any, t: dict) -> None:
+        t["native"] = self._foreign() - t.pop("_n")
+        t["spawned"] = self.spawned - t.pop("_s")
+        defs = getattr(getattr(item, "_fixtureinfo", None), "name2fixturedefs", None) or {}
+        self.shared[item.nodeid] = [d for ds in defs.values() for d in ds if d in self.fixtures]
+        self.trace.bucket = self.imports
+
+    @pytest.hookimpl(hookwrapper=True, tryfirst=True)
+    def pytest_runtest_makereport(self, item: Any, call: Any) -> Any:
+        self.trace.muted += 1
+        yield
+        self.trace.muted -= 1
+
+    @pytest.hookimpl(hookwrapper=True)
+    def pytest_fixture_setup(self, fixturedef: Any, request: Any) -> Any:
+        """What a shared fixture observes concerns every test that uses it."""
+        previous = self.trace.bucket
+        if fixturedef.scope != "function":
+            self.trace.bucket = self.fixtures.setdefault(fixturedef, self.Bucket())
+        yield
+        self.trace.bucket = previous
+
+    def payload(self) -> dict:
+        from .record import Recorder, leaks
+        self.rt.live -= 1
+        self.rt.scan = None
+        rec = Recorder(self.orders["lo"], self.orders["hi"], self.launch)
+        base, seen = rec.solve(self.imports)
+        common = {d: rec.solve(b) + (leaks(b),) for d, b in self.fixtures.items()}
+        for name, bucket in self.buckets.items():
+            t = self.tests[name]
+            region, guards = rec.solve(bucket)
+            leaked = leaks(bucket)
+            for d in self.shared.get(name, ()):
+                r, g, k = common[d]
+                region, guards, leaked = region & r, guards + g, leaked + k
+            region = (region & base).shift(t["start"])
+            stopped = [b.incomplete for b in (bucket, self.imports, *map(self.fixtures.get, self.shared.get(name, ())))
+                       if b.incomplete]
+            t["incomplete"] = stopped[0] if stopped else ""
+            t.update(region=region.pack(), guards=guards, leaks=leaked)
+        return {"sets": rec.sets, "imports": seen, "import_leaks": leaks(self.imports)}
+
+
+def _follow_test_modules(trace: Any) -> None:
+    """Test files get pytest's assertion rewriting first, then ours."""
+    from _pytest.assertion import rewrite as asserts
+
+    from .rewrite import transform
+    original = asserts.rewrite_asserts
+
+    def rewrite_asserts(mod: Any, *args: Any, **kw: Any) -> None:
+        original(mod, *args, **kw)
+        transform(mod)
+
+    asserts.rewrite_asserts = rewrite_asserts
+    asserts._read_pyc = lambda *a, **k: None  # these would lack the second pass
+    asserts._write_pyc = lambda *a, **k: None
+
+    def muted(f: Any) -> Any:
+        def call(*args: Any, **kw: Any) -> Any:
+            trace.muted += 1
+            try:
+                return f(*args, **kw)
+            finally:
+                trace.muted -= 1
+        return call
+
+    # The assertion has already failed when these describe it.
+    for name in ("_saferepr", "_format_assertmsg", "_format_explanation", "_call_reprcompare"):
+        if hasattr(asserts, name):
+            setattr(asserts, name, muted(getattr(asserts, name)))
+
+
+_given = _orders()
+
+
+def pytest_configure(config: Any) -> None:
+    if _given is not None:
+        config.pluginmanager.register(_active, "ephemerides-scan")
+
+
+@pytest.hookimpl(hookwrapper=True)
+def pytest_cmdline_main(config: Any) -> Any:
+    if _given is not None and hasattr(config.option, "numprocesses"):  # one process, one clock
+        config.option.numprocesses = 0
+        config.option.dist = "no"
+    yield
+
+
+_active: Any = None
+if _given is not None:
+    _active = (Observer if _given["mode"] == "observe" else Outcomes)(_given)

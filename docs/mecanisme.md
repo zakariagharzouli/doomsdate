@@ -34,7 +34,7 @@ résultat**. Une seule exécution renseigne donc sur tout l'intervalle
 4. ne relance la fonction que dans le temps encore inexpliqué.
 
 Le nombre d'exécutions suit donc le nombre de *comportements*, pas le nombre de
-dates. Dix ans d'un programme qui a trois comportements demandent trois
+dates. Dix ans d'un programme qui a trois comportements demandent environ trois
 exécutions, et rien ne s'est glissé entre deux essais, puisqu'il n'y a pas
 d'essais.
 
@@ -113,9 +113,17 @@ genre de code. Il a fallu alors :
   de `int`/`float` : le code C est obligé d'appeler `__index__` ou `__float__`,
   où la lecture est notée ;
 - noter aussi ce que du code Python rend à du code C ;
-- garder cette batterie, portée à 310 fonctions, dans les tests permanents
-  (`tests/doors.py`), et apprendre ces constructions au générateur aléatoire,
-  qui prend désormais l'ancienne version en défaut en quelques secondes.
+- garder cette batterie dans les tests permanents (`tests/doors.py`), et
+  apprendre ces constructions au générateur aléatoire. Sur 60 programmes tirés
+  au hasard, il en trouve maintenant 9 faux avec l'ancienne version, 0 avec la
+  nouvelle.
+
+Une seconde campagne, sur des bibliothèques jamais utilisées pendant le
+développement (Django, `pendulum`, `astral`, `workalendar`, `whenever`…), a
+révélé un autre trou : une extension écrite en Rust qui demande l'heure
+elle-même. En cherchant ses semblables, j'en ai trouvé quatre autres (itération
+sur un curseur `sqlite3` ou un `csv.reader`, fils d'exécution, réserves de fils).
+Tous sont corrigés et la batterie compte 327 fonctions.
 
 Rien ne prouve que la liste est complète. C'est la principale réserve à garder
 en tête ; voir [les limites](limites.md).

@@ -6,10 +6,16 @@ every period and at random instants.
 
     pip install arrow babel croniter holidays humanize pyjwt python-dateutil time-machine
     python bench/libraries.py [name …]
+
+``--unseen`` takes ``unseen_functions.py`` instead: packages that were first
+tried once everything else was finished.
+
+    pip install astral django isodate pendulum timeago whenever workalendar
 """
 
 from __future__ import annotations
 
+import importlib
 import inspect
 import os
 import random
@@ -20,11 +26,13 @@ from datetime import datetime, timedelta, timezone
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, "..", "src"), os.path.join(HERE, "..", "tests"), HERE]
 
-import library_functions  # noqa: E402
 import oracle  # noqa: E402
 
 from ephemerides import timeline, until  # noqa: E402
 from ephemerides.api import _us  # noqa: E402
+
+UNSEEN = "--unseen" in sys.argv
+library_functions = importlib.import_module("unseen_functions" if UNSEEN else "library_functions")
 
 START = datetime(2026, 12, 31, 7, 30, tzinfo=timezone.utc)
 DAYS = {"croniter_next_run": 120}  # two years otherwise
@@ -52,8 +60,8 @@ def steps(name: str, target: datetime) -> tuple[int, int, list[tuple[int, str, s
 
 
 def main() -> int:
-    names = sys.argv[1:] or [n for n, f in vars(library_functions).items()
-                             if inspect.isfunction(f) and f.__module__ == "library_functions"]
+    names = [a for a in sys.argv[1:] if a != "--unseen"] or [n for n, f in vars(library_functions).items()
+                             if inspect.isfunction(f) and f.__module__ == library_functions.__name__]
     bad = 0
     print(f"{'function':30} {'periods':>7} {'runs':>5} {'seconds':>8} {'checked':>8} {'wrong':>6}  complete")
     for name in names:
@@ -67,7 +75,8 @@ def main() -> int:
                 print(f"      {datetime.fromtimestamp(x / 1e6, timezone.utc)}  announced {a}, really {b}")
             continue
         try:
-            t = timeline(getattr(library_functions, name), START, START + timedelta(days=DAYS.get(name, 730)))
+            t = timeline(getattr(library_functions, name), START, START + timedelta(days=DAYS.get(name, 730)),
+                         max_seconds=10 if UNSEEN else 60)
         except ValueError as e:
             print(f"{name:30} refused: {e}")
             continue

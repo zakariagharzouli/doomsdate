@@ -202,8 +202,13 @@ def _foreign(f: Callable) -> Callable:
                 emptied((*a, *k.values(), getattr(f, "__self__", None)))
             if _asks_the_time(f, a, k):
                 unseen(f"{getattr(f, '__qualname__', f)} may ask the system for the time")
-        return f(*a, **k) if k else f(*a)
+        # Wrappers made by SWIG import their neighbours from the package of the calling frame.
+        return _FunctionType(_RELAY, sys._getframe(1).f_globals)(f, a, k)
     return call
+
+
+_relay = door(lambda f, a, k: f(*a, **k) if k else f(*a))
+_RELAY = _relay.__code__
 
 
 def _handing(f: Callable) -> Callable:

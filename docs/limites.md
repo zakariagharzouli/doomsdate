@@ -33,7 +33,7 @@ deux lectures ; la garantie s'arrête alors quelques millisecondes plus tôt.
 | Fonction `async` | Refusée avec un message clair : l'appeler n'exécute rien. Suivre plutôt `lambda: asyncio.run(f())`. |
 | Fonction dont le source est introuvable, ou modifié depuis son chargement | Aucune garantie. Les cellules d'un carnet Jupyter sont suivies, pas le code donné à `python -c`. |
 | Fonction rencontrée pour la première fois hors d'un appel explicite (propriété, opérateur d'un module lointain) | Repérée par un gardien : ce premier appel ne promet rien, le suivant est suivi. |
-| Valeur suivie rangée dans un objet Python que l'on donne ensuite à du code C | Cherchée jusqu'à trois objets de profondeur. Au-delà, un texte serait lu sans que ce soit noté. |
+| Valeur suivie rangée dans un objet Python que l'on donne ensuite à du code C | Cherchée jusqu'à trois objets de profondeur. Au-delà, un texte serait lu sans que ce soit noté. De même pour un attribut d'objet C rempli par une boucle ou un `with` (`for noeud.text in …`). |
 | Journal (`logging`) | L'heure des messages est ignorée, puisqu'ils partent vers un fichier ou un écran. Elle est suivie si le journal est gardé en mémoire (`StringIO`, `MemoryHandler`), pas si c'est une classe `Handler` écrite par le programme. |
 | **`pendulum`** et toute classe dérivée de `datetime` | L'heure y est lue en entier : aucune garantie, donc aucun intérêt à utiliser `cached`. `scan` fonctionne, par échantillonnage. `arrow`, qui enveloppe un `datetime` au lieu d'en dériver, est suivi. |
 | `whenever`, `pydantic` (`default_factory=datetime.now`) et les autres bibliothèques écrites en Rust ou en C | Même chose : résultat juste, aucune garantie de durée. |
@@ -53,8 +53,8 @@ l'historique dans [comment ça marche](mecanisme.md#le-point-délicat--les-front
   fonction dont la réponse change plus vite qu'elle n'est demandée n'a rien à y
   gagner.
 - Une fois passée par `until`, une fonction reste instrumentée : appelée
-  directement, elle tourne jusqu'à deux fois plus lentement sur des boucles
-  serrées (de 5 à 8 fois pendant l'observation elle-même).
+  directement, elle tourne environ deux fois plus lentement sur des boucles
+  serrées (de 7 à 8 fois pendant l'observation elle-même).
 - `timeline` est lent pour une fonction qui raisonne à la minute ou à la seconde
   sur des années : autant de comportements, autant d'exécutions. `max_runs` et
   `max_seconds` bornent le travail, et `complete=False` signale les trous.

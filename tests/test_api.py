@@ -29,7 +29,7 @@ import pytest
 import time_machine
 
 import ephemerides
-from ephemerides import cached, changes, timeline, until
+from ephemerides import cached, changes, rewrite, timeline, until
 
 UTC = timezone.utc
 FAR_DAY = datetime(2126, 6, 1, 12, tzinfo=UTC)
@@ -725,3 +725,8 @@ def test_objects_destroyed_with_the_interpreter_and_loops_that_must_not_block(tm
     p = subprocess.run([sys.executable, str(tmp_path / "eph_end.py")], capture_output=True, text=True, env={
         **os.environ, "PYTHONPATH": os.path.join(os.path.dirname(__file__), "..", "src")})
     assert (p.stdout, p.stderr) == ("  6|True|6|b|3", "")
+
+
+def test_extensions_are_called_from_the_module_of_the_program():
+    assert rewrite._foreign(globals)() is globals()  # what SWIG looks at to import relatively
+    assert rewrite._foreign(dict)(a=1) == {"a": 1}

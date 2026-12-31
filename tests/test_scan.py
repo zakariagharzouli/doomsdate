@@ -211,3 +211,31 @@ def test_a_failure_that_takes_several_circumstances_at_once(tmp_path):
     assert found["test_all_at_once"]["from"].startswith(("2027-06-30T11:59:59", "2027-06-30T12:00:00"))
     first = datetime.fromisoformat(found["test_others"]["from"])
     assert (first + timedelta(seconds=1)).strftime("%w %d %H") == "2 13 00"
+
+
+def test_a_failure_by_chance_does_not_hide_a_certain_one(tmp_path):
+    (tmp_path / "test_a.py").write_text(
+        "import datetime, os\n"
+        "def by_chance(name):\n"
+        "    with open(name, 'a') as f:\n"
+        "        f.write('x')\n"
+        "    assert os.path.getsize(name) % 4 != 3\n"
+        "def test_both():\n"
+        "    assert datetime.date.today() < datetime.date(2028, 5, 5)\n"
+        "    by_chance('both')\n"
+        "def test_chance():\n"
+        "    assert datetime.date.today().year > 2000\n"
+        "    by_chance('chance')\n"
+        "def test_date():\n"
+        "    assert datetime.date.today() < datetime.date(2028, 5, 6)\n")
+    p = ephemerides("scan", "--json", "out.json", "-q", "--from", "2026-07-12", "--max-runs", "16", "--",
+                    sys.executable, "-m", "pytest", "-q", cwd=str(tmp_path))
+    out = json.loads((tmp_path / "out.json").read_text())
+    assert p.returncode == 1, p.stderr
+    found = {c["test"].partition("::")[2]: c for c in out["changes"]}
+    assert set(found) == {"test_both", "test_date"}
+    assert all(c["confirmed"] for c in found.values())
+    assert found["test_date"]["from"].startswith("2028-05-06T00:00:00")
+    assert found["test_both"]["between"][0] < "2028-05-05T00:00:30" and found["test_both"]["from"] >= "2028-05-05"
+    assert datetime.fromisoformat(found["test_both"]["from"]) < datetime(2028, 5, 5, 0, 3, tzinfo=timezone.utc)
+    assert "test_both" not in str(out["unstable"])

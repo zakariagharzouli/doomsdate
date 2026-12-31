@@ -181,6 +181,7 @@ class Change:
     all_known: bool = False      # the whole horizon is accounted for
     start: int = 0               # first test start known to give the new outcome
     last: int = 0                # end of the starts known to give the former one
+    chance: bool = False         # until then, the test passes or fails by chance
 
     def as_json(self) -> dict:
         return {
@@ -191,6 +192,7 @@ class Change:
             "confirmed": self.confirmed, "condition": self.condition, "file": self.file,
             "line": self.line, "function": self.function, "error": self.error,
             "failing_share": round(self.failing_share, 6), "stretches": self.stretches, "all_known": self.all_known,
+            "by_chance_before": self.chance,
         }
 
 
@@ -598,6 +600,19 @@ class Scanner:
         points += [midnight + i * DAY + (i * 7 % 24) * HOUR + 10 * MINUTE for i in range(1, 367)]
         return [x for x in dict.fromkeys(points) if self.lo + MINUTE < x < self.hi - HOUR]
 
+    def untouched(self, x: int, names: Iterable[str], times: int = 3) -> dict[str, dict]:
+        """Outcomes of an untouched run.  A failure counts only if it happens every time."""
+        got = self.run("plain", x, names)["tests"]
+        for _ in range(times - 1):
+            bad = [n for n, t in got.items() if t["outcome"] not in GOOD]
+            if not bad:
+                break
+            for n, t in self.run("plain", x, bad)["tests"].items():
+                if n in bad and t["outcome"] in GOOD:
+                    got[n] = t
+                    self.unstable.add(n)
+        return got
+
     def sweep(self, seconds: float) -> None:
         """Untouched runs, much cheaper than observed ones, for all that is not computed."""
         tests = {t.name: t for t in self.active if any(s.guards for s in t.seen) or t.opaque}
@@ -625,14 +640,7 @@ class Scanner:
             if not names:
                 continue
             self.swept += 1
-            got = self.run("plain", x, names)["tests"]
-            bad = [n for n, t in got.items() if t["outcome"] not in GOOD]
-            for _ in range(2):  # by chance?  Whatever fails twice out of three is believed
-                if bad:
-                    again = self.run("plain", x, bad)["tests"]
-                    bad = [n for n in bad if again.get(n, {}).get("outcome") in GOOD]
-            self.unstable.update(bad)
-            for n, t in got.items():
+            for n, t in self.untouched(x, names).items():
                 if n in self.unstable:
                     self.tests.pop(n, None)
                     self.unfollowed.pop(n, None)
@@ -831,8 +839,8 @@ class Scanner:
             edge = min(c.last for c in same)
             room = max(t.span for t in tests) + 5 * SECOND
             self.say(f"confirming {when(same[0].at):%Y-%m-%d %H:%M:%S} on {len(names)} tests, untouched …")
-            before = self.run("plain", edge - room, names)["tests"]
-            after = self.run("plain", max(c.start for c in same) + AFTER, names)["tests"]
+            before = self.untouched(edge - room, names)
+            after = self.untouched(max(c.start for c in same) + AFTER, names)
             for c in same:
                 a, b = before.get(c.test, {}), after.get(c.test, {})
                 c.confirmed = (a.get("outcome") in GOOD) == (c.before in GOOD) and \
@@ -840,9 +848,12 @@ class Scanner:
                 if c.confirmed and b.get("error"):
                     c.error = b["error"]
 
-    def sample_unfollowed(self, budget: int) -> list[Change]:
-        """Tests disturbed by the instrumentation: sampled, then bisected, untouched."""
-        names = list(self.unfollowed)
+    def sample(self, names: list[str], looks: int, steps: int, times: int = 1) -> list[Change]:
+        """Tests that cannot be observed: tried at a few dates, then bisected, untouched.
+
+        ``times``: how often a test must fail at a same date, and never pass, to be
+        said to fail there.
+        """
         bad: dict[str, dict] = {}
         if not names:
             return []
@@ -851,32 +862,49 @@ class Scanner:
         last, first = dict.fromkeys(names, self.lo), dict.fromkeys(names, self.hi)
 
         def probe(x: int, only: list[str]) -> None:
-            for n, t in self.run("plain", x, only)["tests"].items():
+            for n, t in self.untouched(x, only, times).items():
                 if t["outcome"] in GOOD:
                     last[n] = max(last[n], x) if x < first[n] else last[n]
                 elif x < first[n]:
                     first[n], bad[n] = x, t
 
         for n in names:
-            for x, t in self.trials[n].items():
+            known = [(x, t) for x, t in sorted(self.trials[n].items()) if times == 1 or t["outcome"] in GOOD]
+            for x, t in known:
                 if t["outcome"] in GOOD:
                     last[n] = max(last[n], x) if x < first[n] else last[n]
                 elif x < first[n]:
                     first[n], bad[n] = x, t
-                    last[n] = max([self.lo, *(y for y, u in self.trials[n].items() if u["outcome"] in GOOD and y < x)])
-        for x in points[: max(0, budget)]:
-            self.say(f"sampling {len(names)} unfollowed tests on {when(x):%Y-%m-%d} …")
+                    last[n] = max([self.lo, *(y for y, u in known if u["outcome"] in GOOD and y < x)])
+        limit = self.seconds + max(60.0, 20 * self.base_seconds)
+        for x in points[:looks]:
+            self.say(f"trying {len(names)} tests that cannot be observed on {when(x):%Y-%m-%d} …")
             probe(x, [n for n in names if x < first[n]] or names)
         room = int(self.base_seconds * SECOND) + 3 * SECOND
-        for _ in range(4 * budget):
+        for _ in range(steps):
             open_ = [n for n in bad if first[n] - last[n] > max(MINUTE, 3 * room)]
-            if not open_:
+            if not open_ or self.seconds > limit:
                 break
             x = _round(last[open_[0]], first[open_[0]], room)
-            self.say(f"closing in: {when(x):%Y-%m-%d %H:%M:%S} on unfollowed tests …")
+            self.say(f"closing in: {when(x):%Y-%m-%d %H:%M:%S} on tests that cannot be observed …")
             probe(x, [n for n in open_ if last[n] < x < first[n]])
         return [Change(n, first[n], None, self.today[n], t["outcome"], False, error=t["error"], confirmed=True,
                        start=first[n], last=last[n]) for n, t in bad.items()]
+
+    def by_chance(self, changes: list[Change]) -> list[Change]:
+        """A test that passes or fails by chance may also, from some date on, always fail."""
+        sure = {c.test: c for c in changes if c.confirmed is not False}
+        doubt = {c.test for c in changes if c.confirmed is False} - set(sure)
+        found = []
+        for c in self.sample(sorted(self.unstable - set(sure) | doubt), 5, 40, times=5):
+            if self.untouched(c.at, [c.test], 10).get(c.test, {}).get("outcome") not in GOOD:
+                found.append(c)
+                sure[c.test] = c
+        for n in self.unstable & set(sure):
+            sure[n].chance = True
+        self.unstable -= set(sure)
+        settled = self.unstable | {c.test for c in found}
+        return [c for c in changes if c.confirmed is not False or c.test not in settled] + found
 
     # -- everything ------------------------------------------------------------------
 
@@ -890,8 +918,8 @@ class Scanner:
             self.refine(self.effort + 12, lured=True)  # those only have trials to rely on
             changes = self.changes()
             self.confirm(changes)
-            changes += self.sample_unfollowed(5)
-            return Report(self, changes)
+            changes += self.sample(list(self.unfollowed), 5, 20)
+            return Report(self, self.by_chance(changes))
         finally:
             if not self.keep:
                 shutil.rmtree(self.dir, ignore_errors=True)
@@ -1016,7 +1044,7 @@ class Report:
             lines += ["", *self._change(c)]
         if doubt:
             lines += ["", f"{len(doubt)} more changed under observation, but not in an untouched run "
-                          "(unstable test, or an error of this tool):"]
+                          "(probably an error of this tool):"]
             lines += [f"  {c.test}  ({when(c.at):%Y-%m-%d %H:%M:%S})" for c in doubt]
         lines += ["", f"What this rests on ({len(s.today)} tests):"]
         width = s.hi - s.lo
@@ -1032,7 +1060,7 @@ class Report:
             row(len(self.partial), f"look at the date, {mean:.0%} of the period accounted for on average")
         row(len(self.sampled), "give the time to code that cannot be followed: only sampled")
         row(len(s.unfollowed), "behave differently when observed, or do not run at every date: only sampled")
-        row(len(s.unstable), "pass or fail by chance at a same date, left aside")
+        row(len(s.unstable), "pass or fail by chance at a same date; none was found to always fail some day")
         row(self.failing, "already failing today, left aside")
         if s.swept:
             lines.append(f"Whatever could not be computed was also run, untouched, at up to {s.swept} other dates.")
@@ -1047,7 +1075,8 @@ class Report:
         vague = not c.exact and not c.file  # no followed condition explains it
         since = (f"some time after {when(c.last):%Y-%m-%d %H:%M:%S} and before" if vague else
                  "from" if c.exact else "probably from")
-        out = [c.test, f"    {c.before} now, {verb} {since} {text}"]
+        now = "passes or fails by chance now, ALWAYS" if c.chance else f"{c.before} now,"
+        out = [c.test, f"    {now} {verb} {since} {text}"]
         if c.until:
             more = f", {'' if c.all_known else 'at least '}{c.stretches} such stretches" if c.stretches > 1 else ""
             out[-1] += f" until {when(c.until):%Y-%m-%d %H:%M:%S %Z}{more}"

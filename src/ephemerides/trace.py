@@ -9,7 +9,7 @@ from time import perf_counter as _perf_counter
 from typing import Any
 
 from .nodes import EVERY, LIN, STEP, YEAR, Clock, Local, Node
-from .solver import LT, Guard
+from .solver import CMP, LT, Guard
 from .spans import Spans
 
 #: As it appears in our own code objects, however the package was imported.
@@ -65,6 +65,21 @@ class Bucket:
         self.folding = 0.0
 
 
+def _always(op: str, a: Any, b: Any) -> bool:
+    """``x.microseconds > 999999``: settled by what the field can hold."""
+    if isinstance(a, Node) and a.bounds and isinstance(b, (int, float)):
+        lo, hi = a.bounds
+    elif isinstance(b, Node) and b.bounds and isinstance(a, (int, float)):
+        (lo, hi), b, op = b.bounds, a, {"<": ">", ">": "<", "<=": ">=", ">=": "<="}.get(op, op)
+    else:
+        return False
+    if op in ("<", ">="):
+        return hi < b or lo >= b
+    if op in (">", "<="):
+        return lo > b or hi <= b
+    return b < lo or b > hi
+
+
 class Trace:
     """Collects guards.  ``[lo, hi)`` is the window of launch shifts of interest."""
 
@@ -96,6 +111,8 @@ class Trace:
             return
         g = Guard(op, a, b, outcome, None, cause)
         if g.is_duration:
+            return
+        if op in CMP and _always(op, a, b):
             return
         if op == "pin" and (g.kind == LIN or EVERY in g.src):
             self._volatile(a, cause)

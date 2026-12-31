@@ -26,7 +26,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(os.path.dirname(HERE), "src")
 ZONES = ["UTC", "Europe/Paris", "America/New_York", "Australia/Lord_Howe", "Africa/Casablanca",
          "Asia/Kolkata", "America/Havana", "Pacific/Apia"]
-HEADER = """import time, calendar
+HEADER = """import time, calendar, math
 from datetime import datetime, date, timedelta, timezone, time as dtime
 from zoneinfo import ZoneInfo
 Z = ZoneInfo({zone!r})
@@ -140,6 +140,12 @@ class Gen:
             lambda: f"abs({self.coarse(d - 1)} - {r.randint(1, 40)})",
             lambda: f"{r.choice(['min', 'max'])}({self.coarse(d - 1)}, {self.coarse(d - 1)}, {r.randint(1, 40)})",
             lambda: f"divmod({self.coarse(d - 1)}, {r.randint(2, 9)})[{r.randint(0, 1)}]",
+            lambda: f"int(math.copysign(1, {self.coarse(d - 1)} - {r.randint(1, 30)}))",
+            lambda: f"({self.td(d - 1)}.seconds // {r.choice([60, 600, 3600])} % 24)",
+            lambda: f"divmod(abs(int({self.td(d - 1)}.total_seconds())), {r.choice([3600, 86400])})[0]",
+            lambda: f"({self.coarse(d - 1)} * int(math.copysign(1, {self.coarse(0)} - {r.randint(1, 20)})))",
+            lambda: f"({self.ndt(d - 1)}.replace(second=0, microsecond=0) + timedelta(days={self.coarse(0)} % 9)).month",
+            lambda: f"({self.ndt(d - 1)}.replace(minute=0, second=0, microsecond=0) - timedelta(hours={self.ndt(0)}.hour)).{r.choice(['day', 'hour', 'month'])}",
             lambda: f"{{1: 5, 2: 6, 12: 7, 30: 8}}.get({self.coarse(d - 1)}, {r.choice(['0', self.coarse(0)])})",
             lambda: f"int(Z.utcoffset({self.ndt(d - 1)}).total_seconds() // 3600)",
             lambda: f"sum(1 for k in range(7) if ({self.date(0)} + timedelta(days=k)).weekday() < {r.randint(1, 6)})",
@@ -158,6 +164,9 @@ class Gen:
             lambda: f"('%d-%s' % ({self.coarse(d - 1)}, {self.coarse(d - 1)}))",
             lambda: f"'{{:%Y/%m}} {{}}'.format({self.ndt(d - 1)}, {self.coarse(d - 1)})",
             lambda: f"'-'.join([{self.string(d - 1)}, str({self.coarse(d - 1)})])",
+            lambda: f"f'{{{self.fl(d - 1)} / 86400:.{r.randint(0, 1)}f}}'",
+            lambda: f"('%.0f' % ({self.fl(d - 1)} / 864000))",
+            lambda: f"str({self.coarse(d - 1)})",
             lambda: self.string(d - 1) + "." + r.choice(["upper()", "zfill(12)", "replace('-', '')", "split('-')[0]"]),
             lambda: "time.strftime('%d.%m.%Y')",
         ])

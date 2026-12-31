@@ -20,8 +20,9 @@ from _string import formatter_field_name_split as _split_field
 from _string import formatter_parser as _parse_format
 
 from .nodes import (
-    DAY, EVERY, FAR, HOUR, LIN, MAX_DEPTH, MINUTE, STEP, TICK, UP, UTC, WEEK,
-    CalendarSource, EPOCH_UTC, FoldSource, GridSource, Node, SignSource, TzSource, TzTransitions, TzWallSource,
+    DAY, EVERY, FAR, GRAIN, HOUR, LIN, MAX_DEPTH, MINUTE, SECOND, STEP, TICK, UP, UTC, WEEK,
+    CalendarSource, ChangeSource, EPOCH_UTC, FoldSource, GridSource, Node, SignSource, TzSource, TzTransitions,
+    TzWallSource,
     add_mono, lifted, merge, mono_of, neg, rdate, rdatetime, rdelta, rtime, rtimezone, union,
 )
 from .trace import current
@@ -221,16 +222,62 @@ def arith(sym: str, f: Callable, a: Any, b: Any) -> Any:
     return wrap(v, arith_node(sym, f, na, nb, ta, tb))
 
 
+def _sum_mono(na: Any, nb: Any, mb: Any) -> Any:
+    """Monotony of ``na + nb``, where ``mb`` is that of ``nb``."""
+    ma = mono_of(na)
+    best = add_mono(ma, mb)
+    if best is None:  # they pull in opposite ways: split where a staircase steps
+        for m in (add_mono(ma, (0, nb.src)) if nb.kind == STEP else None,
+                  add_mono((0, na.src), mb) if na.kind == STEP else None):
+            if m and EVERY not in m[1] and (best is None or _grain(m[1]) > _grain(best[1])):
+                best = m
+    return best
+
+
+def _product_mono(na: Any, nb: Any) -> Any:
+    """Monotony of the product of two staircases: one of them only gives the sign."""
+    best = None
+    for x, y in ((na, nb), (nb, na)):
+        m = mono_of(x)
+        if m and m[0] and EVERY not in y.src:
+            r = merge(m[1], y.src)
+            if best is None or _grain(r) > _grain(best[1]):
+                best = (2, r)
+    return best
+
+
+def stepped(f: Callable, args: tuple, op: str, mono: Any) -> Node:
+    """A staircase built on another: when it is much longer, its own steps are its breaks."""
+    n = lifted(f, args, op, mono=mono)
+    g = n.grain
+    if not mono or not mono[0] or g >= HOUR or EVERY in n.src:
+        return n
+    try:
+        rise = abs(n.ev(64 * g) - n.ev(0))
+    except Exception:  # noqa: BLE001
+        return n
+    if rise > 16:
+        return n
+    out = lifted(f, args, op, mono=mono)
+    out.src = (*mono[1], ChangeSource(n, int(64 * g // max(1, rise))))
+    return out
+
+
+def _grain(src: tuple) -> int:
+    return min((q.grain for q in src), default=FAR)
+
+
 def arith_node(sym: str, f: Callable, na: Any, nb: Any, ta: bool, tb: bool) -> Node:
     ka = na.kind if ta else STEP
     kb = nb.kind if tb else STEP
     kind = max(ka, kb)
     args = (na, nb)
     if sym in ("+", "-"):
-        ma, mb = mono_of(na), mono_of(nb)
-        mono = add_mono(ma, mb if sym == "+" else neg(mb))
+        mono = _sum_mono(na, nb, mono_of(nb) if sym == "+" else neg(mono_of(nb)))
         if kind == STEP:
-            return lifted(f, args, sym, mono=mono)
+            n = lifted(f, args, sym, mono=mono)
+            n.tail = min(na.tail if ta else DAY, nb.tail if tb else DAY)
+            return n
         sa = na.slope if ka == LIN else 0
         sb = nb.slope if kb == LIN else 0
         slope = None if sa is None or sb is None else (sa + sb if sym == "+" else sa - sb)
@@ -242,6 +289,8 @@ def arith_node(sym: str, f: Callable, na: Any, nb: Any, ta: bool, tb: bool) -> N
                 mono = mono_of(na) if nb > 0 else neg(mono_of(na))
             elif sym == "*" and tb and not ta and na:
                 mono = mono_of(nb) if na > 0 else neg(mono_of(nb))
+            elif sym == "*" and ta and tb:
+                mono = _product_mono(na, nb)
             return _maybe_zero(sym, lifted(f, args, sym, mono=mono), tb)
         if ta and not tb:
             if not nb:
@@ -266,6 +315,11 @@ def arith_node(sym: str, f: Callable, na: Any, nb: Any, ta: bool, tb: bool) -> N
             return n
         grid.owner = Node(operator.floordiv, args, STEP, src, None, mono, "//")
         return Node(f, args, LIN, src, na.slope, None, sym)
+    if sym in ("//", "%") and ta and not tb and nb and na.mono and na.mono[0]:
+        floor = stepped(operator.floordiv, args, "//", na.mono if nb > 0 else neg(na.mono))
+        if sym == "//":
+            return floor
+        return lifted(f, args, sym, mono=(na.mono[0], merge(na.mono[1], (ChangeSource(floor, floor.grain),))))
     return _maybe_zero(sym, lifted(f, args, sym), tb and sym in ("//", "%"))
 
 
@@ -275,7 +329,8 @@ def _maybe_zero(sym: str, n: Node, tracked_divisor: bool) -> Node:
     return n
 
 
-def to_grid(f: Callable, x: Any, unit: Any = 1, offset: Any = 0, op: str = "", extra: tuple = ()) -> Any:
+def to_grid(f: Callable, x: Any, unit: Any = 1, offset: Any = 0, op: str = "", extra: tuple = (),
+            ordered: bool = True) -> Any:
     """floor/ceil/int/round of a number: a staircase on an affine value."""
     v = f(plain(x), *extra)
     tr = current()
@@ -283,9 +338,9 @@ def to_grid(f: Callable, x: Any, unit: Any = 1, offset: Any = 0, op: str = "", e
     if tr is None or not isinstance(n, Node):
         return v
     if n.kind == STEP:
-        return wrap(v, lifted(f, (n, *extra), op, mono=mono_of(n)))
+        return wrap(v, stepped(f, (n, *extra), op, mono_of(n) if ordered else None))
     grid = GridSource(n, unit, offset)
-    grid.owner = out = Node(f, (n, *extra), STEP, (*n.src, grid), None, mono_of(n), op)
+    grid.owner = out = Node(f, (n, *extra), STEP, (*n.src, grid), None, mono_of(n) if ordered else None, op)
     return wrap(v, out)
 
 
@@ -330,10 +385,24 @@ def to_abs(x: Any) -> Any:
     n = operand(x, tr)
     if tr is None or not isinstance(n, Node):
         return v
+    m, sign = mono_of(n), SignSource(n)
+    mono = (2, merge(m[1], (sign,))) if m and m[0] in (1, -1) else None
+    if n.bounds and n.bounds[0] >= 0:
+        return x
     if n.kind == STEP or n.slope is None:
-        return wrap(v, lifted(abs, (n,), "abs"))
-    sign = SignSource(n)  # breaks where the affine value crosses zero
-    return wrap(v, Node(abs, (n,), LIN, (*n.src, sign), None, None, "abs"))
+        return wrap(v, lifted(abs, (n,), "abs", mono=mono))
+    return wrap(v, Node(abs, (n,), LIN, (*n.src, sign), None, mono, "abs"))
+
+
+def to_sign(x: Any, y: Any) -> Any:
+    """``math.copysign(1, y)`` only depends on the sign of ``y``."""
+    v = math.copysign(plain(x), plain(y))
+    tr = current()
+    n = operand(y, tr)
+    m = mono_of(n)
+    if tr is None or not isinstance(n, Node) or type(x) in TRACKED or not m or not m[0] or x < 0:
+        return lift(math.copysign, x, y, op="copysign")
+    return wrap(v, Node(math.copysign, (x, n), STEP, (*m[1], SignSource(n)), None, m, "copysign"))
 
 
 def _number_methods(ns: dict, base: type) -> None:
@@ -451,7 +520,7 @@ def format_value(x: Any, spec: Any = "", /) -> Any:
         m = re.fullmatch(r"[^.%]*\.(\d+)f", spec)
         if m:
             unit = 10.0 ** -int(m[1])
-            return to_grid(format, x, unit, unit / 2, "format", (spec,))
+            return to_grid(format, x, unit, unit / 2, "format", (spec,), ordered=False)
     return lift(format, x, spec, op="format")
 
 
@@ -533,7 +602,7 @@ def percent(fmt: Any, args: Any) -> Any:
                 x = to_int(x)
             if conv in "fF" and node_of(x) is not None and x._n.kind == LIN:
                 unit = 10.0 ** -int(m["prec"] or 6)
-                parts.append(to_grid(lambda y, o=one: o % (y,), x, unit, unit / 2, "%"))
+                parts.append(to_grid(lambda y, o=one: o % (y,), x, unit, unit / 2, "%", ordered=False))
                 continue
             if conv == "s":
                 x = to_str(x)
@@ -771,7 +840,10 @@ TStr = _scalar("TStr", str, str.__str__, _string_methods)
 # --------------------------------------------------------------------------
 
 _UNITS = ("year", "month", "day", "hour", "minute", "second", "microsecond")
+_BOUNDS = {"month": (1, 12), "day": (1, 31), "hour": (0, 23), "minute": (0, 59), "second": (0, 59),
+           "microsecond": (0, 999_999), "microseconds": (0, 999_999), "seconds": (0, 86_399)}
 _CYCLE = {"hour": DAY, "minute": HOUR, "second": MINUTE}
+_WITHIN = {**_CYCLE, "microsecond": SECOND, "day": FAR, "month": FAR}
 
 
 def _tz_fixed(tz: Any) -> bool:
@@ -787,6 +859,7 @@ def wall(n: Node) -> Node:
         fixed = isinstance(v.tzinfo, rtimezone)
         src = n.src if fixed or n.kind == STEP else (*n.src, TzSource(n, v.tzinfo))
         n.wall = Node(_strip_tz, (n,), n.kind, src, n.slope, mono_of(n) if fixed else None, "id")
+        n.wall.tail = n.tail
     return n.wall
 
 
@@ -816,9 +889,20 @@ def _day_mono(w: Node) -> Any:
 _PARENT = {"month": "year", "day": "month", "hour": "day", "minute": "hour", "second": "minute"}
 
 
+def coarse(w: Node, unit: str) -> tuple:
+    """Breaks of a function of ``w`` that only looks at ``unit`` and coarser."""
+    if w.kind == LIN:
+        return (*w.src, CalendarSource(w, unit))
+    m = w.mono
+    if m is None or not m[0] or GRAIN[unit] <= w.grain or _grain(m[1]) <= w.grain:
+        return w.src
+    zones = tuple(q for q in w.src if isinstance(q, (TzSource, TzWallSource)))
+    return (*merge(m[1], zones), CalendarSource(w, unit))
+
+
 def within(w: Node, unit: str) -> Any:
     """Monotony of a field that restarts with each new ``unit``."""
-    if w.kind == STEP or not w.slope:
+    if w.kind == STEP and w.mono is None or w.kind == LIN and not w.slope:
         return None
     m = _day_mono(w) if unit in ("year", "month", "week") else mono_of(w)
     return m and (m[0], merge(m[1], (CalendarSource(w, unit),)))
@@ -830,13 +914,20 @@ def staircase(f: Callable, w: Node, unit: str | None, op: str, args: tuple = (),
     if unit is None or unit == "microsecond" and w.kind == LIN:
         return Node(f, (w, *args), STEP, (EVERY,), op=op, mono=mono, layout=layout)
     if w.kind == STEP:
-        return Node(f, (w, *args), STEP, w.src, op=op, mono=mono, layout=layout)
+        return Node(f, (w, *args), STEP, coarse(w, unit), op=op, mono=mono, layout=layout)
     if w.slope is None:
         return Node(f, (w, *args), STEP, (EVERY,), op=op, layout=layout)
     n = Node(f, (w, *args), STEP, (*w.src, CalendarSource(w, unit)), op=op, mono=mono, layout=layout)
     if cycle and w.slope == 1 and _only_tz(w.src):
         n.period, n.reset = cycle, w.src
     return n
+
+
+def _bounded(x: Any, name: str) -> Any:
+    n = node_of(x)
+    if n is not None:
+        n.bounds = _BOUNDS.get(name)
+    return x
 
 
 def _field(name: str) -> property:
@@ -849,10 +940,10 @@ def _field(name: str) -> property:
         v = getter(plain(self))
         w = wall(n) if isinstance(v, int) and type(self) is TDateTime else n
         if name == "microsecond" and w.kind == LIN and type(self) is TDateTime:
-            return wrap(v, Node(getter, (w,), LIN, (*w.src, CalendarSource(w, "second")), w.slope,
-                                None, ".microsecond"))
+            return _bounded(wrap(v, Node(getter, (w,), LIN, (*w.src, CalendarSource(w, "second")), w.slope,
+                                         None, ".microsecond")), name)
         mono = _day_mono(w) if name == "year" else within(w, _PARENT[name]) if name in _PARENT else None
-        return wrap(v, staircase(getter, w, name, "." + name, mono=mono, cycle=_CYCLE.get(name)))
+        return _bounded(wrap(v, staircase(getter, w, name, "." + name, mono=mono, cycle=_CYCLE.get(name))), name)
 
     def base_get(self: Any) -> Any:
         return getattr(type(self).__mro__[1], name).__get__(self)
@@ -1069,8 +1160,26 @@ def _replace(self: Any, *args: Any, **kw: Any) -> Any:
             and all(o.kind == STEP for o in extra):
         w0 = wall(n)  # whether replace() fails is decided by the date alone
         src0 = (*w0.src, *union(extra), CalendarSource(w0, "day"))
+    elif n is not None and n.kind == STEP and type(self) is TDateTime and all(o.kind == STEP for o in extra):
+        src0 = merge(coarse(wall(n), "day"), union(extra))
     v = attempt(f, (me, *ops), ".replace", tr, src0)
-    if n is None or n.kind == STEP or any(o.kind == LIN for o in extra):
+    node = None
+    if n is not None and n.kind == STEP and n.mono and not extra and type(self) is not TTime \
+            and not set(keys) <= set(_UNITS[:3]):
+        fields = _UNITS if type(self) is TDateTime else _UNITS[:3]
+        node = lifted(f, (me, *ops), ".replace")
+        i = min((fields.index(u) for u in keys if u in fields), default=0)
+        # What follows the first replaced field no longer moves: a longer staircase.
+        if i and set(kw) <= set(fields) and _tz_fixed(getattr(v, "tzinfo", None)) \
+                and all(u in kw or n.tail >= _WITHIN[u] for u in fields[i:]):
+            node.src, node.mono = coarse(wall(n) if type(self) is TDateTime else n, fields[i - 1]), n.mono
+            node.tail = min(DAY, GRAIN[fields[i - 1]])
+    elif n is not None and n.kind == STEP and n.mono and type(self) is TDateTime and set(keys) <= set(_UNITS[:3]) \
+            and all(o.kind == STEP for o in extra) and _tz_fixed(v.tzinfo):
+        node = lifted(f, (me, *ops), ".replace")  # another day: time still goes the same way within it
+        node.mono = (n.mono[0], merge(merge(n.mono[1], union(extra)), (CalendarSource(wall(n), "day"),)))
+        node.tail = n.tail
+    elif n is None or n.kind == STEP or any(o.kind == LIN for o in extra):
         node = lifted(f, (me, *ops), ".replace")
     else:
         w = wall(n) if type(self) is TDateTime else n
@@ -1088,6 +1197,8 @@ def _replace(self: Any, *args: Any, **kw: Any) -> Any:
             if not extra and changed == list(fields[len(kept):]) and _tz_fixed(v.tzinfo):
                 mono = _day_mono(w) if kept[-1] in ("year", "month", "day") else mono_of(w)
             node = Node(f, (me, *ops), STEP, tuple(src), op=".replace", mono=mono)
+            if not extra and changed == list(fields[len(kept):]):
+                node.tail = min(DAY, GRAIN[kept[-1]])
         else:
             if changed:
                 # A new year moves 29 February: the result only follows the clock
@@ -1304,6 +1415,18 @@ def _reassembled(cls: type, args: tuple, kw: dict) -> Any:
     return whole if cls is TDateTime else whole.date()
 
 
+_DELTA = ("days", "seconds", "microseconds", "milliseconds", "minutes", "hours", "weeks")
+
+
+def _whole(o: Any, name: str) -> int:
+    """What a field of ``timedelta(…)`` is always a multiple of."""
+    if not isinstance(o, Node):
+        return DAY
+    if type(o.ev(0)) is not int:
+        return 0
+    return {"days": DAY, "weeks": DAY, "hours": HOUR, "minutes": MINUTE, "seconds": SECOND}.get(name, 0)
+
+
 def _construct(cls: type, base: type, args: tuple, kw: dict) -> Any:
     """``datetime(...)``, ``date(...)``, ``timedelta(...)`` with any tracked field."""
     if any(type(a) in TRACKED for a in args) or any(type(a) in TRACKED for a in kw.values()):
@@ -1322,8 +1445,7 @@ def _construct(cls: type, base: type, args: tuple, kw: dict) -> Any:
             if base is rdelta and any(n.kind == LIN for n in nodes):
                 scale = {"days": DAY, "seconds": 1e6, "microseconds": 1, "milliseconds": 1e3,
                          "minutes": 60e6, "hours": 3600e6, "weeks": WEEK}
-                names = [*("days", "seconds", "microseconds", "milliseconds", "minutes", "hours",
-                           "weeks")[:k], *keys]
+                names = [*_DELTA[:k], *keys]
                 slope: Any = 0
                 for name, o in zip(names, ops):
                     if isinstance(o, Node) and o.kind == LIN:
@@ -1332,7 +1454,10 @@ def _construct(cls: type, base: type, args: tuple, kw: dict) -> Any:
                 n = Node(f, ops, LIN, union(ops), slope, mono, "timedelta")
             else:
                 n = lifted(f, ops, base.__name__)
-                if base is not rdelta:
+                if base is rdelta:
+                    n.mono = functools.reduce(add_mono, map(mono_of, nodes))
+                    n.tail = min(_whole(o, name) for o, name in zip(ops, [*_DELTA[:k], *keys]))
+                else:
                     tr.observe("ok", n, None, True)
             return wrap(v, n)
         args, kw = tuple(plain(a) for a in args), {k_: plain(x) for k_, x in kw.items()}
@@ -1601,7 +1726,15 @@ def _delta_field(name: str, unit: int) -> property:
     def get(self: Any) -> Any:
         if node_of(self) is None:
             return getattr(rdelta, name).__get__(self)
-        out = to_grid(getter, self, unit, op="." + name)
+        n = node_of(self)
+        if n is not None and n.kind == STEP and name != "days":
+            node, m = lifted(getter, (n,), "." + name), n.mono
+            if m and m[0]:
+                size = DAY if name == "seconds" else SECOND
+                whole = lifted(operator.floordiv, (n, rdelta(microseconds=size)), "//", mono=m)
+                node.mono = (m[0], merge(m[1], (ChangeSource(whole, size),)))
+            return _bounded(wrap(getter(plain(self)), node), name)
+        out = _bounded(to_grid(getter, self, unit, op="." + name), name)
         n, arg = node_of(out), node_of(self)
         if n is not None and name != "days":
             m = mono_of(arg)

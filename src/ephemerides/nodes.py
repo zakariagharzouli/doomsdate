@@ -380,6 +380,24 @@ def _floor_calendar(v: rdatetime, unit: str) -> rdatetime:
     return v.replace(microsecond=0)
 
 
+def _calendar_key(v: Any, unit: str) -> int:
+    """Number of the year, month, … that a date or datetime belongs to."""
+    if unit == "year":
+        return v.year
+    if unit == "month":
+        return v.year * 12 + v.month
+    days = v.toordinal()
+    if unit == "week":
+        return (days - 1) // 7
+    if unit == "day" or not isinstance(v, rdatetime):
+        return days
+    if unit == "hour":
+        return days * 24 + v.hour
+    if unit == "minute":
+        return days * 1440 + v.hour * 60 + v.minute
+    return days * 86400 + v.hour * 3600 + v.minute * 60 + v.second
+
+
 class CalendarSource(Source):
     """Shifts at which a *wall-clock* node enters a new year/month/…/second."""
 
@@ -390,9 +408,15 @@ class CalendarSource(Source):
         self.arg, self.unit = arg, unit
 
     def _compute(self, s: int) -> int:
-        nxt = self.arg.after(s)
         if self.arg.kind == STEP:
-            return nxt
+            mono = self.arg.mono
+            if mono is None or not mono[0]:
+                return self.arg.after(s)
+            try:
+                return self._leap(s, mono)
+            except (OverflowError, ValueError):
+                return self.arg.after(s)
+        nxt = self.arg.after(s)
         k = self.arg.slope
         if not k:
             return min(nxt, s + 1)
@@ -406,6 +430,77 @@ class CalendarSource(Source):
             return min(nxt, s + step)
         except Exception:  # noqa: BLE001 - e.g. year 9999
             return nxt
+
+
+    def _leap(self, s: int, mono: tuple) -> int:
+        v, unit = self.arg.ev(s), self.unit
+        # The clock advances at its own pace: guess from the distance to go.
+        w = rdatetime(v.year, v.month, v.day, *((v.hour, v.minute, v.second, v.microsecond)
+                                                if isinstance(v, rdatetime) else ()))
+        gap = _next_calendar(w, unit) - w if mono[0] > 0 else w - _floor_calendar(w, unit) + TICK
+        return _leap(self.arg, lambda x: _calendar_key(x, unit), s, gap // TICK)
+
+
+def _leap(arg: "Node", key: Callable, s: int, guess: int) -> int:
+    """Next change of ``key(arg)``, for a staircase that goes one way until a reset.
+
+    ``key`` must preserve the order of values, at least weakly.
+    """
+    end = FAR
+    for q in arg.mono[1]:
+        end = min(end, q.after(s))
+    here = key(arg.ev(s))
+
+    def moved(t: int) -> bool:
+        try:
+            return key(arg.ev(t)) != here
+        except Exception:  # noqa: BLE001 - outside the range of dates
+            return True
+
+    grain = min(arg.grain, DAY)
+    lo, x, step = s, s + max(1, guess), grain
+    cap = min(end, s + 400 * YEAR)
+    while x < cap and not moved(x):
+        lo, x, step = x, x + step, step * 2
+    hi = min(x, cap - 1)
+    if hi <= lo or x >= cap and not moved(hi):
+        return cap
+    step = grain
+    while hi - step > lo:
+        if moved(hi - step):
+            hi, step = hi - step, step * 2
+        else:
+            lo = hi - step
+            break
+    while hi - lo > 1:
+        nxt = arg.after(lo)  # constant until then
+        if nxt >= hi:
+            return hi
+        if moved(nxt):
+            return nxt
+        lo = nxt
+        m = (lo + hi) // 2
+        if moved(m):
+            hi = m
+        else:
+            lo = m
+    return hi
+
+
+class ChangeSource(Source):
+    """Shifts at which a staircase that goes one way takes another value."""
+
+    __slots__ = ("arg",)
+
+    def __init__(self, arg: "Node", grain: int):
+        super().__init__(grain)
+        self.arg = arg
+
+    def _compute(self, s: int) -> int:
+        try:
+            return _leap(self.arg, lambda v: v, s, self.grain)
+        except Exception:  # noqa: BLE001
+            return self.arg.after(s)
 
 
 class GridSource(Source):
@@ -470,7 +565,7 @@ class GridSource(Source):
 
 
 class SignSource(Source):
-    """Shifts at which an affine node changes sign."""
+    """Shifts at which a node changes sign: an affine one, or a staircase that goes one way."""
 
     __slots__ = ("arg",)
 
@@ -479,6 +574,11 @@ class SignSource(Source):
         self.arg = arg
 
     def _compute(self, s: int) -> int:
+        if self.arg.kind == STEP:
+            try:
+                return _leap(self.arg, lambda v: math.copysign(1, num(v)), s, self.arg.grain)
+            except Exception:  # noqa: BLE001
+                return self.arg.after(s)
         nxt = min(self.arg.after(s), s + 400 * YEAR)
         try:
             negative = num(self.arg.ev(s)) < 0
@@ -506,7 +606,7 @@ MAX_DEPTH = 120
 class Node:
     __slots__ = (
         "f", "args", "kind", "slope", "src", "mono", "depth", "op", "trace",
-        "layout", "period", "reset", "first", "last", "wall", "_s", "_v", "__weakref__",
+        "layout", "period", "reset", "first", "last", "wall", "tail", "bounds", "_s", "_v", "__weakref__",
     )
 
     def __init__(self, f: Callable, args: Sequence[Any], kind: int, src: tuple = (),
@@ -530,6 +630,8 @@ class Node:
         self.first, self.last = first, last  # clock readings behind this value
         self.period: int | None = None  # pattern repeats, between two ``reset``s
         self.reset: tuple = ()
+        self.bounds: tuple | None = None  # least and greatest value it can take
+        self.tail = 0  # a date or duration that never changes modulo this many µs
         self._s = self._v = self.wall = None
 
     def ev(self, s: int) -> Any:
@@ -670,7 +772,8 @@ def common_period(nodes: Sequence["Node"]) -> tuple[int | None, tuple]:
 
 
 # Monotony.  ``(d, resets)`` states that between two breaks of ``resets`` the
-# value only moves in direction ``d`` (+1, -1, or 0 for "does not move").
+# value only moves in direction ``d`` (+1, -1, 0 for "does not move", or 2 for
+# "one way, but which one depends on the stretch").
 # ``now.hour`` is ``(+1, midnights)``; ``now.year`` is ``(+1, ())``.
 
 Mono = "tuple[int, tuple] | None"
@@ -679,7 +782,7 @@ UP = (1, ())
 
 
 def neg(m: Any) -> Any:
-    return None if m is None else (-m[0], m[1])
+    return m if m is None or m[0] == 2 else (-m[0], m[1])
 
 
 def merge(a: tuple, b: tuple) -> tuple:
@@ -687,7 +790,7 @@ def merge(a: tuple, b: tuple) -> tuple:
 
 
 def add_mono(a: Any, b: Any) -> Any:
-    if a is None or b is None or a[0] * b[0] < 0:
+    if a is None or b is None or a[0] and b[0] and (a[0] != b[0] or a[0] == 2):
         return None
     return (a[0] or b[0], merge(a[1], b[1]))
 

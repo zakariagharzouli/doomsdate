@@ -35,10 +35,10 @@ from .nodes import EVERY, LIN
 from .trace import current, rt
 from .values import (
     TRACKED, TDateTime, TFloat, TInt, TStr, contains, format_value, fstring, join, lift, lookup_key, percent, pin, plain,
-    str_format, to_float, to_int, to_repr, to_round, to_str,
+    str_format, to_float, to_int, to_repr, to_round, to_sign, to_str,
 )
 
-VERSION = "9"
+VERSION = "10"
 
 # --------------------------------------------------------------------------
 # Runtime helpers
@@ -76,9 +76,10 @@ SUMMARIES: dict[Any, Callable] = {
     ord: _lifter(ord), chr: _lifter(chr), hex: _lifter(hex), oct: _lifter(oct), bin: _lifter(bin),
     ascii: _lifter(ascii),
 }
+SUMMARIES[math.copysign] = to_sign
 for _name in dir(math):
     _f = getattr(math, _name)
-    if isinstance(_f, _BuiltinType) and _name not in ("floor", "ceil", "trunc"):
+    if isinstance(_f, _BuiltinType) and _name not in ("floor", "ceil", "trunc", "copysign"):
         SUMMARIES[_f] = _lifter(_f)
 
 #: Callables that store, move or compare references through Python protocols.

@@ -89,6 +89,7 @@ class Test:
     known: dict[tuple, set] = field(default_factory=lambda: defaultdict(set))
     tried: dict[tuple, int] = field(default_factory=lambda: defaultdict(int))
     moods: set = field(default_factory=set)
+    widths: list[int] = field(default_factory=list)        # of the doubtful stretch, while refining
 
     @property
     def span(self) -> int:
@@ -460,6 +461,14 @@ class Scanner:
         a, b = before[1], after[0]
         if b - a <= max(EXACT, t.span // 4):
             return None
+        t.widths.append(b - a)
+        crawling = len(t.widths) > 4 and b - a > t.widths[-5] // 2
+        # The rarest condition that separates both sides is the likely cause: look on each side of it.
+        g, f = self._blame(t, before, after)
+        if g is not None and not crawling:
+            for x in (f + AFTER, f - t.span - AFTER):
+                if a < x < b and not any(abs(s.at - x) < min(t.span, AFTER) for s in t.seen):
+                    return x
         flips: set[int] = set()
         turned: set[int] = set()
         for seen, side in ((before[2], a), (after[2], b)):
@@ -473,12 +482,13 @@ class Scanner:
         # Failing right after some condition turned: does it pass right before?
         for f in sorted(turned, reverse=True):
             x = f - t.span - AFTER
-            if b - t.span - 2 * AFTER <= f <= b and x > a and not any(abs(s.at - x) < t.span for s in t.seen):
+            if not crawling and b - t.span - 2 * AFTER <= f <= b and x > a \
+                    and not any(abs(s.at - x) < t.span for s in t.seen):
                 return x
         # A flip just tried on the wrong side is a dead end: look beyond it.
         useful = sorted(f for f in flips if f + AFTER + t.span < b and f + AFTER + t.offset > a)
         useful = [f for f in useful if not any(abs(s.at - f) < t.span + AFTER for s in t.seen)]
-        if useful:
+        if useful and not crawling:
             return useful[len(useful) // 2] // SECOND * SECOND + AFTER
         if b - a < 4 * t.span or b - a < MINUTE:
             return None

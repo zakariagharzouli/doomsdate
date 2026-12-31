@@ -10,8 +10,8 @@ from __future__ import annotations
 
 import builtins
 import copyreg
-import functools
 import datetime as _dt
+import functools
 import importlib
 import importlib.util
 import sys
@@ -22,10 +22,10 @@ from .nodes import (
     EPOCH, EPOCH_UTC, FAR, LIN, STEP, UP, Clock, Local, Node, TzSource, TzTransitions, num, rdate, rdatetime,
     rdelta, rtime,
 )
-from .trace import PACKAGE_DIR, Trace, current
+from .trace import PACKAGE_DIR, Trace, current, follow_threads
 from .values import (
-    TRACKED, WRAPPERS, ClockHooks, TDate, TDateTime, TDelta, TInt, TStruct, TTime, _day_mono,
-    _from_timestamp, lift, lifted, node_of, operand, pin, plain, staircase, struct_from, to_str, wrap,
+    ATOMS, DOORS, TRACKED, WRAPPERS, ClockHooks, TDate, TDateTime, TDelta, TInt, TStruct, TTime, _day_mono,
+    _from_timestamp, lift, lifted, node_of, operand, ordinary, pin, plain, staircase, struct_from, to_str, wrap,
 )
 
 real = {name: getattr(_time, name) for name in
@@ -57,7 +57,7 @@ def _reading() -> tuple[int, Trace | None]:
     """The instant, and the trace if whoever asks should get a tracked value."""
     tr = current()
     own_reads[0] += 1
-    if tr is None or _travelling[0]:  # a clock set by the test does not depend on the launch
+    if tr is None or tr.closed or _travelling[0]:  # a clock set by the test does not depend on the launch
         return _real_ns() // 1000, None
     if tr.frozen is not None:
         us = tr.frozen
@@ -73,6 +73,25 @@ def _reading() -> tuple[int, Trace | None]:
     if f is None or str(f.f_globals.get("__name__", "")).partition(".")[0] in EXEMPT:
         return us, None
     return us, tr
+
+
+def _asked(f: Callable) -> Callable:
+    """Native code may be the one asking (an extension calling ``time.time``).
+
+    It gets an ordinary value, and the reading counts as an observation.
+    """
+    @functools.wraps(f)
+    def ask(*args: Any, **kwargs: Any) -> Any:
+        x = f(*args, **kwargs)
+        if type(x) in ATOMS and current() is None:
+            return x
+        caller = sys._getframe(1)
+        while caller is not None and caller.f_code.co_filename.startswith(PACKAGE_DIR):
+            if caller.f_code in DOORS:
+                return ordinary(x)
+            caller = caller.f_back
+        return x
+    return ask
 
 
 def _seconds(us: int) -> float:
@@ -108,6 +127,7 @@ def _local_node(c: Clock) -> Node:
     return Node(_local_naive, (c,), LIN, (TzSource(c, None),), 1, None, "id")
 
 
+@_asked
 def time() -> float:
     us, tr = _reading()
     if tr is None:
@@ -115,6 +135,7 @@ def time() -> float:
     return wrap(us / 1e6, Node(_seconds, (tr.read(us),), LIN, (), 1e-6, UP, "id"))
 
 
+@_asked
 def time_ns() -> int:
     us, tr = _reading()
     if tr is None:
@@ -122,6 +143,7 @@ def time_ns() -> int:
     return wrap(us * 1000, Node(_nanoseconds, (tr.read(us),), LIN, (), 1000, UP, "id"))
 
 
+@_asked
 def clock_gettime(clk: int) -> float:
     if clk != getattr(_time, "CLOCK_REALTIME", 0):
         return real["clock_gettime"](clk)
@@ -131,6 +153,7 @@ def clock_gettime(clk: int) -> float:
     return wrap(us / 1e6, Node(_seconds, (tr.read(us),), LIN, (), 1e-6, UP, "id"))
 
 
+@_asked
 def _now(cls: type, tz: Any = None) -> Any:
     us, tr = _reading()
     if tr is None or cls is not TDateTime:
@@ -150,6 +173,7 @@ def _now(cls: type, tz: Any = None) -> Any:
     return wrap(n.ev(0), n)
 
 
+@_asked
 def _utcnow(cls: type) -> Any:
     us, tr = _reading()
     v = _utc_naive(us)
@@ -159,6 +183,7 @@ def _utcnow(cls: type) -> Any:
     return wrap(v, Node(_utc_naive, (tr.read(us),), LIN, (), 1, UP, "id"))
 
 
+@_asked
 def _today(cls: type) -> Any:
     us, tr = _reading()
     v = _local_naive(us).date()
@@ -198,10 +223,12 @@ def _datetime_for(secs: Any, utc: bool) -> Any:
     return _from_timestamp(TDateTime, secs, None, utc), None
 
 
+@_asked
 def localtime(secs: Any = None) -> Any:
     return _struct(secs, False)
 
 
+@_asked
 def gmtime(secs: Any = None) -> Any:
     return _struct(secs, True)
 
@@ -223,6 +250,7 @@ def _tuple9(t: Any) -> tuple:
     return tuple(pin(x) for x in tuple(t)[:9])
 
 
+@_asked
 def strftime(fmt: Any, t: Any = None) -> str:
     if t is None:
         d, us = _datetime_for(None, False)
@@ -238,6 +266,7 @@ def strftime(fmt: Any, t: Any = None) -> str:
     return real["strftime"](pin(fmt), t)
 
 
+@_asked
 def mktime(t: Any) -> float:
     d = _as_wall(t)
     if d is not None and node_of(d) is not None:
@@ -247,6 +276,7 @@ def mktime(t: Any) -> float:
     return real["mktime"](t)
 
 
+@_asked
 def asctime(t: Any = None) -> str:
     if t is None:
         t = _struct(None, False)
@@ -255,6 +285,7 @@ def asctime(t: Any = None) -> str:
     return real["asctime"](t)
 
 
+@_asked
 def ctime(secs: Any = None) -> str:
     return asctime(_struct(secs, False))
 
@@ -375,6 +406,7 @@ def install() -> None:
         setattr(_dt, old.__name__, new)
         copyreg.pickle(old, functools.partial(_reduce_genuine, new))  # type: ignore[arg-type]
     builtins.__build_class__ = _build
+    follow_threads()
     _adopt_time_machine()
     _adopt_freezegun(swap)
     skip = {"datetime", "_datetime", "_pydatetime", "time", "builtins", "sys", "zoneinfo._zoneinfo"}

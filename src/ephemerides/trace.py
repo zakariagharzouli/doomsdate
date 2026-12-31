@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import sys
+import threading
 from contextvars import ContextVar
 from time import perf_counter as _perf_counter
 from typing import Any
@@ -90,6 +91,7 @@ class Trace:
         self.first_read: int | None = None
         self.reads = 0
         self.passive = False  # move the clock, follow nothing
+        self.closed = False  # the call is over; a thread it started may still run
         self.made: list | None = None  # numbers created, when they must not outlive the trace
         self.muted = 0  # observations made to word an error message do not count
 
@@ -215,6 +217,51 @@ def current() -> Trace | None:
     return _ctx.get() or rt.scan
 
 
+def _start(self: threading.Thread) -> None:
+    """A thread started by a traced call belongs to it."""
+    follow_pools()
+    tr = _ctx.get()
+    if tr is not None and not tr.closed:
+        run = self.run
+
+        def run_in_trace() -> None:
+            self.__dict__.pop("run", None)
+            _ctx.set(tr)  # in the context of the new thread, not in ours
+            run()
+        self.run = run_in_trace  # type: ignore[method-assign]
+    _real_start(self)
+
+
+def _work(init: Any, run: Any) -> tuple:
+    """Likewise for a piece of work given to a pool, whichever thread does it."""
+    def __init__(self: Any, *args: Any, **kwargs: Any) -> None:
+        init(self, *args, **kwargs)
+        self._ephemerides = _ctx.get()
+
+    def do(self: Any, *args: Any) -> Any:
+        token = _ctx.set(self.__dict__.get("_ephemerides", _ctx.get()))
+        try:
+            return run(self, *args)
+        finally:
+            _ctx.reset(token)
+    return __init__, do
+
+
+_real_start = threading.Thread.start
+
+
+def follow_threads() -> None:
+    threading.Thread.start = _start  # type: ignore[method-assign]
+
+
+def follow_pools() -> None:
+    """Called before each traced call: the module may have been imported since."""
+    item = getattr(sys.modules.get("concurrent.futures.thread"), "_WorkItem", None)
+    if item is not None and "_ephemerides" not in item.__dict__:
+        item._ephemerides = None
+        item.__init__, item.run = _work(item.__init__, item.run)
+
+
 class tracing:
     """Make ``trace`` the current trace for the calling context."""
 
@@ -228,6 +275,7 @@ class tracing:
 
     def __exit__(self, *exc: Any) -> None:
         rt.live -= not self.trace.passive
+        self.trace.closed = True
         _ctx.reset(self.token)
 
 

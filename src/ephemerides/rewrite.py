@@ -29,6 +29,7 @@ import math
 import operator
 import os
 import sys
+import time
 import types
 from datetime import tzinfo
 from typing import Any, Callable, Iterator
@@ -40,7 +41,7 @@ from .values import (
     join, lift, lookup_key, ordinary, percent, pin, plain, str_format, to_float, to_int, to_repr, to_round, to_sign, to_str,
 )
 
-VERSION = "11"
+VERSION = "13"
 
 # --------------------------------------------------------------------------
 # Runtime helpers
@@ -89,8 +90,13 @@ _CARRIER_FUNCTIONS = {
     getattr(builtins, n) for n in
     ("isinstance", "issubclass", "id", "callable", "getattr", "setattr", "hasattr", "delattr", "iter",
      "next", "abs", "min", "max", "sum", "any", "all", "sorted", "hash", "divmod", "vars", "dir",
-     "__build_class__", "aiter", "anext")
-} | {math.floor, math.ceil, math.trunc}
+     "__build_class__", "aiter", "anext", "locals", "globals", "breakpoint")
+} | {math.floor, math.ceil, math.trunc} | {  # these look at the frame that calls them, or at the processor's clock
+    getattr(m, n) for m, names in (
+        (sys, ("_getframe", "_getframemodulename", "exc_info", "exception")),
+        (time, ("monotonic", "monotonic_ns", "perf_counter", "perf_counter_ns", "process_time", "process_time_ns",
+                "thread_time", "thread_time_ns")),
+    ) for n in names if hasattr(m, n)}
 _CARRIER_MODULES = {
     "_operator", "_heapq", "_bisect", "_functools", "itertools", "_weakref", "_thread", "_contextvars",
     "_collections", "_abc", "gc", "_asyncio", "_queue", "_typing", "types", "atexit", "_signal",
@@ -140,8 +146,79 @@ def _opaque(f: Callable) -> Callable:
 def _handing(f: Callable) -> Callable:
     """Native code that calls its arguments: ``reduce(max, …)``, ``groupby(…, str.lower)``."""
     def call(*a: Any, **k: Any) -> Any:
-        return f(*[call_target(x) if isinstance(x, _NATIVE) else x for x in a], **k)
+        return f(*[call_target(x) if isinstance(x, _NATIVE) else _natively_drawn(x) for x in a], **k)
     return call
+
+
+# Iterating over a native object (rows of a query, ``csv.reader``) runs native
+# code that may call Python functions, and reads what they return.
+_QUIET, _SCRIPTED, _LOUD = 0, 1, 2
+_iteration: dict[type, int] = {}
+_HANDS_OVER = {"builtins", "itertools", "collections", "_collections", "_collections_abc", "types", "_queue"}
+
+
+def _iteration_kind(t: type) -> int:
+    kind = _QUIET
+    for c in t.__mro__:
+        f = c.__dict__.get("__iter__")
+        if f is not None:
+            if isinstance(f, _FunctionType):
+                kind = _SCRIPTED
+            elif c.__module__ not in _HANDS_OVER:
+                kind = _LOUD
+            break
+    if kind and hasattr(t, "keys"):  # dict(x) and {**x} do not iterate over mappings
+        kind = _QUIET
+    _iteration[t] = kind
+    return kind
+
+
+@door
+def _drawn(x: Any) -> Iterator:
+    for y in x:
+        yield y
+
+
+def _natively_drawn(x: Any) -> Any:
+    t = type(x)
+    kind = _iteration.get(t)
+    return _drawn(x) if (_iteration_kind(t) if kind is None else kind) == _LOUD else x
+
+
+def iterated(x: Any) -> Any:
+    """``for y in x`` is rewritten to ``for y in iterated(x)``; ``*x`` and unpacking alike."""
+    if not rt.live:
+        return x
+    t = type(x)
+    kind = _iteration.get(t)
+    if kind is None:
+        kind = _iteration_kind(t)
+    return x if kind == _QUIET else _natively_drawn(iter(x) if kind == _SCRIPTED else x)
+
+
+def _drawing(f: Callable, first: int = 0, last: int | None = None, alone: bool = False) -> Callable:
+    """``f`` iterates at once over its arguments ``first:last`` (``alone``: when it has only one)."""
+    def call(*a: Any, **k: Any) -> Any:
+        if alone and len(a) != 1:
+            return f(*a, **k)
+        for x in a[first:last]:
+            if _iteration.get(type(x)) != _QUIET:
+                return f(*a[:first], *map(iterated, a[first:last]), *(a[last:] if last else ()), **k)
+        return f(*a, **k)
+    return call
+
+
+def _lazily_drawing(f: Callable) -> Callable:
+    return lambda *a, **k: f(*map(_natively_drawn, a), **k)
+
+
+_builtin_kind.update({f: _drawing(f, 0, 1) for f in (list, tuple, set, frozenset, dict, sorted, sum, any, all, enumerate)})
+_builtin_kind.update({min: _drawing(min, alone=True), max: _drawing(max, alone=True), zip: _drawing(zip),
+                      map: _drawing(map, 1), filter: _drawing(filter, 1), next: _lazily_drawing(next)})
+_DRAWING_METHODS = {
+    "extend", "extendleft", "update", "union", "intersection", "difference", "symmetric_difference", "fromkeys",
+    "difference_update", "intersection_update", "symmetric_difference_update", "from_iterable",
+}
 
 
 _NATIVE = (_BuiltinType, type, types.MethodDescriptorType, types.WrapperDescriptorType, types.MethodWrapperType)
@@ -186,7 +263,7 @@ _BOXES = (list, tuple, dict, set, frozenset, map, filter, zip)
 def _string_method(f: Any) -> Callable:
     name, me = f.__name__, f.__self__
     if name == "join":
-        return lambda it: join(me, it)
+        return lambda it: join(me, iterated(it))
     if name == "format":
         return lambda *a, **k: str_format(me, *a, **k)
     if name == "format_map":
@@ -243,12 +320,12 @@ def call_target(f: Any) -> Any:
         tm = type(me)
         if f.__name__ == "get" and isinstance(me, dict):
             return _dict_get(f)
-        if tm in _CARRIER_TYPES:
-            return f
+        if tm in _CARRIER_TYPES or isinstance(me, type) and me in _CARRIER_TYPES:
+            return _lazily_drawing(f) if f.__name__ in _DRAWING_METHODS else f
         if tm is str:
             return _string_method(f)
         if tm is type or isinstance(me, type):
-            return f if me in _CARRIER_TYPES else _opaque(f)
+            return _opaque(f)
         if f.__name__ in ("utcoffset", "dst", "tzname") and isinstance(me, tzinfo):
             return _zone_method(f)
         for base in tm.__mro__:
@@ -259,7 +336,9 @@ def call_target(f: Any) -> Any:
         kind = _builtin_kind.get(f)
         if kind is None:
             _follow(getattr(f, "__module__", None))
-            kind = SUMMARIES.get(f) or (_handing(f) if f in _HANDING else _opaque(f) if _class_kind(f) else False)
+            kind = SUMMARIES.get(f) or (
+                _handing(f) if f in _HANDING else _lazily_drawing(f) if f.__module__ in ("itertools", "collections")
+                else _opaque(f) if _class_kind(f) else False)
             _builtin_kind[f] = kind
         return kind or f
     elif t is functools.partial:
@@ -399,12 +478,12 @@ SUMMARIES[pow] = _power
 def member(x: Any, box: Any) -> bool:
     if rt.live and (type(x) in TRACKED or type(box) in TRACKED):
         return contains(x, box)
-    return x in box
+    return x in (box if hasattr(type(box), "__contains__") else iterated(box))
 
 
 HELPERS: dict[str, Callable] = {
     "__eph_f__": call_target, "__eph_i__": index, "__eph_m__": modulo, "__eph_p__": path_part,
-    "__eph_in__": member, "__eph_s__": fstring, "__eph_r__": returned, "__eph_x__": source,
+    "__eph_in__": member, "__eph_s__": fstring, "__eph_r__": returned, "__eph_x__": source, "__eph_l__": iterated,
 }
 
 # --------------------------------------------------------------------------
@@ -413,11 +492,17 @@ HELPERS: dict[str, Callable] = {
 
 _UNTOUCHED_CALLS = {
     "super", "locals", "globals", "vars", "dir", "eval", "exec", "isinstance", "issubclass", "hasattr",
-    "getattr", "setattr", "callable", "id", "iter", "next", "property", "staticmethod", "classmethod",
-    "list", "dict", "set", "tuple", "frozenset", "enumerate", "zip", "map", "filter", "sorted", "min",
-    "max", "sum", "any", "all", "breakpoint", "TypeVar", "NamedTuple", "TypedDict", "NewType",
+    "getattr", "setattr", "callable", "id", "iter", "property", "staticmethod", "classmethod",
+    "breakpoint", "TypeVar", "NamedTuple", "TypedDict", "NewType",
     "__import__",  # callers look at the depth of its traceback
 }
+#: Methods of strings and containers, too frequent to be looked at when they have no argument.
+_PLAIN_METHODS = {
+    "strip", "lstrip", "rstrip", "lower", "upper", "title", "capitalize", "split", "splitlines", "isdigit", "isalpha",
+    "encode", "decode", "items", "keys", "values", "copy", "clear", "pop", "popitem", "popleft", "reverse",
+}
+_DISPLAYS = (ast.Tuple, ast.List, ast.Set, ast.Dict, ast.Constant, ast.ListComp, ast.SetComp, ast.DictComp,
+             ast.GeneratorExp, ast.JoinedStr)
 #: What these return is always read by the interpreter itself.
 _READ = {"__len__", "__length_hint__", "__hash__", "__index__", "__int__", "__float__", "__complex__", "__bytes__",
          "__fspath__", "__sizeof__"}
@@ -489,9 +574,9 @@ class Transformer(ast.NodeTransformer):
 
     def visit_Call(self, node: ast.Call) -> ast.AST:
         self.generic_visit(node)
-        if not node.args and not node.keywords:
-            return node
         f = node.func
+        if not node.args and not node.keywords and isinstance(f, ast.Attribute) and f.attr in _PLAIN_METHODS:
+            return node
         for k in node.keywords:  # sorted(…, key=str.lower): called from C
             if k.arg == "key" and not isinstance(k.value, (ast.Lambda, ast.Constant)):
                 k.value = self._call("__eph_f__", [k.value], k.value)
@@ -505,6 +590,40 @@ class Transformer(ast.NodeTransformer):
         if isinstance(f, ast.Name) and (f.id in _UNTOUCHED_CALLS or f.id.startswith("__eph_")):
             return node
         node.func = self._call("__eph_f__", [f], f)
+        return node
+
+    def _iterated(self, value: ast.expr) -> ast.expr:
+        if isinstance(value, _DISPLAYS) or isinstance(value, ast.Call) and isinstance(value.func, ast.Attribute) \
+                and value.func.attr in _PLAIN_METHODS and not value.args:
+            return value
+        return self._call("__eph_l__", [value], value)
+
+    def visit_For(self, node: ast.For) -> ast.AST:
+        self.generic_visit(node)
+        node.iter = self._iterated(node.iter)
+        return node
+
+    def visit_comprehension(self, node: ast.comprehension) -> ast.AST:
+        self.generic_visit(node)
+        if not node.is_async:
+            node.iter = self._iterated(node.iter)
+        return node
+
+    def visit_YieldFrom(self, node: ast.YieldFrom) -> ast.AST:
+        self.generic_visit(node)
+        node.value = self._iterated(node.value)
+        return node
+
+    def visit_Starred(self, node: ast.Starred) -> ast.AST:
+        self.generic_visit(node)
+        if isinstance(node.ctx, ast.Load):
+            node.value = self._iterated(node.value)
+        return node
+
+    def visit_Assign(self, node: ast.Assign) -> ast.AST:
+        self.generic_visit(node)
+        if any(isinstance(t, (ast.Tuple, ast.List)) for t in node.targets) and len(node.targets) == 1:
+            node.value = self._iterated(node.value)
         return node
 
     def visit_Subscript(self, node: ast.Subscript) -> ast.AST:

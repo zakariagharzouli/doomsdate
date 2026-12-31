@@ -536,3 +536,73 @@ def cached_text():
 def memo_(): return bytes([day()]), bytearray([day()]), memoryview(bytes([day()]))[0]
 def dump(): return pickle.loads(pickle.dumps({"a": [day(), text(), date.today()]})), copy.deepcopy([day()]) == [31]
 OLD_DELTA, OLD_DATE, OLD_DT = timedelta(days=1), date(2020, 1, 1), datetime(2020, 1, 1)
+# Native calls without any argument, which call back or read what they already hold.
+def sqlite_during_fetch():
+    c = sqlite3.connect(":memory:"); c.create_function("d", 1, lambda x: text() if x else "a")
+    c.execute("create table t(a)"); c.executemany("insert into t values (?)", [(0,), (0,), (1,)])
+    rows = c.execute("select d(a) from t"); return rows.fetchone(), rows.fetchone(), rows.fetchone()
+def sqlite_rows():
+    c = sqlite3.connect(":memory:"); c.create_function("d", 1, lambda x: text() if x else "a")
+    c.execute("create table t(a)"); c.executemany("insert into t values (?)", [(0,), (0,), (1,)])
+    return list(c.execute("select d(a) from t")), [r for r in c.execute("select d(a) from t")]
+def ctypes_none():
+    import ctypes
+    f = ctypes.CFUNCTYPE(ctypes.c_int)(day); return f(), f() + 1
+def ctypes_field():
+    import ctypes
+    v = ctypes.c_int(0); v.value = day(); a = (ctypes.c_int * 2)(); a[1] = day(); return v.value, a[1]
+def buffers():
+    b = bytearray(2); b[0] = day(); a = array.array("i", [0, 0]); a[1] = day(); m = memoryview(bytearray(1)); m[0] = day()
+    return bytes(b), a.tolist(), m.tobytes()
+def raw_file():
+    class R(io.RawIOBase):
+        def readable(self): return True
+        def readinto(self, b): d = text().encode(); b[:len(d)] = d; self.readinto = lambda b: 0; return len(d)
+    return io.BufferedReader(R()).read()
+def reader_of_lines():
+    class R:
+        def __init__(self): self.n = 0
+        def __iter__(self): return self
+        def __next__(self):
+            self.n += 1
+            if self.n > 2: raise StopIteration
+            return text() + ",1"
+    return next(csv.reader(R())), list(csv.reader(R()))
+def frames():
+    def who(): return sys._getframe(1).f_code.co_name, sys._getframe().f_code.co_name
+    return who(), day()
+def weakref_dead():
+    class T: pass
+    import weakref
+    out = []; t = T(); weakref.finalize(t, lambda: out.append(day())); del t; return out
+def thread_result():
+    import threading
+    out = []; t = threading.Thread(target=lambda: out.append(day())); t.start(); t.join(); return out
+def pool_result():
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(1) as ex: return ex.submit(day).result(), list(ex.map(lambda x: x + day(), [1, 2]))
+def async_result():
+    import asyncio
+    async def f(): await asyncio.sleep(0); return day() * 1.5
+    async def g(): return await asyncio.gather(f(), f())
+    return asyncio.run(g())
+def async_thread():
+    import asyncio
+    async def g(): return await asyncio.to_thread(day)
+    return asyncio.run(g())
+def object_with_dates():
+    class T: pass
+    t = T(); t.when = text(); return json.dumps(t, default=vars), pickle.loads(pickle.dumps(t.__dict__))
+def thread_closure():
+    import threading
+    d, out = day(), []; t = threading.Thread(target=lambda x: out.append((d == 31, x + 1)), args=(d,)); t.start(); t.join(); return out
+def pool_shared():
+    return POOL.submit(lambda d: (d == 31, day()), day()).result()
+def rows_of_rows():
+    class Rows:
+        def __iter__(self): return csv.reader(io_lines())
+    def io_lines():
+        for _ in range(2): yield text()
+    a, b = Rows(); return list(Rows()), [*Rows()], a, b, dict(csv.reader(f"{x},{x}" for x in [text()]))
+from concurrent.futures import ThreadPoolExecutor
+POOL = ThreadPoolExecutor(1); POOL.submit(int).result()

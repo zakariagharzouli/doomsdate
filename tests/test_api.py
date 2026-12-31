@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import copy
+import ctypes
 import functools
 import json
+import operator
 import os
 import pickle
 import subprocess
@@ -307,6 +309,38 @@ def test_changes_polls_what_it_cannot_follow():
         if len(seen) == 2:
             break
     assert seen == [(False, False), (True, False)] and len(calls) < 30
+
+
+def test_native_code_may_ask_for_the_time_itself():
+    """As extensions do: C code calls ``time.time_ns`` and reads the answer."""
+    ask = ctypes.CFUNCTYPE(ctypes.c_longlong)(time.time_ns)
+
+    def f():
+        return ask() // (86_400 * 10 ** 9)
+
+    r = until(f)
+    assert r.exception is None and r.value == time.time_ns() // (86_400 * 10 ** 9)
+    assert r.valid_until == r.computed_at, "read to the nanosecond by code that cannot be followed"
+
+    whenever = pytest.importorskip("whenever")  # in Rust
+
+    def g():
+        return str(whenever.Instant.now().to_tz("Europe/Paris").date())
+
+    r = until(g)
+    assert r.exception is None and r.value == str(whenever.Instant.now().to_tz("Europe/Paris").date())
+    assert r.valid_until == r.computed_at
+
+
+def test_an_exception_provoked_by_us_is_never_a_result():
+    def f():
+        try:
+            return ctypes.c_int(date.today().year).value + len("abc"[operator.index(date.today().month):])
+        except TypeError as e:
+            raise ValueError("wrapped") from e
+
+    r = until(f)
+    assert r.exception is None and r.value >= date.today().year
 
 
 def test_a_doubtful_failure_is_checked_without_us():

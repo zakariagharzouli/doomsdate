@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import collections.abc
+import dis
 import functools
 import gc
 import math
@@ -20,7 +21,7 @@ from . import clock, rewrite
 from .nodes import EPOCH_UTC, EVERY, FAR, LIN, TICK, YEAR, Local, Raised, rdatetime, rdelta
 from .spans import Spans
 from .solver import Memo
-from .trace import PACKAGE_DIR, Folded, Trace, rt, tracing
+from .trace import PACKAGE_DIR, Folded, Trace, follow_pools, rt, tracing
 from .values import ATOMS, MANY, TRACKED, TFloat, TInt, _rewrap, pin, plain, remade
 
 _monotonic = _time.monotonic
@@ -263,6 +264,7 @@ def execute(fn: Callable, args: tuple = (), kwargs: dict | None = None, *, at: i
             frozen: bool = False, hi: int = 100 * YEAR, lo: int = 0) -> Execution:
     """Run ``fn`` once with a tracked clock, optionally pretending it is ``at``."""
     clock.install()
+    follow_pools()
     rewrite.instrument_function(fn)
     real_now = _time_ns() // 1000
     launch = real_now if at is None else at
@@ -281,7 +283,7 @@ def execute(fn: Callable, args: tuple = (), kwargs: dict | None = None, *, at: i
             exc = e
     _release(tr)
     ex = Execution(value, exc, tr, launch, moving)
-    if isinstance(exc, (TypeError, AttributeError, SystemError)) or exc is not None and _raised_here(exc):
+    if exc is not None and _doubtful(exc):
         # Is this the program's doing, or ours?  Ask an untouched run.
         tr = Trace(lo, hi, shift=tr.shift, frozen=tr.frozen)
         tr.passive = True
@@ -297,11 +299,27 @@ def execute(fn: Callable, args: tuple = (), kwargs: dict | None = None, *, at: i
     return ex
 
 
-def _raised_here(exc: BaseException) -> bool:
-    tb = exc.__traceback__
-    while tb is not None and tb.tb_next is not None:
-        tb = tb.tb_next
-    return tb is not None and tb.tb_frame.f_code.co_filename.startswith(PACKAGE_DIR)
+_RAISE = {dis.opmap["RAISE_VARARGS"], dis.opmap["RERAISE"]}
+
+
+def _doubtful(exc: BaseException | None) -> bool:
+    """Whether native code, or this package, may have refused a followed value.
+
+    Not so when every exception of the chain comes from a ``raise`` statement of
+    the program, except for the types that a wrong operand produces.
+    """
+    seen = 0
+    while exc is not None and seen < 20:
+        if isinstance(exc, (TypeError, AttributeError, SystemError)):
+            return True
+        tb = exc.__traceback__
+        while tb is not None and tb.tb_next is not None:
+            tb = tb.tb_next
+        if tb is None or tb.tb_frame.f_code.co_filename.startswith(PACKAGE_DIR) \
+                or tb.tb_frame.f_code.co_code[tb.tb_lasti] not in _RAISE:
+            return True
+        exc, seen = exc.__cause__ or exc.__context__, seen + 1
+    return False
 
 
 def _cause(g: Any) -> Cause:

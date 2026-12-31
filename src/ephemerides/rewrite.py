@@ -34,11 +34,11 @@ from typing import Any, Callable, Iterator
 from .nodes import EVERY, LIN
 from .trace import current, rt
 from .values import (
-    TRACKED, TFloat, TInt, TStr, contains, format_value, fstring, join, lift, lookup_key, percent, pin, plain,
+    TRACKED, TDateTime, TFloat, TInt, TStr, contains, format_value, fstring, join, lift, lookup_key, percent, pin, plain,
     str_format, to_float, to_int, to_repr, to_round, to_str,
 )
 
-VERSION = "8"
+VERSION = "9"
 
 # --------------------------------------------------------------------------
 # Runtime helpers
@@ -184,7 +184,7 @@ def call_target(f: Any) -> Any:
             return f
     elif t is _FunctionType:
         f0 = f
-    elif t is _BuiltinType:
+    elif issubclass(t, _BuiltinType):
         me = f.__self__
         if me is None or type(me) is types.ModuleType:
             kind = _builtin_kind.get(f)

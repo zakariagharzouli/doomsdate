@@ -95,5 +95,11 @@ def test_abroad():
         time.tzset()
 
 
+def test_disturbed():
+    """Fails when it is observed: can only be tried, untouched."""
+    assert type(time.time).__name__ == "builtin_function_or_method"
+    assert time.time() < 1861920000  # 2029-01-01
+
+
 def test_already_broken():
     assert date.today().year < 2026

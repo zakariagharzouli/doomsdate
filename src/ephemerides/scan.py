@@ -144,11 +144,13 @@ class Change:
     confirmed: bool | None = None
     failing_share: float = 0.0   # of the horizon known to be failing
     stretches: int = 1
-    start: int = 0               # the same instant, for the start of the test
+    start: int = 0               # first test start known to give the new outcome
+    last: int = 0                # end of the starts known to give the former one
 
     def as_json(self) -> dict:
         return {
             "test": self.test, "from": when(self.at).isoformat(),
+            "between": [when(self.last).isoformat(), when(self.start).isoformat()],
             "until": when(self.until).isoformat() if self.until else None,
             "before": self.before, "after": self.after, "exact": self.exact,
             "confirmed": self.confirmed, "condition": self.condition, "file": self.file,
@@ -459,12 +461,20 @@ class Scanner:
         if b - a <= max(EXACT, t.span // 4):
             return None
         flips: set[int] = set()
+        turned: set[int] = set()
         for seen, side in ((before[2], a), (after[2], b)):
             for g in seen.guards:
                 sp, d = seen.truth(g)
                 edges = [e for p in _within(sp, a - d - SECOND, b - d + SECOND) for e in p]
                 if g["op"] != "pin" or len(edges) < 200:
                     flips.update(e + d for e in edges if a - SECOND <= e + d < b - t.span)
+                if g["op"] != "pin":
+                    turned.update(e + d for e in edges)
+        # Failing right after some condition turned: does it pass right before?
+        for f in sorted(turned, reverse=True):
+            x = f - t.span - AFTER
+            if b - t.span - 2 * AFTER <= f <= b and x > a and not any(abs(s.at - x) < t.span for s in t.seen):
+                return x
         # A flip just tried on the wrong side is a dead end: look beyond it.
         useful = sorted(f for f in flips if f + AFTER + t.span < b and f + AFTER + t.offset > a)
         useful = [f for f in useful if not any(abs(s.at - f) < t.span + AFTER for s in t.seen)]
@@ -529,18 +539,17 @@ class Scanner:
 
     def _blame(self, t: Test, before: tuple, after: tuple) -> tuple[dict | None, int]:
         """The condition whose flip separates two stretches, and its instant."""
+        lo, hi = before[1] - SECOND, after[0] + SECOND
         best: tuple[tuple, dict, int] | None = None
         for seen, edge, side in ((before[2], before[1], 1), (after[2], after[0], 0)):
             for g in seen.guards:
                 p = seen.piece(g, edge - side)
-                if p is None or abs(p[side] - edge) > SECOND or not self.lo < p[side] < self.hi - SECOND:
+                if p is None or not lo <= p[side] <= hi or not self.lo < p[side] < self.hi - SECOND:
                     continue
                 _, d = seen.truth(g)
                 rank = (p[1] - p[0], g["op"] != "pin", side)  # the rarest condition explains best
                 if best is None or rank > best[0]:
                     best = (rank, {**g, "side": side}, p[side] - d)
-            if best is not None:
-                break
         return (best[1], best[2]) if best else (None, after[0])
 
     def changes(self) -> list[Change]:
@@ -555,7 +564,8 @@ class Scanner:
             before, after = into[0] if into else tr[0]
             g, at = self._blame(t, before, after)
             exact = after[0] - before[1] <= max(EXACT, t.span // 4) and not t.conflicts
-            c = Change(t.name, at, None, before[2].outcome, after[2].outcome, exact, start=after[0])
+            c = Change(t.name, at, None, before[2].outcome, after[2].outcome, exact, start=after[0],
+                       last=before[1])
             leaving = next((q for q in tr if q[0][0] >= after[0]), None)
             if leaving is not None:
                 c.until = self._blame(t, *leaving)[1]
@@ -565,7 +575,7 @@ class Scanner:
                 if g["op"] == "ok" and c.error:
                     c.condition += " can no longer be computed"
             elif t.opaque:
-                c.condition = "not followed: " + "; ".join(t.opaque.values())
+                c.condition = " (" + "; ".join(t.opaque.values()) + ")"
             c.error = after[2].error
             c.failing_share = bad.measure() / (self.hi - self.lo)
             c.stretches = len(into)
@@ -575,21 +585,20 @@ class Scanner:
 
     def confirm(self, changes: list[Change], budget: int = 40) -> None:
         """Untouched runs on both sides of each announced instant."""
-        groups: dict[int, list[Change]] = defaultdict(list)
+        groups: dict[tuple[int, int], list[Change]] = defaultdict(list)
         for c in changes:
-            groups[c.start // MINUTE].append(c)
+            groups[c.last // MINUTE, c.start // MINUTE].append(c)
         for same in groups.values():
             if budget < 2:
                 return
             budget -= 2
             tests = [self.tests[c.test] for c in same]
             names = [t.name for t in tests]
-            edge = min(c.start for c in same)
+            edge = min(c.last for c in same)
             room = max(t.span for t in tests) + 5 * SECOND
-            self.say(f"confirming {when(edge):%Y-%m-%d %H:%M:%S} on {len(names)} tests, untouched …")
-            slack = 0 if all(c.exact for c in same) else 2 * MINUTE
-            before = self.run("plain", edge - room - slack, names)["tests"]
-            after = self.run("plain", max(c.start for c in same) + AFTER + slack, names)["tests"]
+            self.say(f"confirming {when(same[0].at):%Y-%m-%d %H:%M:%S} on {len(names)} tests, untouched …")
+            before = self.run("plain", edge - room, names)["tests"]
+            after = self.run("plain", max(c.start for c in same) + AFTER, names)["tests"]
             for c in same:
                 a, b = before.get(c.test, {}), after.get(c.test, {})
                 c.confirmed = (a.get("outcome") in GOOD) == (c.before in GOOD) and \
@@ -598,25 +607,36 @@ class Scanner:
                     c.error = b["error"]
 
     def sample_unfollowed(self, budget: int) -> list[Change]:
-        """Tests disturbed by the instrumentation are only sampled."""
+        """Tests disturbed by the instrumentation: sampled, then bisected, untouched."""
         names = list(self.unfollowed)
-        found: dict[str, Change] = {}
+        bad: dict[str, dict] = {}
         if not names:
             return []
         points = sorted(at for name, at in self._moods()
                         if name in ("new year", "29 february", "mid-term", "far", "after 2038"))
-        good = {n: self.lo for n in names}
+        last, first = dict.fromkeys(names, self.lo), dict.fromkeys(names, self.hi)
+
+        def probe(x: int, only: list[str]) -> None:
+            for n, t in self.run("plain", x, only)["tests"].items():
+                if t["outcome"] in GOOD:
+                    last[n] = max(last[n], x) if x < first[n] else last[n]
+                elif x < first[n]:
+                    first[n], bad[n] = x, t
+
         for x in points[: max(0, budget)]:
             self.say(f"sampling {len(names)} unfollowed tests on {when(x):%Y-%m-%d} …")
-            for n, t in self.run("plain", x, names)["tests"].items():
-                if t["outcome"] in GOOD:
-                    if n not in found:
-                        good[n] = x
-                elif n not in found:
-                    found[n] = Change(n, x, None, self.today[n], t["outcome"], False, error=t["error"],
-                                      condition=f"not followed; some time after {when(good[n]):%Y-%m-%d}",
-                                      confirmed=True, start=x)
-        return list(found.values())
+            probe(x, [n for n in names if x < first[n]] or names)
+        for _ in range(4 * budget):
+            open_ = [n for n in bad if first[n] - last[n] > MINUTE]
+            if not open_:
+                break
+            a, b = last[open_[0]], first[open_[0]]
+            day = (a + b) // 2 // DAY * DAY  # dates written in programs are mostly whole days
+            x = day if a + MINUTE < day < b - MINUTE else (a + b) // 2
+            self.say(f"closing in: {when(x):%Y-%m-%d %H:%M:%S} on unfollowed tests …")
+            probe(x, [n for n in open_ if last[n] < x < first[n]])
+        return [Change(n, first[n], None, self.today[n], t["outcome"], False, error=t["error"], confirmed=True,
+                       start=first[n], last=last[n]) for n, t in bad.items()]
 
     # -- everything ------------------------------------------------------------------
 
@@ -749,11 +769,18 @@ class Report:
         root = (self.scanner.cwd or os.getcwd()).rstrip("/") + "/"
         verb = "FAILS" if c.after not in GOOD else c.after
         text = f"{when(c.at):%Y-%m-%d %H:%M:%S %Z}"
-        out = [c.test, f"    {c.before} now, {verb} from {text}" + ("" if c.exact else " or a little before")]
+        vague = not c.exact and not c.file  # no followed condition explains it
+        since = f"some time after {when(c.last):%Y-%m-%d %H:%M:%S} and before" if vague else "from"
+        out = [c.test, f"    {c.before} now, {verb} {since} {text}"]
         if c.until:
             more = f", {c.stretches} such stretches" if c.stretches > 1 else ""
             out[-1] += f" until {when(c.until):%Y-%m-%d %H:%M:%S %Z}{more}"
-        if c.condition:
+        if vague:
+            out.append("    because of code that cannot be followed: found by trial" + c.condition)
+        elif not c.exact:
+            out.append(f"    observed: {c.before} until {when(c.last):%Y-%m-%d %H:%M:%S}, "
+                       f"{c.after} from {when(c.start):%Y-%m-%d %H:%M:%S}, nothing in between")
+        if c.condition and not vague:
             at = f"  ({c.file.removeprefix(root)}:{c.line})" if c.file else ""
             out.append(f"    because {c.condition}{at}")
         if c.error:

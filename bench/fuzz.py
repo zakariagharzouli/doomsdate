@@ -137,6 +137,13 @@ class Gen:
             lambda: f"int({self.date(d - 1)}.strftime('%j'))",
             lambda: f"time.localtime().{r.choice(['tm_mon', 'tm_mday', 'tm_hour', 'tm_wday', 'tm_yday'])}",
             lambda: f"time.gmtime({self.fl(0)}).{r.choice(['tm_mon', 'tm_mday', 'tm_hour'])}",
+            lambda: f"abs({self.coarse(d - 1)} - {r.randint(1, 40)})",
+            lambda: f"{r.choice(['min', 'max'])}({self.coarse(d - 1)}, {self.coarse(d - 1)}, {r.randint(1, 40)})",
+            lambda: f"divmod({self.coarse(d - 1)}, {r.randint(2, 9)})[{r.randint(0, 1)}]",
+            lambda: f"{{1: 5, 2: 6, 12: 7, 30: 8}}.get({self.coarse(d - 1)}, {r.choice(['0', self.coarse(0)])})",
+            lambda: f"int(Z.utcoffset({self.ndt(d - 1)}).total_seconds() // 3600)",
+            lambda: f"sum(1 for k in range(7) if ({self.date(0)} + timedelta(days=k)).weekday() < {r.randint(1, 6)})",
+            lambda: f"len({{{self.coarse(d - 1)}, {self.coarse(0)}, {r.randint(1, 12)}}})",
             lambda: f"calendar.monthrange({self.date(0)}.year, {self.date(0)}.month)[1]",
         ])
 
@@ -172,6 +179,7 @@ class Gen:
             lambda: f"({self.coarse(d - 1)} in (1, 3, 5, 12, 26))",
             lambda: f"({self.coarse(d - 1)} in {{0, 2, 4, 7, 11}})",
             lambda: f"('1' in {self.string(d - 1)})",
+            lambda: f"({self.date(d - 1)} in {{{self.date(-1)}, date({self.y}, 12, 25), date({self.y + 1}, 1, 1)}})",
             lambda: f"{self.ndt(d - 1)}.time() {r.choice(['<', '>='])} dtime({r.randint(0, 23)}, {r.randint(0, 59)})",
             lambda: f"({self.boolean(d - 1)} {r.choice(['and', 'or'])} {self.boolean(d - 1)})",
             lambda: f"(not {self.boolean(d - 1)})",
@@ -227,7 +235,7 @@ def compute(paths: list[str]) -> None:
         except ValueError as e:
             if "full resolution" not in str(e):
                 raise
-            rec = {"volatile": True}
+            rec = {"volatile": str(e)}
         rec["seconds"] = time.perf_counter() - t0
         out[path] = rec
         json.dump(out, open(paths[0] + ".pred", "w"))
@@ -346,6 +354,7 @@ def main() -> None:
                 slow.append((rec["seconds"], path, rec.get("runs")))
                 if rec.get("volatile"):
                     tot["volatile"] += 1
+                    print("REFUSED", rec["volatile"][:200])
                     continue
                 v = res["ver"].get(path, {"checked": 0, "nbad": 0})
                 tot["periods"] += len(rec["periods"])

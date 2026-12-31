@@ -7,6 +7,7 @@ import os
 import shutil
 import subprocess
 import sys
+from datetime import datetime, timedelta, timezone
 
 import pytest
 
@@ -70,6 +71,13 @@ def test_native_code_is_found_by_sampling_and_said_so(report):
     assert not sampled & set(EXPECTED)
     assert changes["test_sqlite"]["from"].startswith("2033-01-01")
     assert changes["test_subprocess"]["from"].startswith("2034-01-01")
+
+
+def test_disturbed_tests_are_bisected_untouched(report):
+    c = next(c for c in report[0]["changes"] if c["test"].endswith("test_disturbed"))
+    last, first = map(datetime.fromisoformat, c["between"])
+    assert last < datetime(2029, 1, 1, tzinfo=timezone.utc) <= first
+    assert first - last < timedelta(minutes=5) and not c["exact"]
 
 
 def test_no_false_alarm(report):

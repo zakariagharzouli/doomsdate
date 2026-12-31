@@ -72,7 +72,7 @@ def study(p: dict, work: str) -> dict:
     out: dict = {"name": p["name"], "repo": p["repo"], "fix": p["fix"], "said": p["said"]}
     src, py = prepare(p, work)
     fixed = datetime.fromisoformat(sh(["git", "log", "-1", "--format=%cI", p["fix"]], src).strip())
-    start = (fixed - timedelta(days=180)).replace(hour=12, minute=0, second=0)
+    start = (fixed - timedelta(days=p.get("before", 180))).replace(hour=12, minute=0, second=0)
     out["repaired"], out["from"] = fixed.isoformat(), start.isoformat()
     out["touched"] = [f for f in sh(["git", "show", "--name-only", "--format=", p["fix"]], src).split("\n") if f]
     keep = os.path.join(work, p["name"] + ".scan")

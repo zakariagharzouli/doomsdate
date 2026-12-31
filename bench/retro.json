@@ -89,7 +89,8 @@
    "urllib3",
    "certifi"
   ],
-  "note": "needs the gpg module (built by hand against the system's gpgme)"
+  "note": "needs the gpg module (built by hand against the system's gpgme); started 30 days before the repair because the key was created in between",
+  "before": 30
  },
  {
   "name": "trustme",

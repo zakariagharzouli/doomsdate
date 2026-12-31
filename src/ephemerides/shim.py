@@ -62,6 +62,17 @@ def native_counter():
     for f in (reads, apart):
         f.restype = ctypes.c_ulonglong
         f.argtypes = ()
+    reads()  # from now on, readings are told apart
+    try:
+        import _ssl
+    except ImportError:
+        pass
+    else:  # see for_random() in shim.c
+        lib.ephemerides_learn(1)
+        for _ in range(2):
+            _ssl.RAND_bytes(1)
+            _ssl.RAND_add(b"", 0.0)
+        lib.ephemerides_learn(0)
 
     def count() -> int:
         # pyOpenSSL judges certificates with the OpenSSL of ``cryptography``.

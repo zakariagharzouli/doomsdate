@@ -18,6 +18,7 @@ import bisect
 import json
 import os
 import pickle
+import re
 import shlex
 import shutil
 import signal
@@ -117,6 +118,32 @@ def _where(frames: Iterable) -> tuple[str, int, str]:
     return tuple(frames[0]) if frames else ("?", 0, "?")  # type: ignore[return-value]
 
 
+def _tail(log: str) -> str:
+    with open(log, encoding="utf-8", errors="replace") as f:
+        return f.read()[-3000:]
+
+
+def _belongs(test: str, node: str) -> bool:
+    """Whether a test is inside what pytest could not collect: a class, a file, a package, everything."""
+    node = node.removesuffix("/__init__.py")
+    return node in ("", ".", test) or test.startswith((node + "::", node + "/"))
+
+
+def _brief(text: str, node: str) -> str:
+    """The place and the message, out of the traceback of a file that cannot be loaded."""
+    place, message = "", ""
+    for line in text.splitlines():
+        if m := re.match(r"(\S+:\d+): in ", line):
+            place, message = m[1] + ": ", ""
+        elif line.startswith("E  ") and not message:
+            message = line[1:].strip()
+    if not message:
+        lines = [x.strip("!= ") for x in text.splitlines()
+                 if x.strip("!= .") and not re.search(r"(ran|passed|failed|errors?|warnings?) in [\d.]+s", x)]
+        message = lines[-1] if lines else "no message"
+    return ("cannot be loaded: " if node or place else "the run stopped before the end of this test: ") + (place + message)[:550]
+
+
 def _key(g: dict) -> tuple:
     f = g["frames"][0] if g["frames"] else ("?", 0, "?")
     return (f[0], f[1], g["op"])
@@ -211,7 +238,8 @@ class Scanner:
         old = env.get("PYTEST_ADDOPTS")
         if old is not None:
             env["EPHEMERIDES_PYTEST_ADDOPTS"] = old
-        env["PYTEST_ADDOPTS"] = " ".join([old or "", "-p ephemerides.plugin --maxfail=0 -o",
+        env["PYTEST_ADDOPTS"] = " ".join([old or "", "-p ephemerides.plugin --maxfail=0",
+                                          "--continue-on-collection-errors -o",
                                           shlex.quote("cache_dir=" + os.path.join(self.dir, "cache"))])
         env["PYTHONPATH"] = os.pathsep.join(p for p in (self._path, env.get("PYTHONPATH")) if p)
         log = os.path.join(self.dir, f"{n:03d}.log")
@@ -230,18 +258,38 @@ class Scanner:
                          "seconds": round(took, 2)})
         if not os.path.exists(out):
             if n < 2:
-                with open(log, encoding="utf-8", errors="replace") as f2:
-                    tail = f2.read()[-3000:]
-                raise ScanError(f"the command did not run pytest to completion ({mode} run):\n{tail}")
-            return {"launch": launch or 0, "tests": {}, "errors": ["the run did not finish"], "sets": []}
-        with open(out, "rb") as f:
-            data = pickle.load(f)
-        if not self.keep:
-            os.unlink(out)
+                raise ScanError(f"the command did not run pytest to completion ({mode} run):\n{_tail(log)}")
+            data = {"launch": launch, "tests": {}, "errors": [], "exit": -1}  # killed
+        else:
+            with open(out, "rb") as f:
+                data = pickle.load(f)
+            if not self.keep:
+                os.unlink(out)
+        if data["exit"] not in (0, 1, 5) and not any(t.get("stopped") for t in data["tests"].values()):
+            data["errors"].append(("", _tail(log)))  # pytest itself gave up
+        self._never_started(data, self.today if only is None else only)
         return data
+
+    @staticmethod
+    def _never_started(data: dict, names: Iterable[str]) -> None:
+        """A test whose file cannot be loaded any more fails, although it never ran."""
+        if not data["errors"]:
+            return
+        for name in names:
+            for node, text in data["errors"]:
+                if name not in data["tests"] and _belongs(name, node):
+                    data["tests"][name] = {
+                        "start": data["launch"], "duration": 0, "outcome": "failed", "error": _brief(text, node),
+                        "region": data.get("import_region"), "guards": [], "leaks": data.get("import_leaks"),
+                        "native": 0, "spawned": 0, "incomplete": data.get("import_incomplete")}
 
     def observe(self, launch: int | None, only: Iterable[str] | None) -> dict[str, Seen]:
         data = self.run("observe", launch, only)
+        if data["exit"] < 0:  # too slow, or killed: perhaps because of us
+            data = {**self.run("plain", launch, only), "sets": [], "imports": []}
+            for t in data["tests"].values():
+                t.update(region=Spans([(t["start"], t["start"] + 1)]).pack(), guards=[], leaks=[], native=0,
+                         spawned=0, incomplete="cannot be observed at every date")
         sets = [Spans.unpack(b) for b in data["sets"]]
         out: dict[str, Seen] = {}
         for name, t in data["tests"].items():
@@ -256,6 +304,10 @@ class Scanner:
                         t["guards"] + data["imports"], sets)
             out[name] = seen
             self._learn(test, seen, t, data)
+        for name in only or ():
+            if name not in out and name in self.tests:
+                self.unfollowed[name] = f"did not run on {when(data['launch']):%Y-%m-%d %H:%M:%S}"
+                del self.tests[name]
         return out
 
     def _learn(self, test: Test, seen: Seen, t: dict, data: dict) -> None:
@@ -267,6 +319,10 @@ class Scanner:
             test.opaque["leak"] = f"{k['what']} at {os.path.basename(f[0])}:{f[1]}"
         if t["native"] > 0:
             test.opaque["native"] = f"{t['native']} clock readings by native code"
+        if data.get("import_native"):
+            test.opaque["import"] = f"{data['import_native']} clock readings by native code while files were loaded"
+        elif data.get("import_spawned"):
+            test.opaque["import"] = f"{data['import_spawned']} processes started while files were loaded"
         if t["incomplete"]:
             test.opaque["incomplete"] = t["incomplete"]
         if t["spawned"]:
@@ -288,7 +344,7 @@ class Scanner:
         self.today = {n: t["outcome"] for n, t in plain["tests"].items()}
         self.files = sorted({n.partition("::")[0] for n in self.today})
         if not self.today:
-            raise ScanError("no test was run" + "".join("\n" + e for e in plain["errors"][:3]))
+            raise ScanError("no test was run" + "".join(f"\n{n}: {e[-1500:]}" for n, e in plain["errors"][:3]))
         failing = sum(o not in GOOD for o in self.today.values())
         self.say(f"{len(self.today)} tests, {failing} already failing "
                  f"({self.base_seconds:.1f} s); observing them …")
@@ -768,7 +824,7 @@ class Report:
             mean = sum(t.covered.measure() for t in self.partial) / len(self.partial) / width
             row(len(self.partial), f"look at the date, {mean:.0%} of the period accounted for on average")
         row(len(self.sampled), "give the time to code that cannot be followed: only sampled")
-        row(len(s.unfollowed), "behave differently when observed: only sampled")
+        row(len(s.unfollowed), "behave differently when observed, or do not run at every date: only sampled")
         row(len(s.unstable), "unstable today, left aside")
         row(self.failing, "already failing today, left aside")
         lines.append(f"{s.runs['observe']} observed and {s.runs['plain']} untouched runs, "

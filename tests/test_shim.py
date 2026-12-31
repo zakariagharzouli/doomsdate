@@ -16,7 +16,8 @@ YEAR = 365 * 86400
 
 
 def under(shift_seconds: float, code: str, tmp_path) -> str:
-    env = shim.environment(dict(os.environ), int(shift_seconds * 1e6), time.time_ns(), shim.build())
+    source = os.path.dirname(os.path.dirname(os.path.abspath(shim.__file__)))
+    env = shim.environment({**os.environ, "PYTHONPATH": source}, int(shift_seconds * 1e6), time.time_ns(), shim.build())
     p = subprocess.run([sys.executable, "-c", code], env=env, capture_output=True, text=True, cwd=tmp_path, timeout=60)
     assert p.returncode == 0, p.stderr
     return p.stdout.strip()
@@ -54,3 +55,18 @@ def test_new_files_look_new_and_waits_last_what_they_should(tmp_path):
 
 def test_monotonic_clock_is_left_alone(tmp_path):
     assert abs(float(under(YEAR, "import time; print(time.monotonic())", tmp_path)) - time.monotonic()) < 10
+
+
+def test_only_readings_that_may_matter_are_counted(tmp_path):
+    out = under(0, """if 1:
+        import ssl, os, sqlite3, time
+        from ephemerides.shim import native_counter
+        count, seen = native_counter(), []
+        def step(f):
+            a = count(); f(); seen.append(count() - a)
+        step(lambda: [ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT) for _ in range(30)])  # random numbers only
+        step(lambda: sqlite3.connect(":memory:").execute("select date('now')").fetchone())
+        step(time.monotonic)
+        print(*seen)
+    """, tmp_path)
+    assert out == "0 1 0"

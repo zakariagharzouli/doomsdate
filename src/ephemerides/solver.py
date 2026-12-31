@@ -9,7 +9,10 @@ expensive, a smaller verified set is returned and ``exact`` is ``False``.
 
 from __future__ import annotations
 
+import functools
 import operator
+import os
+import warnings
 from typing import Any, Callable
 
 from .nodes import (
@@ -49,6 +52,27 @@ def _zero(a: Any, here: int) -> Any:
     if isinstance(v, (int, float)) and not isinstance(v, bool):
         return 0
     return None
+
+
+STRICT = bool(os.environ.get("EPHEMERIDES_STRICT"))  # our own tests must see our own errors
+
+
+def _or_nothing(solve: Callable) -> Callable:
+    """An error in our computations must not reach the program: the result then promises nothing."""
+    @functools.wraps(solve)
+    def safely(self: "Guard", *args: Any, **kw: Any) -> tuple[Any, bool]:
+        try:
+            return solve(self, *args, **kw)
+        except Exception as e:  # noqa: BLE001
+            if STRICT:
+                raise
+            warnings.warn(f"ephemerides could not solve a condition and promises nothing ({type(e).__name__}: {e}); "
+                          "please report it", RuntimeWarning, stacklevel=2)
+            if solve.__name__ == "next_flip":
+                return 0, False
+            here = kw.get("here", args[2] if len(args) > 2 else 0)
+            return Spans._raw([(here, here + 1)]), False
+    return safely
 
 
 class Guard:
@@ -220,6 +244,7 @@ class Guard:
 
     # -- solving ------------------------------------------------------------
 
+    @_or_nothing
     def truth(self, lo: int, hi: int, here: int = 0) -> tuple[Spans, bool]:
         """Shifts in ``[lo, hi)`` with the same outcome, and exactness.
 
@@ -294,6 +319,7 @@ class Guard:
             p = q
         return Spans(out)
 
+    @_or_nothing
     def next_flip(self, limit: int) -> tuple[int, bool]:
         """First shift ``> 0`` with another outcome (or ``limit``) and exactness."""
         if self.is_duration:
@@ -370,7 +396,7 @@ class Memo:
                 return self._inside(g, launch, wanted)
         if g.op == "pin":
             if key not in self.tables:
-                self.tables[key] = self._tabulate(g, lo, hi, launch)
+                self.tables[key] = self._table(g, lo, hi, launch)
             table = self.tables[key]
             if table is not None and out in table:
                 return table[out], True
@@ -405,7 +431,7 @@ class Memo:
             hit = self.solved.get((key, out))
             if hit is None and g.op == "pin":
                 if key not in self.tables:
-                    self.tables[key] = self._tabulate(g, self.lo, self.hi, 0)
+                    self.tables[key] = self._table(g, self.lo, self.hi, 0)
                 table = self.tables[key]
                 if table is not None and out in table:
                     return table[out], True
@@ -418,6 +444,14 @@ class Memo:
             return g.truth(self.lo, self.hi, last)
         finally:
             Clock.held = False
+
+    def _table(self, *what: Any) -> dict[Any, Spans] | None:
+        try:
+            return self._tabulate(*what)
+        except Exception:  # noqa: BLE001 - each value will be solved alone
+            if STRICT:
+                raise
+            return None
 
     @staticmethod
     def _tabulate(g: Guard, lo: int, hi: int, launch: int) -> dict[Any, Spans] | None:

@@ -23,13 +23,14 @@ import uuid
 import warnings
 from datetime import date, datetime, timedelta, timezone
 from datetime import time as dt_time
+from zoneinfo import ZoneInfo
 
 import freezegun
 import pytest
 import time_machine
 
 import ephemerides
-from ephemerides import cached, changes, rewrite, timeline, until
+from ephemerides import cached, changes, rewrite, solver, timeline, until
 
 UTC = timezone.utc
 FAR_DAY = datetime(2126, 6, 1, 12, tzinfo=UTC)
@@ -730,3 +731,26 @@ def test_objects_destroyed_with_the_interpreter_and_loops_that_must_not_block(tm
 def test_extensions_are_called_from_the_module_of_the_program():
     assert rewrite._foreign(globals)() is globals()  # what SWIG looks at to import relatively
     assert rewrite._foreign(dict)(a=1) == {"a": 1}
+
+
+def test_a_wall_time_that_does_not_exist_every_month():
+    paris = ZoneInfo("Europe/Paris")
+
+    def f():
+        return datetime.now().replace(day=30, hour=2, minute=30).replace(tzinfo=paris).astimezone(timezone.utc).hour
+
+    t = timeline(f, datetime(2027, 1, 1, tzinfo=timezone.utc), datetime(2027, 5, 1, tzinfo=timezone.utc))
+    assert t.complete
+    assert [(p.start.month, p.start.day, p.value if p.exception is None else type(p.exception)) for p in t] == [
+        (1, 1, 1), (2, 1, ValueError), (3, 1, 0)]
+
+
+def test_an_error_of_ours_does_not_reach_the_program(monkeypatch):
+    def broken(*_):
+        raise RuntimeError("bug")
+
+    monkeypatch.setattr(solver, "STRICT", False)
+    monkeypatch.setattr(solver.Guard, "_plan", broken)
+    with pytest.warns(RuntimeWarning, match="promises nothing"):
+        r = until(lambda: "new year" if date.today().month == datetime.now().year - 2000 else "no")
+    assert r.value == "no" and r.valid_until <= r.computed_at + timedelta(milliseconds=50)

@@ -7,6 +7,7 @@ it only records outcomes, and nothing of the program is instrumented.
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import pickle
@@ -48,7 +49,7 @@ class Outcomes:
         self.orders = orders
         self.launch = _now_us()
         self.tests: dict[str, dict] = {}
-        self.errors: list[str] = []
+        self.errors: list[tuple[str, str]] = []  # what could not be loaded
         only = orders.get("only")
         self.only = None if only is None else set(only)
         self.files = None if only is None else {n.partition("::")[0] for n in only}
@@ -80,7 +81,9 @@ class Outcomes:
         begin = _monotonic()
         self.tests[item.nodeid] = t = {"start": _now_us(), "outcome": "passed", "error": ""}
         self.before(item, t)
-        yield
+        result = yield
+        if result.excinfo:  # pytest.exit(), Ctrl-C
+            t.update(outcome="failed", stopped=True, error=f"stopped the run: {result.excinfo[1]!r}"[:600])
         self.after(item, t)
         t["duration"] = int((_monotonic() - begin) * 1e6)
 
@@ -103,7 +106,7 @@ class Outcomes:
 
     def pytest_collectreport(self, report: Any) -> None:
         if report.failed:
-            self.errors.append(f"{report.nodeid}: {str(report.longrepr)[-1500:]}")
+            self.errors.append((report.nodeid, str(report.longrepr)[-3000:]))
 
     def before(self, item: Any, t: dict) -> None: ...
 
@@ -143,6 +146,8 @@ class Observer(Outcomes):
         if self.native:
             clock.native_reads = self.native
         self.spawned = 0
+        self.within = False
+        self.loading = [0, 0]  # what native code and other programs may have read while files were loaded
         sys.addaudithook(self._audit)
         self._isolate_imports()
         rt.scan = self.trace
@@ -150,6 +155,8 @@ class Observer(Outcomes):
 
     def _audit(self, event: str, args: tuple) -> None:
         if event in ("subprocess.Popen", "os.posix_spawn", "os.fork", "os.forkpty", "os.system", "os.exec"):
+            if event == "subprocess.Popen" and _timeless(args[1]):
+                return
             self.spawned += 1
 
     def _isolate_imports(self) -> None:
@@ -162,11 +169,30 @@ class Observer(Outcomes):
             trace, previous = observer.trace, observer.trace.bucket
             trace.bucket = observer.imports
             try:
-                original(loader, module)
+                with observer.at_loading():
+                    original(loader, module)
             finally:
                 trace.bucket = previous
 
         machinery.SourceFileLoader.exec_module = exec_module  # type: ignore[method-assign]
+
+    @contextlib.contextmanager
+    def at_loading(self) -> Any:
+        if self.within:
+            yield
+            return
+        self.within, native, spawned = True, self._foreign(), self.spawned
+        try:
+            yield
+        finally:
+            self.within = False
+            self.loading[0] += self._foreign() - native
+            self.loading[1] += self.spawned - spawned
+
+    @pytest.hookimpl(hookwrapper=True, tryfirst=True)
+    def pytest_collection(self, session: Any) -> Any:
+        with self.at_loading():
+            yield
 
     def _foreign(self) -> int:
         """Readings of the wall clock that did not come through Python."""
@@ -217,7 +243,16 @@ class Observer(Outcomes):
                        if b.incomplete]
             t["incomplete"] = stopped[0] if stopped else ""
             t.update(region=region.pack(), guards=guards, leaks=leaked)
-        return {"sets": rec.sets, "imports": seen, "import_leaks": leaks(self.imports)}
+        return {"sets": rec.sets, "imports": seen, "import_leaks": leaks(self.imports),
+                "import_region": base.shift(self.launch).pack(), "import_incomplete": self.imports.incomplete,
+                "import_native": self.loading[0], "import_spawned": self.loading[1]}
+
+
+def _timeless(command: Any) -> bool:
+    """The programs that ``ctypes`` and ``platform`` start to find a library or name the system."""
+    words = [command] if isinstance(command, (str, bytes)) else list(command or ())
+    return bool(words) and (os.path.basename(os.fsdecode(words[0])) in ("ldconfig", "uname", "ld", "objdump")
+                            or "-Wl,-t" in words)
 
 
 def _follow_test_modules(trace: Any) -> None:

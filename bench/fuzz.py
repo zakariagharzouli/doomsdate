@@ -74,7 +74,8 @@ class Gen:
         return self.pick(d, ["datetime.now()", "datetime.utcnow()", "datetime.today()"], [
             lambda: f"({self.ndt(d - 1)} {self.r.choice('+-')} {self.td(d - 1)})",
             lambda: f"{self.ndt(d - 1)}.replace(hour=0, minute=0, second=0, microsecond=0)",
-            lambda: f"{self.ndt(d - 1)}.replace(day=1)",
+            lambda: f"{self.ndt(d - 1)}.replace(day={self.r.choice([1, 28, 29, 30, 31])})",
+            lambda: f"{self.ndt(d - 1)}.replace(month={self.r.randint(1, 12)})",
             lambda: self.rebuilt(self.ndt(0), "datetime"),
             lambda: f"{self.ndt(d - 1)}.replace(microsecond=0)",
             lambda: f"{self.ndt(d - 1)}.replace(hour={self.r.randint(0, 23)})",
@@ -102,7 +103,7 @@ class Gen:
             lambda: f"{self.adt(d - 1)}.date()",
             lambda: f"({self.date(d - 1)} + timedelta(days={self.r.randint(-400, 400)}))",
             lambda: f"({self.date(d - 1)} - timedelta(days={self.date(d - 1)}.weekday()))",
-            lambda: f"{self.date(d - 1)}.replace(day=1)",
+            lambda: f"{self.date(d - 1)}.replace(day={self.r.choice([1, 1, 29, 30, 31])})",
             lambda: f"date({self.date(d - 1)}.year, {self.r.randint(1, 12)}, {self.r.randint(1, 28)})",
             lambda: f"{self.date(d - 1)}.replace(year={self.date(d - 1)}.year + 1)",
             lambda: f"date({self.y + self.r.randint(0, 2)}, {self.r.randint(1, 12)}, {self.r.randint(1, 28)})",
@@ -362,7 +363,8 @@ def batch(seed: int, n: int, folder: str) -> dict:
         start = int((year - 1970) * 365.25 * 86400) + rng.randrange(0, 300 * 86400)
         json.dump({"start": start, "days": rng.choice([3, 30, 400, 1500])}, open(path + ".json", "w"))
         paths.append(path)
-    env = {**os.environ, "TZ": local, "PYTHONWARNINGS": "ignore", "EPHEMERIDES_NO_CACHE": "1"}
+    env = {**os.environ, "TZ": local, "PYTHONWARNINGS": "ignore", "EPHEMERIDES_NO_CACHE": "1",
+           "EPHEMERIDES_STRICT": "1"}
     for role in ("compute", "verify"):
         p = subprocess.run([sys.executable, __file__, "--role", role, *paths], env=env,
                            capture_output=True, text=True, timeout=900)

@@ -10,6 +10,11 @@
 #define _GNU_SOURCE
 #include <dlfcn.h>
 #include <errno.h>
+#if __has_include(<execinfo.h>)
+#include <execinfo.h>
+#else
+#define backtrace(frames, n) 0
+#endif
 #include <pthread.h>
 #include <semaphore.h>
 #include <stdatomic.h>
@@ -27,7 +32,7 @@
     if (!next) next = (__typeof__(&name))dlsym(RTLD_NEXT, #name)
 
 static long long shift_ns, start_ns;
-static atomic_int ready;
+static atomic_int ready, counting;
 static _Atomic unsigned long long reads, apart_reads;
 
 static void setup(void) {
@@ -41,7 +46,14 @@ static void setup(void) {
 __attribute__((constructor)) static void init(void) { setup(); }
 
 /* Number of wall-clock readings made in this process so far. */
-EXPORT unsigned long long ephemerides_reads(void) { return atomic_load(&reads); }
+EXPORT unsigned long long ephemerides_reads(void) {
+    if (!atomic_load(&counting)) {
+        void *f[2];
+        backtrace(f, 2);  /* the first call loads a library: now rather than in the middle of anything */
+        atomic_store(&counting, 1);
+    }
+    return atomic_load(&reads);
+}
 /* Those of the OpenSSL inside the "cryptography" package, not in the above. */
 EXPORT unsigned long long ephemerides_reads_apart(void) { return atomic_load(&apart_reads); }
 EXPORT long long ephemerides_shift_us(void) { setup(); return shift_ns / 1000; }
@@ -88,8 +100,10 @@ static int shifted(clockid_t id, struct timespec *ts, int counts) {
  * clock_gettime(), to renew its seed with time()), which no program can notice,
  * and to judge certificates (time(), gettimeofday()), which matters.  The copy
  * of OpenSSL inside the "cryptography" package only does the latter for
- * pyOpenSSL: its readings are counted apart and the scanner decides. */
-enum { ANYONE, OPENSSL, CRYPTOGRAPHY };
+ * pyOpenSSL: its readings are counted apart and the scanner decides.  The
+ * "regex" package measures its own timeouts; readline and ncurses stamp what
+ * they remember. */
+enum { ANYONE, OPENSSL, CRYPTOGRAPHY, HARMLESS };
 
 static int asker(void *from) {
     static struct { _Atomic(void *) from; atomic_int who; } known[64];
@@ -100,6 +114,8 @@ static int asker(void *from) {
     if (dladdr(from, &info) && info.dli_fname) {
         if (strstr(info.dli_fname, "/cryptography/hazmat/")) who = CRYPTOGRAPHY;
         else if (strstr(info.dli_fname, "/libcrypto")) who = OPENSSL;
+        else if (strstr(info.dli_fname, "/_regex.") || strstr(info.dli_fname, "/libreadline") ||
+                 strstr(info.dli_fname, "/libtinfo") || strstr(info.dli_fname, "/libncurses")) who = HARMLESS;
     }
     atomic_store(&known[i].from, NULL);
     atomic_store(&known[i].who, who);
@@ -107,10 +123,46 @@ static int asker(void *from) {
     return who;
 }
 
-static int asked(void *from, struct timespec *ts) {
-    int apart = asker(from) == CRYPTOGRAPHY;
-    if (apart) atomic_fetch_add_explicit(&apart_reads, 1, memory_order_relaxed);
-    return shifted(CLOCK_REALTIME, ts, !apart);
+/* Does this call of time() come from the random generator of OpenSSL?  While
+ * numbers are drawn on purpose, the places that ask are remembered.  Other
+ * copies of OpenSSL are recognised if the functions they are entered by have a
+ * visible name. */
+static _Atomic(void *) places[16];
+static atomic_int learning;
+EXPORT void ephemerides_learn(int on) { atomic_store(&learning, on); }
+
+static int for_random(void *from) {
+    static __thread int busy;
+    void *f[24];
+    int found = 0;
+    if (busy || !atomic_load(&counting)) return 0;
+    for (int i = 0; i < 16; i++) {
+        void *p = atomic_load(&places[i]);
+        if (p == from) return 1;
+        if (!p) {
+            if (atomic_load(&learning)) {
+                atomic_store(&places[i], from);
+                return 1;
+            }
+            break;
+        }
+    }
+    busy = 1;
+    int n = backtrace(f, 24);
+    for (int i = 2; i < n && !found; i++) {
+        Dl_info info;
+        if (dladdr(f[i], &info) && info.dli_sname)
+            found = !strncmp(info.dli_sname, "EVP_RAND_", 9) || !strncmp(info.dli_sname, "RAND_", 5) ||
+                    !strncmp(info.dli_sname, "ossl_prov_drbg_", 15);
+    }
+    busy = 0;
+    return found;
+}
+
+static int asked(void *from, struct timespec *ts, int counts) {
+    int who = asker(from);
+    if (who == CRYPTOGRAPHY) atomic_fetch_add_explicit(&apart_reads, 1, memory_order_relaxed);
+    return shifted(CLOCK_REALTIME, ts, counts && (who == ANYONE || who == OPENSSL));
 }
 
 EXPORT int clock_gettime(clockid_t id, struct timespec *ts) {
@@ -120,7 +172,7 @@ EXPORT int clock_gettime(clockid_t id, struct timespec *ts) {
 EXPORT int gettimeofday(struct timeval *restrict tv, void *restrict tz) {
     struct timespec ts;
     if (tz) ((struct timezone *)tz)->tz_minuteswest = ((struct timezone *)tz)->tz_dsttime = 0;
-    asked(__builtin_return_address(0), &ts);
+    asked(__builtin_return_address(0), &ts, 1);
     tv->tv_sec = ts.tv_sec;
     tv->tv_usec = ts.tv_nsec / 1000;
     return 0;
@@ -128,14 +180,14 @@ EXPORT int gettimeofday(struct timeval *restrict tv, void *restrict tz) {
 
 EXPORT time_t time(time_t *out) {
     struct timespec ts;
-    asked(__builtin_return_address(0), &ts);
+    asked(__builtin_return_address(0), &ts, !for_random(__builtin_return_address(0)));
     if (out) *out = ts.tv_sec;
     return ts.tv_sec;
 }
 
 EXPORT int timespec_get(struct timespec *ts, int base) {
     if (base != TIME_UTC) return 0;
-    return asked(__builtin_return_address(0), ts) == 0 ? base : 0;
+    return asked(__builtin_return_address(0), ts, 1) == 0 ? base : 0;
 }
 
 /* -- absolute deadlines expressed in shifted time ------------------------- */

@@ -31,6 +31,7 @@ from datetime import datetime, timedelta, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, "..", "src"), os.path.join(HERE, "..", "tests"), HERE]
+os.environ["EPHEMERIDES_STRICT"] = "1"
 
 import oracle  # noqa: E402
 

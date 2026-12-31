@@ -328,7 +328,10 @@ class TzWallSource(Source):
         nxt = self.arg.after(s)
         if self.tr.fixed or self.arg.kind == STEP:
             return nxt
-        w = num(self.arg.ev(s))
+        try:
+            w = num(self.arg.ev(s))
+        except Exception:  # noqa: BLE001 - e.g. 30 February
+            return nxt
         t = self.tr.after(w - 2 * DAY)
         while t < FAR:
             walls = sorted((t + self.tr.offset(t - 1), t + self.tr.offset(t)))
@@ -414,7 +417,7 @@ class CalendarSource(Source):
                 return self.arg.after(s)
             try:
                 return self._leap(s, mono)
-            except (OverflowError, ValueError):
+            except Exception:  # noqa: BLE001
                 return self.arg.after(s)
         nxt = self.arg.after(s)
         k = self.arg.slope

@@ -118,3 +118,53 @@ def test_projects_own_options_are_kept(tmp_path):
     data = json.loads(p.stdout)
     assert data["tests"] == 1
     assert [c["from"][:10] for c in data["changes"]] == ["2029-01-01"]
+
+
+HEAD = "import datetime\nlate = datetime.date.today() >= datetime.date(2028, 3, 1)\n"
+STOPS = {  # files, tests that fail, what is said about it
+    "file": ({"test_a.py": HEAD + "assert not late, 'old'\ndef test_a(): pass\n", "test_z.py": "def test_z(): pass\n"},
+             ["test_a.py::test_a"], "cannot be loaded: test_a.py:3: AssertionError: old"),
+    "package": ({"pk/__init__.py": HEAD + "assert not late, 'old'\n", "pk/test_a.py": "def test_a(): pass\n",
+                 "test_z.py": "def test_z(): pass\n"},
+                ["pk/test_a.py::test_a"], "cannot be loaded: pk/__init__.py:3: AssertionError: old"),
+    "conftest": ({"conftest.py": HEAD + "assert not late, 'old'\n", "test_a.py": "def test_a(): pass\n"},
+                 ["test_a.py::test_a"], "cannot be loaded: conftest.py:3: AssertionError: old"),
+    "exit": ({"test_a.py": HEAD + "import pytest\ndef test_a():\n    if late: pytest.exit('stop')\ndef test_z(): pass\n"},
+             ["test_a.py::test_a"], "stopped the run: Exit('stop')"),
+    "death": ({"test_a.py": HEAD + "import os\ndef test_a():\n    if late: os._exit(3)\n"},
+              ["test_a.py::test_a"], "the run stopped before the end of this test: no message"),
+}
+
+
+@pytest.mark.parametrize("case", STOPS)
+def test_a_suite_that_does_not_even_start(tmp_path, case):
+    files, fail, said = STOPS[case]
+    for name, text in files.items():
+        (tmp_path / name).parent.mkdir(exist_ok=True)
+        (tmp_path / name).write_text(text)
+    p = ephemerides("scan", "--from", "2026-07-01", "--json", "out.json", "-q", "--", sys.executable, "-m", "pytest",
+                    "-q", cwd=str(tmp_path))
+    assert p.returncode == 1, p.stderr
+    changes = json.loads((tmp_path / "out.json").read_text())["changes"]
+    assert [c["test"] for c in changes] == fail
+    c = changes[0]
+    assert (c["from"][:19], c["confirmed"], c["error"]) == ("2028-03-01T00:00:00", True, said)
+
+
+def test_names_that_contain_the_date(tmp_path):
+    (tmp_path / "test_a.py").write_text(
+        "import datetime, pytest\n@pytest.mark.parametrize('d', [datetime.date.today().isoformat()])\n"
+        "def test_a(d): pass\ndef test_b(): pass\n")
+    p = ephemerides("scan", "-q", "--", sys.executable, "-m", "pytest", "-q", cwd=str(tmp_path))
+    assert p.returncode == 0 and "1  behave differently when observed, or do not run at every date" in p.stdout
+
+
+def test_a_clock_read_by_another_program_while_files_are_loaded(tmp_path):
+    (tmp_path / "test_a.py").write_text(
+        "import ctypes.util, subprocess\nctypes.util.find_library('c')\n"
+        "YEAR = int(subprocess.check_output(['date', '+%Y']))\ndef test_a(): assert YEAR < 2030\n")
+    p = ephemerides("scan", "--json", "out.json", "-q", "--", sys.executable, "-m", "pytest", "-q", cwd=str(tmp_path))
+    out = json.loads((tmp_path / "out.json").read_text())
+    assert p.returncode == 1 and out["never_look_at_the_clock"] == 0
+    (c,) = out["changes"]
+    assert c["confirmed"] and c["between"][0] < "2030-01-01T00:00:00" < c["between"][1] < "2030-01-01T00:01:00"

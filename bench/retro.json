@@ -229,7 +229,10 @@
   "python": "3.11",
   "newer": "2022-12-01",
   "args": [
-   "tests"
+   "tests",
+   "--ignore=tests/test_36_mdbcache.py",
+   "--ignore=tests/test_75_mongodb.py",
+   "--ignore=tests/test_76_metadata_in_mdb.py"
   ],
   "extra": [
    "mock",
@@ -250,7 +253,10 @@
   "python": "3.11",
   "newer": "2022-12-01",
   "args": [
-   "tests"
+   "tests",
+   "--ignore=tests/test_36_mdbcache.py",
+   "--ignore=tests/test_75_mongodb.py",
+   "--ignore=tests/test_76_metadata_in_mdb.py"
   ],
   "extra": [
    "mock",

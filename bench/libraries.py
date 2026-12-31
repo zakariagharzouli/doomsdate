@@ -23,11 +23,32 @@ sys.path[:0] = [os.path.join(HERE, "..", "src"), os.path.join(HERE, "..", "tests
 import library_functions  # noqa: E402
 import oracle  # noqa: E402
 
-from ephemerides import timeline  # noqa: E402
+from ephemerides import timeline, until  # noqa: E402
 from ephemerides.api import _us  # noqa: E402
 
 START = datetime(2026, 12, 31, 7, 30, tzinfo=timezone.utc)
 DAYS = {"croniter_next_run": 120}  # two years otherwise
+STEPS = {"arrow_humanize": datetime(2028, 1, 1, tzinfo=timezone.utc)}  # to the second: see ``steps``
+
+
+def steps(name: str, target: datetime) -> tuple[int, int, list[tuple[int, str, str]]]:
+    """A countdown changes too often for a table: check ``until`` at chosen instants.
+
+    The answer must hold up to the last microsecond of the announced interval.
+    Also counted: ends where the answer does change; at the others the function
+    takes another path to the same answer.
+    """
+    rng, points, claims = random.Random(name), [], []
+    for _ in range(60):
+        at = target + timedelta(seconds=rng.choice((-1, 1)) * 10 ** rng.uniform(0, 7.8))
+        r = until(getattr(library_functions, name), _at=at)
+        if r.valid_until is not None and r.exact:
+            points += [_us(r.computed_at), _us(r.valid_until) - 1, _us(r.valid_until)]
+            claims += [repr(r.value)] * 3
+    real = oracle.replay(library_functions.__file__, name, points)
+    different = [i for i, (a, b) in enumerate(zip(claims, real)) if a != b]
+    wrong = [(points[i], claims[i], real[i]) for i in different if i % 3 != 2]
+    return sum(i % 3 == 2 for i in different), len(points) // 3 * 2, wrong
 
 
 def main() -> int:
@@ -37,6 +58,14 @@ def main() -> int:
     print(f"{'function':30} {'periods':>7} {'runs':>5} {'seconds':>8} {'checked':>8} {'wrong':>6}  complete")
     for name in names:
         begin = time.perf_counter()
+        if name in STEPS:
+            n, checked, wrong = steps(name, STEPS[name])
+            bad += len(wrong)
+            print(f"{name:30} {'':7} {60:5} {time.perf_counter() - begin:8.2f} {checked:8} {len(wrong):6}  "
+                  f"(calls of until; the answer changes at {n} of the {checked // 2} announced ends)", flush=True)
+            for x, a, b in wrong[:3]:
+                print(f"      {datetime.fromtimestamp(x / 1e6, timezone.utc)}  announced {a}, really {b}")
+            continue
         try:
             t = timeline(getattr(library_functions, name), START, START + timedelta(days=DAYS.get(name, 730)))
         except ValueError as e:

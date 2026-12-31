@@ -1,14 +1,18 @@
 """Python values that remember how they depend on the clock.
 
-Each class is a real ``int``, ``float``, ``str``, ``datetime``… holding the
-concrete value the program would normally see, plus a :class:`~.nodes.Node`.
+Each object holds the concrete value the program would normally see, plus a
+:class:`~.nodes.Node`.  Dates and strings are real ``datetime`` and ``str``;
+numbers only pass for ``int`` and ``float``, so that native code cannot read
+them unnoticed (see :func:`_number`).
 Operations compute the ordinary result and derive its node.  Comparisons and
 truth tests return ordinary booleans and are reported to the current trace.
 """
 
 from __future__ import annotations
 
+import collections
 import functools
+import itertools
 import math
 import operator
 import types
@@ -123,12 +127,119 @@ def lift(f: Callable, *args: Any, op: str = "", mono: Any = None, layout: Any = 
 
 
 # --------------------------------------------------------------------------
+# What native code may see
+# --------------------------------------------------------------------------
+
+#: Types whose instances hold nothing of ours.
+ATOMS = frozenset({int, str, float, bool, bytes, type(None), complex, types.FunctionType, types.ModuleType})
+_LAZY = (map, filter, zip, enumerate, reversed, type(iter([])), type(iter(())), type(iter({})), type(iter(set())),
+         *(t for t in vars(itertools).values() if isinstance(t, type)))
+_VIEWS = (type({}.keys()), type({}.values()), type({}.items()))
+MANY = 200_000
+
+
+class _TooMany(Exception):
+    pass
+
+
+def ordinary(x: Any) -> Any:
+    """``x`` for native code: whatever is tracked in it is pinned and made ordinary.
+
+    Mutable containers are updated in place: what was pinned cannot change
+    within the certificate, so an ordinary value says as much.
+    """
+    if type(x) in ATOMS:
+        return x
+    tr = current()
+    if tr is None or not tr.reads:  # nothing tracked can exist yet
+        return plain(x) if type(x) in _SCALARS else x
+    if isinstance(x, _LAZY):
+        return map(ordinary, x) if type(x) is not map else (ordinary(y) for y in x)
+    left = [MANY]
+    try:
+        return _ordinary(x, {}, left)
+    except (_TooMany, RecursionError):
+        tr.bucket.incomplete = "native code receives more data than can be checked"
+        return x
+
+
+def _ordinary(x: Any, seen: dict, left: list) -> Any:
+    t = type(x)
+    if t in ATOMS:
+        return x
+    if t in TRACKED:
+        if x._n is not None:
+            v = pin(x, "passed to native code")
+            return v if t in _SCALARS else x
+        return t._plain(x) if t in _SCALARS else x
+    if not isinstance(x, _CONTAINERS):
+        return x
+    if id(x) in seen:
+        return seen[id(x)]
+    seen[id(x)] = x
+    left[0] -= len(x)
+    if left[0] < 0:
+        raise _TooMany
+    if isinstance(x, dict):
+        rename = False
+        for k, y in dict.items(x):
+            if type(y) not in ATOMS and (z := _ordinary(y, seen, left)) is not y:
+                dict.__setitem__(x, k, z)  # same key: allowed while iterating
+            rename = rename or type(k) not in ATOMS and _ordinary(k, seen, left) is not k
+        if rename:
+            items = [(_ordinary(k, seen, left), y) for k, y in dict.items(x)]
+            dict.clear(x)
+            dict.update(x, items)
+        return x
+    new = [y if type(y) in ATOMS else _ordinary(y, seen, left) for y in x]
+    if all(a is b for a, b in zip(new, x)):
+        return x
+    if isinstance(x, (list, collections.deque)):
+        for i, y in enumerate(new):
+            x[i] = y
+        return x
+    if isinstance(x, set):
+        set.clear(x)
+        set.update(x, new)
+        return x
+    seen[id(x)] = out = (remade(x, new) if isinstance(x, tuple) else
+                         frozenset(new) if isinstance(x, frozenset) else new)
+    return out
+
+
+def remade(x: tuple, items: list) -> tuple:
+    """The same tuple with other elements."""
+    if type(x) is TStruct:
+        return _struct_time(items, {k: plain(getattr(x, k)) for k in ("tm_zone", "tm_gmtoff")})
+    out = tuple.__new__(type(x), items)
+    if getattr(x, "__dict__", None):
+        out.__dict__.update(x.__dict__)
+    return out
+
+
+_CONTAINERS = (list, tuple, dict, set, frozenset, collections.deque, *_VIEWS)
+
+# --------------------------------------------------------------------------
 # Comparisons, shared by every class
 # --------------------------------------------------------------------------
 
 _FAMILY = {int: "n", float: "n", bool: "n", str: "s", rdatetime: "dt", rdate: "d",
            rdelta: "td", rtime: "t"}
-_OPAQUE_SCALARS = {"Decimal"}
+_REFLECTED = {"<": "__gt__", ">": "__lt__", "<=": "__ge__", ">=": "__le__", "==": "__eq__", "!=": "__ne__"}
+_native: dict[tuple[type, str], bool] = {}
+
+
+def reads(t: type, operator_name: str) -> bool:
+    """Whether this operator of ``t`` is native code that could understand our
+    operand: ``Decimal`` and ``complex`` do, lists and Python classes do not."""
+    key = (t, operator_name)
+    found = _native.get(key)
+    if found is None:
+        owner = next((c for c in t.__mro__ if operator_name in c.__dict__), object)
+        found = _native[key] = not (
+            owner is object or owner.__module__ == "builtins" and owner is not complex
+            or isinstance(owner.__dict__[operator_name], types.FunctionType))
+    return found
 
 
 def compare(op: str, a: Any, b: Any) -> Any:
@@ -145,9 +256,9 @@ def compare(op: str, a: Any, b: Any) -> Any:
                 return NotImplemented
             if isinstance(b, (rdatetime, rdate, rdelta, rtime, int, float, str)):
                 pass  # subclass of a known scalar: comparable as it stands
+            elif reads(tb, _REFLECTED[op]):
+                return PYOP[op](pin(a, "compared by native code"), b)
             else:
-                if tb.__name__ in _OPAQUE_SCALARS or not hasattr(tb, "__dict__"):
-                    pin(a)
                 return NotImplemented
     v = PYOP[op](pa, pb)
     if tr is None:
@@ -180,6 +291,8 @@ def _compare_methods(ns: dict, base: type) -> None:
                      ("__eq__", "=="), ("__ne__", "!=")):
         def method(self: Any, other: Any, _op: str = op, _raw: Callable = getattr(base, name)) -> Any:
             if self._n is None and (type(other) not in TRACKED or other._n is None):
+                if base is int or base is float:
+                    return PYOP[_op](self._v, plain(other))
                 return _raw(self, other)
             return compare(_op, self, other)
         method.__name__ = name
@@ -414,15 +527,19 @@ def _number_methods(ns: dict, base: type) -> None:
                     "xor": ("^", operator.xor), "lshift": ("<<", operator.lshift),
                     "rshift": (">>", operator.rshift)})
     for name, (sym, f) in ops.items():
-        def fwd(self: Any, other: Any, *m: Any, _s: str = sym, _f: Callable = f) -> Any:
-            if m or not is_number(other):
-                return _foreign(self, other)
-            return arith(_s, _f, self, other)
+        def fwd(self: Any, other: Any, *m: Any, _s: str = sym, _f: Callable = f, _r: str = f"__r{name}__") -> Any:
+            if m:
+                return pow(pin(self), pin(other), pin(m[0]))
+            if is_number(other):
+                return arith(_s, _f, self, other)
+            return _with(_f, _r, self, other, False)
 
-        def rev(self: Any, other: Any, *m: Any, _s: str = sym, _f: Callable = f) -> Any:
-            if m or not is_number(other):
-                return _foreign(self, other)
-            return arith(_s, _f, other, self)
+        def rev(self: Any, other: Any, *m: Any, _s: str = sym, _f: Callable = f, _r: str = f"__{name}__") -> Any:
+            if m:
+                return pow(pin(other), pin(self), pin(m[0]))
+            if is_number(other):
+                return arith(_s, _f, other, self)
+            return _with(_f, _r, self, other, True)
         ns[f"__{name}__"], ns[f"__r{name}__"] = fwd, rev
     ns["__divmod__"] = lambda self, o: (self // o, self % o) if is_number(o) else NotImplemented
     ns["__rdivmod__"] = lambda self, o: (o // self, o % self) if is_number(o) else NotImplemented
@@ -436,15 +553,25 @@ def _number_methods(ns: dict, base: type) -> None:
     ns["__trunc__"] = lambda self: to_grid(int, self, op="int")
     ns["__int__"] = lambda self: pin(to_int(self))
     ns["__float__"] = lambda self: pin(to_float(self))
+    ns["__complex__"] = lambda self: complex(pin(self))
+    ns["__array_ufunc__"] = None  # numpy leaves the operation to us
     if base is int:
         ns["__index__"] = lambda self: pin(self)
         ns["__invert__"] = lambda self: arith("-", operator.sub, -self, 1)
 
 
-def _foreign(self: Any, other: Any) -> Any:
-    if type(other).__name__ in _OPAQUE_SCALARS:
-        pin(self)
-    return NotImplemented
+def _with(f: Callable, theirs: str, x: Any, other: Any, swapped: bool) -> Any:
+    """Arithmetic with something that is not a number; ``theirs`` is its operator."""
+    t = type(other)
+    if t is str and f is operator.mul:
+        return lift(f, other, x, op="*")
+    if t in WRAPPERS and t is not str:  # a genuine timedelta, made before the clock was patched
+        other = WRAPPERS[t]._make(other, None)
+    elif reads(t, theirs):
+        x = pin(x, "used by native arithmetic")
+    else:
+        return NotImplemented
+    return f(other, x) if swapped else f(x, other)
 
 
 def _truth(self: Any) -> bool:
@@ -512,7 +639,13 @@ def format_value(x: Any, spec: Any = "", /) -> Any:
     """``format(x, spec)`` keeping track of time dependence."""
     spec = pin(spec)
     t = type(x)
-    if t not in TRACKED or node_of(x) is None:
+    if t in ATOMS:
+        return format(x, spec)
+    if t not in TRACKED:
+        if _in_python(t, "__format__") or not spec and t.__format__ is object.__format__ and _in_python(t, "__str__"):
+            return format(x, spec)
+        return consume(format, x, spec)
+    if node_of(x) is None:
         return format(plain(x), spec)
     if isinstance(x, (rdatetime, rdate, rtime)):
         return x.strftime(spec) if spec else to_str(x)
@@ -524,11 +657,39 @@ def format_value(x: Any, spec: Any = "", /) -> Any:
     return lift(format, x, spec, op="format")
 
 
+DOORS: set[types.CodeType] = set()
+
+
+def door(f: Callable) -> Callable:
+    """Mark a function that runs native code: what Python functions called from
+    there return is read by native code (see :func:`rewrite.returned`)."""
+    DOORS.add(f.__code__)  # type: ignore[attr-defined]
+    return f
+
+
+@door
+def consume(f: Callable, *args: Any) -> Any:
+    return f(*args)
+
+
+def _in_python(t: type, method: str) -> bool:
+    """Whether ``str(x)`` hands over, untouched, what a Python method returned."""
+    f = getattr(t, method)
+    return isinstance(f, types.FunctionType) or (
+        method == "__str__" and f is object.__str__ and isinstance(t.__repr__, types.FunctionType))
+
+
 def to_str(*args: Any, **named: Any) -> Any:
-    if len(args) != 1 or named or type(args[0]) not in TRACKED:
-        return str(*args, **named)
+    if len(args) != 1 or named:
+        return str(*map(pin, args), **named)
     x = args[0]
     t = type(x)
+    if t in ATOMS:
+        return str(x)
+    if t not in TRACKED:
+        return str(x) if _in_python(t, "__str__") else consume(str, x)
+    if x._n is None:
+        return str(plain(x))
     if t is TStr:
         return x
     if t is TDateTime:
@@ -539,7 +700,10 @@ def to_str(*args: Any, **named: Any) -> Any:
 
 
 def to_repr(x: Any) -> Any:
-    if type(x) not in TRACKED or node_of(x) is None:
+    t = type(x)
+    if t not in TRACKED:
+        return repr(x) if t in ATOMS or _in_python(t, "__repr__") else consume(repr, x)
+    if node_of(x) is None:
         return repr(plain(x))
     return lift(repr, x, op="repr")
 
@@ -555,8 +719,8 @@ def fstring(*parts: Any) -> Any:
             elif conv == "s":
                 x = to_str(x)
             elif conv == "a":
-                x = lift(ascii, x) if type(x) in TRACKED else ascii(x)
-            p = format_value(x, spec) if type(x) in TRACKED else format(x, pin(spec))
+                x = lift(ascii, x) if type(x) in TRACKED else consume(ascii, x)
+            p = format_value(x, spec)
         out.append(p)
     return concat(out)
 
@@ -565,18 +729,19 @@ _PERCENT = re.compile(r"%(?:\((?P<key>[^)]*)\))?(?P<flags>[-#0 +]*)(?P<width>\*|
                       r"(?:\.(?P<prec>\*|\d*))?[hlL]?(?P<conv>.)", re.S)
 
 
+@door
 def percent(fmt: Any, args: Any) -> Any:
     """``fmt % args`` for a string format."""
     tr = current()
     many = args if type(args) is tuple else (args,)
-    mapping = args if isinstance(args, dict) else None
-    values = list(mapping.values()) if mapping is not None else many
-    if tr is None or not any(node_of(a, tr) is not None for a in (fmt, *values)):
-        return plain(fmt) % args
+    mapping = args if type(args) is not tuple and not isinstance(args, str) and hasattr(args, "__getitem__") else None
+    values = list(args.values()) if isinstance(args, dict) else many
+    if type(fmt) not in TRACKED and all(type(a) in ATOMS for a in values):
+        return fmt % args
+    if tr is None:
+        return plain(fmt) % ordinary(args)
     if node_of(fmt, tr) is not None:
-        for a in values:
-            pin(a)
-        return lift(operator.mod, fmt, args, op="%")
+        return lift(operator.mod, fmt, ordinary(args), op="%")
     fmt = plain(fmt)
     parts, pos, i = [], 0, 0
     try:
@@ -596,8 +761,11 @@ def percent(fmt: Any, args: Any) -> Any:
                 x, i = many[i], i + 1
             one = "%" + m[0][m[0].index(")") + 1:] if m["key"] is not None else m[0]
             if type(x) not in TRACKED:
-                parts.append(one % (x,))
-                continue
+                if conv not in "sr" or type(x) in ATOMS:
+                    parts.append(one % (x,))
+                    continue
+                x = to_str(x) if conv == "s" else to_repr(x)
+                one = one[:-1] + "s"
             if conv in "di" and type(x) is TFloat:
                 x = to_int(x)
             if conv in "fF" and node_of(x) is not None and x._n.kind == LIN:
@@ -607,13 +775,13 @@ def percent(fmt: Any, args: Any) -> Any:
             if conv == "s":
                 x = to_str(x)
             parts.append(lift(_percent, one, x, op="%"))
+        if i < len(many) and mapping is None:
+            raise TypeError
         if pos < len(fmt):
             parts.append(fmt[pos:])
         return concat(parts)
     except (LookupError, TypeError, ValueError):
-        for a in values:
-            pin(a)
-        return fmt % args
+        return fmt % ordinary(args)
 
 
 def _percent(fmt: str, x: Any) -> str:
@@ -623,7 +791,11 @@ def _percent(fmt: str, x: Any) -> str:
 _percent1 = _percent
 
 
-def str_format(fmt: Any, *args: Any, **kwargs: Any) -> Any:
+def str_format(fmt: Any, /, *args: Any, **kwargs: Any) -> Any:
+    return format_map(fmt, kwargs, args)
+
+
+def format_map(fmt: Any, kwargs: Any, args: tuple = ()) -> Any:
     """``fmt.format(...)`` rebuilt on :func:`format_value`."""
     fmt = pin(fmt)
     counter = [0]
@@ -700,11 +872,11 @@ def _string_methods(ns: dict) -> None:
         if name.startswith("_") or name in skip:
             continue
         def method(self: Any, *args: Any, _name: str = name, **kw: Any) -> Any:
+            args = tuple(a if type(a) in TRACKED or type(a) in ATOMS else ordinary(a) for a in args)
             n = node_of(self)
             if n is None and not any(type(a) in TRACKED for a in args):
-                return getattr(str, _name)(self, *args, **kw)
+                return consume(getattr(str, _name), plain(self), *args, **kw)
             kw = {k: pin(v) for k, v in kw.items()}
-            args = tuple(pin(a) if type(a) is tuple else a for a in args)
             f = lambda s, *a: getattr(s, _name)(*a, **kw)  # noqa: E731
             return lift(f, self, *args, op="." + _name, may_raise=_name in ("index", "rindex"))
         method.__name__ = name
@@ -712,6 +884,7 @@ def _string_methods(ns: dict) -> None:
     ns["split"] = _split
     ns["rsplit"] = lambda self, sep=None, maxsplit=-1: _split(self, sep, maxsplit, "rsplit")
     ns["format"] = str_format
+    ns["format_map"] = format_map
     ns["join"] = lambda self, it: join(self, it)
     ns["encode"] = lambda self, *a, **k: pin(self, "encoded to bytes").encode(*a, **k)
     ns["__add__"] = lambda self, o: concat([self, o]) if isinstance(o, str) else NotImplemented
@@ -797,42 +970,57 @@ def _identity(x: Any) -> Any:
     return x
 
 
-def _scalar(name: str, base: type, exact: Callable, extra: Callable) -> type:
-    ns: dict[str, Any] = {"__doc__": f"A {base.__name__} that may depend on the clock."}
+def _number(base: type) -> type:
+    """The class of numbers that may depend on the clock.
 
+    Not a subclass of ``int`` or ``float``, or native code would read the value
+    silently.  This way it has to call ``__index__`` or ``__float__``, where the
+    reading is noticed.  ``isinstance`` and ``type(x)`` are answered as usual.
+    """
     def make(cls: type, v: Any, n: Node | None) -> Any:
-        self = base.__new__(cls, v)
+        self = object.__new__(cls)
+        self._v, self._n = v, n
+        if n is not None and n.trace.made is not None:
+            n.trace.made.append(self)
+        return self
+
+    ns: dict[str, Any] = {
+        "__slots__": ("_v", "_n"), "__class__": property(lambda self: base), "__module__": "builtins",
+        "_make": classmethod(make), "_plain": staticmethod(operator.attrgetter("_v")),
+        "__new__": lambda cls, *a: base(*a),
+        "__getattr__": lambda self, name: getattr(pin(self) if hasattr(base, name) else base(), name)}
+    _number_methods(ns, base)
+    return _scalar(base, object, ns)
+
+
+def _text() -> type:
+    def make(cls: type, v: Any, n: Node | None) -> Any:
+        self = str.__new__(cls, v)
         self._n = n
         return self
 
-    def new(cls: type, v: Any = base(), *a: Any) -> Any:
-        return make(cls, v, None)
+    ns: dict[str, Any] = {
+        "__module__": "builtins", "_make": classmethod(make), "_plain": staticmethod(str.__str__),
+        "__new__": lambda cls, v="", *a: make(cls, v, None), "__getattr__": _missing("str")}
+    _string_methods(ns)
+    return _scalar(str, str, ns)
 
-    ns["_make"], ns["_plain"], ns["__new__"] = classmethod(make), staticmethod(exact), new
-    if base is not int and base is not str:
-        ns["__slots__"] = ("_n",)
-    extra(ns)
+
+def _scalar(base: type, parent: type, ns: dict) -> type:
     _compare_methods(ns, base)
     ns["__hash__"] = _hash
     ns["__reduce_ex__"] = _reduce
-    ns["__getattr__"] = _missing(base.__name__)
     ns["__copy__"] = lambda self: self
     ns["__deepcopy__"] = lambda self, memo: self
     ns["__repr__"] = lambda self: pin(to_repr(self))
     ns["__str__"] = lambda self: pin(to_str(self))
     ns["__format__"] = lambda self, spec: pin(format_value(self, spec))
-    if "__repr__" in ns and base is str:
+    if base is str:
         ns["__str__"] = lambda self: pin(self)
-    for special in ("bit_length", "bit_count", "to_bytes", "is_integer", "as_integer_ratio",
-                    "hex", "conjugate"):
-        if hasattr(base, special):
-            ns[special] = lambda self, *a, _n=special, **k: getattr(pin(self), _n)(*a, **k)
-    return type(name, (base,), ns)
+    return type(base.__name__, (parent,), ns)
 
 
-TInt = _scalar("TInt", int, int.__int__, lambda ns: _number_methods(ns, int))
-TFloat = _scalar("TFloat", float, float.__float__, lambda ns: _number_methods(ns, float))
-TStr = _scalar("TStr", str, str.__str__, _string_methods)
+TInt, TFloat, TStr = _number(int), _number(float), _text()
 
 
 # --------------------------------------------------------------------------
@@ -1369,7 +1557,7 @@ class TStruct(tuple):
         return repr(_struct_time(tuple(self)))
 
     def __reduce__(self) -> Any:
-        return _struct_time, (tuple(map(plain, self)), {k: plain(getattr(self, k)) for k in ("tm_zone", "tm_gmtoff")})
+        return remade(self, list(map(plain, self))).__reduce__()
 
 
 for _i, (_name, _) in enumerate(_STRUCT):
@@ -1860,6 +2048,7 @@ TDelta = _patched("timedelta", rdelta, _delta_ns())
 TDateTime = _patched("datetime", rdatetime, _datetime_ns())
 
 TRACKED = frozenset({TInt, TFloat, TStr, TDate, TTime, TDelta, TDateTime})
+_SCALARS = frozenset({TInt, TFloat, TStr})
 WRAPPERS = {int: TInt, float: TFloat, str: TStr, rdate: TDate, rtime: TTime, rdelta: TDelta,
             rdatetime: TDateTime}
 

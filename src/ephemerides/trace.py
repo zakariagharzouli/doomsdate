@@ -90,6 +90,7 @@ class Trace:
         self.first_read: int | None = None
         self.reads = 0
         self.passive = False  # move the clock, follow nothing
+        self.made: list | None = None  # numbers created, when they must not outlive the trace
         self.muted = 0  # observations made to word an error message do not count
 
     guards = property(lambda self: self.bucket.guards)

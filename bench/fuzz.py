@@ -26,10 +26,22 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(os.path.dirname(HERE), "src")
 ZONES = ["UTC", "Europe/Paris", "America/New_York", "Australia/Lord_Howe", "Africa/Casablanca",
          "Asia/Kolkata", "America/Havana", "Pacific/Apia"]
-HEADER = """import time, calendar, math
+HEADER = """import functools, hashlib, json, operator, re, struct, time, calendar, math
+from decimal import Decimal
+from fractions import Fraction
+from pathlib import PurePosixPath
 from datetime import datetime, date, timedelta, timezone, time as dtime
 from zoneinfo import ZoneInfo
 Z = ZoneInfo({zone!r})
+class Held:
+    # read back by native code, through the methods it calls
+    def __init__(self, v): self.v = v
+    def __str__(self): return str(self.v)
+    def __repr__(self): return "<" + str(self.v) + ">"
+    def __len__(self): return abs(self.v) % 50
+    def __index__(self): return self.v
+    def __float__(self): return float(self.v)
+    def __getitem__(self, k): return str(self.v)
 UTC = timezone.utc
 """
 
@@ -151,6 +163,24 @@ class Gen:
             lambda: f"sum(1 for k in range(7) if ({self.date(0)} + timedelta(days=k)).weekday() < {r.randint(1, 6)})",
             lambda: f"len({{{self.coarse(d - 1)}, {self.coarse(0)}, {r.randint(1, 12)}}})",
             lambda: f"calendar.monthrange({self.date(0)}.year, {self.date(0)}.month)[1]",
+            # through native code, and back
+            lambda: f"int(re.sub('x', lambda m: str({self.coarse(d - 1)}), 'x'))",
+            lambda: f"len({r.choice(['[0]', chr(39) + 'a' + chr(39), '(1,)'])} * abs({self.coarse(d - 1)} % 7))",
+            lambda: f"len(Held({self.coarse(d - 1)}))",
+            lambda: f"operator.index(Held({self.coarse(d - 1)}))",
+            lambda: f"math.floor(Held({self.coarse(d - 1)}))",
+            lambda: f"json.loads(json.dumps([{{'a': {self.coarse(d - 1)}}}]))[0]['a']",
+            lambda: f"int(Decimal({self.coarse(d - 1)}) / 3 + {self.coarse(0)})",
+            lambda: f"int(Decimal('1.5') * {self.coarse(d - 1)})",
+            lambda: f"int(Fraction({self.coarse(d - 1)}, 7) * {self.coarse(0)})",
+            lambda: f"int(sum([0.5, {self.coarse(d - 1)}, {self.coarse(0)}]))",
+            lambda: f"int(operator.mul(1.5, {self.coarse(d - 1)}))",
+            lambda: f"sorted([15.5, {self.coarse(d - 1)}, {self.coarse(0)}, 3])[2]",
+            lambda: f"max(10.5, {self.coarse(d - 1)})",
+            lambda: f"struct.unpack('q', struct.pack('q', {self.coarse(d - 1)}))[0]",
+            lambda: f"sum(bytes({self.coarse(d - 1)} % 9 for _ in range(2)))",
+            lambda: f"functools.reduce(operator.add, [0.5, {self.coarse(d - 1)}, {self.coarse(0)}])",
+            lambda: f"int(eval('x + 0.5', {{'x': {self.coarse(d - 1)}}}))",
         ])
 
     def string(self, d: int) -> str:
@@ -169,6 +199,17 @@ class Gen:
             lambda: f"str({self.coarse(d - 1)})",
             lambda: self.string(d - 1) + "." + r.choice(["upper()", "zfill(12)", "replace('-', '')", "split('-')[0]"]),
             lambda: "time.strftime('%d.%m.%Y')",
+            # through native code, and back
+            lambda: f"json.dumps({{'a': {self.coarse(d - 1)}, 'b': [{self.string(d - 1)}]}})",
+            lambda: f"json.dumps([object()], default=lambda o: {self.string(d - 1)})",
+            lambda: f"('%s|%r' % (Held({self.string(d - 1)}), Held({self.coarse(d - 1)})))",
+            lambda: f"'{{}}/{{!r}}'.format(Held({self.string(d - 1)}), [Held({self.coarse(0)})])",
+            lambda: f"re.sub('-', lambda m: {self.string(d - 1)}, 'a-b')",
+            lambda: f"str([{self.date(d - 1)}, {self.coarse(d - 1)}, Held({self.coarse(0)})])",
+            lambda: f"str(PurePosixPath('/a') / {self.string(d - 1)})",
+            lambda: f"hashlib.md5({self.string(d - 1)}.encode()).hexdigest()[:4]",
+            lambda: f"'{{a}}'.format_map(Held({self.string(d - 1)}))",
+            lambda: f"''.join(map(str, [{self.coarse(d - 1)}, {self.date(0)}]))",
         ])
 
     def boolean(self, d: int) -> str:
@@ -184,6 +225,9 @@ class Gen:
             lambda: f"({self.coarse(d - 1)} {op} {self.coarse(d - 1)})",
             lambda: f"({self.coarse(d - 1)} {op} {r.randint(0, 31)})",
             lambda: f"({r.randint(0, 31)}.5 {op} {self.coarse(d - 1)})",
+            lambda: f"(Decimal('{r.randint(0, 31)}.5') {op} {self.coarse(d - 1)})",
+            lambda: f"((1.5, {self.coarse(d - 1)}) {op} (1.5, {r.randint(0, 31)}.0))",
+            lambda: f"bool(Held({self.coarse(d - 1)} % 3))",
             lambda: f"({self.string(d - 1)} {op} {self.string(d - 1)})",
             lambda: f"({self.coarse(d - 1)} in (1, 3, 5, 12, 26))",
             lambda: f"({self.coarse(d - 1)} in {{0, 2, 4, 7, 11}})",
@@ -235,7 +279,7 @@ def compute(paths: list[str]) -> None:
         t0 = time.perf_counter()
         rec: dict = {}
         try:
-            tl = ephemerides.timeline(load(path).f, a, b, max_runs=60)
+            tl = ephemerides.timeline(load(path).f, a, b, max_runs=60, max_seconds=5)
             epoch = datetime(1970, 1, 1, tzinfo=timezone.utc)
             us = lambda t: (t - epoch) // timedelta(microseconds=1)  # noqa: E731
             rec = {"runs": tl.runs, "complete": tl.complete, "exact": all(p.exact for p in tl),
@@ -314,7 +358,7 @@ def batch(seed: int, n: int, folder: str) -> dict:
         year = rng.randint(2025, 2036)
         path = os.path.join(folder, f"p{seed}_{i}.py")
         with open(path, "w") as fh:
-            fh.write(HEADER.format(zone=zone) + valid_program(rng, year))
+            fh.write(HEADER.replace("{zone!r}", repr(zone)) + valid_program(rng, year))
         start = int((year - 1970) * 365.25 * 86400) + rng.randrange(0, 300 * 86400)
         json.dump({"start": start, "days": rng.choice([3, 30, 400, 1500])}, open(path + ".json", "w"))
         paths.append(path)

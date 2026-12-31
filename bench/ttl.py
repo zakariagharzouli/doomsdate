@@ -24,6 +24,7 @@ from ephemerides import cached, timeline, until  # noqa: E402
 
 START = datetime(2026, 12, 20, 0, 0, 7, tzinfo=timezone.utc)
 DAYS = 30
+SECOND = timedelta(seconds=1)
 NAMES = ["holidays_working_day", "croniter_next_run", "dateutil_renewal", "babel_date", "humanize_natural_day"]
 
 
@@ -54,7 +55,7 @@ def main() -> None:
             end = r.valid_until or stop
             period = t.at(at)
             assert period.value == value and (end <= period.end or end >= stop), (name, at, end, period)
-            at = end
+            at = START - (START - end) // SECOND * SECOND  # the next request
         print(f"{name:24} {'ephemerides':>12} {0:14} {runs:9}")
 
     print(f"\n{'function':24} {'plain call':>11} {'first until':>12} {'cached hit':>11}   (µs)")

@@ -232,7 +232,8 @@ class Guard:
     def _periodic(self, plan: tuple, lo: int, hi: int, here: int) -> Spans | None:
         """Solve one period, then tile it between two offset changes."""
         period, outer = common_period([x for x in (self.a, self.b) if isinstance(x, Node)])
-        if period is None or (hi - lo) / period > TILE_BUDGET:
+        if period is None or (hi - lo) / period > TILE_BUDGET \
+                or sum(min(period, hi - lo) / q.grain for q in plan[2]) > ENUM_BUDGET:
             return None
         out: list[tuple[int, int]] = []
         p = lo
@@ -247,6 +248,8 @@ class Guard:
             pattern = Spans(pattern).pairs
             if pattern == [(p, end)]:
                 out.append((p, q))
+            elif len(out) + len(pattern) * ((q - p) / period) > 5 * TILE_BUDGET:
+                return None
             else:
                 for base in range(0, q - p, period):
                     for a, b in pattern:
@@ -324,7 +327,7 @@ class Memo:
         if wanted is not None and key not in self.tables:
             work = sum(1 / q.grain for q in g.src)
             narrow = wanted.measure() * work + 8 * len(wanted.pairs)
-            if (hi - lo) * work > 500 and narrow * 6 < (hi - lo) * work:
+            if (hi - lo) * work > 500 and narrow < min((hi - lo) * work / 6, 2 * ENUM_BUDGET):
                 return self._inside(g, launch, wanted)
         if g.op == "pin":
             if key not in self.tables:
@@ -343,10 +346,12 @@ class Memo:
         """Solve a fine-grained condition only where the others allow it."""
         out: list[tuple[int, int]] = []
         exact = True
-        for a, b in wanted.pairs:
-            sp, ok = g.truth(a - launch, b - launch)
+        home = wanted.at(launch)
+        for a, b in ([home] if home else []) + [p for p in wanted.pairs if p != home]:
+            sp, exact = g.truth(a - launch, b - launch)
             out += sp.shift(launch).pairs
-            exact = exact and ok
+            if not exact:  # too many pieces: only the one around ``launch`` will be used
+                break
         return Spans(out) & wanted, exact
 
     def held(self, g: Guard) -> tuple[Spans, bool]:

@@ -2,9 +2,14 @@
 
 from __future__ import annotations
 
+import collections.abc
 import functools
+import gc
+import math
+import sys
 import threading
 import time as _time
+import types
 import warnings
 from collections import OrderedDict
 from dataclasses import dataclass, field
@@ -16,7 +21,7 @@ from .nodes import EPOCH_UTC, EVERY, FAR, LIN, TICK, YEAR, Local, Raised, rdatet
 from .spans import Spans
 from .solver import Memo
 from .trace import PACKAGE_DIR, Folded, Trace, rt, tracing
-from .values import TRACKED, _rewrap, pin, plain
+from .values import ATOMS, MANY, TRACKED, TFloat, TInt, _rewrap, pin, plain, remade
 
 _monotonic = _time.monotonic
 _time_ns = _time.time_ns  # genuine: this module is imported before any patching
@@ -61,6 +66,8 @@ class Cause:
 class Forecast:
     """A value, and the interval of call instants over which it is unchanged.
 
+    ``valid_until`` is a guarantee, not a prophecy of change: from that instant
+    on the function would follow another path, which may lead to the same value.
     ``valid_until`` is ``None`` when nothing in the computation depends on the
     calendar (within the search limit).  ``exact`` is ``False`` when the solver
     stopped early: the value is then valid *at least* until ``valid_until``.
@@ -88,37 +95,133 @@ class Forecast:
         return self.valid_until - _instant(_time_ns() // 1000)
 
 
-def _settle(x: Any, tr: Trace, moving: list, depth: int = 0) -> Any:
-    """Copy of a result with every tracked leaf observed and made ordinary."""
-    t = type(x)
-    if t in TRACKED:
-        n = x._n
-        if n is not None and n.trace is tr and (n.kind == LIN or EVERY in n.src):
-            moving.append(n)
-            return _rewrap(None, t._plain(x))
-        # The class named ``datetime.date`` in this process, whichever it is.
-        return _rewrap(None, pin(x, "returned"))
-    if depth > 30:
+def _settle(x: Any, tr: Trace, moving: list) -> Any:
+    """The result, with every tracked leaf observed and made ordinary."""
+    seen: dict[int, Any] = {}
+
+    def settle(x: Any) -> Any:
+        t = type(x)
+        if t in ATOMS:
+            return x
+        if t in TRACKED:
+            n = x._n
+            if n is not None and n.trace is tr and (n.kind == LIN or EVERY in n.src):
+                moving.append(n)
+                return _rewrap(None, t._plain(x))
+            return _rewrap(None, pin(x, "returned"))
+        if id(x) in seen:
+            return seen[id(x)]
+        if len(seen) > MANY:
+            raise RecursionError
+        seen[id(x)] = x
+        if isinstance(x, (tuple, frozenset)):
+            new = [settle(y) for y in x]
+            if any(p is not q for p, q in zip(new, x)):
+                seen[id(x)] = x = remade(x, new) if isinstance(x, tuple) else frozenset(new)
+        elif isinstance(x, (list, collections.deque)):
+            for i, y in enumerate(x):
+                if (z := settle(y)) is not y:
+                    x[i] = z
+        elif isinstance(x, set):
+            new = [settle(y) for y in x]
+            if any(p is not q for p, q in zip(new, x)):
+                set.clear(x)
+                set.update(x, new)
+        elif isinstance(x, dict):
+            items = [(settle(k), settle(v)) for k, v in dict.items(x)]
+            if any(k is not p or v is not q for (k, v), (p, q) in zip(items, dict.items(x))):
+                dict.clear(x)
+                for k, v in items:
+                    dict.__setitem__(x, k, v)
+        elif isinstance(x, collections.abc.Iterator):
+            tr.bucket.incomplete = "the result is an iterator: what it will do is not known"
+        elif not isinstance(x, (type, types.ModuleType)):
+            for k, v in _attributes(x):
+                if (z := settle(v)) is not v:
+                    _set(x, k, z)
         return x
-    if t is list:
-        return [_settle(y, tr, moving, depth + 1) for y in x]
-    if t is tuple:
-        return tuple(_settle(y, tr, moving, depth + 1) for y in x)
-    if t is set:
-        return {_settle(y, tr, moving, depth + 1) for y in x}
-    if t is dict:
-        return {_settle(k, tr, moving, depth + 1): _settle(v, tr, moving, depth + 1)
-                for k, v in x.items()}
-    d = getattr(x, "__dict__", None)
-    if type(d) is dict and depth < 6 and any(type(v) in TRACKED or type(v) in (list, dict, tuple)
-                                             for v in d.values()):
-        for k, v in list(d.items()):
-            new = _settle(v, tr, moving, depth + 1)
-            if new is not v:
+
+    try:
+        return settle(x)
+    except RecursionError:
+        tr.bucket.incomplete = "the result is too large to be checked"
+        return x
+
+
+def _set(x: Any, name: str, value: Any) -> None:
+    try:
+        object.__setattr__(x, name, value)
+    except (AttributeError, TypeError):
+        pass
+
+
+def _attributes(x: Any) -> list[tuple[str, Any]]:
+    out = []
+    try:
+        d = object.__getattribute__(x, "__dict__")
+        if type(d) is dict and not isinstance(x, (type, types.ModuleType)):
+            out += d.items()
+    except AttributeError:
+        pass
+    for c in type(x).__mro__:
+        names = c.__dict__.get("__slots__", ())
+        for name in (names,) if isinstance(names, str) else names:
+            f = c.__dict__.get(name)
+            if isinstance(f, types.MemberDescriptorType):
                 try:
-                    object.__setattr__(x, k, new)
-                except (AttributeError, TypeError):
+                    out.append((name, f.__get__(x)))
+                except AttributeError:
                     pass
+    return out
+
+
+def _release(tr: Trace) -> None:
+    """Make ordinary the followed numbers that the program has stored somewhere.
+
+    They are not real ``int``: native code called later, when nobody watches any
+    more, would not take them.
+    """
+    made, tr.made = tr.made, None
+    held: list = [x for x in made or () if sys.getrefcount(x) > 3]  # ``made``, ``x``, the argument
+    del made
+    for _ in range(4):  # a tuple cannot be changed, but what holds it can
+        if not held:
+            return
+        nested = []
+        for box in gc.get_referrers(*held):
+            if box is held:
+                continue
+            if isinstance(box, (tuple, frozenset)):
+                nested.append(box)
+            elif isinstance(box, dict):
+                items = [(_usual(k), _usual(v)) for k, v in dict.items(box)]
+                if any(k is not p for (k, _), p in zip(items, dict.keys(box))):
+                    dict.clear(box)
+                for k, v in items:
+                    dict.__setitem__(box, k, v)
+            elif isinstance(box, (list, collections.deque)):
+                for i, v in enumerate(box):
+                    box[i] = _usual(v)
+            elif isinstance(box, set):
+                items = [_usual(v) for v in box]
+                set.clear(box)
+                set.update(box, items)
+            elif isinstance(box, types.CellType):
+                box.cell_contents = _usual(box.cell_contents)
+            elif not isinstance(box, (types.FrameType, types.GeneratorType)):
+                for k, v in _attributes(box):
+                    if (new := _usual(v)) is not v:
+                        _set(box, k, new)
+        held = nested
+
+
+def _usual(x: Any) -> Any:
+    if type(x) is TInt or type(x) is TFloat:
+        return x._v
+    if isinstance(x, (tuple, frozenset)):
+        new = [_usual(y) for y in x]
+        if any(p is not q for p, q in zip(new, x)):
+            return remade(x, new) if isinstance(x, tuple) else frozenset(new)
     return x
 
 
@@ -133,13 +236,16 @@ class Execution:
     moving: list = field(default_factory=list)
     fault: Exception | None = None  # raised by this package itself
 
-    def region(self, memo: Memo, within: Spans) -> tuple[Spans, bool]:
+    def region(self, memo: Memo, within: Spans, deadline: float = math.inf) -> tuple[Spans, bool]:
         """Launch instants, among ``within``, that reproduce this execution."""
         here = self.launch
         if self.trace.incomplete is not None:
             return Spans([(here, here + 1)]), False
         out, exact = within, True
         for g in sorted(self.trace.guards, key=lambda g: -g.grain):  # coarse conditions first
+            if _time.monotonic() > deadline:
+                Local.use(Local.zone)
+                return Spans(), False
             if isinstance(g, Folded):
                 sp, ok = g.truth(memo.lo - here, memo.hi - here)
                 sp = sp.shift(here)
@@ -163,6 +269,7 @@ def execute(fn: Callable, args: tuple = (), kwargs: dict | None = None, *, at: i
     tr = Trace(lo, hi, shift=launch - real_now, frozen=launch if frozen else None)
     if not rt.live:
         Local.used.clear()  # conversions made for earlier calls do not concern this one
+    tr.made = []
     moving: list = []
     value = exc = None
     with tracing(tr):
@@ -172,9 +279,10 @@ def execute(fn: Callable, args: tuple = (), kwargs: dict | None = None, *, at: i
             raise
         except Exception as e:  # noqa: BLE001 - an exception is a result like another
             exc = e
+    _release(tr)
     ex = Execution(value, exc, tr, launch, moving)
-    if exc is not None and _raised_here(exc):
-        # Raised by the operation it stands for, or by a bug of ours?  Ask an untouched run.
+    if isinstance(exc, (TypeError, AttributeError, SystemError)) or exc is not None and _raised_here(exc):
+        # Is this the program's doing, or ours?  Ask an untouched run.
         tr = Trace(lo, hi, shift=tr.shift, frozen=tr.frozen)
         tr.passive = True
         with tracing(tr):
@@ -297,19 +405,25 @@ class Timeline:
 
 
 def timeline(fn: Callable, start: datetime, end: datetime, *args: Any, max_runs: int = 10_000,
-             **kwargs: Any) -> Timeline:
+             max_seconds: float = math.inf, **kwargs: Any) -> Timeline:
     """Tabulate ``fn`` over ``[start, end)`` without sampling.
 
     The function is executed once per *distinct behaviour*; each execution is
     credited to every instant at which it would unfold identically.  Between
     two consecutive periods of the result nothing happens: this is computed,
     not observed.  The clock is held still during each call.
+
+    ``max_runs`` and ``max_seconds`` bound the work; if either stops it, the
+    timeline is right where it speaks but has holes, and ``complete`` is false.
+    Functions that reason to the second (countdowns) are slow to tabulate over
+    years; :func:`until` answers for one instant at a time.
     """
     a, b = _us(start), _us(end)
     left = Spans([(a, b)])
     found: list[tuple[int, int, Execution, bool]] = []
     runs, memo = 0, Memo(a, b)
-    while left and runs < max_runs:
+    deadline = _time.monotonic() + max_seconds
+    while left and runs < max_runs and _time.monotonic() < deadline:
         at = left.pairs[0][0]
         ex = execute(fn, args, kwargs, at=at, frozen=True, lo=a - at, hi=b - at)
         runs += 1
@@ -320,7 +434,7 @@ def timeline(fn: Callable, start: datetime, end: datetime, *args: Any, max_runs:
             raise ValueError(
                 f"the function uses the time at full resolution ({first[1]} at {first[0]}); "
                 "it has no piecewise-constant timeline")
-        mine, exact = ex.region(memo, left)
+        mine, exact = ex.region(memo, left, deadline)
         for lo, hi in mine:
             found.append((lo, hi, ex, exact))
         left = left - mine

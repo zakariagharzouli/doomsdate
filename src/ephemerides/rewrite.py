@@ -1,10 +1,10 @@
 """Source rewriting: keep track of values across the few C-level blind spots.
 
-Subclassing ``int``/``str``/``datetime`` lets CPython call us back for most
-operations, but not for f-strings, ``"%d" % x``, ``float < int_subclass``,
-list indexing, nor for calls into C functions.  The transformer replaces those
-expressions by calls to small helpers which behave identically and stay out of
-the way (one attribute test) when no trace is active.
+Python operators call our classes back, but native code reads what it is given:
+the arguments of C functions, and what Python functions called *from* C return.
+The transformer puts small helpers at both ends, and on the operations made on
+text (f-strings, ``%``).  They behave identically and stay out of the way when
+no trace is active.
 
 The guarantee sought is conservative: a value reaching code that we cannot
 follow is *pinned*, i.e. the execution is only declared unchanged for launch
@@ -13,10 +13,12 @@ instants at which that value would have been the same.
 
 from __future__ import annotations
 
+import __future__
 import ast
 import builtins
 import collections
 import contextvars
+import copy
 import functools
 import hashlib
 import importlib.machinery as machinery
@@ -34,11 +36,11 @@ from typing import Any, Callable, Iterator
 from .nodes import EVERY, LIN
 from .trace import current, rt
 from .values import (
-    TRACKED, TDateTime, TFloat, TInt, TStr, contains, format_value, fstring, join, lift, lookup_key, percent, pin, plain,
-    str_format, to_float, to_int, to_repr, to_round, to_sign, to_str,
+    ATOMS, DOORS, TRACKED, TDateTime, TFloat, TInt, TStr, consume, contains, door, format_map, format_value, fstring,
+    join, lift, lookup_key, ordinary, percent, pin, plain, str_format, to_float, to_int, to_repr, to_round, to_sign, to_str,
 )
 
-VERSION = "10"
+VERSION = "11"
 
 # --------------------------------------------------------------------------
 # Runtime helpers
@@ -86,65 +88,99 @@ for _name in dir(math):
 _CARRIER_FUNCTIONS = {
     getattr(builtins, n) for n in
     ("isinstance", "issubclass", "id", "callable", "getattr", "setattr", "hasattr", "delattr", "iter",
-     "next", "abs", "min", "max", "sum", "any", "all", "sorted", "hash", "pow", "divmod", "vars", "dir",
+     "next", "abs", "min", "max", "sum", "any", "all", "sorted", "hash", "divmod", "vars", "dir",
      "__build_class__", "aiter", "anext")
 } | {math.floor, math.ceil, math.trunc}
 _CARRIER_MODULES = {
     "_operator", "_heapq", "_bisect", "_functools", "itertools", "_weakref", "_thread", "_contextvars",
-    "_collections", "_abc", "gc", "sys", "_asyncio", "_queue", "_typing", "types", "atexit", "_signal",
+    "_collections", "_abc", "gc", "_asyncio", "_queue", "_typing", "types", "atexit", "_signal",
     "_warnings", "_tracemalloc",
 }
 _CARRIER_TYPES = {
     list, dict, set, frozenset, tuple, enumerate, zip, map, filter, reversed, slice, object, property,
     staticmethod, classmethod, super, bool, types.MappingProxyType, collections.deque,
-    collections.OrderedDict, collections.defaultdict, contextvars.ContextVar, functools.partial,
+    collections.OrderedDict, collections.defaultdict, contextvars.ContextVar, contextvars.Context,
+    functools.partial,
     types.GeneratorType, types.CoroutineType, types.SimpleNamespace, types.MethodType,
     itertools.chain, itertools.cycle, itertools.repeat, itertools.count, itertools.islice,
 }
-#: Python modules left as they are, but which hand their arguments to C code.
-_PIN_MODULES = {
-    "re", "random", "struct", "hashlib", "hmac", "base64", "binascii", "pickle", "decimal", "_pydecimal",
-    "fractions", "statistics", "os", "posixpath", "ntpath", "genericpath", "pathlib", "subprocess",
-    "tempfile", "socket", "codecs", "numpy", "pandas", "sqlite3", "secrets", "shutil", "glob", "fnmatch",
-    "locale", "ssl", "io", "zlib", "gzip", "zipfile", "tarfile", "scipy", "ctypes",
+#: Python modules left as they are that only store and hand over what they get.
+#: The others end up giving it to native code: they receive ordinary values.
+_CARRIERS = {
+    "collections", "_collections_abc", "functools", "contextlib", "dataclasses", "enum", "types", "typing", "abc",
+    "copy", "operator", "weakref", "heapq", "bisect", "asyncio", "concurrent", "threading", "queue", "inspect",
+    "numbers", "importlib", "attr", "attrs", "typing_extensions", "pluggy", "greenlet", "gevent", "ephemerides",
+    "builtins", "contextvars", "datetime", "time", "__main__", "_pytest", "pytest",
 }
+
+
+@functools.lru_cache(None)
+def _is_pinned(module: Any) -> bool:
+    root = module.partition(".")[0] if isinstance(module, str) else ""
+    return bool(root) and root not in _CARRIERS and not wanted(module)
+
 
 _builtin_kind: dict[Any, Any] = {}
 _function_kind: dict[Any, bool] = {}
 
 
-def _watch(x: Any, depth: int = 0) -> None:
-    """Pin every tracked value reachable from an argument of opaque code."""
-    t = type(x)
-    if t in TRACKED:
-        if x._n is not None:
-            pin(x, "passed to native code")
-    elif depth < 5:
-        if t is list or t is tuple or t is set or t is frozenset:
-            for y in itertools.islice(x, 10_000):
-                if type(y) not in _ATOMS:
-                    _watch(y, depth + 1)
-        elif t is dict:
-            for k, y in itertools.islice(x.items(), 10_000):
-                if type(k) not in _ATOMS:
-                    _watch(k, depth + 1)
-                if type(y) not in _ATOMS:
-                    _watch(y, depth + 1)
-
-
-_ATOMS = {int, str, float, bool, bytes, type(None)}
-
-
 def _opaque(f: Callable) -> Callable:
+    """Call native code, which gets ordinary values only."""
+    @door
     def call(*a: Any, **k: Any) -> Any:
-        for x in a:
-            if type(x) not in _ATOMS:
-                _watch(x)
-        for x in k.values():
-            if type(x) not in _ATOMS:
-                _watch(x)
+        tr = current()
+        if tr is not None and tr.reads:
+            a = tuple([x if type(x) in ATOMS else ordinary(x) for x in a])
+            if k:
+                k = {n: ordinary(x) for n, x in k.items()}
         return f(*a, **k)
     return call
+
+
+def _handing(f: Callable) -> Callable:
+    """Native code that calls its arguments: ``reduce(max, …)``, ``groupby(…, str.lower)``."""
+    def call(*a: Any, **k: Any) -> Any:
+        return f(*[call_target(x) if isinstance(x, _NATIVE) else x for x in a], **k)
+    return call
+
+
+_NATIVE = (_BuiltinType, type, types.MethodDescriptorType, types.WrapperDescriptorType, types.MethodWrapperType)
+_HANDING = {functools.reduce, itertools.accumulate, itertools.starmap, itertools.filterfalse, itertools.takewhile,
+            itertools.dropwhile, itertools.groupby}
+
+
+def _bare(f: Callable) -> Callable:
+    """Functions which hand over objects, but use numbers (delays) themselves."""
+    def call(*a: Any, **k: Any) -> Any:
+        return f(*[pin(x) if type(x) in _BARE else x for x in a],
+                 **{n: pin(x) if type(x) in _BARE else x for n, x in k.items()})
+    return call
+
+
+_BARE = (TInt, TFloat, TStr)
+_Cached = type(functools.lru_cache(None)(lambda: 0))
+_PATIENT = {"_pytest", "pytest", "threading", "queue", "asyncio", "concurrent", "greenlet", "gevent"}
+
+
+def returned(x: Any) -> Any:
+    """``return x`` is rewritten to ``return returned(x)``, and ``yield`` alike.
+
+    A value returned to native code (a callback of ``re.sub``, a generator given
+    to ``writelines``, ``__str__`` called by ``print``) is read there.
+    """
+    t = type(x)
+    if t in ATOMS or t not in TRACKED and not isinstance(x, _BOXES):
+        return x
+    try:
+        caller = sys._getframe(2)
+    except ValueError:  # first function of a thread
+        return x
+    if caller.f_code in DOORS or _is_pinned(caller.f_globals.get("__name__")):
+        return ordinary(x)
+    return x
+
+
+_BOXES = (list, tuple, dict, set, frozenset, map, filter, zip)
 
 
 def _string_method(f: Any) -> Callable:
@@ -153,9 +189,11 @@ def _string_method(f: Any) -> Callable:
         return lambda it: join(me, it)
     if name == "format":
         return lambda *a, **k: str_format(me, *a, **k)
+    if name == "format_map":
+        return lambda m: format_map(me, m)
 
     def call(*a: Any, **k: Any) -> Any:
-        if k or any(type(x) is tuple for x in a):
+        if k or any(type(x) not in ATOMS and type(x) not in TRACKED for x in a):
             return _opaque(f)(*a, **k)
         if not any(type(x) in TRACKED for x in a):
             return f(*a)
@@ -166,9 +204,11 @@ def _string_method(f: Any) -> Callable:
 def _class_kind(c: type) -> bool:
     """True when calling the class ends in C code that reads its arguments."""
     if c in _CARRIER_TYPES or issubclass(c, BaseException):
-        return False
+        return issubclass(c, SystemExit)
     if c.__module__ in _CARRIER_MODULES:
         return False
+    if _is_pinned(c.__module__):
+        return True
     if type(c) is not type and not isinstance(c.__call__, types.MethodWrapperType):
         return False
     return not (isinstance(c.__init__, _FunctionType) or isinstance(c.__new__, _FunctionType))
@@ -192,6 +232,8 @@ def call_target(f: Any) -> Any:
             if kind is None:
                 if f in SUMMARIES:
                     kind = SUMMARIES[f]
+                elif f in _HANDING:
+                    kind = _handing(f)
                 elif f in _CARRIER_FUNCTIONS or f.__module__ in _CARRIER_MODULES:
                     kind = False
                 else:
@@ -217,7 +259,7 @@ def call_target(f: Any) -> Any:
         kind = _builtin_kind.get(f)
         if kind is None:
             _follow(getattr(f, "__module__", None))
-            kind = SUMMARIES.get(f) or (_opaque(f) if _class_kind(f) else False)
+            kind = SUMMARIES.get(f) or (_handing(f) if f in _HANDING else _opaque(f) if _class_kind(f) else False)
             _builtin_kind[f] = kind
         return kind or f
     elif t is functools.partial:
@@ -225,6 +267,8 @@ def call_target(f: Any) -> Any:
         return f if inner is f.func else functools.partial(inner, *f.args, **f.keywords)
     elif t is _Descriptor or t is _Slot:  # str.upper, int.__add__, …
         return _unbound(f)
+    elif t is _Cached:  # its key would be observed anyway
+        return _bare(f)
     else:
         kind = _instance_kind.get(t)
         if kind is None:  # instances of C classes: JSON encoders, regex scanners…
@@ -234,10 +278,11 @@ def call_target(f: Any) -> Any:
     pinned = _function_kind.get(f0.__code__)
     if pinned is None:
         name = f0.__globals__.get("__name__", "")
-        root = name.partition(".")[0] if isinstance(name, str) else ""
         _follow(name)
-        pinned = _function_kind[f0.__code__] = root in _PIN_MODULES
-    return _opaque(f) if pinned else f
+        pinned = _function_kind[f0.__code__] = \
+            _is_pinned(name) or (str(name).partition(".")[0] in _PATIENT
+                                 and not str(name).startswith("_pytest.assertion") and _bare)
+    return f if pinned is False else _opaque(f) if pinned is True else pinned(f)
 
 
 _Descriptor, _Slot = types.MethodDescriptorType, types.WrapperDescriptorType
@@ -299,21 +344,56 @@ def index(i: Any) -> Any:
     return i
 
 
-def left(x: Any) -> Any:
-    """Left operand: ``float`` would swallow our integers silently."""
-    if rt.live and type(x) is float:
-        return TFloat(x)
-    return x
-
-
 def modulo(a: Any, b: Any) -> Any:
     if rt.live:
         t = type(a)
         if t is str or t is TStr:
             return percent(a, b)
-        if t is float:
-            a = TFloat(a)
+        if t is bytes or t is bytearray:
+            return consume(operator.mod, a, ordinary(b))
     return a % b
+
+
+def path_part(x: Any) -> Any:
+    """``a / x`` is rewritten to ``a / path_part(x)``: the only division a string takes part in."""
+    return pin(x, "part of a path") if type(x) is TStr else x
+
+
+def source(text: Any, mode: str, caller: Any = None) -> Any:
+    """Text given to ``exec``, ``eval`` or ``compile``: follow what it does too."""
+    text = pin(text)
+    if not rt.live or not isinstance(text, (str, bytes)):
+        return text
+    if caller is None:
+        caller = sys._getframe(1).f_code.co_flags & _FUTURE
+    try:
+        tree = ast.parse(text.lstrip(" \t") if isinstance(text, str) and mode == "eval" else text, "<string>", mode)
+        return compile(transform(tree), "<string>", mode, caller, dont_inherit=True)
+    except (SyntaxError, ValueError, RecursionError, TypeError):
+        return text  # let the genuine function complain
+
+
+def _compile(text: Any, filename: Any, mode: Any, flags: int = 0, dont_inherit: bool = False,
+             optimize: int = -1, **more: Any) -> Any:
+    if not dont_inherit:
+        flags |= sys._getframe(1).f_code.co_flags & _FUTURE
+    args = (pin(filename), pin(mode), flags, True, optimize)
+    if rt.live and not more and mode in ("exec", "eval") and not flags & ~_FUTURE:
+        try:
+            tree = text if isinstance(text, ast.AST) else ast.parse(pin(text), args[0], mode)
+            return compile(transform(copy.deepcopy(tree) if tree is text else tree), *args)
+        except (SyntaxError, ValueError, RecursionError, TypeError):
+            pass
+    return compile(ordinary(text), *args, **more)
+
+
+def _power(base: Any, exp: Any, mod: Any = None) -> Any:
+    return base ** exp if mod is None else lift(pow, base, exp, mod, op="pow", may_raise=True)
+
+
+_FUTURE = functools.reduce(operator.or_, (getattr(__future__, n).compiler_flag for n in __future__.all_feature_names))
+SUMMARIES[compile] = _compile
+SUMMARIES[pow] = _power
 
 
 def member(x: Any, box: Any) -> bool:
@@ -322,17 +402,9 @@ def member(x: Any, box: Any) -> bool:
     return x in box
 
 
-def _in_place(op: Callable) -> Callable:
-    def f(a: Any, b: Any) -> Any:
-        return op(left(a), b)
-    return f
-
-
 HELPERS: dict[str, Callable] = {
-    "__eph_f__": call_target, "__eph_i__": index, "__eph_l__": left, "__eph_m__": modulo,
-    "__eph_in__": member, "__eph_s__": fstring,
-    "__eph_add__": _in_place(operator.iadd), "__eph_sub__": _in_place(operator.isub),
-    "__eph_mul__": _in_place(operator.imul), "__eph_div__": _in_place(operator.itruediv),
+    "__eph_f__": call_target, "__eph_i__": index, "__eph_m__": modulo, "__eph_p__": path_part,
+    "__eph_in__": member, "__eph_s__": fstring, "__eph_r__": returned, "__eph_x__": source,
 }
 
 # --------------------------------------------------------------------------
@@ -346,8 +418,9 @@ _UNTOUCHED_CALLS = {
     "max", "sum", "any", "all", "breakpoint", "TypeVar", "NamedTuple", "TypedDict", "NewType",
     "__import__",  # callers look at the depth of its traceback
 }
-_AUG = {ast.Add: "__eph_add__", ast.Sub: "__eph_sub__", ast.Mult: "__eph_mul__", ast.Div: "__eph_div__"}
-_ORDER = (ast.Lt, ast.LtE, ast.Gt, ast.GtE, ast.Eq, ast.NotEq)
+#: What these return is always read by the interpreter itself.
+_READ = {"__len__", "__length_hint__", "__hash__", "__index__", "__int__", "__float__", "__complex__", "__bytes__",
+         "__fspath__", "__sizeof__"}
 
 
 def _constant(n: ast.AST, *kinds: type) -> bool:
@@ -355,6 +428,8 @@ def _constant(n: ast.AST, *kinds: type) -> bool:
 
 
 class Transformer(ast.NodeTransformer):
+    read = False  # inside __len__, __index__…
+
     def _call(self, name: str, args: list, at: ast.AST) -> ast.Call:
         fn = ast.copy_location(ast.Name(name, ast.Load()), at)
         return ast.copy_location(ast.Call(fn, args, []), at)
@@ -373,7 +448,9 @@ class Transformer(ast.NodeTransformer):
         params = getattr(node, "type_params", None)
         if params:
             node.type_params = []
+        before, self.read = self.read, node.name in _READ
         self.generic_visit(node)
+        self.read = before
         node.returns = returns
         if params:
             node.type_params = params
@@ -421,6 +498,10 @@ class Transformer(ast.NodeTransformer):
         if isinstance(f, ast.Name) and f.id in ("map", "filter") and node.args \
                 and not isinstance(node.args[0], (ast.Lambda, ast.Constant, ast.Starred)):
             node.args[0] = self._call("__eph_f__", [node.args[0]], node.args[0])
+        if isinstance(f, ast.Name) and f.id in ("exec", "eval") and node.args \
+                and not isinstance(node.args[0], ast.Starred):
+            node.args[0] = self._call("__eph_x__", [node.args[0], ast.Constant(f.id)], node.args[0])
+            ast.fix_missing_locations(node.args[0])
         if isinstance(f, ast.Name) and (f.id in _UNTOUCHED_CALLS or f.id.startswith("__eph_")):
             return node
         node.func = self._call("__eph_f__", [f], f)
@@ -442,21 +523,12 @@ class Transformer(ast.NodeTransformer):
     def _literal(n: ast.AST) -> bool:
         return isinstance(n, ast.Constant) or (isinstance(n, ast.UnaryOp) and isinstance(n.operand, ast.Constant))
 
-    def _left(self, n: ast.expr) -> ast.expr:
-        if _constant(n, int, str, bytes, bool, type(None), complex) or isinstance(
-                n, (ast.JoinedStr, ast.List, ast.Dict, ast.Tuple, ast.Set, ast.Compare, ast.ListComp)):
-            return n
-        return self._call("__eph_l__", [n], n)
-
     def visit_BinOp(self, node: ast.BinOp) -> ast.AST:
         self.generic_visit(node)
-        if isinstance(node.op, ast.Mod):
-            if _constant(node.left, int, float, bytes):
-                return node
+        if isinstance(node.op, ast.Mod) and not _constant(node.left, int, float):
             return self._call("__eph_m__", [node.left, node.right], node)
-        if isinstance(node.op, (ast.Add, ast.Sub, ast.Mult, ast.Div, ast.FloorDiv, ast.Pow)) \
-                and not _constant(node.right):
-            node.left = self._left(node.left)
+        if isinstance(node.op, ast.Div) and not _constant(node.right):
+            node.right = self._call("__eph_p__", [node.right], node.right)
         return node
 
     def visit_Compare(self, node: ast.Compare) -> ast.AST:
@@ -466,20 +538,48 @@ class Transformer(ast.NodeTransformer):
             if isinstance(node.ops[0], ast.NotIn):
                 out = ast.copy_location(ast.UnaryOp(ast.Not(), out), node)
             return out
-        operands = [node.left, *node.comparators]
-        for i, op in enumerate(node.ops):
-            if isinstance(op, _ORDER) and not _constant(operands[i + 1]):
-                operands[i] = self._left(operands[i])
-        node.left, node.comparators = operands[0], operands[1:]
         return node
 
     def visit_AugAssign(self, node: ast.AugAssign) -> ast.AST:
         self.generic_visit(node)
-        name = _AUG.get(type(node.op))
-        if name is None or not isinstance(node.target, ast.Name) or _constant(node.value):
+        if isinstance(node.op, ast.Div) and not _constant(node.value):
+            node.value = self._call("__eph_p__", [node.value], node.value)
+        if not isinstance(node.op, ast.Mod) or not isinstance(node.target, ast.Name):
             return node
         cur = ast.copy_location(ast.Name(node.target.id, ast.Load()), node.target)
-        return ast.copy_location(ast.Assign([node.target], self._call(name, [cur, node.value], node)), node)
+        return ast.copy_location(ast.Assign([node.target], self._call("__eph_m__", [cur, node.value], node)), node)
+
+    def _handed(self, value: ast.expr) -> ast.expr:
+        if isinstance(value, (ast.Constant, ast.Compare)) or isinstance(value, ast.UnaryOp) \
+                and isinstance(value.op, ast.Not):
+            return value
+        return self._call("__eph_i__" if self.read else "__eph_r__", [value], value)
+
+    def visit_Return(self, node: ast.Return) -> ast.AST:
+        self.generic_visit(node)
+        if node.value is not None:
+            node.value = self._handed(node.value)
+        return node
+
+    def visit_Yield(self, node: ast.Yield) -> ast.AST:
+        self.generic_visit(node)
+        if node.value is not None:
+            node.value = self._handed(node.value)
+        return node
+
+    def visit_Lambda(self, node: ast.Lambda) -> ast.AST:
+        before, self.read = self.read, False
+        self.generic_visit(node)
+        node.body = self._handed(node.body)
+        self.read = before
+        return node
+
+    def visit_GeneratorExp(self, node: ast.GeneratorExp) -> ast.AST:
+        before, self.read = self.read, False
+        self.generic_visit(node)
+        node.elt = self._handed(node.elt)
+        self.read = before
+        return node
 
 
 def transform(tree: ast.Module) -> ast.Module:
@@ -497,7 +597,7 @@ def transform(tree: ast.Module) -> ast.Module:
 _STDLIB_REWRITTEN = {
     "calendar", "_strptime", "email", "http", "json", "csv", "sched", "imaplib", "xmlrpc", "wsgiref",
     "gettext", "uuid", "plistlib", "zoneinfo", "unittest", "doctest", "urllib", "html", "string",
-    "textwrap", "configparser", "mailbox", "ftplib", "smtplib", "shelve", "netrc", "cgi",
+    "textwrap", "configparser", "mailbox", "ftplib", "smtplib", "shelve", "netrc", "cgi", "logging",
 }
 NEVER = {
     "ephemerides", "_pytest", "pytest", "pluggy", "py", "coverage", "xdist", "execnet", "numpy", "scipy",

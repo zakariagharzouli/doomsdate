@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import functools
 import json
 import os
 import pickle
@@ -266,6 +267,53 @@ def test_values_kept_after_the_call_are_ordinary_ones():
                 assert got == expected and repr(got) == repr(expected), (name, type(x))
 
 
+def test_numbers_stored_by_the_program_become_ordinary():
+    class Limiter:
+        __slots__ = ("since",)
+
+    class Meter:
+        pass
+
+    slots, meter, table, line, many, pairs = Limiter(), Meter(), {}, [], set(), {}
+
+    def f():
+        year, now = date.today().year, time.time()
+        slots.since = meter.at = now
+        table[year] = {"y": year}
+        line.extend([year, (year, [now]), ((year, 1), 2)])
+        many.add(year)
+        pairs[year, "a"] = 1
+        return year
+
+    year = until(f).value
+    json.dumps([slots.since, meter.at, table, line, list(many), [*pairs]])  # native, and strict about types
+    numbers = [slots.since, meter.at, *table, table[year]["y"], line[0], line[1][0], line[1][1][0], line[2][0][0],
+               *many, next(iter(pairs))[0]]
+    assert {type(x) for x in numbers} <= {int, float}
+    assert many == {year} and pairs == {(year, "a"): 1} and table == {year: {"y": year}}
+
+
+def test_a_doubtful_failure_is_checked_without_us():
+    """Native code that insists on a genuine ``int``, deep inside an object."""
+    import marshal
+
+    class Box:
+        def __iter__(self):
+            return iter([date.today().year])
+
+    def f():
+        return marshal.dumps(functools.reduce(lambda a, b: [b], Box(), 0))
+
+    r = until(f)
+    assert r.exception is None and marshal.loads(r.value) == [date.today().year]
+
+    def g():
+        return date.today().year + "a"
+
+    r = until(g)
+    assert "unsupported operand type(s) for +: 'int' and 'str'" in str(r.exception)
+
+
 def test_genuine_dates_can_still_be_pickled():
     code = textwrap.dedent("""
         import pickle, copy, datetime as dt
@@ -298,6 +346,17 @@ def test_a_bug_of_this_package_never_breaks_the_program(monkeypatch):
     assert r.value is True and r.exception is None and not r.exact and r.valid_until == r.computed_at
     with pytest.raises(RuntimeError, match="failed to follow"):
         timeline(f, datetime(2030, 1, 1, tzinfo=UTC), datetime(2030, 2, 1, tzinfo=UTC))
+
+
+def test_a_timeline_can_be_given_limited_time():
+    def seconds_left():
+        return int((datetime(2028, 1, 1) - datetime.now()).total_seconds()) // 7 % 3
+
+    a = datetime(2026, 1, 1, tzinfo=UTC)
+    begin = time.monotonic()
+    t = timeline(seconds_left, a, a + timedelta(days=700), max_seconds=0.5)
+    assert time.monotonic() - begin < 20 and not t.complete
+    assert timeline(lambda: date.today().year, a, a + timedelta(days=700), max_seconds=60).complete
 
 
 def test_functions_that_change_the_local_zone():

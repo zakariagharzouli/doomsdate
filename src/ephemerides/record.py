@@ -4,11 +4,10 @@ from __future__ import annotations
 
 from time import perf_counter
 
-from .nodes import FAR, Node
+from .nodes import FAR, Local, Node
 from .solver import Memo
 from .spans import Spans
 from .trace import Bucket, Folded
-
 
 SOLVE_SECONDS = 60.0  # for one run; what is left unsolved is reported as such
 
@@ -73,6 +72,7 @@ class Recorder:
                 "frames": g.site.frames if g.site else (), "count": g.count, "truth": index,
                 "origin": origin, "exact": exact,
             })
+        Local.use(Local.zone)
         for sp, _, a, b in groups.values():
             region = region & sp.shift(-a)
             if a != b:

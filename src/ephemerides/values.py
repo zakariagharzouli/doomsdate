@@ -676,14 +676,31 @@ def contains(x: Any, box: Any) -> bool:
     """``x in box`` for strings; other containers use ``==`` and ``hash``."""
     if isinstance(box, str) and isinstance(x, str) and (type(x) in TRACKED or type(box) in TRACKED):
         return bool(lift(operator.contains, box, x, op="contains"))
-    if type(box) in _HASHED and node_of(x) is not None and len(box) <= 10_000:
-        # "today in HOLIDAYS": ask when the answer changes, not when x does.
-        try:
-            keys = frozenset(map(plain, box))
-        except TypeError:
-            return x in box
-        return bool(lift(_belongs, x, keys, op="in"))
+    if type(box) in _HASHED and node_of(x) is not None:
+        return member(x, box)
     return x in box
+
+
+def member(x: Any, box: Any) -> bool:
+    """``today in HOLIDAYS``: ask when the answer changes, not when ``today`` does."""
+    keys = _keys(box)
+    return plain(x) in box if keys is None else bool(lift(_belongs, x, keys, op="in"))
+
+
+def lookup_key(x: Any, box: Any) -> Any:
+    """A key about to be looked up, observed only as far as the table can tell."""
+    keys = _keys(box) if node_of(x) is not None else None
+    if keys is None:
+        return x  # its hash will be asked for, which observes it entirely
+    pin(lift(_known, x, keys, op="known key"))
+    return plain(x)
+
+
+def _keys(box: Any) -> frozenset | None:
+    try:
+        return frozenset(map(plain, box)) if len(box) <= 10_000 else None
+    except TypeError:
+        return None
 
 
 _HASHED = {set, frozenset, dict, type({}.keys())}
@@ -691,6 +708,10 @@ _HASHED = {set, frozenset, dict, type({}.keys())}
 
 def _belongs(x: Any, keys: frozenset) -> bool:
     return x in keys
+
+
+def _known(x: Any, keys: frozenset) -> str:
+    return repr(x) if x in keys else ""
 
 
 # --------------------------------------------------------------------------

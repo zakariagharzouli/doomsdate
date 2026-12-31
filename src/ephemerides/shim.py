@@ -55,9 +55,15 @@ def environment(env: dict[str, str], shift_us: int, start_ns: int, path: str) ->
 def native_counter():
     """Function counting every wall-clock reading of this process, if preloaded."""
     try:
-        f = ctypes.CDLL(None).ephemerides_reads
+        lib = ctypes.CDLL(None)
+        reads, apart = lib.ephemerides_reads, lib.ephemerides_reads_apart
     except (AttributeError, OSError):
         return None
-    f.restype = ctypes.c_ulonglong
-    f.argtypes = ()
-    return f
+    for f in (reads, apart):
+        f.restype = ctypes.c_ulonglong
+        f.argtypes = ()
+
+    def count() -> int:
+        # pyOpenSSL judges certificates with the OpenSSL of ``cryptography``.
+        return reads() + apart() if "OpenSSL.crypto" in sys.modules else reads()
+    return count

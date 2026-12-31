@@ -11,7 +11,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Callable, Iterator
 
 from . import clock, rewrite
-from .nodes import EPOCH_UTC, EVERY, FAR, LIN, TICK, YEAR, Raised, rdatetime, rdelta
+from .nodes import EPOCH_UTC, EVERY, FAR, LIN, TICK, YEAR, Local, Raised, rdatetime, rdelta
 from .spans import Spans
 from .solver import Memo
 from .trace import Folded, Trace, tracing
@@ -144,6 +144,7 @@ class Execution:
             else:
                 sp, ok = memo.truth(g, here)
             out, exact = out & sp, exact and ok
+        Local.use(Local.zone)
         if not exact:
             pair = out.at(here)
             out = Spans([pair or (here, here + 1)])
@@ -208,9 +209,11 @@ def until(fn: Callable, *args: Any, _at: datetime | None = None, _limit: timedel
     else:
         # Coarse guards first: they bound the search for the fine ones.
         for g in sorted(ex.trace.guards, key=lambda g: -g.grain):
+            Local.use(g.zone)
             s, ok = g.next_flip(end)
             if s < end:
                 end, exact, cause = s, ok, _cause(g)
+        Local.use(Local.zone)
         if ex.trace.incomplete:
             end, exact = 0, False
     never = end >= limit

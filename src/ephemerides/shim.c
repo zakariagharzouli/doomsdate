@@ -14,6 +14,7 @@
 #include <semaphore.h>
 #include <stdatomic.h>
 #include <stdlib.h>
+#include <string.h>
 #include <sys/stat.h>
 #include <sys/time.h>
 #include <time.h>
@@ -27,7 +28,7 @@
 
 static long long shift_ns, start_ns;
 static atomic_int ready;
-static _Atomic unsigned long long reads;
+static _Atomic unsigned long long reads, apart_reads;
 
 static void setup(void) {
     if (atomic_load_explicit(&ready, memory_order_acquire)) return;
@@ -41,6 +42,8 @@ __attribute__((constructor)) static void init(void) { setup(); }
 
 /* Number of wall-clock readings made in this process so far. */
 EXPORT unsigned long long ephemerides_reads(void) { return atomic_load(&reads); }
+/* Those of the OpenSSL inside the "cryptography" package, not in the above. */
+EXPORT unsigned long long ephemerides_reads_apart(void) { return atomic_load(&apart_reads); }
 EXPORT long long ephemerides_shift_us(void) { setup(); return shift_ns / 1000; }
 
 static int real_gettime(clockid_t id, struct timespec *ts) {
@@ -71,20 +74,53 @@ static int is_wall(clockid_t id) {
         ;
 }
 
-EXPORT int clock_gettime(clockid_t id, struct timespec *ts) {
+static int shifted(clockid_t id, struct timespec *ts, int counts) {
     int r = real_gettime(id, ts);
     if (r == 0 && is_wall(id)) {
         setup();
-        atomic_fetch_add_explicit(&reads, 1, memory_order_relaxed);
+        if (counts) atomic_fetch_add_explicit(&reads, 1, memory_order_relaxed);
         if (shift_ns) *ts = ts_of(ns_of(ts) + shift_ns);
     }
     return r;
 }
 
+/* Who is asking?  OpenSSL reads the clock for its random generator (as salt with
+ * clock_gettime(), to renew its seed with time()), which no program can notice,
+ * and to judge certificates (time(), gettimeofday()), which matters.  The copy
+ * of OpenSSL inside the "cryptography" package only does the latter for
+ * pyOpenSSL: its readings are counted apart and the scanner decides. */
+enum { ANYONE, OPENSSL, CRYPTOGRAPHY };
+
+static int asker(void *from) {
+    static struct { _Atomic(void *) from; atomic_int who; } known[64];
+    unsigned i = ((unsigned long)from >> 2) % 64;
+    if (atomic_load(&known[i].from) == from) return atomic_load(&known[i].who);
+    Dl_info info;
+    int who = ANYONE;
+    if (dladdr(from, &info) && info.dli_fname) {
+        if (strstr(info.dli_fname, "/cryptography/hazmat/")) who = CRYPTOGRAPHY;
+        else if (strstr(info.dli_fname, "/libcrypto")) who = OPENSSL;
+    }
+    atomic_store(&known[i].from, NULL);
+    atomic_store(&known[i].who, who);
+    atomic_store(&known[i].from, from);
+    return who;
+}
+
+static int asked(void *from, struct timespec *ts) {
+    int apart = asker(from) == CRYPTOGRAPHY;
+    if (apart) atomic_fetch_add_explicit(&apart_reads, 1, memory_order_relaxed);
+    return shifted(CLOCK_REALTIME, ts, !apart);
+}
+
+EXPORT int clock_gettime(clockid_t id, struct timespec *ts) {
+    return shifted(id, ts, is_wall(id) && asker(__builtin_return_address(0)) == ANYONE);
+}
+
 EXPORT int gettimeofday(struct timeval *restrict tv, void *restrict tz) {
     struct timespec ts;
     if (tz) ((struct timezone *)tz)->tz_minuteswest = ((struct timezone *)tz)->tz_dsttime = 0;
-    clock_gettime(CLOCK_REALTIME, &ts);
+    asked(__builtin_return_address(0), &ts);
     tv->tv_sec = ts.tv_sec;
     tv->tv_usec = ts.tv_nsec / 1000;
     return 0;
@@ -92,14 +128,14 @@ EXPORT int gettimeofday(struct timeval *restrict tv, void *restrict tz) {
 
 EXPORT time_t time(time_t *out) {
     struct timespec ts;
-    clock_gettime(CLOCK_REALTIME, &ts);
+    asked(__builtin_return_address(0), &ts);
     if (out) *out = ts.tv_sec;
     return ts.tv_sec;
 }
 
 EXPORT int timespec_get(struct timespec *ts, int base) {
     if (base != TIME_UTC) return 0;
-    return clock_gettime(CLOCK_REALTIME, ts) == 0 ? base : 0;
+    return asked(__builtin_return_address(0), ts) == 0 ? base : 0;
 }
 
 /* -- absolute deadlines expressed in shifted time ------------------------- */

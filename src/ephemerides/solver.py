@@ -13,7 +13,7 @@ import operator
 from typing import Any, Callable
 
 from .nodes import (
-    EVERY, FAR, LIN, STEP, Clock, Node, Raised, Unkeyed, _constant_key, add_mono, common_period, describe, mono_of, neg,
+    EVERY, FAR, LIN, STEP, Clock, Local, Node, Raised, Unkeyed, _constant_key, add_mono, common_period, describe, mono_of, neg,
     num, rdate, rdelta, rtime, structural_key, union,
 )
 from .spans import Spans
@@ -53,7 +53,7 @@ def _zero(a: Any, here: int) -> Any:
 class Guard:
     """An observation of a time-dependent value and its concrete outcome."""
 
-    __slots__ = ("op", "a", "b", "kind", "slope", "src", "outcome", "site", "count", "cause")
+    __slots__ = ("op", "a", "b", "kind", "slope", "src", "outcome", "site", "count", "cause", "zone")
 
     #: ``op`` is a comparison, or
     #: ``"pin"``     the value was seen by code we cannot follow,
@@ -64,6 +64,7 @@ class Guard:
     def __init__(self, op: str, a: Any, b: Any, outcome: Any, site: Any, cause: str = ""):
         self.op, self.a, self.b, self.outcome, self.site = op, a, b, outcome, site
         self.count, self.cause = 1, cause
+        self.zone = Local.active
         self.src = union((a, b))
         ka = a.kind if isinstance(a, Node) else STEP
         kb = b.kind if isinstance(b, Node) else STEP
@@ -306,8 +307,9 @@ class Memo:
     def truth(self, g: Guard, launch: int) -> tuple[Spans, bool]:
         """Like ``g.truth`` over the window, but on the absolute time axis."""
         lo, hi = self.lo - launch, self.hi - launch
+        Local.use(g.zone)
         try:
-            key = (g.op, structural_key(g.a, launch, self.parts), structural_key(g.b, launch, self.parts))
+            key = (g.zone, g.op, structural_key(g.a, launch, self.parts), structural_key(g.b, launch, self.parts))
             out = _constant_key(g.outcome)
             hash((key, out))
         except (Unkeyed, TypeError):
@@ -331,9 +333,10 @@ class Memo:
     def held(self, g: Guard) -> tuple[Spans, bool]:
         """Same thing, taking all the readings behind ``g`` for a single one."""
         last = max(x.last for x in (g.a, g.b) if isinstance(x, Node))
+        Local.use(g.zone)
         Clock.held = True
         try:
-            key = (g.op, structural_key(g.a, 0, self.parts), structural_key(g.b, 0, self.parts))
+            key = (g.zone, g.op, structural_key(g.a, 0, self.parts), structural_key(g.b, 0, self.parts))
             out = _constant_key(g.outcome)
             hash((key, out))
             hit = self.solved.get((key, out))

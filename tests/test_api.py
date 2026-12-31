@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import json
+import os
 import pickle
 import subprocess
 import sys
@@ -233,3 +234,26 @@ def test_import_hook(tmp_path):
     p = subprocess.run([sys.executable, "main.py"], cwd=tmp_path, capture_output=True, text=True,
                        env={"PYTHONPATH": ephemerides.__path__[0] + "/..", "PATH": ""})
     assert p.stdout.split() == ["2101-05-01T00:00:00+00:00", "7"], p.stderr
+
+
+def test_functions_that_change_the_local_zone():
+    def new_year_in(zone, both=False):
+        def f():
+            old, here = os.environ.get("TZ"), datetime.now() if both else None
+            os.environ["TZ"] = zone
+            time.tzset()
+            try:
+                return (here or datetime.now()) < datetime(2100, 1, 1)
+            finally:
+                if old is None:
+                    del os.environ["TZ"]
+                else:
+                    os.environ["TZ"] = old
+                time.tzset()
+        return until(f)
+    name = time.tzname
+    tokyo, lima = new_year_in("Asia/Tokyo"), new_year_in("America/Lima")
+    assert abs(tokyo.valid_until - datetime(2099, 12, 31, 15, tzinfo=UTC)) < timedelta(seconds=1)
+    assert abs(lima.valid_until - datetime(2100, 1, 1, 5, tzinfo=UTC)) < timedelta(seconds=1)
+    assert not new_year_in("Asia/Tokyo", both=True).exact  # two zones in one value: no promise
+    assert time.tzname == name

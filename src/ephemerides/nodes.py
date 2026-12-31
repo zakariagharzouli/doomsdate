@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import datetime as _dt
 import math
+import os
 import time as _time
 from bisect import bisect_right
 from typing import Any, Callable, Sequence
@@ -140,10 +141,41 @@ def _day_monotone(tr: "TzTransitions", start: int, end: int) -> bool:
     return True
 
 
+class Local:
+    """The local time zone, which the program may change with ``time.tzset()``.
+
+    An observation is solved after the fact, in the zone where it was made.
+    """
+
+    zone: str | None = os.environ.get("TZ")  # the program's
+    active = zone                            # the C library's, now
+    read = 0                                 # last clock reading
+    used: dict[str | None, int] = {}         # zone → ``read`` at the last conversion made in it
+    _token: Any = _time.tzname
+    _tzset = getattr(_time, "tzset", lambda: None)
+
+    @classmethod
+    def look(cls) -> None:
+        """Notice a change: ``tzset`` always makes a new ``time.tzname``."""
+        if _time.tzname is not cls._token:
+            cls._token = _time.tzname
+            cls.zone = cls.active = os.environ.get("TZ")
+
+    @classmethod
+    def use(cls, zone: str | None) -> None:
+        if zone != cls.active:
+            if zone is None:
+                os.environ.pop("TZ", None)
+            else:
+                os.environ["TZ"] = zone
+            cls._tzset()
+            cls._token, cls.active = _time.tzname, zone
+
+
 class TzTransitions:
     """UTC-offset changes of a time zone, discovered by probing.
 
-    Works for any ``tzinfo`` implementation, and for the system's local time
+    Works for any ``tzinfo`` implementation, and for the current local time
     when ``tz`` is ``None``.  Offsets are probed weekly, then bisected, so only
     a pair of opposite changes less than a week apart could be missed.
     """
@@ -161,7 +193,12 @@ class TzTransitions:
 
     @classmethod
     def of(cls, tz: Any) -> "TzTransitions":
-        key = (type(tz), id(tz))
+        if tz is None:
+            Local.look()
+            Local.used[Local.active] = Local.read
+            key: Any = Local.active
+        else:
+            key = (type(tz), id(tz))
         found = cls._cache.get(key)
         if found is None:
             found = cls._cache[key] = cls(tz)  # keeps tz alive, so id is stable

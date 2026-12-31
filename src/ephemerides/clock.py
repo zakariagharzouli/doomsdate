@@ -17,7 +17,7 @@ import time as _time
 from typing import Any, Callable
 
 from .nodes import (
-    EPOCH, EPOCH_UTC, FAR, LIN, STEP, UP, Clock, Node, TzSource, TzTransitions, num, rdate, rdatetime,
+    EPOCH, EPOCH_UTC, FAR, LIN, STEP, UP, Clock, Local, Node, TzSource, TzTransitions, num, rdate, rdatetime,
     rdelta, rtime,
 )
 from .trace import PACKAGE_DIR, Trace, current
@@ -28,7 +28,7 @@ from .values import (
 
 real = {name: getattr(_time, name) for name in
         ("time", "time_ns", "localtime", "gmtime", "ctime", "strftime", "mktime", "asctime",
-         "sleep", "clock_gettime", "clock_gettime_ns") if hasattr(_time, name)}
+         "sleep", "clock_gettime", "clock_gettime_ns", "tzset") if hasattr(_time, name)}
 _real_ns = _time.time_ns
 
 #: Readings made by these packages are bookkeeping (log records, timeouts,
@@ -317,6 +317,14 @@ def _adopt_freezegun(swap: dict[int, Any]) -> None:
         getattr(api, "_GLOBAL_MODULES_CACHE", {}).clear()
 
 
+def tzset() -> None:
+    """Changes the local zone.  Also reads the clock, only to pick ``time.tzname``."""
+    before = native_reads()
+    real["tzset"]()
+    own_reads[0] += native_reads() - before
+    Local.look()
+
+
 def faked() -> bool:
     """True while a test tool imposes its own clock."""
     return bool(_travelling[0]) or _dt.datetime is not (TDateTime if installed else rdatetime)
@@ -333,7 +341,7 @@ def _build(func: Any, name: str, *bases: Any, **kw: Any) -> Any:
 
 
 _PATCHED_TIME = {f.__name__: f for f in
-                 (time, time_ns, clock_gettime, localtime, gmtime, strftime, mktime, asctime, ctime, sleep)}
+                 (time, time_ns, clock_gettime, localtime, gmtime, strftime, mktime, asctime, ctime, sleep, tzset)}
 _CLASSES = {rdatetime: TDateTime, rdate: TDate, rtime: TTime, rdelta: TDelta}
 _ORIGINAL = {new: old for old, new in _CLASSES.items()}
 installed = False

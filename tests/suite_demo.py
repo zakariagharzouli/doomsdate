@@ -4,6 +4,7 @@ Not collected directly: its name does not start with ``test_``.  Instants are
 those of a scan pretending to be made on 1 July 2026.
 """
 
+import os
 import sqlite3
 import subprocess
 import time
@@ -80,6 +81,18 @@ def test_sqlite():
 
 def test_subprocess():
     assert int(subprocess.check_output(["date", "+%Y"])) < 2034
+
+
+def test_abroad():
+    """The program changes its own time zone."""
+    old = os.environ.get("TZ")
+    os.environ["TZ"] = "Asia/Tokyo"
+    time.tzset()
+    try:
+        assert datetime.now() < datetime(2029, 1, 1)
+    finally:
+        os.environ["TZ"] = old or "UTC"
+        time.tzset()
 
 
 def test_already_broken():

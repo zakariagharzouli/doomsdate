@@ -30,6 +30,9 @@ from ephemerides.scan import DAY, GOOD, SECOND, ScanError, Scanner, when  # noqa
 RESULTS = os.path.join(HERE, "results")
 ENV = {**os.environ, "SETUPTOOLS_SCM_PRETEND_VERSION": "99.0", "UV_LINK_MODE": "hardlink",
        "GIT_TERMINAL_PROMPT": "0", "UV_NO_PROGRESS": "1"}
+for _name in list(ENV):  # what installs and tests run here is not ours
+    if re.search("TOKEN|SECRET|PASSWORD|CREDENTIAL|ACCESS_KEY|AWS_", _name, re.I):
+        del ENV[_name]
 
 
 def sh(cmd: list[str], cwd: str | None = None, timeout: float = 400, check: bool = True) -> str:

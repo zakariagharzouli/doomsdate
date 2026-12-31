@@ -8,7 +8,7 @@ from contextvars import ContextVar
 from time import perf_counter as _perf_counter
 from typing import Any
 
-from .nodes import EVERY, LIN, STEP, YEAR, Clock, Node
+from .nodes import EVERY, LIN, STEP, YEAR, Clock, Local, Node
 from .solver import LT, Guard
 from .spans import Spans
 
@@ -86,6 +86,7 @@ class Trace:
         if self.first_read is None:
             self.first_read = us
         self.reads += 1
+        Local.read = us
         return Clock(us, self)
 
     # -- observations ----------------------------------------------------------
@@ -99,10 +100,15 @@ class Trace:
         if op == "pin" and (g.kind == LIN or EVERY in g.src):
             self._volatile(a, cause)
             return
+        Local.look()
+        if len(Local.used) > 1 and self._abroad(g):
+            self.bucket.incomplete = "the program changes its local time zone midway"
+            return
+        g.zone = Local.zone
         f = sys._getframe(1)
         while f is not None and f.f_code.co_filename.startswith(PACKAGE_DIR):
             f = f.f_back
-        key = (f.f_code, f.f_lineno, op, outcome if outcome.__class__ is bool else None) if f else None
+        key = (f.f_code, f.f_lineno, op, outcome if outcome.__class__ is bool else None, g.zone) if f else None
         into = self.bucket
         slot = into.per_site.get(key)
         if slot is None:
@@ -113,6 +119,13 @@ class Trace:
             return
         g.site = capture_site()
         into.guards.append(g)
+
+    def _abroad(self, g: Guard) -> bool:
+        """Whether part of the observed value may come from another local zone."""
+        if self.frozen is not None or self.shift:
+            return True
+        first = min(x.first for x in (g.a, g.b) if isinstance(x, Node))
+        return any(at >= first for zone, at in Local.used.items() if zone != Local.zone)
 
     def _volatile(self, a: Any, cause: str) -> None:
         site = capture_site()

@@ -28,16 +28,17 @@ import operator
 import os
 import sys
 import types
-from typing import Any, Callable
+from datetime import tzinfo
+from typing import Any, Callable, Iterator
 
 from .nodes import EVERY, LIN
 from .trace import current, rt
 from .values import (
-    TRACKED, TFloat, TInt, TStr, contains, format_value, fstring, join, lift, percent, pin, plain,
+    TRACKED, TFloat, TInt, TStr, contains, format_value, fstring, join, lift, lookup_key, percent, pin, plain,
     str_format, to_float, to_int, to_repr, to_round, to_str,
 )
 
-VERSION = "4"
+VERSION = "8"
 
 # --------------------------------------------------------------------------
 # Runtime helpers
@@ -84,7 +85,7 @@ for _name in dir(math):
 _CARRIER_FUNCTIONS = {
     getattr(builtins, n) for n in
     ("isinstance", "issubclass", "id", "callable", "getattr", "setattr", "hasattr", "delattr", "iter",
-     "next", "min", "max", "sum", "any", "all", "sorted", "hash", "pow", "divmod", "vars", "dir",
+     "next", "abs", "min", "max", "sum", "any", "all", "sorted", "hash", "pow", "divmod", "vars", "dir",
      "__build_class__", "aiter", "anext")
 } | {math.floor, math.ceil, math.trunc}
 _CARRIER_MODULES = {
@@ -197,12 +198,16 @@ def call_target(f: Any) -> Any:
                 _builtin_kind[f] = kind
             return kind or f
         tm = type(me)
+        if f.__name__ == "get" and isinstance(me, dict):
+            return _dict_get(f)
         if tm in _CARRIER_TYPES:
             return f
         if tm is str:
             return _string_method(f)
         if tm is type or isinstance(me, type):
             return f if me in _CARRIER_TYPES else _opaque(f)
+        if f.__name__ in ("utcoffset", "dst", "tzname") and isinstance(me, tzinfo):
+            return _zone_method(f)
         for base in tm.__mro__:
             if base in _CARRIER_TYPES and base is not object:
                 return f
@@ -238,8 +243,35 @@ _Descriptor, _Slot = types.MethodDescriptorType, types.WrapperDescriptorType
 _instance_kind: dict[type, bool] = {}
 
 
+def _zone_method(f: Any) -> Callable:
+    """``tz.utcoffset(t)`` is ``t.utcoffset()``, which is followed."""
+    def call(t: Any) -> Any:
+        if type(t) is not TDateTime:
+            return f(t)
+        return getattr(t if t.tzinfo is f.__self__ else t.replace(tzinfo=f.__self__), f.__name__)()
+    return call
+
+
+def _dict_get(f: Any) -> Callable:
+    def get(key: Any, *default: Any) -> Any:
+        return f(lookup_key(key, f.__self__) if type(key) in TRACKED else key, *default)
+    return get
+
+
+def _dict_method(f: Any) -> Callable:
+    """``dict.get(self, day)`` in a subclass of ``dict``."""
+    def call(me: Any, key: Any, *default: Any) -> Any:
+        if type(key) not in TRACKED or not isinstance(me, dict):
+            return f(me, key, *default)
+        return member(key, dict.keys(me)) if f.__name__ == "__contains__" else \
+            f(me, lookup_key(key, dict.keys(me)), *default)
+    return call
+
+
 def _unbound(f: Any) -> Callable:
     """A method of a C class taken from the class: ``map(str.strip, …)``."""
+    if f.__objclass__ is dict and f.__name__ in ("get", "__contains__", "__getitem__"):
+        return _dict_method(f)
     if f.__objclass__ in _CARRIER_TYPES:
         return f
 
@@ -311,6 +343,7 @@ _UNTOUCHED_CALLS = {
     "getattr", "setattr", "callable", "id", "iter", "next", "property", "staticmethod", "classmethod",
     "list", "dict", "set", "tuple", "frozenset", "enumerate", "zip", "map", "filter", "sorted", "min",
     "max", "sum", "any", "all", "breakpoint", "TypeVar", "NamedTuple", "TypedDict", "NewType",
+    "__import__",  # callers look at the depth of its traceback
 }
 _AUG = {ast.Add: "__eph_add__", ast.Sub: "__eph_sub__", ast.Mult: "__eph_mul__", ast.Div: "__eph_div__"}
 _ORDER = (ast.Lt, ast.LtE, ast.Gt, ast.GtE, ast.Eq, ast.NotEq)
@@ -553,14 +586,24 @@ def _codes(code: types.CodeType, out: dict) -> None:
             _codes(c, out)
 
 
+def _inner(v: Any) -> Iterator[Any]:
+    """The functions behind a decorated one.  Never run code of the object itself:
+    a module may hold proxies, which fail or act when their attributes are read."""
+    for attribute in ("__func__", "__wrapped__", "fget", "func"):
+        try:
+            f = object.__getattribute__(v, attribute)
+        except Exception:  # noqa: BLE001
+            continue
+        yield f
+
+
 def _functions(ns: Any, module: str, seen: set) -> Any:
     for v in list(ns.values()):
-        for f in (v, getattr(v, "__func__", None), getattr(v, "__wrapped__", None),
-                  getattr(v, "fget", None), getattr(v, "func", None)):
-            if isinstance(f, _FunctionType) and id(f) not in seen:
+        for f in (v, *_inner(v)):
+            if type(f) is _FunctionType and id(f) not in seen:
                 seen.add(id(f))
                 yield f
-        if isinstance(v, type) and v.__module__ == module and id(v) not in seen:
+        if issubclass(type(v), type) and v.__module__ == module and id(v) not in seen:
             seen.add(id(v))
             yield from _functions(vars(v), module, seen)
 

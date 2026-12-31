@@ -57,6 +57,18 @@ def _zero(a: Any, here: int) -> Any:
 STRICT = bool(os.environ.get("EPHEMERIDES_STRICT"))  # our own tests must see our own errors
 
 
+def _one_still(a: Any, b: Any) -> Any:
+    """How ``a - b`` moves when both move the same way: between two breaks of one, only the other does."""
+    ways = []
+    for still, moving, down in ((a, b, True), (b, a, False)):
+        if isinstance(still, Node) and still.kind == STEP:
+            m = mono_of(moving)
+            mono = add_mono((0, still.src), neg(m) if down else m)
+            if mono is not None:
+                ways.append((sum(1 / q.grain for q in mono[1]), mono))
+    return min(ways, key=lambda w: w[0])[1] if ways else None
+
+
 def _or_nothing(solve: Callable) -> Callable:
     """An error in our computations must not reach the program: the result then promises nothing."""
     @functools.wraps(solve)
@@ -152,7 +164,7 @@ class Guard:
             if zero is not None:
                 g = Guard("!=", self.a, zero, self.outcome, self.site)
         if g.op in CMP:
-            mono = add_mono(mono_of(g.a), neg(mono_of(g.b)))
+            mono = add_mono(mono_of(g.a), neg(mono_of(g.b))) or _one_still(g.a, g.b)
             if mono is not None and (mono[0] == 0) <= (g.kind == STEP or g.slope == 0):
                 if g.op in LT:
                     return (g,), False, mono[1]

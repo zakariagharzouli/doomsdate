@@ -609,7 +609,7 @@ MAX_DEPTH = 120
 class Node:
     __slots__ = (
         "f", "args", "kind", "slope", "src", "mono", "depth", "op", "trace",
-        "layout", "period", "reset", "first", "last", "wall", "tail", "bounds", "_s", "_v", "__weakref__",
+        "layout", "period", "reset", "first", "last", "wall", "tail", "bounds", "beat", "still", "_s", "_v", "__weakref__",
     )
 
     def __init__(self, f: Callable, args: Sequence[Any], kind: int, src: tuple = (),
@@ -634,6 +634,8 @@ class Node:
         self.period: int | None = None  # pattern repeats, between two ``reset``s
         self.reset: tuple = ()
         self.bounds: tuple | None = None  # least and greatest value it can take
+        self.still: dict | None = None  # the fields of a date that never move: hour, minute after ``combine``
+        self.beat: tuple | None = None  # between these breaks, a day later it is exactly one day more
         self.tail = 0  # a date or duration that never changes modulo this many µs
         self._s = self._v = self.wall = None
 

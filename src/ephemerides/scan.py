@@ -15,7 +15,10 @@ on 1 June 2031"), not by a list of dates to try.
 from __future__ import annotations
 
 import bisect
+import calendar
+import itertools
 import json
+import math
 import os
 import pickle
 import re
@@ -92,6 +95,7 @@ class Test:
     moods: set = field(default_factory=set)
     launches: list[int] = field(default_factory=list)      # instants tried while exploring
     widths: list[int] = field(default_factory=list)        # of the doubtful stretch, while refining
+    sooner: int = 0              # tries before the first known failure
     lured: bool = False          # its conditions follow the launch instead of telling when things change
 
     @property
@@ -174,6 +178,7 @@ class Change:
     confirmed: bool | None = None
     failing_share: float = 0.0   # of the horizon known to be failing
     stretches: int = 1
+    all_known: bool = False      # the whole horizon is accounted for
     start: int = 0               # first test start known to give the new outcome
     last: int = 0                # end of the starts known to give the former one
 
@@ -185,7 +190,7 @@ class Change:
             "before": self.before, "after": self.after, "exact": self.exact,
             "confirmed": self.confirmed, "condition": self.condition, "file": self.file,
             "line": self.line, "function": self.function, "error": self.error,
-            "failing_share": round(self.failing_share, 6), "stretches": self.stretches,
+            "failing_share": round(self.failing_share, 6), "stretches": self.stretches, "all_known": self.all_known,
         }
 
 
@@ -208,6 +213,8 @@ class Scanner:
         self.unfollowed: dict[str, str] = {}
         self.unstable: set[str] = set()
         self.files: list[str] = []
+        self.swept = 0
+        self.trials: dict[str, dict[int, dict]] = defaultdict(dict)  # untouched runs at other dates
         self.runs = {"observe": 0, "plain": 0}
         self.effort = 0.0  # observed runs, those of a few tests counting for their share
         self.whole = 0.0   # seconds of an observed run of all tests
@@ -334,13 +341,17 @@ class Scanner:
             test.opaque["incomplete"] = t["incomplete"]
         if t["spawned"]:
             test.opaque["process"] = f"{t['spawned']} processes started"
+        self._add(test, seen)
+        for g in seen.guards:
+            test.known[_key(g)].add(g["outcome"])
+
+    @staticmethod
+    def _add(test: Test, seen: Seen) -> None:
         for old in test.seen:
             if old.outcome != seen.outcome and (old.region.at(seen.at) or seen.region.at(old.at)):
                 test.conflicts += 1  # something else than the followed clock matters
         test.seen.append(seen)
         test.covered = test.covered | seen.region
-        for g in seen.guards:
-            test.known[_key(g)].add(g["outcome"])
 
     # -- step 1: today -------------------------------------------------------------
 
@@ -435,7 +446,9 @@ class Scanner:
 
     def explore(self, effort: float) -> None:
         moods = self._moods()
-        while self.effort < effort:
+        # Where conditions are long to solve, untouched runs teach more for the same time.
+        limit = self.seconds + max(300.0, 100 * self.base_seconds)
+        while self.effort < effort and self.seconds < limit:
             tests = self.active
             if not tests:
                 return
@@ -509,7 +522,140 @@ class Scanner:
             t.tried[k] += 1
         return best[1], best[0], best[2]
 
-    # -- step 3: refine --------------------------------------------------------------
+    # -- step 3: sweep ---------------------------------------------------------------
+
+    def _unusual(self, t: Test, most: int = 400) -> list[int]:
+        """Instants where a failure could begin, the most unusual circumstances first.
+
+        The outcome of a test only changes when one of its conditions turns, and
+        one trial is enough for each combination of their answers.  Conditions
+        all seen true and false may still hide a failure that takes several of
+        them at once: "it is the 30th of June" and "it is past noon".
+        """
+        turns: dict[tuple, tuple[list[int], tuple[float, float]]] = {}
+        for s in t.seen:
+            for g in s.guards:
+                sp, d = s.truth(g)
+                share = sp.measure() / (self.hi - self.lo)
+                if g["exact"] and 0 < share < 1:
+                    turns.setdefault((_key(g), len(sp.pairs), round(share, 4)), (
+                        [e + d for p in sp.pairs for e in p], (-math.log2(1 - min(share, 1 - 1e-9)), -math.log2(share))))
+        flats = sorted(turns.values(), key=lambda c: len(c[0]))[:60]
+        points: dict[int, None] = {}
+        for i, (flat, _) in enumerate(flats):
+            for e in flat[:800]:
+                points[e] = None
+            if len(flat) <= 60:
+                for other, _ in flats[i + 1:]:  # a rare circumstance, and the next turn of a common one
+                    for e in flat:
+                        k = bisect.bisect_right(other, e + SECOND)
+                        if k < len(other):
+                            points[other[k]] = None
+
+        def answers(x: int) -> tuple[int, ...]:
+            return tuple(bisect.bisect_right(flat, x) & 1 for flat, _ in flats)
+
+        known = {answers(s.at) for s in t.seen}
+        ranked = []
+        for e in points:
+            near = round(e / MINUTE) * MINUTE  # the same turn for all tests, wherever they are in the run
+            x = (near if abs(e - near) < 2 * SECOND else e // SECOND * SECOND) + AFTER
+            if self.lo + t.span < x < self.hi - HOUR:
+                now = answers(x + SECOND)
+                if now not in known:
+                    known.add(now)
+                    rare = [c[1][a] for c, a in zip(flats, now)]
+                    ranked.append((sum(rare), x, rare.index(max(rare))))
+        ranked.sort(key=lambda r: (-r[0], r[1]))
+        first, then, often = [], [], defaultdict(int)
+        for _, x, why in ranked:  # a few for each rare circumstance, then the others
+            often[why] += 1
+            (first if often[why] <= 4 else then).append(x)
+        return (first + then)[:most]
+
+    def _calendar(self) -> list[int]:
+        """Dates that catch programs out, then every day of a year at changing hours."""
+        now = when(self.lo)
+        y = now.year + 1
+        leap = next((z for z in range(now.year, y + 9) if calendar.isleap(z)
+                     and when(self.lo) < datetime(z, 2, 28).astimezone() < when(self.hi)), None)
+        out: list[tuple] = []
+        if leap is not None:  # the day before and the day after matter as much as the day itself
+            out += [(leap, 2, 28, 12), (leap, 3, 1, 0, 30), (leap, 2, 29, 0, 30), (leap, 2, 28, 23, 30),
+                    (leap, 1, 31, 12), (leap, 12, 31, 12)]
+        out += [(y, 1, 31, 12), (y, 1, 30, 12), (y, 1, 29, 12), (y, 2, 28, 12), (y, 3, 1, 0, 30), (y, 3, 31, 12),
+                (y, 3, 30, 12), (y, 12, 31, 12), (y, 12, 30, 12), (y, 1, 1, 12), (y, 1, 2, 12), (y, 1, 3, 12)]
+        for m in range(1, 13):
+            out += [(y, m, calendar.monthrange(y, m)[1], 23, 30), (y, m, 1, 0, 30), (y, m, 15, 12)]
+        for month, which in ((3, -1), (10, -1), (3, 1), (11, 0)):  # clocks change in Europe, in America
+            sunday = [w[6] for w in calendar.monthcalendar(y, month) if w[6]][which]
+            out += [(y, month, sunday, 2, 30), (y, month, sunday, 12)]
+        points = []
+        for ymd in out:
+            points.append(int(datetime(*ymd).astimezone().timestamp()) * SECOND)
+        midnight = int(now.replace(hour=0, minute=0, second=0, microsecond=0).timestamp()) * SECOND
+        points += [midnight + DAY + h * HOUR + 5 * MINUTE for h in (0, 3, 6, 9, 12, 15, 18, 21, 23)]
+        points += [midnight + i * DAY + (i * 7 % 24) * HOUR + 10 * MINUTE for i in range(1, 367)]
+        return [x for x in dict.fromkeys(points) if self.lo + MINUTE < x < self.hi - HOUR]
+
+    def sweep(self, seconds: float) -> None:
+        """Untouched runs, much cheaper than observed ones, for all that is not computed."""
+        tests = {t.name: t for t in self.active if any(s.guards for s in t.seen) or t.opaque}
+        everyone = [*tests, *self.unfollowed]
+        if not everyone:
+            return
+        limit = self.seconds + seconds * min(1.0, self.max_runs / 40)
+        edges: dict[int, set[str]] = defaultdict(set)
+        rank: dict[int, int] = {}
+        for t in tests.values():
+            for i, x in enumerate(self._unusual(t)):
+                edges[x].add(t.name)
+                rank[x] = min(i, rank.get(x, i))
+        first = sorted(edges, key=lambda x: (rank[x], -len(edges[x]), x))
+        found: dict[str, int] = {}
+        self.say(f"running {len(everyone)} tests untouched at other dates, for {limit - self.seconds:.0f} s at most …")
+        for x in dict.fromkeys(x for pair in itertools.zip_longest(first, self._calendar()) for x in pair
+                               if x is not None):
+            if self.seconds > limit:
+                break
+            names = [n for n in everyone if n not in found and n not in self.unstable and x not in self.trials[n]
+                     and (n not in tests or tests[n].covered.at(x) is None)]
+            if x in edges and 4 * len(edges[x]) < len(names):
+                names = [n for n in names if n in edges[x]]
+            if not names:
+                continue
+            self.swept += 1
+            got = self.run("plain", x, names)["tests"]
+            bad = [n for n, t in got.items() if t["outcome"] not in GOOD]
+            for _ in range(2):  # by chance?  Whatever fails twice out of three is believed
+                if bad:
+                    again = self.run("plain", x, bad)["tests"]
+                    bad = [n for n in bad if again.get(n, {}).get("outcome") in GOOD]
+            self.unstable.update(bad)
+            for n, t in got.items():
+                if n in self.unstable:
+                    self.tests.pop(n, None)
+                    self.unfollowed.pop(n, None)
+                    continue
+                if n in tests:
+                    here = Spans([(t["start"], t["start"] + 1)])
+                    self._add(tests[n], Seen(t["start"], t["outcome"], t["error"], here, [], []))
+                if t["outcome"] not in GOOD:
+                    found[n] = x
+                self.trials[n][x] = t
+        hits: dict[int, list[str]] = defaultdict(list)
+        for n, x in found.items():
+            if n in self.tests:
+                hits[x].append(n)
+        for x, names in sorted(hits.items(), key=lambda kv: -len(kv[1])):
+            self.say(f"{len(names)} tests fail on {when(x):%Y-%m-%d %H:%M:%S}: observing why …")
+            seen = self.observe(x, names)
+            for n in names:  # the observed failure replaces the bare one
+                if n in seen and seen[n].outcome not in GOOD:
+                    self.tests[n].seen = [s for s in self.tests[n].seen if s.guards or s.outcome in GOOD
+                                          or s is seen[n]]
+
+    # -- step 4: refine --------------------------------------------------------------
 
     def _transitions(self, t: Test) -> list[tuple[tuple, tuple]]:
         """Neighbouring known stretches with different outcomes."""
@@ -566,18 +712,20 @@ class Scanner:
         if not into:
             return None
         before, after = into[0]
-        for seen in t.seen:
-            if seen.outcome in GOOD:
-                g, _ = self._blame(t, (before[0], before[1], before[2]), after)
-                if g is None or g["side"] == 0:
-                    return None
-                sp, d = before[2].truth(g)
-                for a, b in sp.complement(self.lo - d, after[0] - d).pairs[:2000]:
-                    a, b = a + d, b + d
-                    x = a // SECOND * SECOND + AFTER
-                    if a > self.lo and b - a > t.span + AFTER and t.covered.at(x) is None:
-                        return x
+        g, _ = self._blame(t, before, after)
+        if g is None or t.sooner > 6:
+            return None
+        # Either it was true as long as the test passed, or it is true since the test fails.
+        sp, d = (before if g["side"] else after)[2].truth(g)
+        for a, b in sp.complement(self.lo - d, before[1] - d).pairs[:2000] if g["side"] else sp.pairs[:2000]:
+            a, b = a + d, b + d
+            x = a // SECOND * SECOND + AFTER
+            if b >= before[1]:
                 return None
+            if a > self.lo and b - a > t.span + AFTER and t.covered.at(x) is None \
+                    and not any(abs(s.at - x) < t.span + AFTER for s in t.seen):
+                t.sooner += 1
+                return x
         return None
 
     def refine(self, effort: float, lured: bool = False) -> None:
@@ -616,7 +764,7 @@ class Scanner:
             out.setdefault(first, []).extend(tests)
         return out
 
-    # -- step 4: conclude ------------------------------------------------------------
+    # -- step 5: conclude ------------------------------------------------------------
 
     def _blame(self, t: Test, before: tuple, after: tuple) -> tuple[dict | None, int]:
         """The condition whose flip separates two stretches, and its instant."""
@@ -631,7 +779,7 @@ class Scanner:
                 _, d = seen.truth(g)
                 rank = (p[1] - p[0], g["op"] != "pin", side)  # the rarest condition explains best
                 if best is None or rank > best[0]:
-                    best = (rank, {**g, "side": side}, p[side] - d)
+                    best = (rank, {**g, "side": side, "home": p[0] <= seen.at < p[1]}, p[side] - d)
         return (best[1], best[2]) if best else (None, after[0])
 
     def changes(self) -> list[Change]:
@@ -656,13 +804,15 @@ class Scanner:
             if g is not None:
                 f = _where(g["frames"])
                 c.condition, c.file, c.line, c.function = g["expr"], f[0], f[1], f[2]
+                if "ends" in g:  # many conditions at the same place
+                    c.condition = g["ends"][g["side"]] if g["home"] else f"one of {g['count']} conditions such as " + g["expr"]
                 if g["op"] == "ok" and c.error:
                     c.condition += " can no longer be computed"
             elif t.opaque:
                 c.condition = " (" + "; ".join(t.opaque.values()) + ")"
             c.error = after[2].error
             c.failing_share = bad.measure() / (self.hi - self.lo)
-            c.stretches = len(into)
+            c.stretches, c.all_known = len(into), t not in self.active
             out.append(c)
         out.sort(key=lambda c: (c.at, c.test))
         return out
@@ -707,6 +857,13 @@ class Scanner:
                 elif x < first[n]:
                     first[n], bad[n] = x, t
 
+        for n in names:
+            for x, t in self.trials[n].items():
+                if t["outcome"] in GOOD:
+                    last[n] = max(last[n], x) if x < first[n] else last[n]
+                elif x < first[n]:
+                    first[n], bad[n] = x, t
+                    last[n] = max([self.lo, *(y for y, u in self.trials[n].items() if u["outcome"] in GOOD and y < x)])
         for x in points[: max(0, budget)]:
             self.say(f"sampling {len(names)} unfollowed tests on {when(x):%Y-%m-%d} …")
             probe(x, [n for n in names if x < first[n]] or names)
@@ -726,8 +883,10 @@ class Scanner:
     def scan(self) -> "Report":
         try:
             self.baseline()
+            self.sweep(self.seconds)
             self.explore(self.effort + (self.max_runs - self.effort) // 2)
-            self.refine(self.max_runs)
+            self.sweep(max(20.0, self.seconds))
+            self.refine(max(self.max_runs, self.effort + 12))
             self.refine(self.effort + 12, lured=True)  # those only have trials to rely on
             changes = self.changes()
             self.confirm(changes)
@@ -873,8 +1032,10 @@ class Report:
             row(len(self.partial), f"look at the date, {mean:.0%} of the period accounted for on average")
         row(len(self.sampled), "give the time to code that cannot be followed: only sampled")
         row(len(s.unfollowed), "behave differently when observed, or do not run at every date: only sampled")
-        row(len(s.unstable), "unstable today, left aside")
+        row(len(s.unstable), "pass or fail by chance at a same date, left aside")
         row(self.failing, "already failing today, left aside")
+        if s.swept:
+            lines.append(f"Whatever could not be computed was also run, untouched, at up to {s.swept} other dates.")
         lines.append(f"{s.runs['observe']} observed and {s.runs['plain']} untouched runs, "
                      f"{s.seconds:.0f} s (one run of the suite: {s.base_seconds:.0f} s)")
         return "\n".join(lines)
@@ -888,7 +1049,7 @@ class Report:
                  "from" if c.exact else "probably from")
         out = [c.test, f"    {c.before} now, {verb} {since} {text}"]
         if c.until:
-            more = f", {c.stretches} such stretches" if c.stretches > 1 else ""
+            more = f", {'' if c.all_known else 'at least '}{c.stretches} such stretches" if c.stretches > 1 else ""
             out[-1] += f" until {when(c.until):%Y-%m-%d %H:%M:%S %Z}{more}"
         if vague:
             out.append("    because of code that cannot be followed: found by trial" + c.condition)

@@ -71,6 +71,7 @@ class Recorder:
                 "op": g.op, "outcome": repr(g.outcome)[:80], "expr": g.expression()[:300],
                 "frames": g.site.frames if g.site else (), "count": g.count, "truth": index,
                 "origin": origin, "exact": exact,
+                **({"ends": [x.expression()[:300] for x in g.ends]} if isinstance(g, Folded) else {}),
             })
         Local.use(Local.zone)
         for sp, _, a, b in groups.values():

@@ -174,12 +174,13 @@ class Trace:
 class Folded(Guard):
     """Conjunction of many guards observed at the same program point."""
 
-    __slots__ = ("region", "lo", "hi", "all_exact")
+    __slots__ = ("region", "lo", "hi", "all_exact", "home", "ends")
 
     def __init__(self, g: Guard, lo: int, hi: int):
         super().__init__(g.op, g.a, g.b, g.outcome, g.site, g.cause)
         self.lo, self.hi = lo, hi
         self.region, self.all_exact = g.truth(lo, hi)
+        self.home, self.ends = self.region.at(0) or (0, 0), [g, g]  # who sets each end of the stretch around the run
 
     def add(self, g: Guard) -> None:
         self.count += 1
@@ -190,6 +191,11 @@ class Folded(Guard):
         region, exact = g.truth(self.lo, self.hi)
         self.region = self.region & region
         self.all_exact = self.all_exact and exact
+        home = self.region.at(0) or (0, 0)
+        for side in (0, 1):
+            if home[side] != self.home[side]:
+                self.ends[side] = g
+        self.home = home
 
     def truth(self, lo: int, hi: int) -> tuple[Spans, bool]:
         exact = self.all_exact and lo >= self.lo and hi <= self.hi

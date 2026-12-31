@@ -783,3 +783,39 @@ def test_exec_and_eval_under_another_name():
     finally:
         rewrite.rt.live -= 1
     assert module.h == 2
+
+
+def test_lazy_objects_of_a_module_are_left_asleep(tmp_path):
+    """``isinstance`` alone wakes up the proxies of Celery, Werkzeug or Django."""
+    (tmp_path / "lazy_shop.py").write_text(textwrap.dedent("""
+        import datetime, zlib, types
+        zlib.crc32.__module__ = types.ModuleType("zlib")  # as psutil does with its own functions
+        class Proxy:
+            __slots__ = ("name",)
+            def _wake(self, *a): raise RuntimeError("woken up too early")
+            __class__ = property(_wake)
+            __getattr__ = _wake
+        later = Proxy()
+        def price():
+            return 9 if datetime.date.today() < datetime.date(2101, 3, 1) else 12, zlib.crc32(b"now")
+    """))
+    (tmp_path / "main.py").write_text(textwrap.dedent("""
+        import lazy_shop
+        from ephemerides import until
+        print(until(lazy_shop.price).valid_until)
+    """))
+    p = subprocess.run([sys.executable, "main.py"], cwd=tmp_path, capture_output=True, text=True,
+                       env={"PYTHONPATH": ephemerides.__path__[0] + "/..", "PATH": "", "TZ": "UTC"})
+    assert p.stdout.startswith("2101-03-01 00:00:00"), p.stderr
+
+
+def test_the_condition_named_is_the_one_that_turns():
+    """Many conditions at the same place are summed up: which one sets the end?"""
+    limits = [datetime(y, 1, 1, tzinfo=UTC) for y in range(1970, 2100)]
+
+    def era():
+        now = datetime.now(UTC)
+        return sum(now >= x for x in limits)
+    r = until(era)
+    assert r.valid_until == datetime(datetime.now(UTC).year + 1, 1, 1, tzinfo=UTC)
+    assert str(r.valid_until.year) in r.cause.expression

@@ -327,7 +327,8 @@ def _cause(g: Any) -> Cause:
     if g.cause == "returned":
         return Cause(f"returned value {g.expression()}", "", 0, "")
     f = g.site.frames[0] if g.site and g.site.frames else ("?", 0, "?")
-    return Cause(g.expression(), f[0], f[1], f[2])
+    turning = g.ends[1] if isinstance(g, Folded) else g  # among many, the one that ends the validity
+    return Cause(turning.expression(), f[0], f[1], f[2])
 
 
 def until(fn: Callable, *args: Any, _at: datetime | None = None, _limit: timedelta | None = None,

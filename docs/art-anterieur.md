@@ -10,12 +10,13 @@ seulement aperçue dans des résultats de recherche.
 
 | Travail | Ce qu'il fait | Ce qui le sépare d'`ephemerides` | Consulté |
 |---|---|---|---|
-| **Temporal Search**, Crandall, Wassermann, de Oliveira, Su, Wu, Chong, ASPLOS 2006 | Trouve à quelles dates un ver informatique se déclenchera, en faisant tourner une machine virtuelle à des vitesses de temps différentes et en extrayant les prédicats sur la date. Produit un « calendrier » du logiciel malveillant. **L'ancêtre le plus proche.** | Outil d'analyse de code hostile, au niveau machine. Le but est de savoir *quand* un déclencheur part. Pas de valeur rendue avec sa durée de validité, donc ni cache, ni table complète des résultats, ni suite de tests. | Extraits seulement |
+| **Temporal Search**, Crandall, Wassermann, de Oliveira, Su, Wu, Chong, ASPLOS 2006 | Établit le « calendrier » d'un ver informatique. Repère les compteurs de temps dans une machine virtuelle, puis **formalise le principe même employé ici** : calculer par précondition la plage d'instants où un même chemin est suivi (exemple : du 20 au 28 février 2006 pour Code Red), reprendre juste après, recommencer. **L'ancêtre direct.** | L'article dit faire ces étapes « à la main », sur six vers, au niveau machine, sans savoir encore suivre une condition sur le mois ou l'année. Il date des *chemins*, pas des *valeurs rendues* ; ni cache, ni tests, ni bibliothèques ordinaires. | Introduction et partie formelle lues |
 | **Résultats de requête valides au fil du temps**, Mülle et Böhlen, ICDE 2020, arXiv 2001.05722 | Des requêtes SQL contenant `now` rendent des résultats qui restent vrais quand le temps passe. | Même principe, mais pour une algèbre relationnelle : chaque opérateur est redéfini à la main. Pas de programme quelconque. | Lu |
 | **Filtres temporels** de Materialize et RisingWave (`mz_now()`) ; `Incremental.Clock` de Jane Street | Mettent à jour un résultat au moment exact où l'horloge le change. | Il faut écrire le calcul dans leur langage, avec des formes imposées. | Documentation lue |
 | **Structures de données cinétiques**, Basch, Guibas, Hershberger, 1997 ; **recherche paramétrique**, Megiddo, 1983 | Un « certificat » reste vrai jusqu'à une date calculée ; exécuter un algorithme sur une entrée inconnue en résolvant ses comparaisons. **Les racines théoriques de la méthode.** | Algorithmes de géométrie et d'optimisation conçus un par un. | De mémoire |
 | **Exécution concolique** (DART, SAGE, KLEE, CrossHair pour Python) | Suit un chemin, note ses conditions, en cherche d'autres avec un solveur. | Cherche *une* entrée qui atteint chaque chemin, pas **toutes** les dates qui donnent le même résultat. CrossHair traite les dates, mais simule `datetime` au lieu de suivre l'horloge réelle dans des bibliothèques non modifiées. | `timelib.py` de CrossHair lu |
 | **Profilage de chemins pour l'an 2000**, Reps et al., 1997 | Compare les chemins suivis avant et après une date. | Compare deux dates choisies. | Résumé |
+| **MineSweeper**, Brumley et al., 2008 | Trouve les conditions cachées (heure, réseau, clavier) qui déclenchent un logiciel hostile, par exécution mixte, et une entrée qui les satisfait. | Cherche *un* déclencheur, pas la durée pendant laquelle un résultat tient. | Résumé |
 | Brevet **US 9 536 091** (détection de bombes à retardement) | Exécute un logiciel suspect avec un temps accéléré ou modifié. | Échantillonne. | Titre seulement |
 
 ## Ce que l'on utilise aujourd'hui
@@ -24,31 +25,47 @@ seulement aperçue dans des résultats de recherche.
 |---|---|
 | `freezegun`, `time-machine`, `libfaketime` | Placent le programme à **une** date que vous choisissez. |
 | Constructions « 16 ans plus tard » d'openSUSE (reproducible-builds) | Très efficaces, une seule date : un test qui échoue le 29 février ou seulement en décembre passe au travers, et l'on n'apprend pas *quand* il cassera. |
-| Greffons pytest qui essaient quelques dates | Même remarque, avec plus de dates. Celui que j'ai repéré (« date bombs », sur dev.to) n'a pas pu être lu. |
+| Scripts qui essaient quelques dates, comme l'outil « date bombs » décrit sur dev.to (lu) : 1, 2, 3, 4, 5, 9, 30 et 100 jours plus tard | Même remarque, avec plus de dates. On sait *qu'*un test cassera, pas quand ni à cause de quelle condition. |
+| **ChaosAPI**, Yuan, Lin, Shi, OOPSLA 2026 (résumé et passages sur l'heure lus) | Dérange l'horloge et d'autres fonctions de Java pour révéler des tests instables. Essaie des valeurs choisies d'avance, l'an 3000 par exemple. Même remarque. |
 | `cachetools.TLRUCache`, `expcache`, en-têtes HTTP `max-age` | La durée de vie est **déclarée** par le programmeur ; le but ici est de la déduire. |
 
 ## Ce qui paraît nouveau
 
-Aucune des sources consultées ne réunit ces trois points :
+Le **principe** ne l'est pas : calculer jusqu'à quand un chemin reste suivi, puis
+sauter au suivant, est écrit noir sur blanc dans *Temporal Search*, en 2006. Je l'ai
+retrouvé par un autre raisonnement avant de pouvoir lire l'article en entier, ce
+qui ne me donne aucun droit dessus.
+
+Aucune des sources consultées ne réunit en revanche ces trois points, qui sont
+l'apport revendiqué :
 
 1. **pour une fonction Python ordinaire, bibliothèques tierces non modifiées
-   comprises, rendre avec la valeur l'intervalle exact d'instants d'appel où
-   elle reste la même**, sans annotation ni langage particulier ;
-2. en tirer **une table complète des résultats futurs avec autant d'exécutions
-   que de comportements**, et savoir dire quand la table est incomplète ;
+   comprises, rendre avec la valeur l'intervalle d'instants d'appel où elle
+   reste la même**, automatiquement, sans annotation ni langage particulier ;
+2. en tirer **une table des résultats futurs avec autant d'exécutions que de
+   comportements**, et savoir dire quand la table est incomplète ;
 3. l'appliquer à **une suite de tests existante** : liste des échecs à venir avec
-   l'instant exact, la condition et la ligne, confirmés par des exécutions sans
+   l'instant, la condition et la ligne, confirmés par des exécutions sans
    instrument, et le décompte de ce qui est calculé ou seulement essayé.
 
-L'apport est donc une **capacité** nouvelle, obtenue en rassemblant des idées
-connues (certificats, exécution concolique, recherche temporelle) autour d'une
-observation : l'horloge est la seule entrée dont l'avenir est connu. Je ne
-revendique ni l'exécution guidée par contraintes, ni l'idée de chercher des
-bombes à retardement, qui ont vingt ans.
+Deux choix techniques rendent cela possible, et je ne les ai pas trouvés ailleurs pour l'horloge :
+
+- **résoudre une condition en réexécutant les vraies opérations** de Python à
+  d'autres instants, au lieu de les traduire en logique. Le calendrier, les
+  fuseaux et leurs exceptions n'ont donc pas à être modélisés, ce qui était
+  l'obstacle principal nommé par l'article de 2006 ;
+- **des valeurs faites pour que le code C ne puisse pas les lire en silence** : dès que l'heure
+  sort de ce qui est suivi, la promesse est réduite au lieu de devenir fausse.
+
+C'est donc une **capacité** nouvelle construite sur une idée connue, et non une
+idée nouvelle. Chercher des bombes à retardement a vingt ans ; l'exécution guidée
+par contraintes, davantage.
 
 ## Ce qui n'est pas prouvé
 
 Une recherche ne démontre pas une absence. Un outil interne à une entreprise, une
-thèse non indexée ou un article sous un autre vocabulaire peuvent exister. Trois
-sources proches n'ont pas pu être lues en entier : l'article Temporal Search, le
-greffon « date bombs » et l'article ChaosAPI (ACM, 10.1145/3798265).
+thèse non indexée ou un article sous un autre vocabulaire peuvent exister.
+*MineSweeper* n'a été vu qu'en résumé et le brevet US 9 536 091 que par son titre ;
+la thèse de Crandall (2007), qui prolonge l'article, n'est plus à l'adresse connue et
+n'a pas pu être lue.
+

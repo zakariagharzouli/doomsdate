@@ -100,20 +100,32 @@ l'appel ne promet rien.
 
 1. lance la suite telle quelle : les tests déjà en échec sont mis de côté ;
 2. la relance en l'observant, et résout les questions de chaque test ;
-3. pour chaque test, relance la suite **dans le temps inexpliqué seulement**,
-   avec une horloge décalée ;
-4. affine la date de chaque changement jusqu'à l'instant exact, et désigne la
+3. la relance en l'observant **dans le temps inexpliqué seulement**, avec une
+   horloge décalée ;
+4. essaie **sans instrument**, à d'autres dates, les tests que le calcul n'a pas
+   entièrement couverts (voir plus bas) ;
+5. affine la date de chaque changement jusqu'à l'instant exact, et désigne la
    condition et la ligne ;
-5. **confirme par des exécutions sans aucun instrument** : juste avant, juste
+6. **confirme par des exécutions sans aucun instrument** : juste avant, juste
    après. L'horloge du système y est décalée par une petite bibliothèque
    préchargée (`LD_PRELOAD`), donc valable aussi pour le code C et les
    sous-processus.
 
-Les tests dont le temps part vers du code qu'on ne suit pas sont seulement
-échantillonnés, puis encadrés en essayant d'abord les instants les plus probables
-(début d'une année, d'un mois, d'un jour, d'une heure), puis par dichotomie. Un
-changement qui commence et finit entre deux essais n'est alors pas vu. Le rapport compte séparément ce
-qui est *calculé* et ce qui est seulement *essayé*.
+**Quelles dates essayer.** Un test qui lit les secondes ne peut pas être couvert
+entièrement : trop de comportements. Mais une panne ne peut commencer qu'à
+l'instant où une de ses conditions bascule, et ces instants-là sont calculés. On
+les trie donc par rareté des circonstances : le 30 juin après midi passe avant un
+mardi quelconque, et une même combinaison de réponses n'est jamais essayée deux
+fois. S'y ajoutent les dates qui piègent souvent les programmes (fins de mois,
+29 février et veille, changements d'heure), puis chaque jour d'une année à des
+heures variées. Ce balayage dure au plus autant que le reste.
+
+Les tests dont le temps part vers du code qu'on ne suit pas du tout n'ont que ces
+essais-là. Quand l'un échoue, son début est encadré en essayant d'abord les
+instants les plus probables (début d'une année, d'un mois, d'un jour, d'une
+heure), puis par dichotomie. **Un échec qui commence et finit entre deux essais
+n'est pas vu.** Le rapport compte séparément ce qui est *calculé* et ce qui est
+seulement *essayé*.
 
 ## Le point délicat : les frontières
 

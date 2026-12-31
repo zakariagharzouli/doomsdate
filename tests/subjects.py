@@ -266,3 +266,24 @@ def missing_hour():
     today = datetime.now(PARIS)
     at = today.replace(hour=2, minute=30, second=0, microsecond=0)
     return at.astimezone(UTC).hour, at == at.astimezone(UTC)
+
+
+def struct_put_together_again():
+    now = datetime(*time.localtime()[:6])
+    noon_of_june_30 = now.replace(month=6, day=30, hour=12, minute=0, second=0)
+    return now < noon_of_june_30, (now - timedelta(days=7)).timetuple().tm_hour // 12
+
+
+def fields_that_never_move():
+    today = date.today()
+    closing = datetime.combine(today, clock_time(22, 0))
+    again = datetime(today.year, today.month, today.day, closing.hour, closing.minute)
+    now = datetime.now()
+    fixed = datetime(2014, 1, 1, now.hour, now.minute, now.second)
+    return again + timedelta(days=1) < datetime(2028, 3, 1), closing.time(), fixed.weekday(), fixed.isocalendar()[1]
+
+
+def one_year_later_at_the_same_hour():
+    now = datetime.now()
+    then = now + (now.replace(year=now.year + 1, day=min(now.day, 28)) - now)
+    return then.hour == 12, then.month, (now + timedelta(days=11 - now.weekday())).hour // 6

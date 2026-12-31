@@ -1110,7 +1110,7 @@ def wall(n: Node) -> Node:
         fixed = isinstance(v.tzinfo, rtimezone)
         src = n.src if fixed or n.kind == STEP else (*n.src, TzSource(n, v.tzinfo))
         n.wall = Node(_strip_tz, (n,), n.kind, src, n.slope, mono_of(n) if fixed else None, "id")
-        n.wall.tail = n.tail
+        n.wall.tail, n.wall.still = n.tail, n.still
     return n.wall
 
 
@@ -1120,6 +1120,13 @@ def _strip_tz(d: rdatetime) -> rdatetime:
 
 def _only_tz(src: tuple) -> bool:
     return all(type(q) is TzSource for q in src)
+
+
+def _beat(w: Node) -> tuple | None:
+    """Breaks between which ``w`` gains exactly one day every day: its hour, its weekday are periodic."""
+    if w.kind == LIN:
+        return w.src if w.slope == 1 and _only_tz(w.src) else None
+    return w.beat
 
 
 def _day_mono(w: Node) -> Any:
@@ -1165,7 +1172,14 @@ def staircase(f: Callable, w: Node, unit: str | None, op: str, args: tuple = (),
     if unit is None or unit == "microsecond" and w.kind == LIN:
         return Node(f, (w, *args), STEP, (EVERY,), op=op, mono=mono, layout=layout)
     if w.kind == STEP:
-        return Node(f, (w, *args), STEP, coarse(w, unit), op=op, mono=mono, layout=layout)
+        n = Node(f, (w, *args), STEP, coarse(w, unit), op=op, mono=mono, layout=layout)
+        beat = w.beat
+        if beat is None and cycle and cycle <= DAY and w.op == "+" and len(w.args) == 2 \
+                and all(isinstance(a, Node) for a in w.args) and w.args[1].kind == STEP and w.args[1].tail >= DAY:
+            beat = _beat(w.args[0])  # whole days, however many, do not change the time of day
+        if cycle and beat is not None:
+            n.period, n.reset = cycle, beat
+        return n
     if w.slope is None:
         return Node(f, (w, *args), STEP, (EVERY,), op=op, layout=layout)
     n = Node(f, (w, *args), STEP, (*w.src, CalendarSource(w, unit)), op=op, mono=mono, layout=layout)
@@ -1181,13 +1195,26 @@ def _bounded(x: Any, name: str) -> Any:
     return x
 
 
+def _still(x: Any, units: tuple = _UNITS) -> dict:
+    """The fields of a date or a time that are the same whatever the clock says."""
+    n = node_of(x)
+    if n is not None:
+        return {u: v for u, v in n.still.items() if u in units} if n.still else {}
+    v = plain(x)
+    return {u: getattr(v, u) for u in units if hasattr(v, u)}
+
+
+def _day_is_still(n: Node) -> bool:
+    return bool(n.still) and all(u in n.still for u in _UNITS[:3])
+
+
 def _field(name: str) -> property:
     getter = operator.attrgetter(name)
 
     def get(self: Any) -> Any:
         n = node_of(self)
         v = getter(self._v)
-        if n is None:
+        if n is None or n.still and name in n.still:
             return v
         w = wall(n) if isinstance(v, int) and type(self) is TDateTime else n
         if name == "microsecond" and w.kind == LIN and type(self) is TDateTime:
@@ -1349,6 +1376,10 @@ def _dt_add(self: Any, other: Any, sign: int = 1) -> Any:
             days.owner = n
             n.src = (*b.src, days)
             n.mono = mono_of(b) if sign > 0 else neg(mono_of(b))
+    if ta and not tb and n.kind == STEP:
+        n.beat = _beat(a)
+    if isinstance(v, rdatetime) and (b.tail >= DAY if tb else not plain(other) % rdelta(1)):
+        n.still = _still(self, _UNITS[3:])
     return wrap(v, n)
 
 
@@ -1454,6 +1485,12 @@ def _replace(self: Any, *args: Any, **kw: Any) -> Any:
     if extra or any(u in kw for u in _UNITS[:3]) and not (keys == ("day",) and plain(kw["day"]) <= 28):
         check = node if src0 is None else Node(f, (me, *ops), STEP, src0, op=".replace")
         node.trace.observe("ok", check, None, True)
+    if n is not None and node.kind == STEP and not extra and type(self) is TDateTime \
+            and set(keys) <= {*_UNITS[3:], "tzinfo", "fold"} and _tz_fixed(v.tzinfo):
+        node.beat = _beat(wall(n))
+    if node is not None:
+        node.still = {**{u: x for u, x in _still(self).items() if u not in kw},
+                      **{u: x for u, x in kw.items() if u in _UNITS and type(x) is int}}
     return wrap(v, node)
 
 
@@ -1496,7 +1533,9 @@ def _to_date(self: Any) -> Any:
     if n is None:
         return v
     w = wall(n)
-    return wrap(v, staircase(rdatetime.date, w, "day", ".date()", mono=_day_mono(w)))
+    node = staircase(rdatetime.date, w, "day", ".date()", mono=_day_mono(w))
+    node.beat, node.still = _beat(w), _still(self, _UNITS[:3])
+    return wrap(v, node)
 
 
 def _to_time(self: Any, method: str = "time") -> Any:
@@ -1508,7 +1547,9 @@ def _to_time(self: Any, method: str = "time") -> Any:
     w = wall(n)
     arg = n if method == "timetz" else w
     if w.kind == STEP or w.slope is None:
-        return wrap(v, lifted(f, (arg,), f".{method}()"))
+        node = lifted(f, (arg,), f".{method}()")
+        node.still = _still(self, _UNITS[3:])
+        return wrap(v, node)
     node = Node(f, (arg,), LIN, (*w.src, CalendarSource(w, "day")), w.slope, None, f".{method}()")
     if w.slope == 1 and _only_tz(w.src):
         node.period, node.reset = DAY, w.src
@@ -1520,31 +1561,20 @@ def _dated(name: str, unit: str, cycle: int | None = None, mono: bool = False) -
     def method(self: Any) -> Any:
         n = node_of(self)
         f = getattr(self._base, name)
-        if n is None:
+        if n is None or _day_is_still(n):
             return f(self._v)
         w = wall(n) if type(self) is TDateTime else n
         m = _day_mono(w) if mono else within(w, "week") if cycle else None
         node = staircase(f, w, unit, f".{name}()", mono=m, cycle=cycle)
-        if w.kind == STEP and cycle and w.period is None:
-            node.period, node.reset = _week_period(w)
         return wrap(f(plain(self)), node)
     method.__name__ = name
     return method
 
 
-def _week_period(w: Node) -> tuple[int | None, tuple]:
-    """``date.today().weekday()`` repeats weekly although the date does not."""
-    if w.op == ".date()" and w.kind == STEP and isinstance(w.args[0], Node):
-        u = w.args[0]
-        if u.kind == LIN and u.slope == 1 and _only_tz(u.src):
-            return WEEK, u.src
-    return None, ()
-
-
 def _isocalendar(self: Any) -> Any:
     n = node_of(self)
     base = self._base
-    if n is None:
+    if n is None or _day_is_still(n):
         return self._v.isocalendar()
     w = wall(n) if type(self) is TDateTime else n
     v = plain(self).isocalendar()
@@ -1579,12 +1609,15 @@ _STRUCT = (("tm_year", "year"), ("tm_mon", "month"), ("tm_mday", "day"), ("tm_ho
            ("tm_isdst", "hour"))
 
 
+_IN_STRUCT = {unit: "." + name for name, unit in _STRUCT[:6]}
+
+
 def struct_from(w: Node, v: Any, utc: bool = False) -> Any:
     """A ``struct_time`` look-alike whose fields are tracked."""
     parts = []
     for i, (name, unit) in enumerate(_STRUCT):
-        if name == "tm_isdst":
-            parts.append(v[8])
+        if name == "tm_isdst" or w.still and (unit in w.still if i < 6 else _day_is_still(w)):
+            parts.append(v[i])
             continue
         f = lambda d, i=i: d.timetuple()[i]  # noqa: E731
         cycle = WEEK if name == "tm_wday" else _CYCLE.get(unit)
@@ -1623,20 +1656,23 @@ def _reassembled(cls: type, args: tuple, kw: dict) -> Any:
     if len(args) > len(names):
         return None
     given = {**dict(zip(names, args)), **kw}
-    source, rest = None, {}
-    for u in _UNITS[:7 if cls is TDateTime else 3]:
+    source, rest, last = None, {}, 0
+    for i, u in enumerate(_UNITS[:7 if cls is TDateTime else 3]):
         v = given.pop(u, 0)
         n = node_of(v)
-        if n is not None and not rest and n.op == "." + u and len(n.args) == 1 \
-                and (source is None or n.args[0] is source):
-            source = n.args[0]
-        elif n is None:
+        if n is None:
             rest[u] = v
+        elif n.op in ("." + u, _IN_STRUCT.get(u)) and len(n.args) == 1 and (source is None or n.args[0] is source):
+            source, last = n.args[0], i
         else:
             return None
     tz, fold = given.pop("tzinfo", None), given.pop("fold", 0)
     if source is None or given or type(source.ev(0)) is not rdatetime \
             or not all(isinstance(v, int) for v in rest.values()):
+        return None
+    if source.still:
+        rest = {u: v for u, v in rest.items() if source.still.get(u) != v}
+    if any(u in rest for u in _UNITS[:last]):
         return None
     if cls is not TDateTime:
         rest.update(hour=0, minute=0, second=0, microsecond=0)
@@ -1702,6 +1738,12 @@ def _construct(cls: type, base: type, args: tuple, kw: dict) -> Any:
                                 for o, name in zip(ops, names)]
                     if any(isinstance(o, Node) for o in doubtful):
                         tr.observe("ok", lifted(f, doubtful, base.__name__), None, True)
+                    n.still = {**(dict.fromkeys(_UNITS[3:], 0) if base is not rdate else {}),
+                               **{name: getattr(v, name) for name, o in zip(names, ops)
+                                  if name in _UNITS and not isinstance(o, Node)}}
+                    for name, o in zip(names, ops):
+                        if isinstance(o, Node):
+                            n.still.pop(name, None)
             return wrap(v, n)
         args, kw = tuple(plain(a) for a in args), {k_: plain(x) for k_, x in kw.items()}
     return base(*args, **kw)
@@ -1794,6 +1836,7 @@ def _combine(cls: type, d: Any, t: Any, tzinfo: Any = True) -> Any:
                mono=mono_of(a) if not isinstance(b, Node) and _tz_fixed(v.tzinfo) else None)
     if isinstance(b, Node) and b.kind == LIN:
         n = Node(_combined, (a, b, *extra), LIN, union((a, b)), b.slope, None, "combine")
+    n.still = {**_still(d, _UNITS[:3]), **_still(t, _UNITS[3:])}
     return wrap(v, n)
 
 

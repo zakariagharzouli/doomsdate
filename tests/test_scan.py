@@ -190,3 +190,24 @@ def test_code_that_cannot_be_followed_is_tried_at_round_instants_first(tmp_path)
     assert "2026-12-31T23:59" < a < "2027-01-01T00:00:00" < b < "2027-01-01T00:01"
     assert all(found[f"test_leap[{i}]"]["from"].startswith(("2028-02-28T23:59", "2028-02-29T00:00")) for i in range(4))
     assert "day is out of range" in found["test_leap[0]"]["error"]
+
+
+def test_a_failure_that_takes_several_circumstances_at_once(tmp_path):
+    (tmp_path / "test_a.py").write_text(
+        "import datetime\n"
+        "def test_all_at_once():\n"
+        "    now = datetime.datetime.now()\n"
+        "    seen = [now.month == 6, now.day == 30, now.hour >= 12]\n"
+        "    assert not all(seen)\n"
+        "def test_others():\n"
+        "    now = datetime.datetime.now()\n"
+        "    seen = [now.weekday() == 1, now.day == 13, now.hour < 6, now.month > 1]\n"
+        "    assert sum(seen) < 4\n")
+    p = ephemerides("scan", "--json", "out.json", "-q", "--from", "2026-07-12", "--max-runs", "12", "--",
+                    sys.executable, "-m", "pytest", "-q", cwd=str(tmp_path))
+    out = json.loads((tmp_path / "out.json").read_text())
+    assert p.returncode == 1
+    found = {c["test"].partition("::")[2]: c for c in out["changes"]}
+    assert found["test_all_at_once"]["from"].startswith(("2027-06-30T11:59:59", "2027-06-30T12:00:00"))
+    first = datetime.fromisoformat(found["test_others"]["from"])
+    assert (first + timedelta(seconds=1)).strftime("%w %d %H") == "2 13 00"

@@ -131,10 +131,11 @@ class Observer(Outcomes):
 
     def __init__(self, orders: dict):
         super().__init__(orders)
-        from . import clock, rewrite
+        from . import clock, rewrite, solver
         from .shim import native_counter
         from .trace import Bucket, Trace, rt
         self.Bucket, self.rt, self.clock = Bucket, rt, clock
+        solver.LOCAL_BUDGET = 100  # to know a few more seconds or minutes would teach nothing here
         clock.install()
         rewrite.install_import_hook()
         self.trace = Trace(orders["lo"] - self.launch, orders["hi"] - self.launch)

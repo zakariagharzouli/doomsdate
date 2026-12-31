@@ -30,13 +30,16 @@ def retro() -> None:
     print("| Projet | Écrit par l'auteur de la réparation | Annoncé 180 jours plus tôt | Tests | Cause désignée "
           "| +16 ans | Dates régulières | Exécutions |")
     print("|---|---|---|---:|---|---:|---:|---:|")
-    impossible = []
+    impossible: list[dict] = []
+    doubt: list[tuple[str, str]] = []
     for r in load("retro"):
         if "impossible" in r:
             impossible.append(r)
             continue
         s = r["scan"]
         bad = [c for c in s["changes"] if c["after"] not in ("passed", "skipped", "xfailed")]
+        doubt += [(r["name"], c["test"]) for c in bad if c["confirmed"] is False]  # the report sets them apart
+        bad = [c for c in bad if c["confirmed"] is not False]
         found = {c["test"] for c in bad}
         spaced = {t for tests in r["spaced"].values() for t in tests}
         first = min(bad, key=lambda c: c["from"], default=None)
@@ -47,9 +50,9 @@ def retro() -> None:
         for title, others in (("+16", set(r["plus16"])), ("dates régulières", spaced)):
             if others - found:
                 print(f"  MISSED {r['name']}: {title} finds {sorted(others - found)[:5]}", file=sys.stderr)
-        if bad and not all(c["confirmed"] for c in bad):
-            print(f"  NOT CONFIRMED {r['name']}: {[c['test'] for c in bad if not c['confirmed']][:5]}", file=sys.stderr)
     print()
+    for name, test in doubt:
+        print(f"- mis à part, car démenti par les exécutions sans l'outil : {name}, `{test}`")
     for r in impossible:
         print(f"- {r['name']} : {r['impossible'].strip().splitlines()[-1][:200]}")
 

@@ -145,14 +145,22 @@ _NOW_WORDS = {"now", "today"}
 _NOW_SQL = re.compile(r"\bnow\b|\bcurrent_(date|time)|\b(date|time|datetime|unixepoch|julianday)\s*\(\s*\)", re.I)
 
 
+def home(x: Any) -> str:
+    """Name of the module where something was defined; some extensions put the module itself there."""
+    name = getattr(x, "__module__", None)
+    if type(name) is not str:
+        name = getattr(name, "__name__", None)
+    return name if type(name) is str else ""
+
+
 def _asks_the_time(f: Callable, args: tuple, kwargs: dict) -> bool:
-    if isinstance(f, type) and all(next(c for c in f.__mro__ if name in c.__dict__).__module__ == "builtins"
+    if issubclass(type(f), type) and all(next(c for c in f.__mro__ if name in c.__dict__).__module__ == "builtins"
                                    for name in ("__new__", "__init__")):
         return False  # a kind of ``str``, for one: it may well say "today"
     me = getattr(f, "__self__", None)
     if id(me) in holders and holders[id(me)] is me or getattr(f, "__name__", "") in _NOW_NAMES:
         return True
-    sql = "sqlite3" in (getattr(f, "__module__", None) or type(me).__module__)
+    sql = "sqlite3" in (home(f) or home(type(me)))
     for x in (*args, *kwargs.values()):
         for y in x if type(x) in (list, tuple) and len(x) < 10 else (x,):
             if type(y) is str and (len(y) < 8 and y.strip().lower() in _NOW_WORDS or sql and _NOW_SQL.search(y)):
@@ -165,7 +173,7 @@ _familiar: dict[str, bool] = {}
 
 def _is_familiar(f: Callable) -> bool:
     """Whether native code belongs to the standard library, whose uses of the clock are all known."""
-    name = getattr(f, "__module__", None) or type(getattr(f, "__self__", f)).__module__
+    name = home(f) or home(type(getattr(f, "__self__", f)))
     known = _familiar.get(name)
     if known is None:
         top = name.partition(".")[0]
@@ -352,7 +360,7 @@ def _class_kind(c: type) -> bool:
         return issubclass(c, SystemExit)
     if c.__module__ in _CARRIER_MODULES:
         return False
-    if _is_pinned(c.__module__):
+    if _is_pinned(home(c)):
         return True
     if type(c) is not type and not isinstance(c.__call__, types.MethodWrapperType):
         return False
@@ -405,11 +413,11 @@ def call_target(f: Any) -> Any:
             if base in _CARRIER_TYPES and base is not object:
                 return f
         return _opaque(f)
-    elif isinstance(f, type):
+    elif issubclass(t, type):
         kind = _builtin_kind.get(f)
         if kind is None:
             for c in (*f.__mro__, type(f)):  # its constructor may be inherited
-                follow(c.__module__)
+                follow(home(c))
             kind = SUMMARIES.get(f) or ours(f) or (
                 _handing(f) if f in _HANDING else _lazily_drawing(f) if f.__module__ in ("itertools", "collections")
                 else _opaque(f) if _class_kind(f) else False)
@@ -1226,9 +1234,9 @@ def instrument_module(module: types.ModuleType) -> bool:
             swap_code(f, table)
     _done.add(name)  # last: other threads must not believe it too early
     for v in list(vars(module).values()):  # properties and operators run without being called
-        if not isinstance(v, (type, _FunctionType, types.ModuleType)):
+        if not issubclass(type(v), (type, _FunctionType, types.ModuleType)):  # ``isinstance`` would wake up a proxy
             for c in type(v).__mro__:
-                follow(c.__module__)
+                follow(home(c))
     return True
 
 
@@ -1270,12 +1278,12 @@ def _text(path: str, globals_: dict) -> bytes | str | None:
 @_aside()
 def instrument_function(f: Any) -> bool:
     """Make ``f`` follow time, and its module with it.  ``False``: its source cannot be found."""
-    while isinstance(f, functools.partial):
+    while issubclass(type(f), functools.partial):
         f = f.func
     f = getattr(f, "__func__", f)
     if isinstance(f, type):
         for c in (*f.__mro__, type(f)):
-            follow(c.__module__)
+            follow(home(c))
         return True
     if not isinstance(f, _FunctionType):
         f = getattr(type(f), "__call__", None)

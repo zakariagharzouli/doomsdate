@@ -424,7 +424,8 @@
    "pytest-order",
    "boto3",
    "moto"
-  ]
+  ],
+  "impossible": "chosen by mistake: the commit repairs the program, no test of the project fails at another date"
  },
  {
   "name": "faker",
@@ -467,7 +468,9 @@
    "vdirsyncer",
    "freezegun",
    "atomicwrites"
-  ]
+  ],
+  "before": 104,
+  "why_before": "180 days before is summer time, when the two tests already fail"
  },
  {
   "name": "arrow",
@@ -497,8 +500,10 @@
   "said": "expects the current date to be no more than two years in the future of RECENT_DATE",
   "python": "3.11",
   "args": [
-   "test",
-   "--ignore=test/appengine"
+   "test/test_connection.py",
+   "test/test_retry.py",
+   "test/test_util.py",
+   "test/test_response.py"
   ],
   "extra": [
    "mock",
@@ -514,6 +519,7 @@
    "pyopenssl"
   ],
   "editable": false,
-  "compat": true
+  "compat": true,
+  "why_args": "the others wait for a network"
  }
 ]

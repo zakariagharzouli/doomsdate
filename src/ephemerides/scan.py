@@ -608,7 +608,8 @@ class Scanner:
 
     def _blame(self, t: Test, before: tuple, after: tuple) -> tuple[dict | None, int]:
         """The condition whose flip separates two stretches, and its instant."""
-        lo, hi = before[1] - SECOND, after[0] + SECOND
+        # A test that is not even loaded counts from the launch: the two sides may overlap a little.
+        lo, hi = min(before[1], after[0]) - SECOND, max(before[1], after[0]) + SECOND
         best: tuple[tuple, dict, int] | None = None
         for seen, edge, side in ((before[2], before[1], 1), (after[2], after[0], 0)):
             for g in seen.guards:

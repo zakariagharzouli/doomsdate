@@ -25,14 +25,19 @@ NAMES = [n for n, f in vars(doors).items()
 
 @pytest.mark.parametrize("part", range(4))
 def test_nothing_goes_through_unnoticed(part):
-    wrong, instants = [], [START + timedelta(days=d) for d in range(3)]
+    wrong, refused, instants = [], [], [START + timedelta(days=d) for d in range(3)]
     for name in NAMES[part::4]:
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
-            t = timeline(getattr(doors, name), START, START + timedelta(days=3))
+            try:
+                t = timeline(getattr(doors, name), START, START + timedelta(days=3))
+            except ValueError as e:  # it says that it does not know: that is not a mistake
+                refused.append((name, str(e)))
+                continue
         periods = [t.at(x) for x in instants]
         announced = [f"raises {type(p.exception).__name__}" if p.exception else repr(p.value) for p in periods]
         real = oracle.replay(os.path.abspath(doors.__file__), name, [_us(x) for x in instants])
         if announced != real:
             wrong.append((name, announced, real))
     assert not wrong
+    assert {name for name, _ in refused} <= {"sqlite_func"}, refused

@@ -18,8 +18,8 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from typing import Any, Callable, Iterator
 
-from . import clock, rewrite
-from .nodes import EPOCH_UTC, EVERY, FAR, LIN, TICK, YEAR, Local, Raised, rdatetime, rdelta
+from . import clock, rewrite, watch
+from .nodes import DAY, EPOCH_UTC, EVERY, FAR, LIN, TICK, YEAR, Local, Raised, rdatetime, rdelta
 from .spans import Spans
 from .solver import Memo
 from .trace import PACKAGE_DIR, Folded, Trace, current, follow_pools, rt, tracing
@@ -283,12 +283,15 @@ def execute(fn: Callable, args: tuple = (), kwargs: dict | None = None, *, at: i
     moving: list = []
     value = exc = None
     with tracing(tr):
+        watch.start()
         try:
             value = _settle(fn(*args, **(kwargs or {})), tr, moving)
         except clock.FrozenClockError:
             raise
         except Exception as e:  # noqa: BLE001 - an exception is a result like another
             exc = e
+        finally:
+            watch.stop()
     _release(tr)
     ex = Execution(value, exc, tr, launch, moving)
     if not sourced and tr.reads:
@@ -379,12 +382,20 @@ def until(fn: Callable, *args: Any, _at: datetime | None = None, _limit: timedel
             f = site.frames[0] if site.frames else ("?", 0, "?")
             cause = Cause(f"time read at full resolution: {what}", *f)
     else:
-        # Coarse guards first: they bound the search for the fine ones.
-        for g in sorted(ex.trace.guards, key=lambda g: -g.grain):
-            Local.use(g.zone)
-            s, ok = g.next_flip(end)
-            if s < end:
-                end, exact, cause = s, ok, _cause(g)
+        # Coarse guards first: they bound the search for the fine ones.  Near
+        # instants first too: what never happens is as long to establish as the
+        # time considered.
+        guards = sorted(ex.trace.guards, key=lambda g: -g.grain)
+        horizon = 2 * DAY
+        while cause is None:
+            for g in guards:
+                Local.use(g.zone)
+                s, ok = g.next_flip(min(end, horizon))
+                if s < min(end, horizon):
+                    end, exact, cause = s, ok, _cause(g)
+            if horizon >= limit:
+                break
+            horizon = min(horizon * 16, limit)
         Local.use(Local.zone)
         if ex.trace.incomplete:
             end, exact, cause = 0, False, Cause(ex.trace.incomplete, "", 0, "")
@@ -461,7 +472,7 @@ def timeline(fn: Callable, start: datetime, end: datetime, *args: Any, max_runs:
     a, b = _us(start), _us(end)
     left = Spans([(a, b)])
     found: list[tuple[int, int, Execution, bool]] = []
-    runs, memo = 0, Memo(a, b)
+    runs, hopeless, memo = 0, 0, Memo(a, b)
     deadline = _time.monotonic() + max_seconds
     while left and runs < max_runs and _time.monotonic() < deadline:
         at = left.pairs[0][0]
@@ -474,6 +485,12 @@ def timeline(fn: Callable, start: datetime, end: datetime, *args: Any, max_runs:
             raise ValueError(
                 f"the function uses the time at full resolution ({first[1]} at {first[0]}); "
                 "it has no piecewise-constant timeline")
+        if ex.trace.incomplete:
+            hopeless += 1
+            if hopeless > 3:  # the first runs find what is to be followed
+                raise ValueError(f"the future of this function cannot be told: {ex.trace.incomplete}")
+            continue
+        hopeless = 0
         mine, exact = ex.region(memo, left, deadline)
         for lo, hi in mine:
             found.append((lo, hi, ex, exact))

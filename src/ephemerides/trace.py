@@ -93,6 +93,7 @@ class Trace:
         self.passive = False  # move the clock, follow nothing
         self.closed = False  # the call is over; a thread it started may still run
         self.made: list | None = None  # numbers created, when they must not outlive the trace
+        self.strangers: dict[int, str] = {}  # functions running without having been rewritten
         self.muted = 0  # observations made to word an error message do not count
 
     guards = property(lambda self: self.bucket.guards)

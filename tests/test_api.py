@@ -529,3 +529,73 @@ def test_several_threads_at_once(tmp_path):
     p = subprocess.run([sys.executable, str(file)], capture_output=True, text=True, env={
         **os.environ, "PYTHONPATH": os.path.join(os.path.dirname(__file__), "..", "src")})
     assert p.stdout == "True\n", p.stderr
+
+
+def test_clocks_kept_from_before_or_asked_by_native_code():
+    here = os.path.dirname(__file__)
+    p = subprocess.run([sys.executable, os.path.join(here, "kept_clocks.py")], capture_output=True, text=True, env={
+        **os.environ, "PYTHONPATH": os.path.join(here, "..", "src"), "TZ": "UTC"})
+    assert p.stdout == "done\n", p.stdout + p.stderr
+
+
+def test_functions_are_told_apart_and_none_runs_unnoticed(tmp_path, monkeypatch):
+    (tmp_path / "eph_defs.py").write_text(textwrap.dedent("""
+        import json
+        from datetime import date
+
+        def make(k):
+            return lambda: json.loads(json.dumps([date.today().month * k]))[0]
+
+        class Base:
+            def __init__(self):
+                self.month = json.dumps({"m": date.today().month})
+
+            @property
+            def year(self):
+                return json.dumps(date.today().year)
+
+            def __add__(self, other):
+                return json.dumps(other)
+    """))
+    (tmp_path / "eph_uses.py").write_text(textwrap.dedent("""
+        import json
+        from datetime import date
+        import eph_defs
+
+        class Derived(eph_defs.Base):
+            pass
+
+        same, line = lambda: date.today().year, lambda: date.today().month
+        table = {"a": eph_defs.make(1), "b": eph_defs.make(2)}
+        kept = [Derived()]
+
+        def inherited(): return Derived().month
+        def by_property(): return kept[0].year
+        def by_operator(): return kept[0] + date.today().year
+        def by_table(k): return table[k]()
+    """))
+    monkeypatch.syspath_prepend(str(tmp_path))
+    import eph_uses as m
+    year = datetime(date.today().year + 1, 1, 1).astimezone()
+    month = datetime(date.today().year + date.today().month // 12, date.today().month % 12 + 1, 1).astimezone()
+    for f, args, value, end in (
+            (m.same, (), date.today().year, year), (m.line, (), date.today().month, month),
+            (m.inherited, (), json.dumps({"m": date.today().month}), month),
+            (m.by_table, ("a",), date.today().month, month), (m.by_table, ("b",), 2 * date.today().month, month),
+            (m.by_property, (), json.dumps(date.today().year), year),
+            (m.by_operator, (), json.dumps(date.today().year), year)):
+        first, second = until(f, *args), until(f, *args)
+        assert first.value == second.value == value
+        assert abs(second.valid_until - end) < timedelta(seconds=1), second.cause
+        assert first.valid_until == first.computed_at or abs(first.valid_until - end) < timedelta(seconds=1)
+
+
+def test_a_source_edited_since_it_was_loaded_is_not_trusted(tmp_path, monkeypatch):
+    file = tmp_path / "eph_edited.py"
+    file.write_text("from datetime import date\ndef f(): return date.today().day + 1\ndef g(): return date.today().day\n")
+    monkeypatch.syspath_prepend(str(tmp_path))
+    import eph_edited
+    file.write_text("from datetime import date\ndef f(): return date.today().day + 2\ndef g(): return date.today().day\n")
+    r = until(eph_edited.f)
+    assert r.value == date.today().day + 1 and r.valid_until == r.computed_at and "changed" in r.cause.expression
+    assert until(eph_edited.g).valid_until > r.valid_until

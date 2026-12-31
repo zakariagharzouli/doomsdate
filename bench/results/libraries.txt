@@ -1,0 +1,16 @@
+function                       periods  runs  seconds  checked  wrong  complete
+holidays_working_day               222   523     0.16      450      0  True
+holidays_name_of_the_day            45    23     0.06      135      0  True
+croniter_next_run                    9    49     7.04       27      0  True
+humanize_natural_day                 5     4     0.06       15      0  True
+humanize_natural_date                7     5     0.01       21      0  True
+humanize_age                         3     3     0.03        9      0  True
+arrow_humanize                            60    13.47      120      0  (calls of until; the answer changes at 39 of the 60 announced ends)
+arrow_floor                          9    17     0.76       27      0  True
+arrow_in_paris                     735   735     2.95      450      0  True
+babel_date                         731   731     0.80      450      0  True
+dateutil_age                         3    71     1.22        9      0  True
+dateutil_next_first_monday          25    25     0.11       75      0  True
+dateutil_renewal                    24    24     0.17       72      0  True
+jwt_state                            3     3     0.07        9      0  True
+jwt_almost_expired                   2     2     0.00        6      0  True

@@ -1621,6 +1621,16 @@ def _multiple(o: Any, name: str) -> int:
     return {"days": DAY, "weeks": DAY, "hours": HOUR, "minutes": MINUTE, "seconds": SECOND}.get(name, 0)
 
 
+_TIME = ("hour", "minute", "second", "microsecond", "tzinfo")
+_DATETIME = ("year", "month", "day", *_TIME)
+
+
+def _always_valid(o: Node, name: str) -> bool:
+    """Whether an hour is made from an hour, and so on: it cannot fail, whatever the other fields."""
+    ok = _BOUNDS[name] if name in _TIME[:4] else None
+    return bool(ok and o.bounds and ok[0] <= o.bounds[0] and o.bounds[1] <= ok[1])
+
+
 def _construct(cls: type, base: type, args: tuple, kw: dict) -> Any:
     """``datetime(...)``, ``date(...)``, ``timedelta(...)`` with any tracked field."""
     if any(type(a) in TRACKED for a in args) or any(type(a) in TRACKED for a in kw.values()):
@@ -1652,7 +1662,11 @@ def _construct(cls: type, base: type, args: tuple, kw: dict) -> Any:
                     n.mono = functools.reduce(add_mono, map(mono_of, nodes))
                     n.tail = min(_multiple(o, name) for o, name in zip(ops, [*_DELTA[:k], *keys]))
                 else:
-                    tr.observe("ok", n, None, True)
+                    names = [*(_TIME if base is rtime else _DATETIME)[:k], *keys]
+                    doubtful = [o.ev(0) if isinstance(o, Node) and _always_valid(o, name) else o
+                                for o, name in zip(ops, names)]
+                    if any(isinstance(o, Node) for o in doubtful):
+                        tr.observe("ok", lifted(f, doubtful, base.__name__), None, True)
             return wrap(v, n)
         args, kw = tuple(plain(a) for a in args), {k_: plain(x) for k_, x in kw.items()}
     self = base.__new__(cls, *args, **kw)

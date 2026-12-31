@@ -28,10 +28,14 @@ deux lectures ; la garantie s'arrête alors quelques millisecondes plus tôt.
 | Situation | Conséquence |
 |---|---|
 | Heure à la microseconde donnée à du code opaque ou affichée en entier (`json.dumps(time.time())`, `str(datetime.now())`) | Aucune garantie : `valid_until` vaut l'instant de l'appel, et `cached` recalcule à chaque fois. C'est la bonne réponse : ce résultat change à chaque instant. |
-| Extensions C, `sqlite3`, sous-processus, réseau | Ce qui leur est donné est figé. S'ils lisent l'horloge directement auprès du système (`SELECT date('now')`), `until` **ne le voit pas** et peut donc promettre trop ; `scan` le voit et passe à l'échantillonnage. |
+| Code C qui demande lui-même l'heure au système | `until` reconnaît les cas courants et ne promet alors rien : `SELECT date('now')` dans `sqlite3`, `numpy.datetime64("now")`, `pandas.Timestamp.now()`, tout lancement d'un autre programme. **Une extension C inconnue qui lirait l'heure en silence ne serait pas vue**, et la promesse serait fausse. `scan`, lui, compte ces lectures et passe à l'échantillonnage. |
+| Réponse d'un serveur (base de données, API) qui dépend de l'heure de ce serveur | Hors du contrat : c'est une autre entrée que l'horloge. |
+| Fonction `async` | Refusée avec un message clair : l'appeler n'exécute rien. Suivre plutôt `lambda: asyncio.run(f())`. |
+| Fonction dont le source est introuvable, ou modifié depuis son chargement | Aucune garantie. Les cellules d'un carnet Jupyter sont suivies, pas le code donné à `python -c`. |
+| Fonction rencontrée pour la première fois hors d'un appel explicite (propriété, opérateur d'un module lointain) | Repérée par un gardien : ce premier appel ne promet rien, le suivant est suivi. |
 | Valeur suivie rangée dans l'attribut d'un objet Python que l'on donne ensuite à du code C | Le code C peut la lire sans que ce soit noté. |
 | **`pendulum`** et toute classe dérivée de `datetime` | L'heure y est lue en entier : aucune garantie, donc aucun intérêt à utiliser `cached`. `scan` fonctionne, par échantillonnage. `arrow`, qui enveloppe un `datetime` au lieu d'en dériver, est suivi. |
-| `whenever` et les autres bibliothèques écrites en Rust ou en C | Même chose : résultat juste, aucune garantie de durée. |
+| `whenever`, `pydantic` (`default_factory=datetime.now`) et les autres bibliothèques écrites en Rust ou en C | Même chose : résultat juste, aucune garantie de durée. |
 | Dates de modification des fichiers | Non décalées. |
 | Fuseau local modifié en cours d'appel | Détecté : le résultat n'est pas garanti. |
 | Fils d'exécution | Suivis s'ils sont lancés par la fonction ou passent par `concurrent.futures`. Pas s'ils sont créés avec le module bas niveau `_thread`. |

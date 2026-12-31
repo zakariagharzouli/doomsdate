@@ -20,6 +20,7 @@ import collections
 import contextvars
 import copy
 import functools
+import gc
 import hashlib
 import importlib.machinery as machinery
 import importlib.util
@@ -29,12 +30,17 @@ import marshal
 import math
 import operator
 import os
+import re
 import sys
+import threading
 import time
 import types
+import weakref
+import zlib
 from datetime import tzinfo
 from typing import Any, Callable, Iterator
 
+from .clock import holders, ours, unseen
 from .nodes import EVERY, LIN
 from .trace import PACKAGE_DIR, current, rt
 from .values import (
@@ -42,7 +48,7 @@ from .values import (
     join, lift, lookup_key, ordinary, percent, pin, plain, str_format, to_float, to_int, to_repr, to_round, to_sign, to_str,
 )
 
-VERSION = "13"
+VERSION = "15"
 
 # --------------------------------------------------------------------------
 # Runtime helpers
@@ -131,8 +137,42 @@ _builtin_kind: dict[Any, Any] = {}
 _function_kind: dict[int, tuple] = {}  # by identity: two equal functions may live in different modules
 
 
+#: Native code that is asked for the time in words, with no call to ``time`` that we could see.
+_NOW_NAMES = {"now", "today", "utcnow", "localtime", "gmtime", "get_current_time"}
+_NOW_WORDS = {"now", "today"}
+_NOW_SQL = re.compile(r"\bnow\b|\bcurrent_(date|time)|\b(date|time|datetime|unixepoch|julianday)\s*\(\s*\)", re.I)
+
+
+def _asks_the_time(f: Callable, args: tuple, kwargs: dict) -> bool:
+    me = getattr(f, "__self__", None)
+    if id(me) in holders and holders[id(me)] is me or getattr(f, "__name__", "") in _NOW_NAMES:
+        return True
+    sql = "sqlite3" in (getattr(f, "__module__", None) or type(me).__module__)
+    for x in (*args, *kwargs.values()):
+        for y in x if type(x) in (list, tuple) and len(x) < 10 else (x,):
+            if type(y) is str and (len(y) < 8 and y.strip().lower() in _NOW_WORDS or sql and _NOW_SQL.search(y)):
+                return True
+    return False
+
+
+_familiar: dict[str, bool] = {}
+
+
+def _is_familiar(f: Callable) -> bool:
+    """Whether native code belongs to the standard library, whose uses of the clock are all known."""
+    name = getattr(f, "__module__", None) or type(getattr(f, "__self__", f)).__module__
+    known = _familiar.get(name)
+    if known is None:
+        top = name.partition(".")[0]
+        known = _familiar[name] = top in sys.stdlib_module_names and "sqlite3" not in top
+    return known
+
+
 def _opaque(f: Callable) -> Callable:
     """Call native code, which gets ordinary values only."""
+    if not _is_familiar(f):
+        return _foreign(f)
+
     @door
     def call(*a: Any, **k: Any) -> Any:
         tr = current()
@@ -140,6 +180,22 @@ def _opaque(f: Callable) -> Callable:
             a = tuple([x if type(x) in ATOMS else ordinary(x) for x in a])
             if k:
                 k = {n: ordinary(x) for n, x in k.items()}
+        return f(*a, **k)
+    return call
+
+
+def _foreign(f: Callable) -> Callable:
+    """The same for an extension module, which may also look at the clock by itself."""
+    @door
+    def call(*a: Any, **k: Any) -> Any:
+        tr = current()
+        if tr is not None:
+            if tr.reads:
+                a = tuple([x if type(x) in ATOMS else ordinary(x) for x in a])
+                if k:
+                    k = {n: ordinary(x) for n, x in k.items()}
+            if _asks_the_time(f, a, k):
+                unseen(f"{getattr(f, '__qualname__', f)} may ask the system for the time")
         return f(*a, **k)
     return call
 
@@ -299,14 +355,17 @@ def call_target(f: Any) -> Any:
     t = type(f)
     if t is _MethodType:
         f0 = f.__func__
-        if type(f0) is not _FunctionType:
-            return f
+        if type(f0) is not _FunctionType:  # Cython, for one
+            inner = call_target(f0)
+            return f if inner is f0 else _MethodType(inner, f.__self__)
     elif t is _FunctionType:
         f0 = f
     elif issubclass(t, _BuiltinType):
         me = f.__self__
         if me is None or type(me) is types.ModuleType:
             kind = _builtin_kind.get(f)
+            if kind is None and me is time and ours(f) is not None:
+                kind = _builtin_kind[f] = ours(f)
             if kind is None:
                 if f in SUMMARIES:
                     kind = SUMMARIES[f]
@@ -326,7 +385,7 @@ def call_target(f: Any) -> Any:
         if tm is str:
             return _string_method(f)
         if tm is type or isinstance(me, type):
-            return _opaque(f)
+            return ours(f) or _opaque(f)
         if f.__name__ in ("utcoffset", "dst", "tzname") and isinstance(me, tzinfo):
             return _zone_method(f)
         for base in tm.__mro__:
@@ -336,8 +395,9 @@ def call_target(f: Any) -> Any:
     elif isinstance(f, type):
         kind = _builtin_kind.get(f)
         if kind is None:
-            _follow(getattr(f, "__module__", None))
-            kind = SUMMARIES.get(f) or (
+            for c in (*f.__mro__, type(f)):  # its constructor may be inherited
+                follow(c.__module__)
+            kind = SUMMARIES.get(f) or ours(f) or (
                 _handing(f) if f in _HANDING else _lazily_drawing(f) if f.__module__ in ("itertools", "collections")
                 else _opaque(f) if _class_kind(f) else False)
             _builtin_kind[f] = kind
@@ -358,9 +418,8 @@ def call_target(f: Any) -> Any:
     known = _function_kind.get(id(f0.__code__))
     if known is None:
         name = f0.__globals__.get("__name__", "")
-        _follow(name)
-        if name == "__main__":
-            instrument_function(f0)  # each cell of a notebook has its own source
+        if name == "__main__" or isinstance(name, str) and wanted(name):
+            instrument_function(f0)
         known = _function_kind[id(f0.__code__)] = (
             _is_pinned(name) or (str(name).partition(".")[0] in _PATIENT
                                  and not str(name).startswith("_pytest.assertion") and _bare), f0.__code__)
@@ -411,7 +470,7 @@ def _unbound(f: Any) -> Callable:
     return call
 
 
-def _follow(name: Any) -> None:
+def follow(name: Any) -> None:
     """Instrument the module of a callee that was imported before we came."""
     if not isinstance(name, str) or name in _done or not wanted(name):
         return
@@ -451,7 +510,7 @@ def source(text: Any, mode: str, caller: Any = None) -> Any:
         caller = sys._getframe(1).f_code.co_flags & _FUTURE
     try:
         tree = ast.parse(text.lstrip(" \t") if isinstance(text, str) and mode == "eval" else text, "<string>", mode)
-        return compile(transform(tree), "<string>", mode, caller, dont_inherit=True)
+        return _mark(compile(transform(tree), "<string>", mode, caller, dont_inherit=True))
     except (SyntaxError, ValueError, RecursionError, TypeError):
         return text  # let the genuine function complain
 
@@ -464,7 +523,7 @@ def _compile(text: Any, filename: Any, mode: Any, flags: int = 0, dont_inherit: 
     if rt.live and not more and mode in ("exec", "eval") and not flags & ~_FUTURE:
         try:
             tree = text if isinstance(text, ast.AST) else ast.parse(pin(text), args[0], mode)
-            return compile(transform(copy.deepcopy(tree) if tree is text else tree), *args)
+            return _mark(compile(transform(copy.deepcopy(tree) if tree is text else tree), *args))
         except (SyntaxError, ValueError, RecursionError, TypeError):
             pass
     return compile(ordinary(text), *args, **more)
@@ -718,7 +777,7 @@ def transform(tree: ast.Module) -> ast.Module:
 # --------------------------------------------------------------------------
 
 _STDLIB_REWRITTEN = {
-    "calendar", "_strptime", "email", "http", "json", "csv", "sched", "imaplib", "xmlrpc", "wsgiref",
+    "calendar", "email", "http", "json", "csv", "sched", "imaplib", "xmlrpc", "wsgiref",
     "gettext", "uuid", "plistlib", "zoneinfo", "unittest", "doctest", "urllib", "html", "string",
     "textwrap", "configparser", "mailbox", "ftplib", "smtplib", "shelve", "netrc", "cgi", "logging",
 }
@@ -746,30 +805,44 @@ def cache_dir() -> str | None:
 
 def compile_rewritten(source: bytes | str, path: str) -> types.CodeType:
     """Compile with the transformation; falls back to the original on failure."""
-    data = source if isinstance(source, bytes) else source.encode("utf-8", "surrogatepass")
-    folder, file = cache_dir(), None
-    if folder:
-        key = hashlib.sha256(path.encode() + b"\0" + data).hexdigest()[:32]
-        file = os.path.join(folder, key)
+    file = _cache_file(source, path)
+    code = _load(file)
+    if code is None:
         try:
-            with open(file, "rb") as fh:
-                return marshal.loads(fh.read())
-        except (OSError, ValueError, EOFError, TypeError):
-            pass
-    try:
-        code = compile(transform(ast.parse(source, path)), path, "exec", dont_inherit=True)
-    except (RecursionError, ValueError, TypeError):
-        return compile(source, path, "exec", dont_inherit=True)
-    if file:
-        try:
-            os.makedirs(folder, exist_ok=True)  # type: ignore[arg-type]
-            tmp = f"{file}.{os.getpid()}"
-            with open(tmp, "wb") as fh:
-                fh.write(marshal.dumps(code))
-            os.replace(tmp, file)
-        except OSError:
-            pass
+            code = _mark(compile(transform(ast.parse(source, path)), path, "exec", dont_inherit=True))
+        except (RecursionError, ValueError, TypeError):
+            return compile(source, path, "exec", dont_inherit=True)
+        _store(file, code)
     return code
+
+
+def _cache_file(source: bytes | str, path: str, kind: str = "") -> str | None:
+    folder = cache_dir()
+    if folder is None:
+        return None
+    data = source if isinstance(source, bytes) else source.encode("utf-8", "surrogatepass")
+    return os.path.join(folder, hashlib.sha256(path.encode() + b"\0" + data).hexdigest()[:32] + kind)
+
+
+def _load(file: str | None) -> Any:
+    try:
+        with open(file, "rb") as fh:  # type: ignore[arg-type]
+            return marshal.loads(fh.read())
+    except (OSError, ValueError, EOFError, TypeError):
+        return None
+
+
+def _store(file: str | None, x: Any) -> None:
+    if file is None:
+        return
+    try:
+        os.makedirs(os.path.dirname(file), exist_ok=True)
+        tmp = f"{file}.{os.getpid()}.{threading.get_ident()}"
+        with open(tmp, "wb") as fh:
+            fh.write(marshal.dumps(x))
+        os.replace(tmp, file)
+    except OSError:
+        pass
 
 
 _original_get_code = machinery.SourceFileLoader.get_code
@@ -803,11 +876,67 @@ def install_import_hook() -> None:
 _done: set[str] = set()
 
 
-def _codes(code: types.CodeType, out: dict) -> None:
-    for c in code.co_consts:
-        if isinstance(c, types.CodeType):
-            out[(c.co_name, c.co_firstlineno, c.co_freevars)] = c
-            _codes(c, out)
+_MARK = "__eph__"  # last constant of every rewritten function
+
+
+def marked(code: types.CodeType) -> bool:
+    c = code.co_consts
+    return bool(c) and type(c[-1]) is str and c[-1] == _MARK
+
+
+def _mark(code: types.CodeType) -> types.CodeType:
+    return code.replace(co_consts=(*[_mark(c) if isinstance(c, types.CodeType) else c for c in code.co_consts], _MARK))
+
+
+def _identity(code: types.CodeType) -> tuple:
+    """What tells a function from its neighbours, and from an edited version of itself.
+
+    Notebooks compile each statement apart, which changes details of the
+    bytecode; but the text of a cell never changes.
+    """
+    consts = [sorted(map(repr, c)) if isinstance(c, frozenset) else c
+              for c in code.co_consts if not isinstance(c, types.CodeType)]
+    body = repr((os.path.isfile(code.co_filename) and code.co_code, code.co_names, code.co_varnames, consts)).encode("utf-8", "surrogatepass")
+    return code.co_name, code.co_firstlineno, code.co_freevars, zlib.crc32(body)
+
+
+def _pair(old: types.CodeType, new: types.CodeType, out: dict, bodies: dict) -> None:
+    """Match the functions of the original code with those of the rewritten one."""
+    groups: dict = {}
+    for side, code in enumerate((old, new)):
+        for c in code.co_consts:
+            if isinstance(c, types.CodeType):
+                groups.setdefault((c.co_name, c.co_firstlineno, c.co_freevars), ([], []))[side].append(c)
+    for a, b in groups.values():
+        if len(a) == len(b):
+            for x, y in zip(a, b):
+                key = _identity(x)
+                out[key] = y if bodies.setdefault(key, x.co_code) == x.co_code else None  # ``None``: which one?
+                _pair(x, y, out, bodies)
+
+
+_tables: dict[str, tuple[Any, dict]] = {}
+
+
+def _table(path: str, globals_: dict) -> dict:
+    """The functions found in a source file: what each is, and its rewritten form."""
+    source = _text(path, globals_)
+    if source is None:
+        return {}
+    known = _tables.get(path)
+    if known is not None and known[0] == source:
+        return known[1]
+    file = _cache_file(source, path, ".functions")
+    out = _load(file)
+    if out is None:
+        out = {}
+        try:
+            _pair(compile(source, path, "exec", dont_inherit=True), compile_rewritten(source, path), out, {})
+        except (SyntaxError, ValueError, RecursionError):
+            pass
+        _store(file, out)
+    _tables[path] = source, out
+    return out
 
 
 def _inner(v: Any) -> Iterator[Any]:
@@ -839,30 +968,39 @@ def instrument_module(module: types.ModuleType) -> bool:
         return True
     if not path or not path.endswith(".py"):
         return False
-    try:
-        with open(path, "rb") as fh:
-            top = compile_rewritten(fh.read(), path)
-    except (OSError, SyntaxError):
-        return False
     install_helpers()
-    table: dict = {}
-    _codes(top, table)
-    for f in _functions(vars(module), name, set()):
-        swap_code(f, table, path)
+    table = _table(path, vars(module))
+    for f in [*_functions(vars(module), name, set()), *_local_functions(path)]:
+        if f.__code__.co_filename == path:
+            swap_code(f, table)
     _done.add(name)  # last: other threads must not believe it too early
+    for v in list(vars(module).values()):  # properties and operators run without being called
+        if not isinstance(v, (type, _FunctionType, types.ModuleType)):
+            for c in type(v).__mro__:
+                follow(c.__module__)
     return True
 
 
-def swap_code(f: Any, table: dict, path: str) -> bool:
-    old = f.__code__
-    new = table.get((old.co_name, old.co_firstlineno, old.co_freevars))
-    if new is None or old.co_filename != path or old.co_varnames[:old.co_argcount] != new.co_varnames[:new.co_argcount]:
-        return False
-    f.__code__ = new
-    return True
+_locals: dict[str, list] | None = None
 
 
-_followed: dict[int, tuple] = {}  # functions looked at one by one, by identity of their code
+def _local_functions(path: str) -> list:
+    """The functions made by other functions of a file, which no name leads to."""
+    global _locals
+    if _locals is None:
+        found: dict[str, list] = {}
+        for f in gc.get_objects():
+            if type(f) is _FunctionType and (f.__closure__ or "<locals>" in f.__qualname__) and not marked(f.__code__):
+                found.setdefault(f.__code__.co_filename, []).append(weakref.ref(f))
+        _locals = found
+    return [f for f in (r() for r in _locals.pop(path, ())) if f is not None]
+
+
+def swap_code(f: Any, table: dict) -> bool:
+    new = table.get(_identity(f.__code__))
+    if new is not None:
+        f.__code__ = new
+    return new is not None
 
 
 def _text(path: str, globals_: dict) -> bytes | str | None:
@@ -881,38 +1019,21 @@ def instrument_function(f: Any) -> bool:
         f = f.func
     f = getattr(f, "__func__", f)
     if isinstance(f, type):
-        _follow(f.__module__)
+        for c in (*f.__mro__, type(f)):
+            follow(c.__module__)
         return True
     if not isinstance(f, _FunctionType):
         f = getattr(type(f), "__call__", None)
         if not isinstance(f, _FunctionType):
             return True  # native code: it gets ordinary values
-    code = f.__code__
-    known = _followed.get(id(code))
-    if known is not None or code.co_filename.startswith(PACKAGE_DIR):
-        return known is None or known[0]
-    if not _rewritten(code):
-        _follow(f.__globals__.get("__name__"))
-    done = _rewritten(f.__code__)
-    if not done:  # local function, or decorated away
-        text = _text(code.co_filename, f.__globals__)
-        if text is not None:
-            try:
-                top = compile_rewritten(text, code.co_filename)
-            except SyntaxError:
-                top = None
-            if top is not None:
-                install_helpers()
-                table: dict = {}
-                _codes(top, table)
-                done = swap_code(f, table, code.co_filename)
-    _followed[id(code)] = _followed[id(f.__code__)] = done, code, f.__code__
-    return done
+    if marked(f.__code__) or f.__code__.co_filename.startswith(PACKAGE_DIR):
+        return True
+    follow(f.__globals__.get("__name__"))
+    if marked(f.__code__):
+        return True
+    install_helpers()  # f is a local function, or was decorated away
+    return swap_code(f, _table(f.__code__.co_filename, f.__globals__))
 
 
-def _rewritten(code: types.CodeType) -> bool:
-    return any(n.startswith("__eph_") for n in code.co_names)
-
-
-__all__ = ["install_import_hook", "instrument_function", "instrument_module", "transform", "current",
+__all__ = ["install_import_hook", "follow", "marked", "instrument_function", "instrument_module", "transform", "current",
            "EVERY", "LIN", "plain", "importlib"]

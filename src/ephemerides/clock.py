@@ -9,21 +9,24 @@ measure durations, which do not depend on when the program is launched.
 from __future__ import annotations
 
 import builtins
+import collections
 import copyreg
 import datetime as _dt
 import functools
+import gc
 import importlib
 import importlib.util
 import sys
 import threading
 import time as _time
+import types
 from typing import Any, Callable
 
 from .nodes import (
     EPOCH, EPOCH_UTC, FAR, LIN, STEP, UP, Clock, Local, Node, TzSource, TzTransitions, num, rdate, rdatetime,
     rdelta, rtime,
 )
-from .trace import PACKAGE_DIR, Trace, current, follow_threads
+from .trace import PACKAGE_DIR, Trace, current, follow_threads, rt
 from .values import (
     ATOMS, DOORS, TRACKED, WRAPPERS, ClockHooks, TDate, TDateTime, TDelta, TInt, TStruct, TTime, _day_mono,
     _from_timestamp, lift, lifted, node_of, operand, ordinary, pin, plain, staircase, struct_from, to_str, wrap,
@@ -73,6 +76,11 @@ def _reading() -> tuple[int, Trace | None]:
         f = f.f_back
     if f is None or str(f.f_globals.get("__name__", "")).partition(".")[0] in EXEMPT:
         return us, None
+    if tr.strangers:
+        while f is not None:
+            if id(f.f_code) in tr.strangers:
+                unseen(tr.strangers[id(f.f_code)])
+            f = f.f_back
     return us, tr
 
 
@@ -154,6 +162,13 @@ def clock_gettime(clk: int) -> float:
     return wrap(us / 1e6, Node(_seconds, (tr.read(us),), LIN, (), 1e-6, UP, "id"))
 
 
+def _unfollowed(tr: Trace | None, us: int) -> None:
+    """The time goes into an instance of a class of the program."""
+    if tr is not None:
+        tr.observe("pin", Node(_utc_naive, (tr.read(us),), LIN, (), 1, UP, "id"), None, _utc_naive(us),
+                   "clock read into a datetime subclass")
+
+
 @_asked
 def _now(cls: type, tz: Any = None) -> Any:
     us, tr = _reading()
@@ -164,9 +179,7 @@ def _now(cls: type, tz: Any = None) -> Any:
         v = _local_naive(us) if tz is None else _in_zone(us, tz)
         if cls is TDateTime:
             return TDateTime._make(v, None)
-        if tr is not None:  # user-defined subclass: value cannot be followed
-            tr.observe("pin", Node(_utc_naive, (tr.read(us),), LIN, (), 1, UP, "id"), None, v,
-                       "clock read into a datetime subclass")
+        _unfollowed(tr, us)
         return cls(v.year, v.month, v.day, v.hour, v.minute, v.second, v.microsecond, v.tzinfo,
                    fold=v.fold)
     c = tr.read(us)
@@ -179,6 +192,8 @@ def _utcnow(cls: type) -> Any:
     us, tr = _reading()
     v = _utc_naive(us)
     if tr is None or cls is not TDateTime:
+        if cls is not TDateTime:
+            _unfollowed(tr, us)
         return TDateTime._make(v, None) if cls is TDateTime else cls(
             v.year, v.month, v.day, v.hour, v.minute, v.second, v.microsecond)
     return wrap(v, Node(_utc_naive, (tr.read(us),), LIN, (), 1, UP, "id"))
@@ -188,10 +203,14 @@ def _utcnow(cls: type) -> Any:
 def _today(cls: type) -> Any:
     us, tr = _reading()
     v = _local_naive(us).date()
-    if tr is None or cls is not TDate:
+    if tr is None:
         return TDate._make(v, None) if cls is TDate else cls(v.year, v.month, v.day)
     w = _local_node(tr.read(us))
-    return wrap(v, staircase(rdatetime.date, w, "day", ".date()", mono=_day_mono(w)))
+    day = wrap(v, staircase(rdatetime.date, w, "day", ".date()", mono=_day_mono(w)))
+    if cls is not TDate:  # a class of the program: its instances cannot be followed, but the day is enough
+        day = pin(day)
+        return cls(day.year, day.month, day.day)
+    return day
 
 
 ClockHooks.now, ClockHooks.utcnow, ClockHooks.today = _now, _utcnow, _today
@@ -390,6 +409,97 @@ _CLASSES = {rdatetime: TDateTime, rdate: TDate, rtime: TTime, rdelta: TDelta}
 _ORIGINAL = {new: old for old, new in _CLASSES.items()}
 installed = False
 _installing = threading.RLock()
+_BuiltinType = type(len)
+
+
+def ours(f: Any) -> Any:
+    """Our version of a genuine clock function or class kept since before we came.
+
+    ``def f(now=time.time)``, ``field(default_factory=datetime.now)``, a table
+    of functions…: these never look the name up again.
+    """
+    if type(f) is _BuiltinType:
+        me, name = f.__self__, f.__name__
+        if me is _time:
+            return _PATCHED_TIME.get(name) if real.get(name) is f else None
+        if isinstance(me, type) and me in _CLASSES and name[0] != "_":
+            return getattr(_CLASSES[me], name)
+        if isinstance(me, type) and name in ("now", "utcnow", "today"):  # inherited by a class of the program
+            if issubclass(me, rdatetime):
+                return functools.partial(_utcnow if name == "utcnow" else _now, me)
+            if issubclass(me, rdate):
+                return functools.partial(_today, me)
+        return None
+    return _CLASSES.get(f) if isinstance(f, type) else None
+
+
+holders: dict[int, Any] = {}  # native objects that keep a genuine clock out of our reach
+
+
+def _reclaim() -> None:
+    """Replace the genuine clocks that code we cannot rewrite would call.
+
+    That code is native, or was generated without a source (``dataclasses``).
+    """
+    everything = gc.get_objects()
+    kept = [f for f in everything if type(f) is _BuiltinType and ours(f) is not None]
+    new = {id(f): ours(f) for f in kept}
+    for f in everything:  # the others are rewritten, see call_target
+        if type(f) is types.FunctionType and f.__closure__ and f.__code__.co_filename.startswith("<"):
+            for cell in f.__closure__:
+                try:
+                    if id(cell.cell_contents) in new:
+                        cell.cell_contents = new[id(cell.cell_contents)]
+                except ValueError:  # still empty
+                    pass
+    del everything
+    mine = {id(kept), id(real)}
+    for o in gc.get_referrers(*kept):
+        t = type(o)
+        if id(o) in mine or t in (types.FrameType, types.CellType, tuple, set, frozenset, types.ModuleType):
+            continue
+        try:
+            if t is dict:
+                if "__doc__" not in o:  # neither a module nor a class
+                    o.update({k: new[id(v)] for k, v in o.items() if id(v) in new})
+            elif t is list:
+                o[:] = [new.get(id(v), v) for v in o]
+            elif t is collections.defaultdict:
+                o.default_factory = new.get(id(o.default_factory), o.default_factory)
+            elif t.__flags__ & _HEAP_TYPE:  # defined in Python, or by an extension
+                for name in {*getattr(o, "__dict__", ()),
+                             *(n for c in t.__mro__ for n in _slots(c))}:
+                    f = getattr(o, name, None)
+                    if id(f) in new:
+                        object.__setattr__(o, name, new[id(f)])
+        except (AttributeError, TypeError):
+            pass
+        if t.__module__.partition(".")[0] not in sys.stdlib_module_names and any(
+                id(v) in new for v in gc.get_referents(o)):
+            holders[id(o)] = o
+
+
+_HEAP_TYPE = 1 << 9
+
+
+def _slots(c: type) -> tuple:
+    names = c.__dict__.get("__slots__", ())
+    return (names,) if isinstance(names, str) else tuple(names)
+
+
+def _another_process(event: str, args: tuple) -> None:
+    if event in _SPAWNING:
+        unseen("another program was started: it may look at the clock")
+
+
+_SPAWNING = {"subprocess.Popen", "os.posix_spawn", "os.fork", "os.forkpty", "os.system", "os.exec"}
+
+
+def unseen(why: str) -> None:
+    """The time may have been asked behind our back: promise nothing."""
+    tr = current()
+    if tr is not None and not tr.closed and rt.scan is None:  # ``scan`` counts what native code asks
+        tr.bucket.incomplete = tr.bucket.incomplete or why
 
 
 def install() -> None:
@@ -417,6 +527,7 @@ def _install() -> None:
         copyreg.pickle(old, functools.partial(_reduce_genuine, new))  # type: ignore[arg-type]
     builtins.__build_class__ = _build
     follow_threads()
+    sys.addaudithook(_another_process)
     _adopt_time_machine()
     _adopt_freezegun(swap)
     skip = {"datetime", "_datetime", "_pydatetime", "time", "builtins", "sys", "zoneinfo._zoneinfo"}
@@ -433,6 +544,7 @@ def _install() -> None:
                     setattr(mod, key, new)
                 except (AttributeError, TypeError):
                     pass
+    _reclaim()
     installed = True
 
 

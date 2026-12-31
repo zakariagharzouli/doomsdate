@@ -13,9 +13,10 @@ import operator
 from typing import Any, Callable
 
 from .nodes import (
-    EVERY, FAR, LIN, STEP, Clock, Local, Node, Raised, Unkeyed, _constant_key, add_mono, common_period, describe, mono_of, neg,
+    DAY, EVERY, FAR, HOUR, LIN, STEP, Clock, Local, Node, Raised, Unkeyed, _constant_key, add_mono, common_period, describe, mono_of, neg,
     num, rdate, rdelta, rtime, structural_key, union,
 )
+from .pace import frame, peel, quiet
 from .spans import Spans
 
 LT = {"<": operator.lt, "<=": operator.le, ">": operator.gt, ">=": operator.ge}
@@ -53,7 +54,7 @@ def _zero(a: Any, here: int) -> Any:
 class Guard:
     """An observation of a time-dependent value and its concrete outcome."""
 
-    __slots__ = ("op", "a", "b", "kind", "slope", "src", "outcome", "site", "count", "cause", "zone")
+    __slots__ = ("op", "a", "b", "kind", "slope", "src", "outcome", "site", "count", "cause", "zone", "_frames")
 
     #: ``op`` is a comparison, or
     #: ``"pin"``     the value was seen by code we cannot follow,
@@ -64,6 +65,7 @@ class Guard:
     def __init__(self, op: str, a: Any, b: Any, outcome: Any, site: Any, cause: str = ""):
         self.op, self.a, self.b, self.outcome, self.site = op, a, b, outcome, site
         self.count, self.cause = 1, cause
+        self._frames: Any = None
         self.zone = Local.active
         self.src = union((a, b))
         ka = a.kind if isinstance(a, Node) else STEP
@@ -190,6 +192,32 @@ class Guard:
         both = Spans._raw(orders[0]._single(p, q)) & Spans._raw(orders[1]._single(p, q))
         return (both.complement(p, q) if negate else both).pairs
 
+    def _quiet(self, plan: tuple, s: int, limit: int) -> int:
+        """Up to which shift nothing can change, given how fast the values move on the whole."""
+        if self._frames is None:
+            self._frames = []
+            for g in plan[0]:
+                try:
+                    a, b = peel(g.op, g.a, g.b)
+                    f = frame(a, b) if g.op in LT else None
+                except Exception:  # noqa: BLE001 - outside the range of dates
+                    f = None
+                if f is None:
+                    self._frames = []
+                    break
+                self._frames.append((a, b, f))
+        if not self._frames:
+            return s
+        try:
+            far = min([quiet(a, b, f, s, limit) for a, b, f in self._frames])
+            if far - s < DAY and min([q.grain for q in plan[2]], default=FAR) < HOUR:  # a closer look
+                near = [(a, b, frame(a, b, s)) for a, b, _ in self._frames]
+                if all([f for _, _, f in near]):
+                    far = max(far, min([quiet(a, b, f, s, limit) for a, b, f in near]))
+            return far
+        except Exception:  # noqa: BLE001
+            return s
+
     # -- solving ------------------------------------------------------------
 
     def truth(self, lo: int, hi: int, here: int = 0) -> tuple[Spans, bool]:
@@ -206,12 +234,19 @@ class Guard:
         periodic = self._periodic(plan, lo, hi, here)
         if periodic is not None:
             return periodic, True
-        if sum((hi - lo) / q.grain for q in resets) <= ENUM_BUDGET:
+        few = sum((hi - lo) / q.grain for q in resets) <= ENUM_BUDGET
+        if few or self._quiet(plan, here, hi) > here:
             out: list[tuple[int, int]] = []
-            p, left = lo, ENUM_BUDGET * 5 // 4
+            p, left = lo, ENUM_BUDGET * 5 // 4 if few else LOCAL_BUDGET
             while p < hi and left:
                 q = min(_after(resets, p), hi)
-                out += self._piece(plan, p, q, here)
+                far = self._quiet(plan, p, hi)
+                if far > q:
+                    q = far
+                    if self.holds(p):
+                        out.append((p, q))
+                else:
+                    out += self._piece(plan, p, q, here)
                 p, left = q, left - 1
             if p >= hi:
                 return Spans(out), True
@@ -269,6 +304,10 @@ class Guard:
         p, left = 0, ENUM_BUDGET
         while p < limit and left:
             q = min(_after(plan[2], p), limit)
+            far = self._quiet(plan, p, limit)
+            if far > q and self.holds(p):
+                p, left = far, left - 1
+                continue
             piece = self._piece(plan, p, q)
             if piece != [(p, q)]:
                 return (piece[0][1] if piece and piece[0][0] == p else p), True

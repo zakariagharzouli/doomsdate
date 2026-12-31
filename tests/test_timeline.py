@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import inspect
+import linecache
 import os
 import random
+import time
 import subprocess
 import sys
 import textwrap
@@ -14,8 +16,9 @@ import oracle
 import pytest
 import subjects
 
-from ephemerides import timeline
+from ephemerides import timeline, until
 from ephemerides.api import _us
+from ephemerides.solver import CMP
 
 UTC = timezone.utc
 START = datetime(2026, 12, 31, 7, 30, tzinfo=UTC)
@@ -93,3 +96,41 @@ def test_time_leaking_into_opaque_code_is_refused():
         return hashlib.sha256(str(datetime.now().timestamp()).encode()).hexdigest()[:4]
     with pytest.raises(ValueError, match="full resolution"):
         timeline(digest, START, START + timedelta(days=1))
+
+
+def test_leaps_over_uneventful_years_land_exactly():
+    """Thresholds on sums that go up and down: right, and found at once."""
+    rng = random.Random(5)
+    forms = [
+        "d.days * 86400 + d.seconds", "(d.microseconds + (d.seconds + d.days * 24 * 3600) * 10**6) / 10**6",
+        "int((d.seconds + d.days * 86400) / 3600)", "d.days * 24 + d.seconds // 3600", "int(d.total_seconds() / 60) // 60",
+        "round(d.total_seconds() / 86400 / 7, 0)", "(d.days * 1440 + d.seconds // 60) / 30.44 / 1440",
+        "-(d.days * 86400 + d.seconds) / 60", "d.days - d.seconds / 86400",
+        "(n.date() - datetime(2024, 5, 1).date()).days * 24 + n.hour", "n.toordinal() * 24 + n.hour",
+    ]
+    began = time.monotonic()
+    for i in range(400):
+        form, op, at = rng.choice(forms), rng.choice(["<", "<=", ">", ">="]), START + timedelta(seconds=rng.random() * 1e8)
+        space = {"datetime": datetime, "timedelta": timedelta, "timezone": timezone}
+        text = (f"def value(n):\n    d = n - datetime(2024, 5, 1)\n    return {form}\n"
+                "def f():\n    return value(datetime.now(timezone.utc).replace(tzinfo=None)) OP LIMIT\n")
+        exec(text.split("def f()")[0], space)
+        value = space["value"]
+        far = at + timedelta(seconds=rng.choice([1, 1e3, 1e5, 1e7, 1e8]) * rng.random())
+        limit = value(far.replace(tzinfo=None)) + rng.choice([0, 0, 0.5, 1, -1])
+        file = f"<leap {i}>"
+        source = text.replace("OP LIMIT", f"{op} {limit!r}")
+        linecache.cache[file] = (len(source), None, source.splitlines(True), file)
+        exec(compile(source, file, "exec"), space)
+        r = until(space["f"], _at=at)
+
+        def holds(t):
+            return CMP[op](value(t.astimezone(UTC).replace(tzinfo=None)), limit)
+
+        assert r.exact and r.value == holds(at), (form, op, limit)
+        end = r.valid_until or at + timedelta(days=36500)
+        assert r.valid_until is None or holds(end) != r.value, (form, op, limit, at, end)
+        for _ in range(60):
+            t = at + (end - at) * (1 - rng.random() ** 4)
+            assert t >= end or holds(t) == r.value, (form, op, limit, at, end, t)
+    assert time.monotonic() - began < 60

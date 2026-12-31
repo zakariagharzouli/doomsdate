@@ -33,7 +33,8 @@ deux lectures ; la garantie s'arrête alors quelques millisecondes plus tôt.
 | Fonction `async` | Refusée avec un message clair : l'appeler n'exécute rien. Suivre plutôt `lambda: asyncio.run(f())`. |
 | Fonction dont le source est introuvable, ou modifié depuis son chargement | Aucune garantie. Les cellules d'un carnet Jupyter sont suivies, pas le code donné à `python -c`. |
 | Fonction rencontrée pour la première fois hors d'un appel explicite (propriété, opérateur d'un module lointain) | Repérée par un gardien : ce premier appel ne promet rien, le suivant est suivi. |
-| Valeur suivie rangée dans l'attribut d'un objet Python que l'on donne ensuite à du code C | Le code C peut la lire sans que ce soit noté. |
+| Valeur suivie rangée dans un objet Python que l'on donne ensuite à du code C | Cherchée jusqu'à trois objets de profondeur. Au-delà, un texte serait lu sans que ce soit noté. |
+| Journal (`logging`) | L'heure des messages est ignorée, puisqu'ils partent vers un fichier ou un écran. Elle est suivie si le journal est gardé en mémoire (`StringIO`, `MemoryHandler`), pas si c'est une classe `Handler` écrite par le programme. |
 | **`pendulum`** et toute classe dérivée de `datetime` | L'heure y est lue en entier : aucune garantie, donc aucun intérêt à utiliser `cached`. `scan` fonctionne, par échantillonnage. `arrow`, qui enveloppe un `datetime` au lieu d'en dériver, est suivi. |
 | `whenever`, `pydantic` (`default_factory=datetime.now`) et les autres bibliothèques écrites en Rust ou en C | Même chose : résultat juste, aucune garantie de durée. |
 | Dates de modification des fichiers | Non décalées. |
@@ -42,7 +43,7 @@ deux lectures ; la garantie s'arrête alors quelques millisecondes plus tôt.
 | `TypeError` rattrapée en silence par le programme | Un nombre suivi peut être refusé par du code C qui exige un vrai `int`. Si l'erreur sort de la fonction, l'appel est refait sans suivi ; si le programme l'avale, il peut prendre une autre branche. |
 
 La liste des frontières avec le code C a été établie à la main puis vérifiée
-par 327 petites fonctions. **Rien ne garantit qu'elle soit complète** ; voir
+par 351 petites fonctions. **Rien ne garantit qu'elle soit complète** ; voir
 l'historique dans [comment ça marche](mecanisme.md#le-point-délicat--les-frontières).
 
 ## Coût

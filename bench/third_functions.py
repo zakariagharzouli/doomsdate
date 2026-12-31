@@ -1,4 +1,4 @@
-"""A third set of packages, met by ephemerides for the first time after the second set had been dealt with."""
+"""A third set of packages, most of them met by ephemerides for the first time once the second set was dealt with."""
 
 import io
 import logging

@@ -11,6 +11,12 @@ every period and at random instants.
 tried once everything else was finished.
 
     pip install astral django isodate pendulum timeago whenever workalendar
+
+``--third`` takes ``third_functions.py``: yet other packages, tried last.
+
+    pip install apscheduler authlib cachetools celery convertdate cronsim dateparser delorean ephem feedgen \\
+        fiscalyear hijridate icalendar itsdangerous jdatetime jinja2 lunardate marshmallow moment parsedatetime \\
+        persiantools pycron pytz recurring-ical-events schedule suntime tempora tenacity
 """
 
 from __future__ import annotations

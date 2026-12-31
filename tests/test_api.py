@@ -683,3 +683,45 @@ def test_what_the_program_keeps_from_a_followed_call_is_genuine():
     until(f)
     assert [type(kept[k]) for k in ("now", "day", "age", "year")] == [
         datetime, date, timedelta, int]
+
+
+def test_objects_destroyed_with_the_interpreter_and_loops_that_must_not_block(tmp_path):
+    (tmp_path / "eph_end.py").write_text(textwrap.dedent("""
+        import asyncio, builtins, datetime, os, sys
+        from ephemerides import until
+
+        class Last:
+            def __del__(self, write=os.write):
+                self.n = 5
+                self.n += 1
+                text = f"{self.n!r:>3}|{'x' in 'xyz'}|{'%d' % self.n}|{[c for c in 'ab'][-1]}|{len('abc')}"
+                write(1, text.encode())
+
+        class Helper:
+            @property
+            def year(self):
+                return datetime.date.today().year
+
+        def f():
+            return LAST is not None and datetime.date.today().year
+
+        async def main():
+            genuine, stat = asyncio.get_running_loop, os.stat
+            def forbidden(*a, **k):
+                try:
+                    genuine()
+                except RuntimeError:
+                    return stat(*a, **k)
+                raise SystemExit("blocking call in the loop")
+            os.stat = forbidden
+            try:
+                return until(f), until(lambda: Helper().year)
+            finally:
+                os.stat = stat
+
+        LAST = Last()
+        assert all(r.result() >= 2026 for r in asyncio.run(main()))
+        """))
+    p = subprocess.run([sys.executable, str(tmp_path / "eph_end.py")], capture_output=True, text=True, env={
+        **os.environ, "PYTHONPATH": os.path.join(os.path.dirname(__file__), "..", "src")})
+    assert (p.stdout, p.stderr) == ("  6|True|6|b|3", "")

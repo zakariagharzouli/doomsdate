@@ -254,6 +254,7 @@ def execute(fn: Callable, args: tuple = (), kwargs: dict | None = None, *, at: i
     _check(fn)
     clock.install()
     follow_pools()
+    rewrite.forget(above=50_000)
     sourced = rewrite.instrument_function(fn)
     real_now = _time_ns() // 1000
     launch = real_now if at is None else at

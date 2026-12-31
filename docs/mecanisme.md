@@ -42,13 +42,15 @@ d'essais.
 
 | Fichier | Rôle |
 |---|---|
-| `clock.py` | Remplace `time`, `datetime` et `date` par des versions qui se souviennent d'où vient chaque valeur. Fuseaux et heure locale compris. |
+| `clock.py` | Répond à la place de `time.time()`, `datetime.now()`, `date.today()`… par des valeurs qui se souviennent d'où elles viennent. Fuseaux et heure locale compris. Retrouve aussi les horloges gardées d'avance (`def f(now=time.time)`). |
 | `values.py` | Les valeurs suivies : nombres, textes, durées, dates. |
 | `nodes.py` | La formule attachée à une valeur : elle rejoue la *vraie* opération Python pour un autre instant ; rien n'est approché ni réécrit en logique. |
 | `trace.py` | Une exécution observée, et ses questions. |
 | `solver.py` | Résout une question : quels instants donnent la même réponse ? |
+| `pace.py` | Dit à quelle allure une expression avance, pour sauter d'un coup les années où il ne peut rien se passer. |
 | `spans.py` | Unions d'intervalles, en microsecondes entières. |
 | `rewrite.py` | Réécrit l'arbre syntaxique des fonctions pour suivre les valeurs là où Python les confierait à du code C (`f"{x}"`, `x in d`, `return`…). |
+| `watch.py` | Le gardien : repère toute fonction qui tourne sans avoir été réécrite, et interdit alors toute promesse. |
 | `api.py` | `until`, `timeline`, `cached`, `changes`. |
 | `scan.py`, `plugin.py`, `record.py`, `shim.c` | Le parcours d'une suite pytest. |
 
@@ -61,6 +63,11 @@ bascule donc au plus une fois, et une recherche par dichotomie trouve l'instant
 à la microseconde. Ce qui se répète à l'identique (chaque jour, chaque semaine)
 est résolu une fois puis recopié entre deux changements d'heure.
 
+Certaines questions portent sur une somme de remises à zéro
+(`jours * 86400 + secondes > 1e9`) : il faudrait les examiner jour par jour. On
+encadre alors l'expression entre deux droites de même pente, et l'on saute
+directement à l'instant où l'encadrement touche le seuil.
+
 Quand le nombre de morceaux dépasse un plafond, le calcul s'arrête et le dit :
 `exact=False` (la valeur est valable **au moins** jusque-là) ou
 `complete=False` (il reste des trous).
@@ -72,6 +79,20 @@ donnée à du code qu'on ne suit pas (extension C, `sqlite3`, sous-processus) es
 *figée* : le résultat n'est garanti que tant que cette valeur reste la même. Si
 c'est l'heure à la microseconde près, la garantie est nulle, et l'outil
 l'annonce au lieu de se taire.
+
+### Réécrire la bonne fonction
+
+La réécriture remplace le bytecode de chaque fonction par une version qui suit
+les valeurs. Il faut être sûr de donner à chacune *la sienne* : deux `lambda`
+sur la même ligne ont le même nom et le même numéro de ligne. Elles sont donc
+reconnues à une empreinte de leur contenu. Si l'empreinte ne correspond à rien
+(source modifié depuis le chargement, code fabriqué en mémoire), ou si deux
+fonctions différentes ont la même, l'outil renonce et le dit.
+
+Python lance aussi des fonctions de lui-même : propriétés, opérateurs, `__enter__`.
+Le gardien (`watch.py`) est prévenu par l'interpréteur de chaque fonction qui
+démarre pendant un appel suivi. S'il en voit passer une qui n'est pas réécrite,
+l'appel ne promet rien.
 
 ## Le parcours d'une suite de tests
 
@@ -125,5 +146,28 @@ elle-même. En cherchant ses semblables, j'en ai trouvé quatre autres (itérati
 sur un curseur `sqlite3` ou un `csv.reader`, fils d'exécution, réserves de fils).
 Tous sont corrigés et la batterie compte 327 fonctions.
 
-Rien ne prouve que la liste est complète. C'est la principale réserve à garder
-en tête ; voir [les limites](limites.md).
+Une relecture hostile, à la fin, a trouvé trois autres familles de fausses
+promesses :
+
+- l'horloge **gardée d'avance** (`def f(now=time.time)`, une table de fonctions),
+  ou demandée **en toutes lettres** (`select date('now')`, `datetime64("now")`) ;
+- les fonctions que l'outil **n'avait pas réécrites** sans s'en rendre compte :
+  propriétés, constructeurs hérités, deux `lambda` sur une même ligne ;
+- les dates **créées avant le premier appel**. `EPOCH + (now - EPOCH)`, avec
+  `EPOCH` défini en tête de module, était promis « pour toujours ». C'était la
+  plus grave, car cette écriture est très courante.
+
+La dernière a été trouvée par une troisième campagne : 31 fonctions sur 27
+bibliothèques, la plupart encore jamais essayées. Elle a aussi montré que l'outil
+gênait le reste du programme : il remplaçait la classe `datetime` par la
+sienne, et `orjson` ou `sqlite3` refusaient ensuite toutes les dates. Ces deux
+défauts avaient la même cause. Les dates suivies ont donc été reconstruites comme
+les nombres : le code C ne peut pas les lire sans qu'on le sache, et la classe
+`datetime` de Python reste en place.
+
+La batterie compte maintenant 351 fonctions.
+
+**Rien ne prouve que la liste est complète.** Chaque campagne sur des
+bibliothèques nouvelles a trouvé quelque chose ; la suivante le ferait peut-être
+encore. C'est la principale réserve à garder en tête ; voir
+[les limites](limites.md).

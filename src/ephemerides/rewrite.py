@@ -15,8 +15,10 @@ from __future__ import annotations
 
 import __future__
 import ast
+import atexit
 import builtins
 import collections
+import contextlib
 import contextvars
 import copy
 import functools
@@ -44,8 +46,8 @@ from .clock import holders, ours, unseen
 from .nodes import EVERY, LIN
 from .trace import PACKAGE_DIR, current, rt
 from .values import (
-    ATOMS, DOORS, TRACKED, WRAPPERS, TDateTime, emptied, TFloat, TInt, TStr, consume, contains, door, format_map, format_value, fstring,
-    join, lift, lookup_key, ordinary, percent, pin, plain, str_format, to_float, to_int, to_repr, to_round, to_sign, to_str,
+    ATOMS, DOORS, TRACKED, WRAPPERS, TDateTime, TFloat, TInt, TStr, _native, consume, contains, door, emptied, format_map,
+    format_value, fstring, join, lift, lookup_key, ordinary, percent, pin, plain, str_format, to_float, to_int, to_repr, to_round, to_sign, to_str,
 )
 
 VERSION = "20"
@@ -1031,15 +1033,64 @@ def _get_code(self: Any, fullname: str) -> Any:
     return compile_rewritten(self.get_data(path), path)
 
 
+def _untraced() -> dict[str, Callable]:
+    """What the helpers come down to, without anything of ours: see ``install_helpers``."""
+    same, letters = (lambda x, *_: x), {"r": repr, "s": str, "a": ascii}
+
+    def text(*parts: Any, letters: dict = letters, tuple: type = tuple, format: Callable = format, type: type = type) -> str:
+        return "".join([p if type(p) is not tuple else format(letters[p[1]](p[0]) if p[1] else p[0], p[2])
+                        for p in parts])
+    return {**HELPERS, **dict.fromkeys(("__eph_f__", "__eph_i__", "__eph_p__", "__eph_r__", "__eph_x__", "__eph_l__"), same),
+            "__eph_m__": operator.mod, "__eph_in__": lambda x, box: x in box, "__eph_s__": text,
+            "__eph_a__": lambda v, x, name, setattr=setattr: setattr(x, name, v),
+            "__eph_k__": lambda v, x, key: operator.setitem(x, key, v)}
+
+
 def install_helpers() -> None:
+    if hasattr(builtins, "__eph_f__"):
+        return
     for name, f in HELPERS.items():
         setattr(builtins, name, f)
+    # When the interpreter ends, it puts back the ``builtins`` that it had at the beginning, then destroys the
+    # last objects: their ``__del__`` may have been rewritten, and still needs helpers.
+    for d in gc.get_objects():
+        if type(d) is dict and d is not vars(builtins) and "__build_class__" in d and "ArithmeticError" in d:
+            d.update(_untraced())
+    atexit.register(forget)
+
+
+@contextlib.contextmanager
+def _aside() -> Iterator[None]:
+    """Sources are read here, on our own account.  Tools that forbid blocking calls
+    in an event loop would hold the program responsible for it."""
+    events = sys.modules.get("asyncio.events")
+    loop = events and events._get_running_loop()
+    if loop is None:
+        yield
+        return
+    events._set_running_loop(None)
+    try:
+        yield
+    finally:
+        events._set_running_loop(loop)
 
 
 def install_import_hook() -> None:
     """Rewrite every module imported from now on."""
     install_helpers()
     machinery.SourceFileLoader.get_code = _get_code  # type: ignore[method-assign]
+
+
+_forever = dict(_builtin_kind)
+
+
+def forget(above: int = 0) -> None:
+    """Drop what was remembered about the classes of the program: it must not keep them alive for ever."""
+    if len(_builtin_kind) + len(_iteration) + len(_setters) + len(_instance_kind) + len(
+            _function_kind) > above:
+        for memory in (_builtin_kind, _iteration, _setters, _instance_kind, _function_kind, _native):
+            memory.clear()
+        _builtin_kind.update(_forever)
 
 
 # --------------------------------------------------------------------------
@@ -1134,6 +1185,7 @@ def _functions(ns: Any, module: str, seen: set) -> Any:
             yield from _functions(vars(v), module, seen)
 
 
+@_aside()
 def instrument_module(module: types.ModuleType) -> bool:
     """Swap the bytecode of a loaded module's functions for a rewritten one."""
     name, path = module.__name__, getattr(module, "__file__", None)
@@ -1189,6 +1241,7 @@ def _text(path: str, globals_: dict) -> bytes | str | None:
     return "".join(linecache.getlines(path, globals_)) or None  # typed in a notebook or at the prompt
 
 
+@_aside()
 def instrument_function(f: Any) -> bool:
     """Make ``f`` follow time, and its module with it.  ``False``: its source cannot be found."""
     while isinstance(f, functools.partial):

@@ -500,11 +500,13 @@ def cached(fn: Callable | None = None, *, maxsize: int = 1024) -> Any:
 _MISSING = object()
 
 
-def changes(fn: Callable, *args: Any, max_sleep: float = 3600.0, **kwargs: Any) -> Iterator[Forecast]:
+def changes(fn: Callable, *args: Any, max_sleep: float = 3600.0, poll: float = 1.0,
+            **kwargs: Any) -> Iterator[Forecast]:
     """Yield a forecast now, then again exactly when the result changes.
 
     Sleeps in between instead of polling.  Long waits are cut in slices so that
-    a clock adjustment (NTP, suspend) is noticed.
+    a clock adjustment (NTP, suspend) is noticed.  A function that cannot be
+    followed is simply called every ``poll`` seconds.
     """
     previous: Any = _MISSING
     while True:
@@ -516,6 +518,8 @@ def changes(fn: Callable, *args: Any, max_sleep: float = 3600.0, **kwargs: Any) 
         if f.valid_until is None:
             return
         target = _us(f.valid_until)
+        if f.valid_until <= f.computed_at:
+            clock.real["sleep"](poll)
         while (d := (target - _time_ns() // 1000) / 1e6) > 0:
             clock.real["sleep"](min(d, max_sleep))
 

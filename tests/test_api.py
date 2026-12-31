@@ -293,6 +293,22 @@ def test_numbers_stored_by_the_program_become_ordinary():
     assert many == {year} and pairs == {(year, "a"): 1} and table == {year: {"y": year}}
 
 
+def test_changes_polls_what_it_cannot_follow():
+    calls = []
+
+    def f():
+        calls.append(1)
+        return time.time() > begin + 0.5, len(repr(time.time())) < 0  # looks at every digit
+
+    begin = time.time()
+    seen = []
+    for r in changes(f, poll=0.05):
+        seen.append(r.value)
+        if len(seen) == 2:
+            break
+    assert seen == [(False, False), (True, False)] and len(calls) < 30
+
+
 def test_a_doubtful_failure_is_checked_without_us():
     """Native code that insists on a genuine ``int``, deep inside an object."""
     import marshal

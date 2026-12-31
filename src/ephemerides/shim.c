@@ -150,11 +150,15 @@ static int for_random(void *from) {
     }
     busy = 1;
     int n = backtrace(f, 24);
+    Dl_info self = {0};
+    dladdr(from, &self);
     for (int i = 0; i < n && !found; i++) {
         Dl_info info;
         if (dladdr(f[i], &info) && info.dli_sname)
             found = !strncmp(info.dli_sname, "EVP_RAND_", 9) || !strncmp(info.dli_sname, "RAND_", 5) ||
-                    !strncmp(info.dli_sname, "ossl_prov_drbg_", 15) || strstr(info.dli_sname, "xmlInit");
+                    !strncmp(info.dli_sname, "ossl_prov_drbg_", 15) || strstr(info.dli_sname, "xmlInit") ||
+                    /* Python looks for the offset of the local zone when its "time" module is made. */
+                    (i < 6 && info.dli_fbase == self.dli_fbase && !strcmp(info.dli_sname, "PyModule_ExecDef"));
     }
     busy = 0;
     return found;

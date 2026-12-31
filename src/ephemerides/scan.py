@@ -91,6 +91,7 @@ class Test:
     tried: dict[tuple, int] = field(default_factory=lambda: defaultdict(int))
     moods: set = field(default_factory=set)
     widths: list[int] = field(default_factory=list)        # of the doubtful stretch, while refining
+    lured: bool = False          # its conditions follow the launch instead of telling when things change
 
     @property
     def span(self) -> int:
@@ -518,7 +519,7 @@ class Scanner:
         if b - a <= max(EXACT, t.span // 4):
             return None
         t.widths.append(b - a)
-        crawling = len(t.widths) > 4 and b - a > t.widths[-5] // 2
+        crawling = t.lured = t.lured or len(t.widths) > 4 and b - a > t.widths[-5] // 2
         # The rarest condition that separates both sides is the likely cause: look on each side of it.
         g, f = self._blame(t, before, after)
         if g is not None and not crawling:
@@ -580,10 +581,12 @@ class Scanner:
                 return None
         return None
 
-    def refine(self, budget: int) -> None:
+    def refine(self, budget: int, lured: bool = False) -> None:
         while budget > 0:
             wanted: dict[int, list[Test]] = defaultdict(list)
             for t in self.tests.values():
+                if lured and not t.lured:
+                    continue
                 tr = self._transitions(t)
                 for before, after in tr[:2]:
                     x = self._inside(t, before, after)
@@ -630,6 +633,8 @@ class Scanner:
             before, after = into[0] if into else tr[0]
             g, at = self._blame(t, before, after)
             exact = after[0] - before[1] <= max(EXACT, t.span // 4) and not t.conflicts
+            if t.lured and not exact:
+                g, at = None, after[0]
             c = Change(t.name, at, None, before[2].outcome, after[2].outcome, exact, start=after[0],
                        last=before[1])
             leaving = next((q for q in tr if q[0][0] >= after[0]), None)
@@ -713,6 +718,7 @@ class Scanner:
             self.explore(left // 2)
             left = self.max_runs - self.runs["observe"]
             self.refine(left)
+            self.refine(12, lured=True)  # those only have trials to rely on
             changes = self.changes()
             self.confirm(changes)
             changes += self.sample_unfollowed(5)

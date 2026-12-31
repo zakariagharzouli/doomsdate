@@ -1,6 +1,6 @@
-"""Tables of ``docs/resultats.md`` from what ``retro.py`` and ``corpus.py`` recorded.
+"""Tables of ``docs/resultats.md`` from what the other programs recorded.
 
-    python bench/tables.py retro | corpus
+    python bench/tables.py retro | corpus | libraries | ttl | costs
 """
 
 from __future__ import annotations
@@ -89,5 +89,45 @@ def corpus() -> None:
                   f"{why[-1][:140] if why else '?'})")
 
 
+def lines(name: str) -> list[list[str]]:
+    with open(os.path.join(RESULTS, name), encoding="utf-8") as f:
+        return [line.split() for line in f]
+
+
+def libraries() -> None:
+    print("| Campagne | Fonctions mises en table | Table finie | Points vérifiés | Faux | Refusées |")
+    print("|---|---:|---:|---:|---:|---:|")
+    for title, name in (("1. Connues", "libraries.txt"), ("2. Inédites", "unseen.txt"), ("3. Inédites", "third.txt")):
+        rows = [w for w in lines(name) if len(w) == 7 and w[-1] in ("True", "False")]
+        refused = sum("refused:" in w for w in lines(name))
+        print(f"| {title} | {len(rows)} | {sum(w[-1] == 'True' for w in rows)} | {sum(int(w[4]) for w in rows)} "
+              f"| {sum(int(w[5]) for w in rows)} | {refused} |")
+
+
+CACHES = ["1 minute", "1 hour", "1 day", "midnight", "ephemerides"]
+
+
+def ttl() -> None:
+    table: dict[str, dict[str, str]] = {}
+    for w in lines("ttl.txt"):
+        cache = " ".join(w[1:-2])
+        if cache in CACHES:
+            table.setdefault(w[0], {})[cache] = f"{int(w[-2]):_} / {int(w[-1]):_}".replace("_", " ")
+    print("| Fonction | 1 minute | 1 heure | 1 jour | Jusqu'à minuit | `ephemerides` |")
+    print("|---|---:|---:|---:|---:|---:|")
+    for name, row in table.items():
+        print(f"| `{name}` | " + " | ".join(row[c] for c in CACHES) + " |")
+
+
+def costs() -> None:
+    rows = lines("ttl.txt")
+    start = next(i for i, w in enumerate(rows) if w[-1:] == ["(µs)"])
+    print("| Fonction | Appel normal (µs) | Premier appel suivi (µs) | Réponse du cache (µs) |")
+    print("|---|---:|---:|---:|")
+    for w in rows[start + 1:]:
+        if len(w) == 4:
+            print(f"| `{w[0]}` | {w[1]} | {w[2]} | {w[3]} |")
+
+
 if __name__ == "__main__":
-    {"retro": retro, "corpus": corpus}[sys.argv[1]]()
+    {f.__name__: f for f in (retro, corpus, libraries, ttl, costs)}[sys.argv[1]]()

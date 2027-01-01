@@ -68,6 +68,10 @@ combien de tests n'ont pas été essayés ainsi. Elles sont cherchées entre deu
 de l'horloge d'un même test, ou entre le chargement du fichier et le test. Un instant
 qui passerait entre deux tests différents n'est pas examiné.
 
+Un test qui tire des valeurs au hasard par un autre moyen que `hypothesis`, `random`,
+`faker` ou `numpy.random` n'est pas reconnu comme tel. Il peut alors être compté comme
+calculé, alors qu'il ne l'est que pour les valeurs tirées.
+
 Un test beaucoup trop lent quand il est suivi (plus de vingt fois sa durée normale, et
 au moins cinq secondes) n'est qu'essayé. Le rapport le dit.
 

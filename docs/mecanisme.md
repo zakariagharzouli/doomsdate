@@ -128,6 +128,13 @@ fois. S'y ajoutent les dates qui piègent souvent les programmes (fins de mois,
 29 février et veille, changements d'heure), puis chaque jour d'une année à des
 heures variées. Ce balayage dure au plus autant que le reste.
 
+**Des circonstances qui doivent se rencontrer.** « Un vendredi », puis « un 13 », puis
+« en juin » : la deuxième question n'est posée que le vendredi, la troisième que le
+vendredi 13. Pour voir l'autre réponse à une question, l'outil calcule donc les instants où
+les questions **précédentes** gardent leur réponse et où celle-ci change. Trois exécutions
+bien placées mènent au vendredi 13 juin 2031, que des essais au hasard ont une chance sur
+mille huit cents de rencontrer.
+
 Les tests dont le temps part vers du code qu'on ne suit pas du tout n'ont que ces
 essais-là. Quand l'un échoue, son début est encadré en essayant d'abord les
 instants les plus probables (début d'une année, d'un mois, d'un jour, d'une
@@ -139,6 +146,12 @@ seulement *essayé*.
 fois à la même date. Un test qui passe ou échoue selon les fois est mis à part, puis
 essayé quand même : il peut, à partir d'un certain jour, échouer *toujours* (un
 certificat périmé, par exemple). Le rapport le dit alors dans ces termes.
+
+**Les tests qui tirent des valeurs au hasard** (`hypothesis`, `random`, `faker`, `numpy`).
+Une exécution observée ne parle que pour les valeurs tirées ce jour-là. L'outil les
+reconnaît en comparant l'état des générateurs après deux exécutions : il reste le même si
+le test fixe sa graine. Sinon le test n'est jamais compté comme calculé, et l'outil cherche
+la date à partir de laquelle il échoue dix fois sur dix.
 
 **Les tests qui comptent sur d'autres.** Relancer quelques tests au lieu de tous fait
 gagner beaucoup de temps, mais certains ne passent qu'après un autre, dont ils

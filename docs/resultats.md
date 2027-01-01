@@ -35,7 +35,7 @@ exécutions sont notées « observées + sans instrument ».
 - **Ces cas ont servi à mettre l'outil au point.** Le tableau montre la version
   finale. À leur premier passage, `parsedatetime`, `pysaml2` et `arrow` étaient
   manqués, mal datés ou accompagnés de fausses alertes, et chacun a fait corriger un
-  défaut (partie 6). Il ne dit donc pas quel serait le résultat sur un projet
+  défaut (partie 7). Il ne dit donc pas quel serait le résultat sur un projet
   jamais vu.
 - Une seule exécution « seize ans plus tard » trouve déjà des tests fautifs dans la
   plupart de ces projets, pour bien moins cher. Ce que le calcul ajoute : l'instant,
@@ -125,7 +125,24 @@ vérité, en particulier de part et d'autre de chaque changement.
 
 @@FUZZ@@
 
-## 6. Ce qui n'a pas marché
+## 6. Des pannes tirées au hasard
+
+Les projets de la partie 1 ont servi à mettre l'outil au point. `bench/bombs.py` fabrique
+donc des tests neufs, par centaines. Chacun échoue quand une, deux ou trois circonstances
+tirées au hasard se rencontrent : un jour de la semaine, un jour du mois, une heure, une
+date butoir, une semaine 53, une liste de jours fériés… La vérité ne vient pas de l'outil :
+les mêmes circonstances sont évaluées heure par heure pendant dix ans, sur des dates
+ordinaires.
+
+@@BOMBS@@
+
+**Ce que cette mesure ne dit pas.** J'ai écrit le générateur, et ses circonstances sont
+toutes du Python que l'outil sait suivre. Elle mesure la recherche des dates, pas la
+rencontre avec du code inconnu. Et elle a servi elle aussi : sur les premiers tirages,
+l'outil trouvait 141 pannes sur 145. Les quatre autres ont conduit à deux des corrections
+ci-dessous. Les tirages du tableau sont différents.
+
+## 7. Ce qui n'a pas marché
 
 L'outil a été faux plusieurs fois pendant sa mise au point. Voici ce qui a été
 trouvé, et surtout **par quoi**, car cela dit quelle confiance accorder aux
@@ -157,6 +174,9 @@ chiffres ci-dessus.
 | Un test interrompu parce que le suivre prenait trop de temps était compté comme un échec. Le rapport le mettait à part, car les exécutions sans instrument le démentaient | fausse alerte, écartée | la suite de `dateparser` |
 | La même interruption pouvait arrêter `pytest` tout entier, une fois sur vingt environ, sous Python 3.11 seulement | plantage | nos propres tests, sur une machine chargée |
 | « Est-ce récent, à quelques secondes près ? » (deux lectures arrondies à la seconde) n'était garanti que pour quelques heures | promesse trop courte, rien de faux | la suite d'`apscheduler`, dont aucun test n'était couvert par le calcul |
+| Test qui tire des valeurs au hasard (`hypothesis`) : « chaque instant est couvert », alors que ce n'était vrai que pour les valeurs tirées. Sa vraie panne était mise sur le compte d'une « erreur de l'outil » | fausse assurance de `scan`, panne manquée | un essai avec les extensions courantes de `pytest` |
+| Trois circonstances sur une même ligne (un vendredi, un 13, en juin) prises pour une seule : la panne du 13 juin 2031 n'était pas vue. Le rapport disait que le test n'était couvert qu'à 99,56 % | panne manquée, et signalée comme possible | un petit projet écrit pour surprendre l'outil |
+| Tests impossibles à suivre : certaines fois, plus aucun essai après le milieu de la période | panne manquée | le même essai |
 | `strftime('%-d')` pris pour un texte qui change à chaque microseconde | promesse trop courte, rien de faux | la suite de `dateutil`, pour la même raison |
 | En corrigeant l'avant-dernier point : l'heure qui revient deux fois à l'automne, oubliée | fausse promesse, jamais livrée | des conditions tirées au hasard, une fois ce test assez sévère pour voir des erreurs glissées exprès |
 | Pays qui ne change plus d'heure : une exécution faite après le dernier changement parlait aussi pour les années d'avant | fausse assurance de `scan` | les programmes aléatoires, quand on leur a fait vérifier aussi les calculs de `scan` |

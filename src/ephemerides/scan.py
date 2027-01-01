@@ -71,6 +71,7 @@ class Seen:
     guards: list[dict]
     sets: list[Spans]
     guarded: bool = True
+    goals: dict[int, Spans] | None = None  # see Scanner._goals
 
     def truth(self, g: dict) -> tuple[Spans, int]:
         """Solution of a guard, and what to add to it to get test starts."""
@@ -157,7 +158,7 @@ def _brief(text: str, node: str) -> str:
 
 def _key(g: dict) -> tuple:
     f = g["frames"][0] if g["frames"] else ("?", 0, "?")
-    return (f[0], f[1], g["op"])
+    return (f[0], f[1], g["op"], re.sub(r"\d+", "", g["expr"]))  # one line may hold several conditions
 
 
 # --------------------------------------------------------------------------
@@ -253,6 +254,7 @@ class Scanner:
         self.swayings = 0
         self.runs = {"observe": 0, "plain": 0}
         self.effort = 0.0  # observed runs, those of a few tests counting for their share
+        self.pondered = 0.0  # seconds spent choosing where to start
         self.whole = 0.0   # seconds of an observed run of all tests
         self.seconds = 0.0
         self.base_seconds = 0.0
@@ -571,12 +573,34 @@ class Scanner:
         out.append(("horizon", self.hi - DAY))
         return out
 
+    def _goals(self, t: Test, s: Seen) -> dict[int, Spans]:
+        """For the conditions that have only gone one way, by rank: where to start to see the other one.
+
+        Those evaluated before must answer the same, or the condition may not
+        even be reached: "it is a Friday", "it is the 13th", "it is June".
+        """
+        if s.goals is None:
+            s.goals, begin = {}, time.monotonic()
+            way: Spans | None = Spans([(self.lo, self.hi)])
+            for i, g in enumerate(s.guards):
+                sp, d = s.truth(g)
+                if way is not None and self.pondered + time.monotonic() - begin > 10 + 0.1 * self.seconds:
+                    way = None  # too long for this suite: each condition by itself
+                if g["op"] == "pin" or len(t.known[_key(g)]) < 2:
+                    away = sp.complement(self.lo - d, self.hi - d).shift(d)
+                    s.goals[i] = Spans((away if way is None else way & away).pairs[:400])
+                if way is not None:
+                    way = way & sp.shift(d)
+            self.pondered += time.monotonic() - begin
+        return s.goals
+
     def _targets(self, t: Test) -> list[tuple[float, tuple, Spans]]:
         """Conditions of a test that have only ever gone one way."""
         out = []
         done = set()
         for s in t.seen:
-            for g in s.guards:
+            for i, away in self._goals(t, s).items():
+                g = s.guards[i]
                 k = _key(g)
                 if g["op"] == "pin":
                     if len(t.known[k]) > 2:
@@ -586,18 +610,15 @@ class Scanner:
                     continue
                 else:
                     weight = 8.0
-                sp, d = s.truth(g)
                 if (k, g["truth"], s.at) in done:
                     continue
                 done.add((k, g["truth"], s.at))
                 weight /= 4 ** t.tried[k]
-                if weight > 0.02:
-                    away = sp.complement(self.lo, self.hi)
-                    if away:
-                        out.append((weight, k, away.shift(d)))
+                if weight > 0.02 and away:
+                    out.append((weight, k, away))
         return out
 
-    def explore(self, effort: float) -> None:
+    def explore(self, effort: float, least: float = 0.5) -> None:
         moods = self._moods()
         # Where conditions are long to solve, untouched runs teach more for the same time.
         limit = self.seconds + max(300.0, 100 * self.base_seconds)
@@ -606,7 +627,7 @@ class Scanner:
             if not tests:
                 return
             launch, score, chosen = self._choose(tests, moods)
-            if launch is None or score < 0.5:
+            if launch is None or score < least:
                 return
             self.say(f"trying {when(launch):%Y-%m-%d %H:%M} on {len(chosen)} tests …")
             for t in chosen:
@@ -623,7 +644,7 @@ class Scanner:
         candidates: dict[int, None] = {}
         for t in tests:
             for _, _, away in targets[t.name][:40]:
-                wide = [p for p in away.pairs[:400] if p[1] - p[0] > t.span + AFTER]
+                wide = [p for p in away.pairs if p[1] - p[0] > t.span + AFTER and t.covered.at(p[0] + AFTER) is None]
                 step = max(1, len(wide) // 6)
                 for a, b in [*wide[:3], *wide[3::step]]:
                     candidates[a // SECOND * SECOND + AFTER] = None
@@ -686,12 +707,18 @@ class Scanner:
         them at once: "it is the 30th of June" and "it is past noon".
         """
         turns: dict[tuple, tuple[list[int], tuple[float, float]]] = {}
+        alike: dict[tuple, set[tuple]] = defaultdict(set)  # "today in HOLIDAYS" is one condition for each day
         for s in t.seen:
             for g in s.guards:
                 sp, d = s.truth(g)
                 share = sp.measure() / (self.hi - self.lo)
                 if g["exact"] and 0 < share < 1:
-                    turns.setdefault((_key(g), len(sp.pairs), round(share, 4)), (
+                    kind = _key(g), len(sp.pairs), round(share, 4)
+                    first = tuple(round((e + d) / MINUTE) for e in sp.pairs[0])
+                    if first in alike[kind] or len(alike[kind]) >= 12:
+                        continue
+                    alike[kind].add(first)
+                    turns.setdefault((kind, first), (
                         [e + d for p in sp.pairs for e in p], (-math.log2(1 - min(share, 1 - 1e-9)), -math.log2(share))))
         flats = sorted(turns.values(), key=lambda c: len(c[0]))[:60]
         points: dict[int, None] = {}
@@ -1237,6 +1264,9 @@ class Scanner:
             self.explore(self.effort + (self.max_runs - self.effort) // 2)
             self.sweep(max(20.0, self.seconds))
             self.refine(max(self.max_runs, self.effort + 12))
+            if self.effort < self.max_runs:  # the conditions that were reached last
+                self.explore(self.max_runs, least=2.0)
+                self.refine(self.max_runs + 4)
             self.refine(self.effort + 12, lured=True)  # those only have trials to rely on
             changes = self.changes()
             self.confirm(changes)

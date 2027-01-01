@@ -287,6 +287,33 @@ def test_values_drawn_at_random_prove_nothing_about_others(tmp_path):
     assert out["proved_over_whole_period"] == 1 and not out["unstable"], out
 
 
+def test_circumstances_that_must_meet(tmp_path):
+    (tmp_path / "test_a.py").write_text(
+        "import datetime\n"
+        "DAYS = [datetime.date(2029, 5, 21), datetime.date(2030, 11, 11), datetime.date(2033, 4, 18)]\n"
+        "def test_one_line():\n"
+        "    n = datetime.datetime.now()\n"
+        "    assert not (n.weekday() == 4 and n.day == 13 and n.month == 6)\n"
+        "def test_nested():\n"
+        "    n = datetime.datetime.now()\n"
+        "    if n.hour == 3:\n"
+        "        if n.day == 7:\n"
+        "            assert n.year < 2028\n"
+        "def test_list():\n"
+        "    n = datetime.datetime.now()\n"
+        "    assert not (n.hour >= 5 and n.date() in DAYS and n.year == 2033)\n"
+        "def test_never():\n"
+        "    n = datetime.datetime.now()\n"
+        "    assert not (n.month == 2 and n.day == 30)\n")
+    p = ephemerides("scan", "--json", "out.json", "--from", "2026-07-01T10:00", "--",
+                    sys.executable, "-m", "pytest", "-q", cwd=str(tmp_path))
+    out = json.loads((tmp_path / "out.json").read_text())
+    found = {c["test"].partition("::")[2]: (c["from"][:16], c["until"][:16], c["exact"], c["confirmed"]) for c in out["changes"]}
+    assert found == {"test_one_line": ("2031-06-13T00:00", "2031-06-14T00:00", True, True),
+                     "test_nested": ("2028-01-07T03:00", "2028-01-07T04:00", True, True),
+                     "test_list": ("2033-04-18T05:00", "2033-04-19T00:00", True, True)}, p.stdout
+
+
 SHARED = '''
 import datetime, time
 

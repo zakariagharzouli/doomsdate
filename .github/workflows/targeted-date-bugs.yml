@@ -1,0 +1,103 @@
+name: Targeted date-bug investigation
+on:
+  push:
+    branches: [validation/pilot-2027-01-01]
+    paths: ['.github/workflows/targeted-date-bugs.yml']
+permissions: {}
+jobs:
+  targeted:
+    name: ${{ matrix.slug }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include: [{"slug":"symx","repo":"getsentry/symx","sha":"24609567b3f5553e3d1a9861f23a96407910a603","target":"tests/test_filters.py"},{"slug":"djangogirls","repo":"DjangoGirls/djangogirls","sha":"8b0041360df16d0df0e5060d15ca149788d714ef","target":"tests/core/test_commands.py::test_prepare_dispatch_with_data"},{"slug":"msl-known-control","repo":"MSLNZ/msl-equipment","sha":"911b70423d09ea86e7a9b4d5da0fa70d83ea67ab","target":"tests/test_schema.py::test_report_is_calibration_due"}]
+    env:
+      TARGET_REPO: ${{ matrix.repo }}
+      TARGET_SHA: ${{ matrix.sha }}
+      SLUG: ${{ matrix.slug }}
+      TEST_TARGET: ${{ matrix.target }}
+    steps:
+      - name: Run existing upstream tests and independent date checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir="$(mktemp -d)"
+          export DOCKER_CONFIG="$(mktemp -d)"
+          trap 'docker rm -f doomsdate-targeted >/dev/null 2>&1 || true; docker image rm doomsdate-targeted:local >/dev/null 2>&1 || true' EXIT
+          marker="$(openssl rand -hex 24)"
+          echo "::stop-commands::$marker"
+          cat >"$dir/Dockerfile" <<'DOCKERFILE'
+          FROM python:3.13-slim
+          RUN apt-get update && apt-get install -y --no-install-recommends git gcc libc6-dev libfaketime ca-certificates postgresql libpq-dev libusb-1.0-0 && rm -rf /var/lib/apt/lists/*
+          RUN useradd -m -u 10001 bench && mkdir /bench && chown bench:bench /bench
+          USER bench
+          WORKDIR /bench
+          ENV PATH=/bench/venv/bin:$PATH TZ=UTC GIT_TERMINAL_PROMPT=0 PYTHONUNBUFFERED=1
+          RUN python -m venv /bench/venv && pip install --no-cache-dir --upgrade pip uv
+          RUN git init doomsdate && cd doomsdate && git -c credential.helper= fetch --depth=1 https://github.com/zakariagharzouli/doomsdate.git fb0a29cadcad11f1aa6f070508165c95853c642c && git checkout --detach FETCH_HEAD && pip install --no-cache-dir .
+          ARG TARGET_REPO
+          ARG TARGET_SHA
+          ARG TARGET_SLUG
+          RUN git init target && cd target && git -c credential.helper= fetch --tags "https://github.com/$TARGET_REPO.git" "$TARGET_SHA" && git checkout --detach FETCH_HEAD
+          WORKDIR /bench/target
+          RUN case "$TARGET_SLUG" in \
+            symx) uv sync --locked --group dev && uv pip install --python .venv/bin/python /bench/doomsdate ;; \
+            djangogirls) pip install --no-cache-dir -r requirements.txt ;; \
+            msl-known-control) pip install --no-cache-dir -e . --group test ;; \
+            *) exit 2 ;; esac
+          DOCKERFILE
+          set +e
+          docker build --pull --no-cache --build-arg TARGET_REPO="$TARGET_REPO" --build-arg TARGET_SHA="$TARGET_SHA" --build-arg TARGET_SLUG="$SLUG" -t doomsdate-targeted:local "$dir"
+          build_status=$?
+          if [ "$build_status" -ne 0 ]; then
+            echo "BUILD_STATUS=$build_status (not executed)"
+            echo "::$marker::"
+            exit "$build_status"
+          fi
+          docker run --name doomsdate-targeted --network none --cap-drop ALL --security-opt no-new-privileges --pids-limit 256 --memory 5g --cpus 2 -e SLUG="$SLUG" -e TEST_TARGET="$TEST_TARGET" doomsdate-targeted:local bash -c '
+            set -u
+            git rev-parse HEAD
+            if [ "$SLUG" = djangogirls ]; then
+              PGBIN=$(find /usr/lib/postgresql -name initdb -printf "%h\n" | head -n 1)
+              "$PGBIN/initdb" -D /bench/db -A trust -U bench >/tmp/pg-init.log 2>&1 || { cat /tmp/pg-init.log; exit 2; }
+              "$PGBIN/pg_ctl" -D /bench/db -o "-h 127.0.0.1 -k /tmp" -l /tmp/pg.log start || { cat /tmp/pg.log; exit 2; }
+              "$PGBIN/createdb" -h 127.0.0.1 -U bench djangogirls || exit 2
+              export POSTGRES_DB=djangogirls POSTGRES_HOST=127.0.0.1 POSTGRES_USER=bench DJANGO_SECRET_KEY=disposable-local-test-only
+            fi
+            if [ "$SLUG" = symx ]; then
+              PY=(uv run --no-sync python)
+              DD=(uv run --no-sync doomsdate)
+            else
+              PY=(python)
+              DD=(doomsdate)
+            fi
+            args=(-q "$TEST_TARGET")
+            if [ "$SLUG" = msl-known-control ]; then args+=(-o addopts=); fi
+            echo "BASELINE_START"
+            timeout 180 "${PY[@]}" -m pytest "${args[@]}"
+            base=$?
+            echo "BASELINE_EXIT=$base"
+            if [ "$base" -ne 0 ]; then echo "SCAN_SKIPPED baseline not green"; exit 0; fi
+            echo "TARGETED_SCAN_START"
+            timeout -k 15s 600 "${DD[@]}" scan --from 2027-01-01 --years 3 --json /tmp/report.json -- python -m pytest "${args[@]}"
+            scan=$?
+            echo "SCAN_EXIT=$scan"
+            if [ -f /tmp/report.json ]; then echo "REPORT_JSON_START"; cat /tmp/report.json; echo; echo "REPORT_JSON_END"; fi
+            L=$(find /usr/lib -name libfaketime.so.1 -print -quit)
+            if [ -z "$L" ]; then echo "CLOCK_UNAVAILABLE"; exit 0; fi
+            for day in 2028-02-28 2028-02-29 2028-03-01; do
+              echo "INDEPENDENT_CLOCK=$day"
+              env LD_PRELOAD="$L" FAKETIME="@$day 12:00:00" FAKETIME_DONT_FAKE_MONOTONIC=1 "${PY[@]}" -c "import datetime; print(datetime.datetime.now(datetime.timezone.utc).isoformat())"
+              env LD_PRELOAD="$L" FAKETIME="@$day 12:00:00" FAKETIME_DONT_FAKE_MONOTONIC=1 timeout 180 "${PY[@]}" -m pytest "${args[@]}"
+              rc=$?
+              echo "INDEPENDENT_EXIT=$rc DAY=$day"
+            done
+            exit 0
+          '
+          run_status=$?
+          echo "::$marker::"
+          echo "CONTAINER_EXIT=$run_status"
+          exit "$run_status"

@@ -58,8 +58,28 @@ EXPORT unsigned long long ephemerides_reads(void) {
 /* Those of the OpenSSL inside the "cryptography" package, not in the above. */
 EXPORT unsigned long long ephemerides_reads_apart(void) { return atomic_load(&apart_reads); }
 EXPORT long long ephemerides_shift_us(void) { setup(); return shift_ns / 1000; }
-/* To let midnight pass in the middle of a test. */
 EXPORT void ephemerides_set_shift_us(long long us) { setup(); shift_ns = us * 1000; }
+
+/* To let midnight pass in the middle of a test: the clock does not reach the
+ * instant before its reading number "left", and has reached it then, as if the
+ * program had been held up just long enough. */
+static volatile long long turn_ns;
+static atomic_int turn_left;
+EXPORT void ephemerides_turn(long long us, int left) {
+    atomic_store(&turn_left, left);
+    turn_ns = us * 1000;
+}
+EXPORT int ephemerides_turn_left(void) { return atomic_load(&turn_left); }
+
+static long long turn(long long t, int counts) {
+    int left = counts ? atomic_fetch_sub(&turn_left, 1) : atomic_load(&turn_left) + 1;
+    if (left > 1) return t < turn_ns ? t : turn_ns - 1000;
+    if (left == 1 && counts && t < turn_ns) {
+        shift_ns += turn_ns - t;
+        return turn_ns;
+    }
+    return t;
+}
 
 static int real_gettime(clockid_t id, struct timespec *ts) {
     NEXT(clock_gettime);
@@ -94,7 +114,8 @@ static int shifted(clockid_t id, struct timespec *ts, int counts) {
     if (r == 0 && is_wall(id)) {
         setup();
         if (counts) atomic_fetch_add_explicit(&reads, 1, memory_order_relaxed);
-        if (shift_ns) *ts = ts_of(ns_of(ts) + shift_ns);
+        if (turn_ns) *ts = ts_of(turn(ns_of(ts) + shift_ns, counts));
+        else if (shift_ns) *ts = ts_of(ns_of(ts) + shift_ns);
     }
     return r;
 }

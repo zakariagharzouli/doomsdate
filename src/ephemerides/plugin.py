@@ -51,6 +51,7 @@ class Outcomes:
     def __init__(self, orders: dict):
         self.orders = orders
         self.launch = _now_us()
+        self.native: Any = None
         self.tests: dict[str, dict] = {}
         self.errors: list[tuple[str, str]] = []  # what could not be loaded
         only = orders.get("only")
@@ -81,20 +82,20 @@ class Outcomes:
 
     @pytest.hookimpl(hookwrapper=True, tryfirst=True)
     def pytest_runtest_protocol(self, item: Any, nextitem: Any) -> Any:
-        aimed = (self.orders.get("aim") or {}).get(item.nodeid)
-        if aimed is not None:  # midnight, or some other instant, will pass during this test
-            from .shim import aim
-            aim(aimed)
-        begin = _monotonic()
-        self.tests[item.nodeid] = t = {"start": _now_us(), "outcome": "passed", "error": ""}
+        turn = (self.orders.get("aim") or {}).get(item.nodeid)
+        if turn is not None:  # midnight, or some other instant, will pass during this test
+            from .shim import Turn
+            turn = Turn(*turn)
+        begin, count = _monotonic(), self.native() if self.native else 0
+        self.tests[item.nodeid] = t = {"start": _now_us(), "outcome": "passed", "error": "", "count": count}
         self.before(item, t)
         result = yield
         if result.excinfo:  # pytest.exit(), Ctrl-C
             t.update(outcome="failed", stopped=True, error=f"stopped the run: {result.excinfo[1]!r}"[:600])
         self.after(item, t)
         t["duration"] = int((_monotonic() - begin) * 1e6)
-        if aimed is not None:
-            aim(None)
+        if turn is not None:
+            t["read"] = turn.over()
         if nextitem is None:
             self.over()
 
@@ -162,7 +163,7 @@ class Observer(Outcomes):
         self.shared: dict[str, list] = {}
         self.native = native_counter()
         if self.native:
-            clock.native_reads = self.native
+            clock.native_reads = self.trace.count = self.native
         self.spawned = 0
         self.begun = _monotonic()
         # What native code and other programs may have read while files were loaded:
@@ -334,6 +335,8 @@ class Observer(Outcomes):
         for name, bucket in self.buckets.items():
             t = self.tests[name]
             t["torn"] = torn(rec, bucket, t["start"], budget)
+            for tear in t["torn"]:  # which reading is the first one after that instant
+                tear["reading"] = self.trace.marks.get(t["start"] + tear["after"], 0) - t["count"]
             region, guards = rec.solve(bucket)
             leaked = leaks(bucket)
             for d in self.shared.get(name, ()):

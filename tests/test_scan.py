@@ -392,6 +392,13 @@ def test_harmless():
     assert now().date() <= now().date()
 def test_text():
     assert now().strftime("%B") in now().strftime("%d %B")
+def test_microseconds_apart():
+    a, b = datetime.datetime.now(), datetime.datetime.now()
+    assert a <= b and datetime.date.today() == datetime.date.today()
+def test_pause():  # the clock stops before midnight, then jumps: no harm by itself
+    a = time.time()
+    time.sleep(0.02)
+    assert 0.015 < time.time() - a < 5 and a // 86400 <= time.time() // 86400
 def test_plain():
     assert now().year < 2200
 ''', encoding="utf-8")
@@ -402,7 +409,8 @@ def test_plain():
     got = {t["test"].split("::")[-1]: t for t in data["fail_when_an_instant_passes_during_the_test"]}
     assert {n: t["seen_at"][:16] for n, t in got.items()} == {
         "test_same_day": "2026-07-02T00:00", "test_since_loading": "2026-07-02T00:00",
-        "test_same_year": "2027-01-01T00:00", "test_apart": "2026-07-01T12:00", "test_text": "2026-08-01T00:00"}, p.stdout
+        "test_same_year": "2027-01-01T00:00", "test_apart": "2026-07-01T12:00",
+        "test_microseconds_apart": "2026-07-02T00:00", "test_text": "2026-08-01T00:00"}, p.stdout
     assert [n for n, t in got.items() if t["since_loading"]] == ["test_since_loading"]
     assert all(t["line"] and "assert" in t["error"] for t in got.values()), p.stdout
     assert 86000 < got["test_same_day"]["mean_period_seconds"] < 87000

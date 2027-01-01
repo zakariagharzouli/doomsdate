@@ -94,6 +94,8 @@ class Trace:
         self.closed = False  # the call is over; a thread it started may still run
         self.made: list | None = None  # numbers created, when they must not outlive the trace
         self.strangers: dict[int, str] = {}  # functions running without having been rewritten
+        self.marks: dict[int, int] = {}  # the system's count of readings, at each of those followed
+        self.count: Any = None
         self.muted = 0  # observations made to word an error message do not count
 
     guards = property(lambda self: self.bucket.guards)
@@ -107,6 +109,8 @@ class Trace:
             self.first_read = us
         self.reads += 1
         Local.read = us
+        if self.count is not None:
+            self.marks[us] = self.count()
         return Clock(us, self)
 
     # -- observations ----------------------------------------------------------

@@ -43,6 +43,7 @@ examples/test_bombes.py::test_recu
     seen to fail, untouched, when 2026-07-02 00:00:00 UTC falls between two clock readings of the test
     because now.date() == now.date()  (examples/test_bombes.py:52)
     …
+    the two readings were 0.0102 s apart; such instants come every day on average: about one run in 8,500,000
 ```
 
 Le rapport donne l'instant, la condition et la ligne. Chaque annonce est

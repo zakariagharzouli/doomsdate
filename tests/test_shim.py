@@ -70,3 +70,21 @@ def test_only_readings_that_may_matter_are_counted(tmp_path):
         print(*seen)
     """, tmp_path)
     assert out == "0 1 0"
+
+
+def test_an_instant_that_passes_at_a_chosen_reading(tmp_path):
+    out = under(YEAR, """if 1:
+        import time
+        from ephemerides.shim import Turn
+        before = time.time()
+        at = 1_900_000_000
+        t = Turn(at * 1_000_000, 4, 500)
+        first = [time.time() for _ in range(2)]
+        time.sleep(0.01)  # longer than expected: the clock waits
+        first.append(time.time())
+        then = [time.time() for _ in range(3)]
+        read = t.over()
+        print(all(at - 0.001 < x < at for x in first), all(at <= x < at + 1 for x in then), read,
+              0 <= time.time() - before < 5)
+    """, tmp_path)
+    assert out == "True True 6 True"

@@ -34,7 +34,7 @@ import time
 from collections import defaultdict
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
-from typing import Any, Callable, Iterable
+from typing import Any, Callable, Iterable, Iterator
 
 from . import shim
 from .spans import Spans
@@ -264,10 +264,10 @@ class Scanner:
     # -- running -----------------------------------------------------------------
 
     def run(self, mode: str, launch: int | None = None, only: Iterable[str] | None = None,
-            aim: dict[str, int] | None = None) -> dict:
+            aim: dict[str, tuple] | None = None) -> dict:
         """One execution of all tests, or of those asked for and whatever they rely on.
 
-        ``aim``: what the clock must read when these tests start.
+        ``aim``: instants that must pass during these tests (see ``shim.Turn``).
         """
         if only is None:
             return self._run(mode, launch, None)
@@ -334,7 +334,7 @@ class Scanner:
                     test.covered = test.covered | s.region
 
     def _run(self, mode: str, launch: int | None, only: Iterable[str] | None,
-             aim: dict[str, int] | None = None) -> dict:
+             aim: dict[str, tuple] | None = None) -> dict:
         """One execution of the user's command, its clock starting at ``launch``."""
         n = sum(self.runs.values())
         self.runs[mode] += 1
@@ -1104,52 +1104,62 @@ class Scanner:
         known = {c.test for c in changes} | self.unstable
         groups: dict[int, list[tuple[Test, dict]]] = defaultdict(list)
         for t in self.tests.values():
-            if t.name in known:
-                continue
-            t.torn += self._slits(t)
-            if t.torn:
-                tear = t.torn[0]
-                groups[tear["at"]].append((t, tear))
-        limit = self.seconds + max(30.0, 15 * self.base_seconds)
-        for x, same in sorted(groups.items(), key=lambda kv: -len(kv[1]))[:6]:
-            self.say(f"letting {when(x):%Y-%m-%d %H:%M:%S} pass during {len(same)} tests, untouched …")
-            todo = dict(enumerate(same))
-            failed: dict[int, str] = {}
-            for i in range(tries):
-                aims, turn = {}, {}
-                for k, (t, tear) in todo.items():
-                    length, seen = self.lengths.get(t.name, t.duration), max(t.duration, 1)
-                    # Observed tests take longer: where the instant must fall is only known roughly.
-                    share = min(max((tear["before"] + tear["after"]) / 2 / seen, 0.0), 1.0)
-                    if i:
-                        f, j = 0.5, i
-                        share = 0.0
-                        while j:
-                            share, j, f = share + f * (j & 1), j >> 1, f / 2
-                    if tear["before"] < 0:  # read while loading: the instant may pass just before the test
-                        share = -1000 / max(length, 1)
-                    elif i >= 1 and length < 1:
-                        continue
-                    aims[t.name], turn[t.name] = x - int(share * length), k
-                if not aims or self.seconds > limit:
+            if t.name not in known:
+                t.torn += self._slits(t)
+                for tear in {(d["at"], d.get("reading")): d for d in t.torn[:3]}.values():
+                    groups[tear["at"]].append((t, tear))
+        limit = self.seconds + max(30.0, 20 * self.base_seconds)
+        for x, same in sorted(groups.items(), key=lambda kv: -len(kv[1]))[:12]:
+            todo = {t.name: (t, tear) for t, tear in same if t.name not in known}
+            if todo:
+                self.say(f"letting {when(x):%Y-%m-%d %H:%M:%S} pass during {len(todo)} tests, untouched …")
+            failed: dict[str, tuple[int, str]] = {}
+            most = dict.fromkeys(todo, 1 << 30)  # readings that each test makes
+            order = {n: self._turning(tear) for n, (_, tear) in todo.items()}
+            for _ in range(tries):
+                turns = {n: next((k for k in order[n] if k <= most[n]), None) for n in todo if n not in failed}
+                turns = {n: k for n, k in turns.items() if k is not None}
+                if not turns or self.seconds > limit:
                     break
-                for k in turn.values():
-                    same[k][0].crossed = True
-                for n, got in self.run("plain", x - 30 * SECOND, aims, aims)["tests"].items():
+                for n, got in self._turned(x, turns).items():
                     if got["outcome"] not in GOOD:
-                        failed[turn[n]] = got["error"]
-                        del todo[turn[n]]
+                        failed[n] = turns[n], got["error"]
+                    if got.get("read", 0) >= turns[n]:
+                        todo[n][0].crossed = True
+                    else:
+                        most[n] = got.get("read", 0)
             if not failed:
                 continue
-            names = [same[k][0].name for k in failed]
-            sound = [self.untouched(y, names, 1) for y in (x + MINUTE, x - 10 * MINUTE)]
-            for k, error in failed.items():
-                t, tear = same[k]
-                if all(s.get(t.name, {}).get("outcome") in GOOD for s in sound):
+            # The same pause at an ordinary instant must do no harm, and the failure must come back.
+            turns = {n: k for n, (k, _) in failed.items()}
+            away = 630 * SECOND + SECOND // 2
+            runs = [(self._turned(y, turns), good) for y, good in ((x - away, True), (x + away, True), (x, False))]
+            for n, (_, error) in failed.items():
+                if all((got.get(n, {}).get("outcome") in GOOD) is good for got, good in runs):
+                    known.add(n)
+                    tear = todo[n][1]
                     f = _where(tear["frames"])
-                    self.torn.append(Torn(t.name, x, tear["length"] // tear["count"], tear["after"] - tear["before"],
+                    self.torn.append(Torn(n, x, tear["length"] // tear["count"], tear["after"] - tear["before"],
                                           tear["before"] < 0, tear["expr"], f[0], f[1], error))
         self.torn.sort(key=lambda t: (-t.width / t.every, t.test))
+
+    def _turned(self, x: int, turns: dict[str, int]) -> dict[str, dict]:
+        """An untouched run in which the clock reaches ``x`` at the given reading of each test."""
+        aim = {n: (x, k, 0 if k == 1 else max(self.lengths.get(n, 0), 1000)) for n, k in turns.items()}
+        return self.run("plain", x - 30 * SECOND, aim, aim)["tests"]
+
+    @staticmethod
+    def _turning(tear: dict) -> Iterator[int]:
+        """At which reading the clock should turn: the one observed, then its neighbours."""
+        if tear["before"] < 0:  # the first reading was made while the file was loaded
+            yield 1
+            return
+        k = max(tear.get("reading") or 2, 2)  # pytest and the plugins may read the clock a few times more, or less
+        yield k
+        for d in range(1, 60):
+            yield k + d
+            if k - d > 1:
+                yield k - d
 
     # -- everything ------------------------------------------------------------------
 
@@ -1179,6 +1189,14 @@ def _length(us: int) -> str:
             n = round(us / unit)
             return f"{n} {name}{'s' * (n > 1)}" if n > 1 else name
     return f"{us / SECOND:.0f} s"
+
+
+def _odds(n: float) -> str:
+    """Two digits are enough, and more than is known."""
+    if n < 100:
+        return f"{max(n, 1):.0f}"
+    size = 10 ** (len(str(int(n))) - 2)
+    return f"{round(n / size) * size:,}"
 
 
 def _starts(unit: str, a: int, b: int) -> list[int]:
@@ -1310,8 +1328,8 @@ class Report:
                 lines += ["", t.test, f"    seen to fail, untouched, when {when(t.at):%Y-%m-%d %H:%M:%S %Z} falls between {since}",
                           f"    because {t.condition}  ({os.path.relpath(t.file, s.cwd or os.getcwd())}:{t.line})",
                           f"    error   {t.error.splitlines()[0][:200] if t.error else ''}",
-                          f"    the two readings were {t.width / SECOND:.3g} s apart; "
-                          f"such instants come every {_length(t.every)} on average"]
+                          f"    the two readings were {t.width / SECOND:.3g} s apart; such instants come every "
+                          f"{_length(t.every)} on average: about one run in {_odds(t.every / max(t.width, 1))}"]
         lines += ["", f"What this rests on ({len(s.today)} tests):"]
         width = s.hi - s.lo
 

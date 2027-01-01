@@ -150,11 +150,17 @@ situations, et annonce l'échec s'il suit la présence des autres.
 les jours, sauf si minuit tombe entre les deux lectures de l'horloge. Essayer des
 dates ne montre jamais cette panne : il faudrait tomber sur la bonne milliseconde. Ici,
 l'outil connaît toutes les lectures et la condition qu'elles forment. Il calcule donc
-les instants qui, glissés entre deux lectures, changeraient la réponse. Puis il règle
-l'horloge pour que l'un d'eux passe pendant une exécution **sans instrument**, et
-n'annonce que les échecs réellement obtenus. Le rapport les met à part, car ils ne
-dépendent pas d'une date mais d'une malchance. Il donne aussi l'écart entre les deux
-lectures et la fréquence de ces instants.
+les instants qui, glissés entre deux lectures, changeraient la réponse. Puis il relance
+le test **sans instrument**, avec une horloge du système qui franchit l'un de ces
+instants exactement à la lecture voulue (la sixième, par exemple), comme si le programme
+avait été suspendu juste ce qu'il faut. Deux lectures séparées d'un millionième de
+seconde sont donc atteintes du premier coup.
+
+N'est annoncé qu'un échec réellement obtenu, obtenu deux fois, et qui disparaît quand la
+même pause tombe à un instant ordinaire, dix minutes plus tôt ou plus tard. Le rapport
+met ces tests à part, car ils ne dépendent pas d'une date mais d'une malchance. Il donne
+l'écart entre les deux lectures et la fréquence de ces instants, pour juger si cela vaut
+une réparation.
 
 **La première fois.** Trouver un échec ne dit pas que c'est le premier. L'outil
 revient donc essayer les moments encore inconnus qui précèdent, en commençant par le

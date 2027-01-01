@@ -62,7 +62,7 @@ selon qu'il tourne seul ou avec les autres, à une des dates essayées ; pas dan
 autres cas.
 
 Les pannes qui demandent que minuit (ou un autre instant) tombe pendant un test sont
-calculées, puis essayées : un seul instant par test, le plus fréquent, et six instants
+calculées, puis essayées : trois conditions au plus par test, et douze instants
 différents au plus pour toute la suite, chacun en douze relances au plus. Le rapport dit
 combien de tests n'ont pas été essayés ainsi. Elles sont cherchées entre deux lectures
 de l'horloge d'un même test, ou entre le chargement du fichier et le test. Un instant

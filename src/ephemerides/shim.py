@@ -53,16 +53,27 @@ def environment(env: dict[str, str], shift_us: int, start_ns: int, path: str) ->
             "EPHEMERIDES_SHIFT_US": str(shift_us), "EPHEMERIDES_START_NS": str(start_ns)}
 
 
-def aim(instant_us: int | None, home: list[int] = []) -> None:  # noqa: B006 - remembers where it was
-    """Make the clock of this process read ``instant_us`` now, or come back to what it was."""
-    lib = ctypes.CDLL(None)
-    get, put = lib.ephemerides_shift_us, lib.ephemerides_set_shift_us
-    get.restype, get.argtypes, put.restype, put.argtypes = ctypes.c_longlong, (), None, (ctypes.c_longlong,)
-    if instant_us is not None:
-        home.append(get())
-        put(home[-1] + instant_us - time.time_ns() // 1000)
-    elif home:
-        put(home.pop())
+class Turn:
+    """Makes the clock of this process pass an instant at a chosen reading, and no sooner.
+
+    Right after the start the clock reads ``lead_us`` less than ``instant_us``.
+    """
+
+    def __init__(self, instant_us: int, reading: int, lead_us: int):
+        lib = self.lib = ctypes.CDLL(None)
+        lib.ephemerides_shift_us.restype, lib.ephemerides_shift_us.argtypes = ctypes.c_longlong, ()
+        lib.ephemerides_set_shift_us.restype, lib.ephemerides_set_shift_us.argtypes = None, (ctypes.c_longlong,)
+        lib.ephemerides_turn.restype, lib.ephemerides_turn.argtypes = None, (ctypes.c_longlong, ctypes.c_int)
+        self.home, self.reading = lib.ephemerides_shift_us(), reading
+        lib.ephemerides_set_shift_us(self.home + instant_us - lead_us - time.time_ns() // 1000)
+        lib.ephemerides_turn(instant_us, reading)
+
+    def over(self) -> int:
+        """Back to the usual clock.  How many times it was read."""
+        read = self.reading - self.lib.ephemerides_turn_left()
+        self.lib.ephemerides_turn(0, 0)
+        self.lib.ephemerides_set_shift_us(self.home)
+        return read
 
 
 def native_counter():

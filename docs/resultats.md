@@ -146,6 +146,7 @@ chiffres ci-dessus.
 | Test qui échoue parfois au hasard **et** toujours à partir d'une date : mis de côté comme douteux | panne manquée | la suite de `pysaml2` |
 | Test qui a besoin de ce qu'un autre a laissé derrière lui : relancé sans lui, il échouait à toutes les dates, et l'outil accusait le calendrier | fausse alerte, qui pouvait cacher une vraie panne | la relecture du tableau de la partie 1 : un même test y « échouait » en 2019 et passait en 2021 |
 | Test qui ne casse que si minuit tombe entre deux de ses lectures de l'heure : le rapport disait « chaque instant est couvert » | fausse assurance de `scan` | la lecture de la réparation de `sqlglot` |
+| Première version de cet essai de minuit : l'instant était visé au chronomètre et manquait les lectures rapprochées. « 0 test trouvé » dans 23 projets ne voulait rien dire | panne manquée | la vérification, à la main, d'un « 0 » trop beau sur `schedule` |
 | Test qui échoue à une date quand tous tournent ensemble, et passe seul : déclaré « au hasard » | panne manquée | un petit essai écrit pour autre chose |
 | `pytest-timeout` et `pytest-cov` suivis comme s'ils faisaient partie des tests ; commande `file` prise pour une lecture de l'heure : des suites entières passaient de « calculé » à « essayé » | promesses perdues, rien de faux | les suites de `werkzeug`, d'`arrow` et de `croniter` |
 | Un seul test très lent quand il est suivi faisait abandonner toute la suite | plantage | la suite de `dateutil` |

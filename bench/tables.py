@@ -26,12 +26,33 @@ def instant(text: str) -> str:
     return datetime.fromisoformat(text).strftime("%Y-%m-%d %H:%M:%S")
 
 
+def contradictions(r: dict, bad: list[dict]) -> tuple[int, list[str]]:
+    """Announcements against the runs of the whole suite, without the tool, at evenly spaced dates."""
+    n, wrong = 0, []
+    runs = {datetime.fromisoformat(k): set(v) for k, v in r["spaced"].items()}
+    for c in bad:
+        last, start = map(datetime.fromisoformat, c["between"])
+        end = c["until"] or c["over_by"]
+        for at, failed in runs.items():
+            if at < last and not c["by_chance_before"]:
+                expected = False
+            elif at > start and (end is None or c["until"] and at < datetime.fromisoformat(end)):
+                expected = True
+            else:
+                continue  # nothing was said about that date
+            n += 1
+            if (c["test"] in failed) != expected:
+                wrong.append(f"{r['name']} `{c['test']}` {at:%Y-%m-%d} : {'échoue' if c['test'] in failed else 'passe'}")
+    return n, wrong
+
+
 def retro() -> None:
     print("| Projet | Écrit par l'auteur de la réparation | Annoncé 180 jours plus tôt | Tests | Cause désignée "
           "| +16 ans | Dates régulières | Exécutions |")
     print("|---|---|---|---:|---|---:|---:|---:|")
     impossible: list[dict] = []
     doubt: list[tuple[str, str]] = []
+    compared, against, silent, chance = 0, [], [], []
     for r in load("retro"):
         if "impossible" in r:
             impossible.append(r)
@@ -47,10 +68,14 @@ def retro() -> None:
         why = f"`{first['condition'][:70]}`" if first and first["condition"] else "trouvé par essais" if first else ""
         print(f"| {r['name']} | {r['said']} | {when} | {len(found)} | {why.replace('|', '¦')} | {len(r['plus16'])} "
               f"| {len(spaced)} | {s['runs']['observe']}+{s['runs']['plain']} |")
-        for title, others in (("+16", set(r["plus16"])), ("dates régulières", spaced)):
-            if others - found:
-                print(f"  MISSED {r['name']}: {title} finds {sorted(others - found)[:5]}", file=sys.stderr)
-    print()
+        n, wrong = contradictions(r, bad)
+        compared, against = compared + n, against + wrong
+        for t in sorted((set(r["plus16"]) | spaced) - found):
+            (chance if t in s["unstable"] else silent).append(f"{r['name']} `{t}`")
+    print(f"\n{compared} prévisions sur ces tests comparées aux exécutions à dates régulières, {len(against)} démenties :")
+    print("\n".join(f"- {x}" for x in against))
+    print(f"\n{len(silent)} tests en échec à ces dates et non annoncés ; {len(chance)} signalés comme échouant au hasard :")
+    print("\n".join(f"- {x}" for x in silent + chance) + "\n")
     for name, test in doubt:
         print(f"- mis à part, car démenti par les exécutions sans l'outil : {name}, `{test}`")
     for r in impossible:

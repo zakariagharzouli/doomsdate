@@ -134,6 +134,13 @@ fois à la même date. Un test qui passe ou échoue selon les fois est mis à pa
 essayé quand même : il peut, à partir d'un certain jour, échouer *toujours* (un
 certificat périmé, par exemple). Le rapport le dit alors dans ces termes.
 
+**Les tests qui comptent sur d'autres.** Relancer quelques tests au lieu de tous fait
+gagner beaucoup de temps, mais certains ne passent qu'après un autre, dont ils
+utilisent le travail. Seuls, ils échouent à toutes les dates. Avant d'attribuer un
+échec au calendrier, l'outil vérifie donc que la même sélection, ou une plus petite,
+passe **aujourd'hui**. Sinon le test est toujours relancé avec ceux de son fichier,
+ou avec toute la suite, et il est compté comme seulement *essayé*.
+
 **La première fois.** Trouver un échec ne dit pas que c'est le premier. L'outil
 revient donc essayer les moments encore inconnus qui précèdent, en commençant par le
 plus proche d'aujourd'hui. De même, il n'annonce une fin (« jusqu'au… ») que si rien

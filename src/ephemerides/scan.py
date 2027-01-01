@@ -1003,6 +1003,23 @@ class Scanner:
         settled = self.unstable | {c.test for c in found}
         return [c for c in changes if c.confirmed is not False or c.test not in settled] + found
 
+    def aftermath(self, changes: list[Change], budget: int = 20) -> None:
+        """Failures whose end is not known: do they last?  Tried two days later, and at the very end."""
+        groups: dict[int, list[Change]] = defaultdict(list)
+        open_ = [c for c in changes if c.after not in GOOD and c.confirmed is not False and not c.until
+                 and not c.all_known]
+        for c in open_:
+            groups[c.start // (6 * HOUR) * 6 * HOUR + 2 * DAY + 7 * HOUR].append(c)
+        for x, same in [*sorted(groups.items(), key=lambda kv: -len(kv[1]))[:budget], (self.hi - DAY, open_)]:
+            same = [c for c in same if c.start < x < self.hi and not c.until]
+            if not same:
+                continue
+            self.say(f"does it last? {when(x):%Y-%m-%d %H:%M} on {len(same)} tests, untouched …")
+            got = self.run("plain", x, [c.test for c in same])["tests"]
+            for c in same:
+                if got.get(c.test, {}).get("outcome") in GOOD:
+                    c.until = got[c.test]["start"]
+
     # -- everything ------------------------------------------------------------------
 
     def scan(self) -> "Report":
@@ -1016,7 +1033,9 @@ class Scanner:
             changes = self.changes()
             self.confirm(changes)
             changes += self.sample(list(self.unfollowed), 5, 20)
-            return Report(self, self.by_chance(changes))
+            changes = self.by_chance(changes)
+            self.aftermath(changes)
+            return Report(self, changes)
         finally:
             if not self.keep:
                 shutil.rmtree(self.dir, ignore_errors=True)

@@ -55,6 +55,11 @@ combinaison de circonstances que le rapport n'a pas essayée, passera au travers
 L'absence d'annonce n'est donc une preuve que pour la première catégorie, et le
 rapport donne toujours le nombre de tests dans chacune.
 
+Le calcul porte sur chaque test pris à part. Si un test réussit seulement parce
+qu'un autre, avant lui, a choisi tel chemin à cause de la date, ce choix n'est pas
+compté dans ses conditions. L'outil s'en aperçoit quand le test échoue une fois
+relancé sans l'autre, pas dans les autres cas.
+
 ## Coût
 
 - Le premier appel coûte de 4 à 100 fois un appel normal, de 0,4 à 20 ms sur les

@@ -298,3 +298,23 @@ def test_tests_that_rely_on_others(tmp_path):
         "test_get": "2031-01-01T00:00", "test_rare": "2028-02-29T00:00", "test_by_itself": "2033-01-01T00:00"}, p.stdout
     assert all(c["confirmed"] for c in got.values()), p.stdout
     assert not data["unstable"]
+
+
+def test_a_failure_found_by_trial_has_an_end_too(tmp_path):
+    """Code that cannot be followed fails for two days: the report must not let one think it lasts."""
+    (tmp_path / "test_native.py").write_text('''
+import sqlite3
+def test_leap():
+    d = sqlite3.connect(":memory:").execute("select strftime('%m-%d', 'now')").fetchone()[0]
+    assert d != "02-29"
+def test_for_good():
+    d = sqlite3.connect(":memory:").execute("select strftime('%Y', 'now')").fetchone()[0]
+    assert int(d) < 2029
+''', encoding="utf-8")
+    p = ephemerides("scan", "--from", "2026-07-01T10:00", "--json", "out.json", "-q", "--",
+                    sys.executable, "-B", "-m", "pytest", "-q", cwd=str(tmp_path))
+    got = {c["test"].split("::")[-1]: c for c in json.loads((tmp_path / "out.json").read_text())["changes"]}
+    assert got["test_leap"]["from"].startswith("2028-02-29T00:00") and got["test_leap"]["until"] is None, p.stdout
+    assert got["test_leap"]["over_by"] and got["test_leap"]["over_by"] < "2028-03-04", p.stdout
+    assert "passed again on 2028-03-0" in p.stdout
+    assert got["test_for_good"]["from"].startswith("2029-01-01") and got["test_for_good"]["over_by"] is None

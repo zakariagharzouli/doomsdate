@@ -1,0 +1,3840 @@
+{
+ "name": "dateparser",
+ "repo": "scrapinghub/dateparser",
+ "commit": "cd349a2e47ee1cbcf32dae7a3b7cbd2e7fbfdaac",
+ "scan": {
+  "from": "2027-01-01T15:17:43.574712+00:00",
+  "to": "2037-01-01T01:29:43.574712+00:00",
+  "tests": 2920,
+  "failing_today": 0,
+  "changes": [],
+  "fail_when_an_instant_passes_during_the_test": [
+   {
+    "test": "tests/test_date.py::TestDateDataParser::test_temporal_nouns_are_parsed_14_Anteontem",
+    "seen_at": "2027-01-02T00:00:00+00:00",
+    "mean_period_seconds": 86331,
+    "width_seconds": 0.002135,
+    "since_loading": false,
+    "condition": "now.date() - 2 days, 0:00:00 == (now + -2 days, 0:00:00).replace(None).date()",
+    "file": "/tmp/claude-0/s/789592227797/scratchpad/corpus/dateparser/tests/test_date.py",
+    "line": 1686,
+    "error": "/usr/lib/python3.12/unittest/case.py:878: AssertionError: datetime.date(2026, 12, 31) != datetime.date(2026, 12, 30)"
+   },
+   {
+    "test": "tests/test_date.py::TestDateDataParser::test_temporal_nouns_are_parsed_00_today",
+    "seen_at": "2027-01-02T00:00:00+00:00",
+    "mean_period_seconds": 86331,
+    "width_seconds": 0.00144,
+    "since_loading": false,
+    "condition": "now.date() - 0:00:00 == (now + 0:00:00).replace(None).date()",
+    "file": "/tmp/claude-0/s/789592227797/scratchpad/corpus/dateparser/tests/test_date.py",
+    "line": 1686,
+    "error": "/usr/lib/python3.12/unittest/case.py:878: AssertionError: datetime.date(2027, 1, 2) != datetime.date(2027, 1, 1)"
+   },
+   {
+    "test": "tests/test_date.py::TestDateDataParser::test_temporal_nouns_are_parsed_07__Yesterday_",
+    "seen_at": "2027-01-02T00:00:00+00:00",
+    "mean_period_seconds": 86331,
+    "width_seconds": 0.001175,
+    "since_loading": false,
+    "condition": "now.date() - 1 day, 0:00:00 == (now + -1 day, 0:00:00).replace(None).date()",
+    "file": "/tmp/claude-0/s/789592227797/scratchpad/corpus/dateparser/tests/test_date.py",
+    "line": 1686,
+    "error": "/usr/lib/python3.12/unittest/case.py:878: AssertionError: datetime.date(2027, 1, 1) != datetime.date(2026, 12, 31)"
+   },
+   {
+    "test": "tests/test_date.py::TestDateDataParser::test_temporal_nouns_are_parsed_17__",
+    "seen_at": "2027-01-02T00:00:00+00:00",
+    "mean_period_seconds": 86331,
+    "width_seconds": 0.001134,
+    "since_loading": false,
+    "condition": "now.date() - 1 day, 0:00:00 == (now + -1 day, 0:00:00).replace(None).date()",
+    "file": "/tmp/claude-0/s/789592227797/scratchpad/corpus/dateparser/tests/test_date.py",
+    "line": 1686,
+    "error": "/usr/lib/python3.12/unittest/case.py:878: AssertionError: datetime.date(2027, 1, 1) != datetime.date(2026, 12, 31)"
+   },
+   {
+    "test": "tests/test_date.py::TestDateDataParser::test_temporal_nouns_are_parsed_04_Hoje",
+    "seen_at": "2027-01-02T00:00:00+00:00",
+    "mean_period_seconds": 86331,
+    "width_seconds": 0.001113,
+    "since_loading": false,
+    "condition": "now.date() - 0:00:00 == (now + 0:00:00).replace(None).date()",
+    "file": "/tmp/claude-0/s/789592227797/scratchpad/corpus/dateparser/tests/test_date.py",
+    "line": 1686,
+    "error": "/usr/lib/python3.12/unittest/case.py:878: AssertionError: datetime.date(2027, 1, 2) != datetime.date(2027, 1, 1)"
+   },
+   {
+    "test": "tests/test_date.py::TestDateDataParser::test_temporal_nouns_are_parsed_11__",
+    "seen_at": "2027-01-02T00:00:00+00:00",
+    "mean_period_seconds": 86331,
+    "width_seconds": 0.001073,
+    "since_loading": false,
+    "condition": "now.date() - 1 day, 0:00:00 == (now + -1 day, 0:00:00).replace(None).date()",
+    "file": "/tmp/claude-0/s/789592227797/scratchpad/corpus/dateparser/tests/test_date.py",
+    "line": 1686,
+    "error": "/usr/lib/python3.12/unittest/case.py:878: AssertionError: datetime.date(2027, 1, 1) != datetime.date(2026, 12, 31)"
+   },
+   {
+    "test": "tests/test_date.py::TestDateDataParser::test_temporal_nouns_are_parsed_12_the_day_before_yesterday",
+    "seen_at": "2027-01-02T00:00:00+00:00",
+    "mean_period_seconds": 86331,
+    "width_seconds": 0.001054,
+    "since_loading": false,
+    "condition": "now.date() - 2 days, 0:00:00 == (now + -2 days, 0:00:00).replace(None).date()",
+    "file": "/tmp/claude-0/s/789592227797/scratchpad/corpus/dateparser/tests/test_date.py",
+    "line": 1686,
+    "error": "/usr/lib/python3.12/unittest/case.py:878: AssertionError: datetime.date(2026, 12, 31) != datetime.date(2026, 12, 30)"
+   },
+   {
+    "test": "tests/test_date.py::TestDateDataParser::test_temporal_nouns_are_parsed_09_Ieri",
+    "seen_at": "2027-01-02T00:00:00+00:00",
+    "mean_period_seconds": 86331,
+    "width_seconds": 0.001049,
+    "since_loading": false,
+    "condition": "now.date() - 1 day, 0:00:00 == (now + -1 day, 0:00:00).replace(None).date()",
+    "file": "/tmp/claude-0/s/789592227797/scratchpad/corpus/dateparser/tests/test_date.py",
+    "line": 1686,
+    "error": "/usr/lib/python3.12/unittest/case.py:878: AssertionError: datetime.date(2027, 1, 1) != datetime.date(2026, 12, 31)"
+   },
+   {
+    "test": "tests/test_date.py::TestDateDataParser::test_temporal_nouns_are_parsed_15_Avant_hier",
+    "seen_at": "2027-01-02T00:00:00+00:00",
+    "mean_period_seconds": 86331,
+    "width_seconds": 0.001043,
+    "since_loading": false,
+    "condition": "now.date() - 2 days, 0:00:00 == (now + -2 days, 0:00:00).replace(None).date()",
+    "file": "/tmp/claude-0/s/789592227797/scratchpad/corpus/dateparser/tests/test_date.py",
+    "line": 1686,
+    "error": "/usr/lib/python3.12/unittest/case.py:878: AssertionError: datetime.date(2026, 12, 31) != datetime.date(2026, 12, 30)"
+   },
+   {
+    "test": "tests/test_date.py::TestDateDataParser::test_temporal_nouns_are_parsed_13_The_DAY_before_Yesterday",
+    "seen_at": "2027-01-02T00:00:00+00:00",
+    "mean_period_seconds": 86331,
+    "width_seconds": 0.00104,
+    "since_loading": false,
+    "condition": "now.date() - 2 days, 0:00:00 == (now + -2 days, 0:00:00).replace(None).date()",
+    "file": "/tmp/claude-0/s/789592227797/scratchpad/corpus/dateparser/tests/test_date.py",
+    "line": 1686,
+    "error": "/usr/lib/python3.12/unittest/case.py:878: AssertionError: datetime.date(2026, 12, 31) != datetime.date(2026, 12, 30)"
+   },
+   {
+    "test": "tests/test_date.py::TestDateDataParser::test_temporal_nouns_are_parsed_01_Today",
+    "seen_at": "2027-01-02T00:00:00+00:00",
+    "mean_period_seconds": 86331,
+    "width_seconds": 0.001038,
+    "since_loading": false,
+    "condition": "now.date() - 0:00:00 == (now + 0:00:00).replace(None).date()",
+    "file": "/tmp/claude-0/s/789592227797/scratchpad/corpus/dateparser/tests/test_date.py",
+    "line": 1686,
+    "error": "/usr/lib/python3.12/unittest/case.py:878: AssertionError: datetime.date(2027, 1, 2) != datetime.date(2027, 1, 1)"
+   },
+   {
+    "test": "tests/test_date.py::TestDateDataParser::test_temporal_nouns_are_parsed_05_Oggi",
+    "seen_at": "2027-01-02T00:00:00+00:00",
+    "mean_period_seconds": 86331,
+    "width_seconds": 0.001036,
+    "since_loading": false,
+    "condition": "now.date() - 0:00:00 == (now + 0:00:00).replace(None).date()",
+    "file": "/tmp/claude-0/s/789592227797/scratchpad/corpus/dateparser/tests/test_date.py",
+    "line": 1686,
+    "error": "/usr/lib/python3.12/unittest/case.py:878: AssertionError: datetime.date(2027, 1, 2) != datetime.date(2027, 1, 1)"
+   },
+   {
+    "test": "tests/test_date.py::TestDateDataParser::test_temporal_nouns_are_parsed_03__",
+    "seen_at": "2027-01-02T00:00:00+00:00",
+    "mean_period_seconds": 86331,
+    "width_seconds": 0.00103,
+    "since_loading": false,
+    "condition": "now.date() - 0:00:00 == (now + 0:00:00).replace(None).date()",
+    "file": "/tmp/claude-0/s/789592227797/scratchpad/corpus/dateparser/tests/test_date.py",
+    "line": 1686,
+    "error": "/usr/lib/python3.12/unittest/case.py:878: AssertionError: datetime.date(2027, 1, 2) != datetime.date(2027, 1, 1)"
+   },
+   {
+    "test": "tests/test_date.py::TestDateDataParser::test_temporal_nouns_are_parsed_06_yesterday",
+    "seen_at": "2027-01-02T00:00:00+00:00",
+    "mean_period_seconds": 86331,
+    "width_seconds": 0.00103,
+    "since_loading": false,
+    "condition": "now.date() - 1 day, 0:00:00 == (now + -1 day, 0:00:00).replace(None).date()",
+    "file": "/tmp/claude-0/s/789592227797/scratchpad/corpus/dateparser/tests/test_date.py",
+    "line": 1686,
+    "error": "/usr/lib/python3.12/unittest/case.py:878: AssertionError: datetime.date(2027, 1, 1) != datetime.date(2026, 12, 31)"
+   },
+   {
+    "test": "tests/test_date.py::TestDateDataParser::test_temporal_nouns_are_parsed_02_TODAY",
+    "seen_at": "2027-01-02T00:00:00+00:00",
+    "mean_period_seconds": 86331,
+    "width_seconds": 0.001029,
+    "since_loading": false,
+    "condition": "now.date() - 0:00:00 == (now + 0:00:00).replace(None).date()",
+    "file": "/tmp/claude-0/s/789592227797/scratchpad/corpus/dateparser/tests/test_date.py",
+    "line": 1686,
+    "error": "/usr/lib/python3.12/unittest/case.py:878: AssertionError: datetime.date(2027, 1, 2) != datetime.date(2027, 1, 1)"
+   },
+   {
+    "test": "tests/test_date.py::TestDateDataParser::test_temporal_nouns_are_parsed_10__",
+    "seen_at": "2027-01-02T00:00:00+00:00",
+    "mean_period_seconds": 86331,
+    "width_seconds": 0.001022,
+    "since_loading": false,
+    "condition": "now.date() - 1 day, 0:00:00 == (now + -1 day, 0:00:00).replace(None).date()",
+    "file": "/tmp/claude-0/s/789592227797/scratchpad/corpus/dateparser/tests/test_date.py",
+    "line": 1686,
+    "error": "/usr/lib/python3.12/unittest/case.py:878: AssertionError: datetime.date(2027, 1, 1) != datetime.date(2026, 12, 31)"
+   },
+   {
+    "test": "tests/test_date.py::TestDateDataParser::test_temporal_nouns_are_parsed_16__",
+    "seen_at": "2027-01-02T00:00:00+00:00",
+    "mean_period_seconds": 86331,
+    "width_seconds": 0.001009,
+    "since_loading": false,
+    "condition": "now.date() - 1 day, 0:00:00 == (now + -1 day, 0:00:00).replace(None).date()",
+    "file": "/tmp/claude-0/s/789592227797/scratchpad/corpus/dateparser/tests/test_date.py",
+    "line": 1686,
+    "error": "/usr/lib/python3.12/unittest/case.py:878: AssertionError: datetime.date(2027, 1, 1) != datetime.date(2026, 12, 31)"
+   },
+   {
+    "test": "tests/test_date.py::TestDateDataParser::test_temporal_nouns_are_parsed_08_Ontem",
+    "seen_at": "2027-01-02T00:00:00+00:00",
+    "mean_period_seconds": 86331,
+    "width_seconds": 0.000986,
+    "since_loading": false,
+    "condition": "now.date() - 1 day, 0:00:00 == (now + -1 day, 0:00:00).replace(None).date()",
+    "file": "/tmp/claude-0/s/789592227797/scratchpad/corpus/dateparser/tests/test_date.py",
+    "line": 1686,
+    "error": "/usr/lib/python3.12/unittest/case.py:878: AssertionError: datetime.date(2027, 1, 1) != datetime.date(2026, 12, 31)"
+   }
+  ],
+  "never_look_at_the_clock": 2104,
+  "proved_over_whole_period": 11,
+  "partially_proved": {
+   "tests/test_freshness_date_parser.py::TestFreshnessDateDataParser::test_dates_not_supported_by_date_time_2_24165_months_ago": 0.5003,
+   "tests/test_freshness_date_parser.py::TestFreshnessDateDataParser::test_dates_not_supported_by_date_time_5_1234567_days": 0.5003,
+   "tests/test_freshness_date_parser.py::TestFreshnessDateDataParser::test_dates_not_supported_by_date_time_6_1234567891_days": 0.5003,
+   "tests/test_freshness_date_parser.py::TestFreshnessDateDataParser::test_dates_not_supported_by_date_time_7_12345678912_days": 0.5003,
+   "tests/test_freshness_date_parser.py::TestFreshnessDateDataParser::test_dates_not_supported_by_date_time_8_123455678976543_month": 0.5003,
+   "tests/test_freshness_date_parser.py::TestFreshnessDateDataParser::test_insane_dates_2_the_31st_of_this_month": 0.5003,
+   "tests/test_freshness_date_parser.py::TestFreshnessDateDataParser::test_insane_dates_3_the_1st_of_last_month_2_days_ago": 0.5003,
+   "tests/test_date.py::TestDateDataParser::test_failed_attempts_skip_equivalent_locales_0": 0.5003,
+   "tests/test_date.py::TestDateDataParser::test_get_date_tuple_0": 0.5003,
+   "tests/test_date.py::TestDateDataParser::test_get_date_tuple_1": 0.5003,
+   "tests/test_date.py::TestDateDataParser::test_get_date_tuple_2": 0.5003,
+   "tests/test_date.py::TestDateDataParser::test_ignore_surrounding_text_setting_parses_wrapped_date": 0.5003,
+   "tests/test_date.py::TestDateDataParser::test_ignore_surrounding_text_with_try_previous_locales": 0.5003,
+   "tests/test_date.py::TestDateDataParser::test_parse_date_with_timezones_not_using_formats_0": 0.5003,
+   "tests/test_date.py::TestDateDataParser::test_returned_detected_locale_should_be_00": 0.5003,
+   "tests/test_date.py::TestDateDataParser::test_returned_detected_locale_should_be_01": 0.5003,
+   "tests/test_date.py::TestDateDataParser::test_returned_detected_locale_should_be_03": 0.0592,
+   "tests/test_date.py::TestDateDataParser::test_returned_detected_locale_should_be_04": 0.0592,
+   "tests/test_date.py::TestDateDataParser::test_returned_detected_locale_should_be_05": 0.5003,
+   "tests/test_date.py::TestDateDataParser::test_returned_detected_locale_should_be_06": 0.0592,
+   "tests/test_date.py::TestDateDataParser::test_short_roman_numeral_is_not_parsed_without_a_month_3_12_MCC": 0.583,
+   "tests/test_date.py::TestDateDataParser::test_should_not_assume_language_too_early": 0.5003,
+   "tests/test_date.py::TestDateDataParser::test_should_parse_with_no_break_space_in_dates_0": 0.5003,
+   "tests/test_date.py::TestDateDataParser::test_temporal_nouns_are_parsed_00_today": 0.0592,
+   "tests/test_date.py::TestDateDataParser::test_temporal_nouns_are_parsed_01_Today": 0.0592,
+   "tests/test_date.py::TestDateDataParser::test_temporal_nouns_are_parsed_02_TODAY": 0.0592,
+   "tests/test_date.py::TestDateDataParser::test_temporal_nouns_are_parsed_03__": 0.0592,
+   "tests/test_date.py::TestDateDataParser::test_temporal_nouns_are_parsed_04_Hoje": 0.0592,
+   "tests/test_date.py::TestDateDataParser::test_temporal_nouns_are_parsed_05_Oggi": 0.0592,
+   "tests/test_date.py::TestDateDataParser::test_temporal_nouns_are_parsed_06_yesterday": 0.0592,
+   "tests/test_date.py::TestDateDataParser::test_temporal_nouns_are_parsed_07__Yesterday_": 0.0592,
+   "tests/test_date.py::TestDateDataParser::test_temporal_nouns_are_parsed_08_Ontem": 0.0592,
+   "tests/test_date.py::TestDateDataParser::test_temporal_nouns_are_parsed_09_Ieri": 0.0592,
+   "tests/test_date.py::TestDateDataParser::test_temporal_nouns_are_parsed_10__": 0.0592,
+   "tests/test_date.py::TestDateDataParser::test_temporal_nouns_are_parsed_12_the_day_before_yesterday": 0.0592,
+   "tests/test_date.py::TestDateDataParser::test_temporal_nouns_are_parsed_13_The_DAY_before_Yesterday": 0.0592,
+   "tests/test_date.py::TestDateDataParser::test_temporal_nouns_are_parsed_14_Anteontem": 0.0592,
+   "tests/test_date.py::TestDateDataParser::test_temporal_nouns_are_parsed_15_Avant_hier": 0.0592,
+   "tests/test_date.py::TestDateDataParser::test_temporal_nouns_are_parsed_16__": 0.0592,
+   "tests/test_date.py::TestDateDataParser::test_temporal_nouns_are_parsed_17__": 0.0592,
+   "tests/test_date.py::TestDateDataParser::test_timezone_vs_word_0_20_Mart_2001": 0.5003,
+   "tests/test_date.py::TestDateDataParser::test_timezone_vs_word_1_20_mart_2001_10_00_est": 0.5003,
+   "tests/test_date.py::TestDateDataParser::test_timezone_vs_word_2_12_Feb_2015_4_30_pm_est": 0.5003,
+   "tests/test_date.py::TestDateDataParser::test_timezone_vs_word_3_12_Feb_2015_4pm_Est": 0.5003,
+   "tests/test_date.py::TestDateDataParser::test_timezone_vs_word_4_10_Feb_2015_MART": 0.5003,
+   "tests/test_date.py::TestDateDataParser::test_timezone_vs_word_5_10_Feb_2015_Mart": 0.5003,
+   "tests/test_date.py::TestDateDataParser::test_timezone_vs_word_6_2015_02_10_et": 0.5003,
+   "tests/test_date.py::TestDateDataParser::test_timezone_vs_word_7_2015_02_10_est": 0.5003,
+   "tests/test_date.py::TestDateDataParser::test_try_previous_locales_true": 0.0338,
+   "tests/test_date.py::TestQuarter::test_quarter_00_2025Q1": 0.5003,
+   "tests/test_date.py::TestQuarter::test_quarter_01_2025q02": 0.4984,
+   "tests/test_date.py::TestQuarter::test_quarter_02_2025_Q3": 0.5003,
+   "tests/test_date.py::TestQuarter::test_quarter_03_Q4_2025": 0.5003,
+   "tests/test_date.py::TestQuarter::test_quarter_current_month_timezone_0_UTC": 0.5003,
+   "tests/test_date.py::TestQuarter::test_quarter_current_month_timezone_1__0200": 0.5003,
+   "tests/test_date.py::TestQuarter::test_quarter_month_preference_0_first": 0.5003,
+   "tests/test_date.py::TestQuarter::test_quarter_month_preference_1_last": 0.5003,
+   "tests/test_date.py::TestQuarter::test_quarter_month_preference_2_current": 0.5003,
+   "tests/test_date.py::TestQuarter::test_quarter_month_preference_3_current": 0.5003,
+   "tests/test_date.py::TestQuarter::test_quarter_month_preference_4_current": 0.5003,
+   "tests/test_date.py::test_parts[2017-None-None-expected0]": 0.1074,
+   "tests/test_date.py::test_parts[January 2017-None-None-expected1]": 0.5003,
+   "tests/test_date.py::test_parts[22 May-None-None-expected2]": 0.2999,
+   "tests/test_date.py::test_parts[22 May 2017-None-None-expected3]": 0.5003,
+   "tests/test_date.py::test_parts[22 May 2017 10:30-None-None-expected4]": 0.5003,
+   "tests/test_date.py::test_parts[May 2017 4pm-None-None-expected5]": 0.5003,
+   "tests/test_date.py::test_parts[22/05-date_formats8-None-expected8]": 0.5003,
+   "tests/test_date.py::test_parts[22/05 10:30-date_formats9-None-expected9]": 0.5003,
+   "tests/test_date.py::test_parts[2 years ago-None-None-expected12]": 0.0584,
+   "tests/test_date.py::test_parts[yesterday-None-None-expected14]": 0.0592,
+   "tests/test_date.py::test_parts[tomorrow 4pm-None-None-expected15]": 0.0592,
+   "tests/test_date.py::test_parts[the 1st of last month-None-None-expected16]": 0.1236,
+   "tests/test_date.py::test_parts[2 hours ago-None-None-expected17]": 0.0592,
+   "tests/test_date_parser.py::TestDateParser::test_current_date_is_taken_from_timezone_4_November_7": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_date_is_parsed_when_skip_tokens_are_supplied": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_date_order_is_a_preference_by_default_0_32_DEC_10": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_date_order_is_a_preference_by_default_1_32_12_10": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_date_order_is_a_preference_by_default_2_12_13_10": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_date_order_is_a_preference_by_default_3_20_09_29": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_date_order_is_a_preference_by_default_4_95_12_10_": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_date_order_is_a_preference_by_default_5_13_12_10": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_date_order_is_a_preference_by_default_6_01_13_21": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dateparser_should_return_date_in_setting_timezone_if_timezone_info_present_in_datestring_and_in_settings_0_15_May_2004_16_10_0400": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dateparser_should_return_date_in_setting_timezone_if_timezone_info_present_in_datestring_and_in_settings_1_1999_12_31_19_00_00_0500": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dateparser_should_return_date_in_setting_timezone_if_timezone_info_present_in_datestring_and_in_settings_2_1999_12_31_19_00_00_0500": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dateparser_should_return_date_in_setting_timezone_if_timezone_info_present_in_datestring_and_in_settings_3_Fri_09_Sep_2005_13_51_39_0700": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dateparser_should_return_date_in_setting_timezone_if_timezone_info_present_in_datestring_and_in_settings_4_Fri_09_Sep_2005_13_51_39_0000": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dateparser_should_return_tzaware_date_when_tz_info_present_in_date_string_0_Sep_03_2014_4_32_pm_EDT": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dateparser_should_return_tzaware_date_when_tz_info_present_in_date_string_1_17th_October_2034_01_08_am_PDT": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dateparser_should_return_tzaware_date_when_tz_info_present_in_date_string_2_15_May_2004_23_24_EDT": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dateparser_should_return_tzaware_date_when_tz_info_present_in_date_string_3_08_17_14_17_00_PDT_": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dateparser_should_return_tzaware_date_when_tz_info_present_in_date_string_4_15_May_2004_16_10_0400": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dateparser_should_return_tzaware_date_when_tz_info_present_in_date_string_5_1999_12_31_19_00_00_0500": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dateparser_should_return_tzaware_date_when_tz_info_present_in_date_string_6_1999_12_31_19_00_00_0500": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dateparser_should_return_tzaware_date_when_tz_info_present_in_date_string_7_Fri_09_Sep_2005_13_51_39_0700": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dateparser_should_return_tzaware_date_when_tz_info_present_in_date_string_8_Fri_09_Sep_2005_13_51_39_0000": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dateparser_should_return_tzaware_date_when_tz_info_present_in_date_string_9_Mon_25_Jun_2018_10_37_47_0530_": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_not_parsed_01_Aug_7_2014Aug_7_2014": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_not_parsed_02_24h_ago": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_not_parsed_03_2015_03_17t16_37_51_00_002015_03_17t15_24_37_00_00": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_not_parsed_05_12_09_18567": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_not_parsed_09_5_06_Mar_2009": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_not_parsed_10_Mar_5_06_2009": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_not_parsed_11_Sep_25_2026_2014": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_002_Tues_9th_Aug_2015": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_003_the_1st_day_of_March_2015": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_004_the_20_day_of_September_2021": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_007_November_19_2014_at_noon": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_008_December_13_2014_at_midnight": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_009_Nov_25_2014_10_17_pm": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_010_Wed_Aug_05_12_00_00_2015": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_011_Tue_Jan_5_10_00_00_2021": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_012_April_9_2013_at_6_11_a_m_": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_013_Aug_9_2012_at_2_57_p_m_": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_014_December_10_2014_11_02_21_pm": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_015_8_25_a_m_Dec_12_2014": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_016_2_21_p_m_December_11_2014": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_017_Fri_12_Dec_2014_10_55_50": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_018_20_Mar_2013_10h11": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_019_10_06am_Dec_11_2014": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_020_19_February_2013_year_09_10": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_021_21_January_2012_13_11_23_678": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_022_1_1_16_9_02_43_1": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_023_29_02_2020_13_12": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_024_26_10_21": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_025_26_10_21_14_12": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_026_26_10_21": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_027_30_09_22_12_12": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_028_1_a_m_20_07_2021": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_029_Wednesday_22nd_June_2016_12_16_pm_": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_030_2020_10_9_PM_2_26": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_032_11_sept_2014": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_034_22_janvier_2015_14h40": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_035_Dimanche_1er_F_vrier_21_24": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_036_vendredi_d_cembre_5_2014_": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_037_le_08_D_c_2014_15_11": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_038_Le_11_D_cembre_2014_09_00": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_039_f_v_15_2013": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_043_12_de_junio_del_2012": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_044_13_Ago_2014": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_045_13_Septiembre_2014": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_046_11_Marzo_2014": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_047_julio_5_2015_en_1_04_pm": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_050_14_januari_2014": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_053_26_gennaio_2014": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_058_10_": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_059_26_": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_060_20_2013": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_061_28_2014_07_54": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_062_13_2015_13_34": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_063_09_2012": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_064__26_2015_15_12": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_065_2_95_11_15": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_066_13_2005_19_13": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_067_13_2005_19_13": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_068_13_2005_19_13": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_069_13_2005_19_13": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_070_21_2021_": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_071__07_2019_12_15": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_072__09_2019_12_15": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_073__1_2022_09_00": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_074__11_2019_12_15": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_075__1_2022_10_22": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_076__2_2022_11_17": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_078_08_Haziran_2014_11_07": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_079_17_ubat_2014_17_51": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_080_14_Aral_k_2012_20_56": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_082_14_aprilie_2014": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_083_18_martie_2012": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_087_26_Juli_2014": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_088_1_Sept_2000": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_089_18_10_14_um_22_56_Uhr": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_090_12_M_r_2014": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_092_23_M_rz_18_37_Uhr": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_094_13_Srpen_2014": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_095__tv_14_lis_2013_12_38_43": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_097_22_2012_22_12": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_098_11_2020_8_13_AM": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_099_1_2005_1_00_AM": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_100_11_2020_1_13_pm": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_103_Th_ng_M_i_Hai_29_2013_14_14": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_104_05_Th_ng_m_t_2015_03_54_AM": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_105_15_Th_ng_n_m_2020": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_107_4_": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_108__06_2015": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_110_5_2015_13_34": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_111_2015_12": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_112_2020_11": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_113_21_2013_3_13": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_115_12_2012_13_12_23": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_116_10_2017_10_00_00": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_119_1978_1_Peb_7_05_PM": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_122_2016_3_20_21_40_": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_123_2016_3_20_21_40_": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_124_2016_3_20_21_40_": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_125_06_17_2014": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_126_13_03_2014": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_127_11_12_2014_08_45_39": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_129_1_Mar_2015": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_130_1_2015": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_132_2012_12_20_10_35": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_133_2016_06_30_09_30_": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_134_2016_6_2911_30": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_135_2016_6_29": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_136_2016_2_5_": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_137_2019_10_30_": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_138_2016_6_30_9_30_": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_139_2016_9_14_8_00": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_140_2020_10_9_02_26_26": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_141_2020_10_9_02_26_26": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_144_2000_1_1_19_30": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_145_12_31_": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_146_2023_3_18_10_58": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_147_2013_08_14_": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_148_2013_08_14_23_54_": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_149_2023_02_10_3_30_": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_152__04_2014_": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_153__22_2014": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_155__12_2014_10_55_50": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_156_1_2015": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_157_25_1971": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_158_8_2002": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_159_10_06am_11_2014": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_160_19_2013_09_10": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_162__": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_163_12_1997_11_08_": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_166_5_7_2018_5_45_ip_": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_168_28_maalis_klo_9_37": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_169_28_maalis_9_37": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_170_15_tammi_klo_14_30": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_171_5_kes_klo_18_00": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_173_06_travnja_2021_": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_174_13_svibanj_2022_": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_175_24_03_2019_u_22_22": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_176_20_studenoga_2010_07_28": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_178_29_01_2008_00_00": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_179_27_05_2022_u_14_34": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_180_28_u_studenom_2017_": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_181_13_velja_e_1999_u_podne": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_182_27_sije_nja_1994_u_pono_": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_183_June_12_14_2021": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_184_Jun_12_14_2021": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_185_12_14_June_2021": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_186_12_14_Juni_2021": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_187_12_14_06_2021": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_188_12_14_2021": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_189_12_12_2021": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_190_5_5_juin_2021": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_191_12_14_czerwca_2021": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_192_Jul_20_2019_1313": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_193_2019_07_20_0800": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_194_6_4_25_0730": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_195_June_16_18_1815": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_196_03_06_2010a": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_197_01_02_2011_godz_08_39": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_198_22_09_2010_alle_ore_14_31": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_199_28_08_2012_20_43h": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_language_0_hr": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_language_2_cs": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_language_4_de": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_language_5_de": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_language_7_de": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_language_8_de": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_000__Sept_04_2014_": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_001_Tuesday_Jul_22_2014": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_004_November_19_2014_at_noon": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_005_December_13_2014_at_midnight": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_006_Nov_25_2014_10_17_pm": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_007_Wed_Aug_05_12_00_00_2015": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_008_April_9_2013_at_6_11_a_m_": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_009_Aug_9_2012_at_2_57_p_m_": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_010_December_10_2014_11_02_21_pm": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_011_8_25_a_m_Dec_12_2014": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_012_2_21_p_m_December_11_2014": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_013_Fri_12_Dec_2014_10_55_50": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_014_20_Mar_2013_10h11": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_015_10_06am_Dec_11_2014": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_016_19_February_2013_year_09_10": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_017_11_Mai_2014": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_018_dimanche_11_Mai_2014": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_019_22_janvier_2015_14h40": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_020_Dimanche_1er_F_vrier_21_24": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_021_vendredi_d_cembre_5_2014_": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_022_le_08_D_c_2014_15_11": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_023_Le_11_D_cembre_2014_09_00": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_024_f_v_15_2013": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_026_Martes_21_de_Octubre_de_2014": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_027_Mi_rcoles_20_de_Noviembre_de_2013": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_028_12_de_junio_del_2012": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_029_13_Ago_2014": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_030_13_Septiembre_2014": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_031_11_Marzo_2014": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_032_julio_5_2015_en_1_04_pm": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_035_14_januari_2014": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_036_vr_jan_24_2014_12_49": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_037_16_giu_2014": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_038_26_gennaio_2014": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_041_13_Setembro_2014": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_043_10_": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_044_26_": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_045_20_2013": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_046_28_2014_07_54": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_047_13_2015_13_34": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_048_09_2012": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_049__26_2015_15_12": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_050_2_95_11_15": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_051_13_2005_19_13": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_052_13_2005_19_13": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_053_13_2005_19_13": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_054_13_2005_19_13": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_055_11_A_ustos_2014": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_056_08_Haziran_2014_11_07": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_057_17_ubat_2014_17_51": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_058_14_Aral_k_2012_20_56": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_059_13_iunie_2013": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_060_14_aprilie_2014": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_061_18_martie_2012": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_063_12_Iun_2013": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_064_21_Dezember_2013": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_065_19_Februar_2012": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_067_18_10_14_um_22_56_Uhr": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_068_12_M_r_2014": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_071_13_Srpen_2014": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_072__tv_14_lis_2013_12_38_43": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_073_14Unr_21": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_074_02Bre_21": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_076_22_2012_22_12": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_077_11_2020_8_13_AM": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_078_1_2005_1_00_AM": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_079_11_2020_1_13_pm": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_082_Th_ng_M_i_Hai_29_2013_14_14": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_083_05_Th_ng_m_t_2015_03_54_AM": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_084_15_Th_ng_n_m_2020": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_086_4_": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_087__06_2015": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_088__14_2015_7_10_": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_089_5_2015_13_34": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_090_2015_12": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_091_2020_11": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_092_21_2013_3_13": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_093_17_2015_6_17": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_094_12_2012_13_12_23": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_095_10_2017_10_00_00": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_097_12_Hulyo_2003_13_01": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_102_2016_3_20_21_40_": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_103__04_2014_": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_104__22_2014": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_106__12_2014_10_55_50": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_107_1_2015": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_108_25_1971": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_109_8_2002": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_110_10_06am_11_2014": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_111_19_2013_09_10": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_112_06_17_2014": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_113_13_03_2014": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_114_11_12_2014_08_45_39": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_115_1_Ni_2015": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_116_1_Mar_2015": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_117_1_2015": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_118_24_2015_": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_119__24_1997_12_09": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_120_28_2000_01_09_08": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_122__1989_11_09_43": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_with_day_missing_preferring_current_day_of_month_0_February_2015": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_with_day_missing_preferring_current_day_of_month_1_February_2012": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_with_day_missing_preferring_current_day_of_month_2_March_2015": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_with_day_missing_preferring_current_day_of_month_3_April_2015": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_with_day_missing_preferring_current_day_of_month_4_April_2015": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_with_day_missing_preferring_current_day_of_month_5_December_2014": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_with_day_missing_preferring_first_day_of_month_0_February_2015": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_with_day_missing_preferring_first_day_of_month_1_February_2012": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_with_day_missing_preferring_first_day_of_month_2_March_2015": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_with_day_missing_preferring_first_day_of_month_3_April_2015": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_with_day_missing_preferring_first_day_of_month_4_April_2015": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_with_day_missing_preferring_first_day_of_month_5_December_2014": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_with_day_missing_preferring_last_day_of_month_0_February_2015": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_with_day_missing_preferring_last_day_of_month_1_February_2012": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_with_day_missing_preferring_last_day_of_month_2_March_2015": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_with_day_missing_preferring_last_day_of_month_3_April_2015": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_with_day_missing_preferring_last_day_of_month_4_April_2015": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_with_day_missing_preferring_last_day_of_month_5_December_2014": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_with_no_day_or_month_0_2015": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_with_no_day_or_month_1_2015": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_with_no_day_or_month_2_2015": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_with_no_day_or_month_3_2015": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_with_no_day_or_month_4_2015": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_with_no_day_or_month_5_2020": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_with_no_day_or_month_use_same_current_date_for_month_and_day": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_without_preference_leap_year_0_29_Feb": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_without_preference_leap_year_1_29_02": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_without_preference_leap_year_2_29_Feb": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_dates_without_preference_leap_year_3_02_29": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_day_and_year_with_preferred_month": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_day_and_year_without_month_0_23_2019": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_day_and_year_without_month_1_2019_23": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_day_and_year_without_month_2_23_2019": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_day_and_year_without_month_3_13_2020": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_eight_digits_01_20240201_": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_eight_digits_02_19000101": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_eight_digits_03_20991231": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_eight_digits_04_18991231": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_eight_digits_05_21000101": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_eight_digits_06_10111213": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_eight_digits_07_01022024": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_eight_digits_08_01022024": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_eight_digits_09_20240201": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_eight_digits_10_20240201": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_eight_digits_11_10111213": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_eight_digits_12_20240213": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_error_should_be_raised_for_invalid_dates_with_too_large_day_number_0_29_February_2015": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_error_should_be_raised_for_invalid_dates_with_too_large_day_number_1_32_January_2015": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_error_should_be_raised_for_invalid_dates_with_too_large_day_number_2_31_April_2015": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_error_should_be_raised_for_invalid_dates_with_too_large_day_number_3_31_June_2015": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_error_should_be_raised_for_invalid_dates_with_too_large_day_number_4_31_September_2015": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_extracted_period_08_1000": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_extracted_period_09_2008": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_extracted_period_10_2014": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_extracted_period_11__": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_extracted_period_12__": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_extracted_period_13__": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_extracted_period_14__December": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_extracted_period_15_MCMXCIX": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_extracted_period_16_M_DC_LXXIX_": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_extracted_period_17_April_MCCCCLXXVIIII": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_extracted_period_19_26th_day_of_August_in_the_year_Two_Thousand_Eight": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_extracted_period_20_1_May_one_thousand_nine_hundred_and_ninety_nine": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_extracted_period_21_May_nineteen_ninety_nine": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_extracted_period_22_nineteen_oh_five": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_extracted_period_23_1000_": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_extracted_period_24_1001_": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_extracted_period_25_2000_": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_extracted_period_26_2000_": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_extracted_period_27__2000": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_extracted_period_28__2000": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_extracted_period_29_2000_": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_extracted_period_30_2000_": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_extracted_period_31_2001_": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_extracted_period_32_2001_": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_extracted_period_33_2010_Year": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_french_dates_that_were_parsed_before_midi_are_unchanged_7_18_octobre_2012_19_h_21_min": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_french_midi_is_noon_14_12_octobre_2026_midi": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_french_midi_is_noon_15_le_12_midi": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_french_midi_is_noon_16_2026_10_12_midi": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_hour_after_at_or_date_is_time_01_September_24_2026_at_18h": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_hour_after_at_or_date_is_time_02_September_24_2026_18h": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_hour_after_at_or_date_is_time_06_24_septembre_2026_18h": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_hour_after_at_or_date_is_time_07_24_septembre_2026_18h": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_hour_after_at_or_date_is_time_08_24_09_2026_18h": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_hour_after_at_or_date_is_time_09_2026_09_24_18h": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_if_settings_provided_date_order_is_retained_0_10_1_2019": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_if_settings_provided_date_order_is_retained_1_10_1_2019": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_if_settings_provided_date_order_is_retained_2_10_1_2019": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_if_settings_provided_date_order_is_retained_3_03_11_2559_05_13": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_if_settings_provided_date_order_is_retained_4_03_15_2559_05_13": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_iso_datestamp_format_should_always_parse_0_2015_05_02T10_20_19_0000": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_iso_datestamp_format_should_always_parse_1_2015_05_02T10_20_19_0000": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_iso_datestamp_format_should_always_parse_2_2021_04_29T06_38_49_946902974_02_00": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_iso_datestamp_format_should_parse_with_locale_date_order_1_2017_06_10": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_iso_datestamp_format_should_parse_with_locale_date_order_2_2017_06_22": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_iso_datestamp_format_should_parse_with_locale_date_order_3_20170622": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_iso_datestamp_format_should_parse_with_locale_date_order_4_20170610": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_iso_datestamp_format_should_parse_with_locale_date_order_5_2015_05_02T10_20_19_0000": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_iso_hour_precision_0_2021_04_29T06_02_00": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_iso_hour_precision_1_2021_04_29T06_03_30": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_iso_hour_precision_2_2021_04_29T00Z": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_iso_hour_precision_3_2021_04_29T23_0530": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_iso_hour_precision_4_2021_04_29T06": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_iso_hour_precision_5_2021_04_29T06Z": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_iso_hour_precision_6_2021_04_29T06_00_00": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_iso_hour_precision_uses_timezone_settings_0": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_iso_hour_precision_uses_timezone_settings_1": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_iso_hour_precision_uses_timezone_settings_2": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_locale_order_is_not_swapped": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_modifier_without_weekday_is_not_parsed_by_default_languages_0_next_2020_05_05": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_month_and_year_with_explicit_date_order_0_05_2020": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_month_and_year_with_explicit_date_order_1_5_2020": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_month_and_year_with_explicit_date_order_2_05_2020_10_00": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_normalization_does_not_add_meanings_to_non_date_words": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_number_of_days_before_a_month_is_not_parsed_1_the_32_day_of_May": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_order_00_15_12_18_06_00": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_order_01_15_18_12_06_00": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_order_02_10_11_12_06_00": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_order_03_10_11_12_06_00": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_order_04_10_11_12_06_00": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_order_05_15_12_18_06_00": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_order_06_12_09_08_04_23_15_567": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_order_07_10_9_1914_03_07_09_788888_pm": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_order_08_1_8_09_07_12_49_AM": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_order_09_2016_july_13_": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_order_10_16_july_13_": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_order_11_Sunday_23_May_1856_12_09_08_AM": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_order_12_2021_13_01": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_order_13_2021_01_13": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_order_14_13_01_2021": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_order_15_01_13_2021": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_order_16_01_13_21": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_order_18_01_2021_13": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_order_19_13_01_2021": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_order_20_01_13_2021": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_order_21_12_13_December": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_order_is_not_swapped_with_a_month_name": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_other_parsers_read_what_no_format_parses_0_December_31_2020": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_other_parsers_read_what_no_format_parses_2_December_31_2020": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_out_of_range_day_of_year_is_not_parsed_0": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_out_of_range_day_of_year_is_not_parsed_1": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_parse_timestamp_3_2016_09_23T02_54_32_845Z": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_parse_timestamp_with_time_as_period_3_2016_09_23T02_54_32_845Z": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_parsing_with_time_zones_and_converting_to_UTC_0_Sep_03_2014_4_32_pm_EDT": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_parsing_with_time_zones_and_converting_to_UTC_1_17th_October_2034_01_08_am_PDT": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_parsing_with_time_zones_and_converting_to_UTC_2_15_May_2004_23_24_EDT": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_parsing_with_time_zones_and_converting_to_UTC_3_08_17_14_17_00_PDT_": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_parsing_with_utc_offsets_00_15_May_2004_16_10_0400": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_parsing_with_utc_offsets_01_1999_12_31_19_00_00_0500": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_parsing_with_utc_offsets_02_1999_12_31_19_00_00_0500": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_parsing_with_utc_offsets_03_Fri_09_Sep_2005_13_51_39_0700": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_parsing_with_utc_offsets_04_Fri_09_Sep_2005_13_51_39_0000": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_parsing_with_utc_offsets_05_Fri_Sep_23_2016_10_34_51_GMT_0800_CST_": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_parsing_with_utc_offsets_06_2021_06_05_19_36_22_5_00": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_parsing_with_utc_offsets_07_2021_01_15T10_30_00_000_13_45": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_parsing_with_utc_offsets_08_Thu_19_Jan_2023_10_45_00_03": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_parsing_with_utc_offsets_09_19_Jan_2023_10_45_00_04": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_parsing_with_utc_offsets_10_Thu_30_May_2024_10_13_10_0500_CDT_": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_parsing_with_utc_offsets_11_30_May_2024_10_13_10_0500_CDT": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_parsing_with_utc_offsets_12_Thu_30_May_2024_10_13_10_0500_CDT_CDT_": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_parsing_with_utc_offsets_13_Mon_15_Jan_2024_09_30_00_0000_UTC_": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_parsing_with_utc_offsets_14_2019_09_28WIB19_17_34_07_00": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_parsing_with_utc_offsets_15_Fri_Jan_26_16_32_21_0000_2018": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_period_is_day_if_return_time_as_period_setting_applied_and_time_component_is_not_present_0_12th_March_2010": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_period_is_day_if_return_time_as_period_setting_applied_and_time_component_is_not_present_1_21_12_19": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_period_is_time_if_return_time_as_period_setting_applied_and_time_component_present_0_12th_December_2019_19_00": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_period_is_time_if_return_time_as_period_setting_applied_and_time_component_present_1_9_Jan_11_0_00": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_preferably_future_dates_8_3_3_50": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_preferably_future_dates_9_3_3_94": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_preferably_future_dates_leap_year_0_29_Feb": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_preferably_future_dates_leap_year_1_29_02": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_preferably_future_dates_leap_year_2_02_29": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_preferably_past_dates_09_15_february_15_00": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_preferably_past_dates_10_3_3_50": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_preferably_past_dates_11_3_3_94": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_preferably_past_dates_leap_year_0_29_Feb": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_preferably_past_dates_leap_year_1_29_02": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_preferably_past_dates_leap_year_2_02_29": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_previous_locale_with_letter_variants": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_all_rejects_day_month_swaps_00": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_all_rejects_day_month_swaps_01": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_all_rejects_day_month_swaps_02": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_all_rejects_day_month_swaps_03": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_all_rejects_day_month_swaps_04": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_all_rejects_day_month_swaps_05": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_all_rejects_day_month_swaps_06": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_all_rejects_day_month_swaps_07": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_all_rejects_day_month_swaps_10": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_all_rejects_day_month_swaps_11": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_all_rejects_day_month_swaps_12": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_does_not_stop_other_parsers_0": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_does_not_stop_other_parsers_1": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_keeps_valid_dates_00_31_DEC_10": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_keeps_valid_dates_01_10_DEC_32": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_keeps_valid_dates_02_DEC_32": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_keeps_valid_dates_03_DEC_95": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_keeps_valid_dates_04_12_95": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_keeps_valid_dates_05_13_2020": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_keeps_valid_dates_06_DEC_95": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_keeps_valid_dates_07_5_Dec_99": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_keeps_valid_dates_08_2010_DEC_10": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_keeps_valid_dates_09_12_2017_10": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_keeps_valid_dates_10_DEC_2017_06": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_keeps_valid_dates_11_2017_06_22": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_keeps_valid_dates_12_2017_06_DEC": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_keeps_valid_dates_13_05_2020": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_keeps_valid_dates_14_12_14_June_2021": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_keeps_valid_dates_15_June_12_14_2021": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_keeps_valid_dates_16_12_12_June_2021": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_keeps_valid_dates_17_32_DEC_10": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_keeps_valid_dates_18_95_DEC_10": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_keeps_valid_dates_19_95_12_10_": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_keeps_valid_dates_20_DEC_32_10": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_keeps_valid_dates_21_95_12_": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_keeps_valid_dates_22_12_13_December": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_keeps_valid_dates_23_12_ago_2019": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_keeps_valid_dates_24_mar_13_mar_2010": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_keeps_valid_dates_25_20101231": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_keeps_valid_dates_26_31_DEC_10": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_keeps_valid_dates_27_10_DEC_32": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_keeps_valid_dates_28_DEC_32": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_keeps_valid_dates_29_DEC_95": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_keeps_valid_dates_30_12_95": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_keeps_valid_dates_31_13_2020": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_keeps_valid_dates_32_DEC_95": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_keeps_valid_dates_33_5_Dec_99": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_keeps_valid_dates_34_2010_DEC_10": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_keeps_valid_dates_35_12_2017_10": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_keeps_valid_dates_36_DEC_2017_06": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_keeps_valid_dates_37_2017_06_22": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_keeps_valid_dates_38_2017_06_DEC": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_keeps_valid_dates_39_05_2020": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_keeps_valid_dates_40_12_14_June_2021": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_keeps_valid_dates_41_June_12_14_2021": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_keeps_valid_dates_42_12_12_June_2021": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_keeps_valid_dates_43_32_DEC_10": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_keeps_valid_dates_44_95_DEC_10": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_keeps_valid_dates_45_95_12_10_": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_keeps_valid_dates_46_DEC_32_10": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_keeps_valid_dates_47_95_12_": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_keeps_valid_dates_48_12_13_December": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_keeps_valid_dates_49_12_ago_2019": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_keeps_valid_dates_50_mar_13_mar_2010": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_keeps_valid_dates_51_20101231": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_rejects_misplaced_year_00": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_rejects_misplaced_year_01": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_rejects_misplaced_year_02": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_rejects_misplaced_year_03": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_rejects_misplaced_year_04": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_rejects_misplaced_year_05": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_rejects_misplaced_year_06": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_rejects_misplaced_year_07": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_rejects_misplaced_year_08": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_rejects_misplaced_year_09": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_rejects_misplaced_year_10": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_rejects_misplaced_year_11": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_rejects_misplaced_year_12": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_rejects_misplaced_year_13": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_rejects_misplaced_year_14": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_rejects_misplaced_year_15": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_rejects_misplaced_year_16": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_rejects_misplaced_year_17": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_rejects_misplaced_year_18": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_rejects_misplaced_year_19": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_rejects_misplaced_year_20": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_rejects_misplaced_year_21": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_rejects_misplaced_year_22": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_rejects_misplaced_year_23": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_rejects_misplaced_year_24": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_rejects_misplaced_year_25": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_rejects_misplaced_year_26": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_rejects_misplaced_year_27": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_rejects_misplaced_year_28": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_rejects_misplaced_year_29": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_rejects_misplaced_year_30": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_rejects_misplaced_year_31": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_year_keeps_day_month_swaps_00_13_12_10": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_year_keeps_day_month_swaps_01_13_12": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_year_keeps_day_month_swaps_02_01_13_21": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_year_keeps_day_month_swaps_03_06_2017_22": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_year_keeps_day_month_swaps_04_05_95_13": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_year_keeps_day_month_swaps_05_13_95_12": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_year_keeps_day_month_swaps_06_2017_06_22": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_year_keeps_day_month_swaps_07_2017_22_06": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_year_keeps_day_month_swaps_10_22_2017_06": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_year_keeps_day_month_swaps_11_05_2017_12": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_strict_date_order_year_keeps_day_month_swaps_12_10_20_00_": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_stringified_datetime_should_parse_fine": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_that_day_preference_does_not_affect_dates_with_explicit_day_0": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_that_day_preference_does_not_affect_dates_with_explicit_day_1": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_that_day_preference_does_not_affect_dates_with_explicit_day_2": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_two_digit_day_is_not_confused_with_year_0_4_20_18_10": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_two_digit_day_is_not_confused_with_year_1_3_8_": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_two_digit_day_is_not_confused_with_year_2_4_20_18_10": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_two_digit_day_is_not_confused_with_year_3_4_99": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_two_digit_day_is_not_confused_with_year_4_2020_4_20_18_10": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_two_digit_day_is_not_confused_with_year_5_19_4_20_": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_two_digit_year_on_the_relative_base_day_0_past": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_two_digit_year_on_the_relative_base_day_1_future": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_use_given_language_order_setting_0_11_12_2020": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_use_given_language_order_setting_1_11_12_2020": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_use_given_language_order_setting_2_11_12_2020": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_use_given_language_order_setting_3_11_12_2020": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_use_given_language_order_setting_4_11_12_2020": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_use_given_language_order_setting_5_11_12_2020": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_use_given_language_order_setting_6_11_12_2020": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_use_given_language_order_setting_7_11_12_2020": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_use_given_language_order_setting_fixes_top_level_parse": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_use_given_order_parameter_still_preserves_order_without_setting": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_weekday_month_abbreviation_conflict_is_read_as_month_0": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_weekday_month_abbreviation_conflict_is_read_as_month_1": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_weekday_month_abbreviation_conflict_is_read_as_month_2": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_weekday_month_abbreviation_conflict_is_read_as_month_3": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_weekday_month_abbreviation_conflict_is_read_as_weekday_1": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_weekday_month_abbreviation_conflict_is_read_as_weekday_2": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_weekday_with_modifier_variants_05_next_Friday_July_4_2025": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_word_with_several_meanings_0_mar_5_mar_2019": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_word_with_several_meanings_1_mar_07_giu_2022_08_56_47": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_word_with_several_meanings_2_seg_3_fev_2020": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_word_with_several_meanings_3_luni_3_mar_2020": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_word_with_several_meanings_4_3_5_2020": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_word_with_several_meanings_5_mar_2019": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_year_first_date_with_explicit_date_order_0_2023_11_08": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_year_first_date_with_explicit_date_order_1_1960_12_23": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_year_first_date_with_explicit_date_order_2_2023_11_08": 0.5003,
+   "tests/test_date_parser.py::TestDateParser::test_year_first_date_with_explicit_date_order_3_2023_11_08": 0.5003,
+   "tests/test_date_parser.py::test_public_parse_methods_return_date_and_period": 0.5003,
+   "tests/test_parser.py::TestParser::test_error_is_raised_when_day_part_missing_0": 0.5003,
+   "tests/test_parser.py::TestParser::test_error_is_raised_when_day_part_missing_2": 0.5003,
+   "tests/test_parser.py::TestParser::test_error_is_raised_when_incomplete_dates_given_0": 0.5003,
+   "tests/test_parser.py::TestParser::test_error_is_raised_when_incomplete_dates_given_3": 0.5003,
+   "tests/test_parser.py::TestParser::test_error_is_raised_when_incomplete_dates_given_4": 0.5003,
+   "tests/test_parser.py::TestParser::test_error_is_raised_when_month_part_missing_0": 0.5003,
+   "tests/test_parser.py::TestParser::test_error_is_raised_when_month_part_missing_1": 0.5003,
+   "tests/test_parser.py::TestParser::test_error_is_raised_when_partially_complete_dates_given_0": 0.5003,
+   "tests/test_parser.py::TestParser::test_error_is_raised_when_partially_complete_dates_given_3": 0.5003,
+   "tests/test_parser.py::TestParser::test_error_is_raised_when_partially_complete_dates_given_4": 0.5003,
+   "tests/test_parser.py::TestParser::test_error_is_raised_when_preferred_year_is_out_of_range_0": 0.5003,
+   "tests/test_parser.py::TestParser::test_error_is_raised_when_preferred_year_is_out_of_range_1": 0.5003,
+   "tests/test_parser.py::TestParser::test_parser_does_not_raise_ambiguious_date_deprecation_warning_0": 0.3568,
+   "tests/test_parser.py::TestParser::test_parser_does_not_raise_ambiguious_date_deprecation_warning_1": 0.5003,
+   "tests/test_parser.py::TestParser::test_parser_does_not_raise_ambiguious_date_deprecation_warning_2": 0.5003,
+   "tests/test_parser.py::TestParser::test_parser_does_not_raise_ambiguious_date_deprecation_warning_4": 0.5003,
+   "tests/test_timezone_parser.py::TestUnicodeDashOffsets::test_parses_dash_look_alike_offsets_1_jan_15th_UTC_06_00": 0.389,
+   "tests/test_timezone_parser.py::TestUnicodeDashOffsets::test_parses_dash_look_alike_offsets_2_jan_15th_UTC_06_00": 0.389,
+   "tests/test_timezone_parser.py::TestUnicodeDashOffsets::test_parses_dash_look_alike_offsets_3_jan_15th_UTC_06_00": 0.389,
+   "tests/test_timezone_parser.py::TestUnicodeDashOffsets::test_parses_dash_look_alike_offsets_4_jan_15th_UTC_06_00": 0.389,
+   "tests/test_timezone_parser.py::TestUnicodeDashOffsets::test_parses_dash_look_alike_offsets_5_jan_15th_UTC_06_00": 0.3927,
+   "tests/test_timezone_parser.py::TestTimeZoneConversion::test_timezone_conversion_0_2015_12_31_10_04_AM": 0.5003,
+   "tests/test_timezone_parser.py::TestTimeZoneConversion::test_timezone_conversion_1_2015_12_30_10_04_AM": 0.5003,
+   "tests/test_timezone_parser.py::TestTzDatabasePreference::test_unambiguous_abbreviation_parses_end_to_end_0_13_August_2026_10_00_BST": 0.5003,
+   "tests/test_timezone_parser.py::TestTzDatabasePreference::test_unambiguous_abbreviation_parses_end_to_end_1_13_August_2026_10_00_HDT": 0.5003,
+   "tests/test_timezone_parser.py::TestTimezoneAbbreviationsSetting::test_custom_offset_2_in_1_hour_IST": 0.0983
+  },
+  "sampled_only": {
+   "tests/test_freshness_date_parser.py::TestFreshnessDateDataParser::test_dates_not_supported_by_date_time_0_5000_years_ago": "depends on values drawn at random",
+   "tests/test_freshness_date_parser.py::TestFreshnessDateDataParser::test_dates_not_supported_by_date_time_1_2014_years_ago": "depends on values drawn at random",
+   "tests/test_freshness_date_parser.py::TestFreshnessDateDataParser::test_dates_not_supported_by_date_time_3_123456789_hour": "depends on values drawn at random",
+   "tests/test_freshness_date_parser.py::TestFreshnessDateDataParser::test_dates_not_supported_by_date_time_4_123456789123_hour": "depends on values drawn at random",
+   "tests/test_freshness_date_parser.py::TestFreshnessDateDataParser::test_normalized_relative_dates_045_Aujourd_hui": "depends on values drawn at random",
+   "tests/test_freshness_date_parser.py::TestFreshnessDateDataParser::test_normalized_relative_dates_216_2_uur_gelede": "depends on values drawn at random; at some dates, it takes more than 5 s when the clock is followed",
+   "tests/test_freshness_date_parser.py::TestFreshnessDateDataParser::test_normalized_relative_dates_236__5_7_": "depends on values drawn at random",
+   "tests/test_freshness_date_parser.py::TestFreshnessDateDataParser::test_relative_future_dates_178_sa_8_segundo": "depends on values drawn at random",
+   "tests/test_freshness_date_parser.py::TestFreshnessDateDataParser::test_relative_past_dates_000_1_decade": "depends on values drawn at random",
+   "tests/test_freshness_date_parser.py::TestFreshnessDateDataParser::test_relative_past_dates_076_Aujourd_hui": "depends on values drawn at random",
+   "tests/test_freshness_date_parser.py::TestFreshnessDateDataParser::test_relative_past_dates_116_oggi": "depends on values drawn at random",
+   "tests/test_freshness_date_parser.py::TestFreshnessDateDataParser::test_relative_past_dates_161_Dnes": "depends on values drawn at random",
+   "tests/test_freshness_date_parser.py::TestFreshnessDateDataParser::test_relative_past_dates_214__": "depends on values drawn at random",
+   "tests/test_freshness_date_parser.py::TestFreshnessDateDataParser::test_relative_past_dates_222_H_m_nay": "depends on values drawn at random",
+   "tests/test_freshness_date_parser.py::TestFreshnessDateDataParser::test_relative_past_dates_226__": "depends on values drawn at random",
+   "tests/test_freshness_date_parser.py::TestFreshnessDateDataParser::test_relative_past_dates_283__z_": "depends on values drawn at random",
+   "tests/test_freshness_date_parser.py::TestFreshnessDateDataParser::test_relative_past_dates_292_1_il_nc_2_ay_nc_3_h_ft_nc_": "depends on values drawn at random",
+   "tests/test_freshness_date_parser.py::TestFreshnessDateDataParser::test_relative_past_dates_311__10_5_": "depends on values drawn at random",
+   "tests/test_date.py::TestDateDataParser::test_failed_attempts_skip_equivalent_locales_1": "depends on values drawn at random; at some dates, it takes more than 5 s when the clock is followed",
+   "tests/test_date.py::TestDateDataParser::test_get_date_data_should_not_strip_timezone_info_0_2014_10_09T17_57_39_00_00": "depends on values drawn at random",
+   "tests/test_date.py::TestDateDataParser::test_parse_date_using_format_1": "depends on values drawn at random",
+   "tests/test_date.py::TestDateDataParser::test_parse_date_using_format_with_a_letter_equal_to_another_in_names_4_5_2020": "depends on values drawn at random",
+   "tests/test_date.py::TestDateDataParser::test_returned_detected_locale_should_be_02": "depends on values drawn at random",
+   "tests/test_date.py::TestDateDataParser::test_returned_detected_locale_should_be_07": "depends on values drawn at random",
+   "tests/test_date.py::TestDateDataParser::test_returned_detected_locale_should_be_08": "depends on values drawn at random",
+   "tests/test_date.py::TestDateDataParser::test_returned_detected_locale_should_be_09": "depends on values drawn at random",
+   "tests/test_date.py::TestDateDataParser::test_returned_detected_locale_should_be_10": "depends on values drawn at random",
+   "tests/test_date.py::TestDateDataParser::test_temporal_nouns_are_parsed_11__": "depends on values drawn at random",
+   "tests/test_date.py::TestDateDataParser::test_try_previous_locales_false": "depends on values drawn at random",
+   "tests/test_date.py::TestDateDataParser::test_try_previous_locales_order_deterministic": "depends on values drawn at random",
+   "tests/test_date.py::TestQuarter::test_search": "depends on values drawn at random; at some dates, it takes more than 14 s when the clock is followed",
+   "tests/test_date.py::TestTimestampParser::test_parse_digits_that_int_rejects": "depends on values drawn at random; at some dates, it takes more than 5 s when the clock is followed",
+   "tests/test_date.py::TestTimestampParser::test_parse_digits_that_int_rejects_when_ignoring_surrounding_text": "depends on values drawn at random",
+   "tests/test_date.py::test_parts[3 months ago-None-None-expected13]": "depends on values drawn at random",
+   "tests/test_date_parser.py::TestDateParser::test_custom_formats_only_rejects_what_no_format_parses_0_32_DEC_10": "depends on values drawn at random; at some dates, it takes more than 5 s when the clock is followed",
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_000__Sept_04_2014_": "depends on values drawn at random",
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_001_Tuesday_Jul_22_2014": "depends on values drawn at random",
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_031_11_Mai_2014": "depends on values drawn at random",
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_033_dimanche_11_Mai_2014": "depends on values drawn at random",
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_041_Martes_21_de_Octubre_de_2014": "depends on values drawn at random",
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_042_Mi_rcoles_20_de_Noviembre_de_2013": "depends on values drawn at random",
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_049_11_augustus_2014": "depends on values drawn at random",
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_051_vr_jan_24_2014_12_49": "depends on values drawn at random",
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_052_16_giu_2014": "depends on values drawn at random",
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_055_sexta_feira_10_de_junho_de_2014_14_52": "depends on values drawn at random",
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_056_13_Setembro_2014": "depends on values drawn at random",
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_077_11_A_ustos_2014": "depends on values drawn at random",
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_081_13_iunie_2013": "depends on values drawn at random",
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_084_12_Iun_2013": "depends on values drawn at random",
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_085_21_Dezember_2013": "depends on values drawn at random",
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_086_19_Februar_2012": "depends on values drawn at random",
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_093_pon_16_er_2014_10_07_43": "depends on values drawn at random",
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_096__11_2014_08_55_08_PM": "depends on values drawn at random",
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_106_11_": "depends on values drawn at random",
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_109__14_2015_7_10_": "depends on values drawn at random",
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_114_17_2015_6_17": "depends on values drawn at random",
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_118_12_Hulyo_2003_13_01": "depends on values drawn at random",
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_128_1_Ni_2015": "depends on values drawn at random",
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_131_2015_04_08_10_05": "depends on values drawn at random",
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_142_2020_10_9_2_26": "depends on values drawn at random",
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_143_2023_2_10_3_30_": "depends on values drawn at random",
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_150_25_2016": "depends on values drawn at random",
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_151_23_2013_15_10_01": "depends on values drawn at random",
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_161_11_1994_11_12": "depends on values drawn at random",
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_164_2011_17_": "depends on values drawn at random",
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_165_2015_12_15_34": "depends on values drawn at random",
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_167_5_7_2018_5_45_ip_": "depends on values drawn at random",
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_172_12_5_2020_klo_16_45": "depends on values drawn at random",
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_177_13_studenog_1989_": "depends on values drawn at random",
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_language_1_cs": "depends on values drawn at random",
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_034_11_augustus_2014": "depends on values drawn at random",
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_040_sexta_feira_10_de_junho_de_2014_14_52": "depends on values drawn at random",
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_066_26_Juli_2014": "depends on values drawn at random",
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_070_pon_16_er_2014_10_07_43": "depends on values drawn at random",
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_075__11_2014_08_55_08_PM": "depends on values drawn at random",
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_085_11_": "depends on values drawn at random",
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_098_1978_1_Peb_7_05_PM": "depends on values drawn at random",
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_101_2016_3_20_21_40_": "depends on values drawn at random",
+   "tests/test_date_parser.py::TestDateParser::test_dates_parsing_with_normalization_121__": "depends on values drawn at random",
+   "tests/test_date_parser.py::TestDateParser::test_eight_digits_00_20240201": "depends on values drawn at random",
+   "tests/test_date_parser.py::TestDateParser::test_extracted_period_18_April_MMX": "depends on values drawn at random",
+   "tests/test_date_parser.py::TestDateParser::test_iso_datestamp_format_should_parse_with_locale_date_order_0_2017_06_22": "depends on values drawn at random",
+   "tests/test_date_parser.py::TestDateParser::test_letter_variant_locale_detection_0_08_2020_08_15_": "depends on values drawn at random",
+   "tests/test_date_parser.py::TestDateParser::test_letter_variant_locale_detection_2__": "depends on values drawn at random",
+   "tests/test_date_parser.py::TestDateParser::test_normalization_keeps_meanings_of_date_words": "depends on values drawn at random",
+   "tests/test_timezone_parser.py::TestUnicodeDashOffsets::test_parses_dash_look_alike_offsets_0_jan_15th_UTC_06_00": "depends on values drawn at random",
+   "tests/test_timezone_parser.py::TestBuildTzOffsets::test_deprecated": "depends on values drawn at random"
+  },
+  "not_followable": {
+   "tests/test_date.py::TestSanitizeDate::test_sanitize_date_long_roman_numeral_run": "/usr/lib/python3.12/unittest/case.py:715: AssertionError: 1.2598609860000067 not less than 0.5"
+  },
+  "unstable": [],
+  "runs": {
+   "observe": 27,
+   "plain": 433
+  },
+  "seconds": 1889.5,
+  "suite_seconds": 21.4,
+  "log": [
+   {
+    "mode": "plain",
+    "launch": null,
+    "tests": null,
+    "seconds": 21.38
+   },
+   {
+    "mode": "observe",
+    "launch": null,
+    "tests": null,
+    "seconds": 127.44
+   },
+   {
+    "mode": "plain",
+    "launch": null,
+    "tests": 1,
+    "seconds": 0.82
+   },
+   {
+    "mode": "plain",
+    "launch": 1830297602000000,
+    "tests": 788,
+    "seconds": 7.88
+   },
+   {
+    "mode": "plain",
+    "launch": 1835352000000000,
+    "tests": 788,
+    "seconds": 7.99
+   },
+   {
+    "mode": "plain",
+    "launch": 1801353602000000,
+    "tests": 42,
+    "seconds": 3.27
+   },
+   {
+    "mode": "plain",
+    "launch": 1835483400000000,
+    "tests": 788,
+    "seconds": 8.0
+   },
+   {
+    "mode": "plain",
+    "launch": 1822348802000000,
+    "tests": 42,
+    "seconds": 3.23
+   },
+   {
+    "mode": "plain",
+    "launch": 1835397000000000,
+    "tests": 788,
+    "seconds": 7.95
+   },
+   {
+    "mode": "plain",
+    "launch": 1830319202000000,
+    "tests": 5,
+    "seconds": 0.97
+   },
+   {
+    "mode": "plain",
+    "launch": 1835393400000000,
+    "tests": 788,
+    "seconds": 7.93
+   },
+   {
+    "mode": "plain",
+    "launch": 1801333802000000,
+    "tests": 1,
+    "seconds": 0.97
+   },
+   {
+    "mode": "plain",
+    "launch": 1832932800000000,
+    "tests": 789,
+    "seconds": 8.06
+   },
+   {
+    "mode": "plain",
+    "launch": 1801353597000000,
+    "tests": 1,
+    "seconds": 3.18
+   },
+   {
+    "mode": "plain",
+    "launch": 1861876800000000,
+    "tests": 789,
+    "seconds": 8.38
+   },
+   {
+    "mode": "plain",
+    "launch": 1809129602000000,
+    "tests": 1,
+    "seconds": 2.76
+   },
+   {
+    "mode": "plain",
+    "launch": 1832846400000000,
+    "tests": 788,
+    "seconds": 8.3
+   },
+   {
+    "mode": "plain",
+    "launch": 1810944002000000,
+    "tests": 1,
+    "seconds": 1.54
+   },
+   {
+    "mode": "plain",
+    "launch": 1832760000000000,
+    "tests": 788,
+    "seconds": 8.06
+   },
+   {
+    "mode": "plain",
+    "launch": 1823472002000000,
+    "tests": 1,
+    "seconds": 0.86
+   },
+   {
+    "mode": "plain",
+    "launch": 1838116800000000,
+    "tests": 789,
+    "seconds": 8.04
+   },
+   {
+    "mode": "plain",
+    "launch": 1827619202000000,
+    "tests": 1,
+    "seconds": 0.98
+   },
+   {
+    "mode": "plain",
+    "launch": 1838030400000000,
+    "tests": 788,
+    "seconds": 8.13
+   },
+   {
+    "mode": "plain",
+    "launch": 2087856002000000,
+    "tests": 1,
+    "seconds": 1.0
+   },
+   {
+    "mode": "plain",
+    "launch": 1861790400000000,
+    "tests": 788,
+    "seconds": 7.94
+   },
+   {
+    "mode": "observe",
+    "launch": 1861916400000000,
+    "tests": 805,
+    "seconds": 62.11
+   },
+   {
+    "mode": "plain",
+    "launch": 1861916400000000,
+    "tests": 1,
+    "seconds": 3.48
+   },
+   {
+    "mode": "observe",
+    "launch": 2114299783574712,
+    "tests": 804,
+    "seconds": 66.54
+   },
+   {
+    "mode": "plain",
+    "launch": 2114299783574712,
+    "tests": 1,
+    "seconds": 3.48
+   },
+   {
+    "mode": "observe",
+    "launch": 1867014000000000,
+    "tests": 804,
+    "seconds": 65.54
+   },
+   {
+    "mode": "plain",
+    "launch": 1867014000000000,
+    "tests": 1,
+    "seconds": 3.46
+   },
+   {
+    "mode": "observe",
+    "launch": 1973430000000000,
+    "tests": 803,
+    "seconds": 73.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1973430000000000,
+    "tests": 1,
+    "seconds": 5.09
+   },
+   {
+    "mode": "observe",
+    "launch": 1835438400000000,
+    "tests": 75,
+    "seconds": 48.05
+   },
+   {
+    "mode": "plain",
+    "launch": 1835438400000000,
+    "tests": 1,
+    "seconds": 3.83
+   },
+   {
+    "mode": "observe",
+    "launch": 1843376400000000,
+    "tests": 71,
+    "seconds": 60.78
+   },
+   {
+    "mode": "plain",
+    "launch": 1843376400000000,
+    "tests": 1,
+    "seconds": 5.73
+   },
+   {
+    "mode": "observe",
+    "launch": 1830299400000000,
+    "tests": 71,
+    "seconds": 55.29
+   },
+   {
+    "mode": "plain",
+    "launch": 1830299400000000,
+    "tests": 1,
+    "seconds": 3.28
+   },
+   {
+    "mode": "observe",
+    "launch": 1843941600000000,
+    "tests": 71,
+    "seconds": 45.38
+   },
+   {
+    "mode": "plain",
+    "launch": 1843941600000000,
+    "tests": 1,
+    "seconds": 3.27
+   },
+   {
+    "mode": "observe",
+    "launch": 1816992001000000,
+    "tests": 3,
+    "seconds": 17.01
+   },
+   {
+    "mode": "plain",
+    "launch": 1816992001000000,
+    "tests": 1,
+    "seconds": 3.12
+   },
+   {
+    "mode": "observe",
+    "launch": 1990809001000000,
+    "tests": 2,
+    "seconds": 3.18
+   },
+   {
+    "mode": "observe",
+    "launch": 1832976001000000,
+    "tests": 4,
+    "seconds": 17.18
+   },
+   {
+    "mode": "plain",
+    "launch": 1832976001000000,
+    "tests": 1,
+    "seconds": 4.74
+   },
+   {
+    "mode": "observe",
+    "launch": 2022364801000000,
+    "tests": 2,
+    "seconds": 2.77
+   },
+   {
+    "mode": "observe",
+    "launch": 1998518401000000,
+    "tests": 2,
+    "seconds": 2.82
+   },
+   {
+    "mode": "observe",
+    "launch": 2087856001000000,
+    "tests": 5,
+    "seconds": 16.91
+   },
+   {
+    "mode": "plain",
+    "launch": 2087856001000000,
+    "tests": 1,
+    "seconds": 4.82
+   },
+   {
+    "mode": "observe",
+    "launch": 1974844801000000,
+    "tests": 4,
+    "seconds": 17.06
+   },
+   {
+    "mode": "plain",
+    "launch": 1974844801000000,
+    "tests": 1,
+    "seconds": 3.41
+   },
+   {
+    "mode": "observe",
+    "launch": 2085436801000000,
+    "tests": 2,
+    "seconds": 3.29
+   },
+   {
+    "mode": "observe",
+    "launch": 1835481601000000,
+    "tests": 2,
+    "seconds": 2.7
+   },
+   {
+    "mode": "observe",
+    "launch": 1798816665000000,
+    "tests": 18,
+    "seconds": 29.72
+   },
+   {
+    "mode": "plain",
+    "launch": 1798816665000000,
+    "tests": 2,
+    "seconds": 3.02
+   },
+   {
+    "mode": "observe",
+    "launch": 1961625601000000,
+    "tests": 1,
+    "seconds": 2.73
+   },
+   {
+    "mode": "observe",
+    "launch": 1964303993000000,
+    "tests": 2,
+    "seconds": 17.2
+   },
+   {
+    "mode": "plain",
+    "launch": 1964303993000000,
+    "tests": 1,
+    "seconds": 3.09
+   },
+   {
+    "mode": "observe",
+    "launch": 1959206401000000,
+    "tests": 1,
+    "seconds": 2.67
+   },
+   {
+    "mode": "observe",
+    "launch": 2000937601000000,
+    "tests": 1,
+    "seconds": 2.72
+   },
+   {
+    "mode": "plain",
+    "launch": 1893456002000000,
+    "tests": 788,
+    "seconds": 10.1
+   },
+   {
+    "mode": "plain",
+    "launch": 1861920002000000,
+    "tests": 35,
+    "seconds": 3.73
+   },
+   {
+    "mode": "plain",
+    "launch": 1956528002000000,
+    "tests": 37,
+    "seconds": 4.03
+   },
+   {
+    "mode": "plain",
+    "launch": 1988150402000000,
+    "tests": 4,
+    "seconds": 4.57
+   },
+   {
+    "mode": "plain",
+    "launch": 1890777602000000,
+    "tests": 39,
+    "seconds": 3.73
+   },
+   {
+    "mode": "plain",
+    "launch": 1864598402000000,
+    "tests": 32,
+    "seconds": 3.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1861941602000000,
+    "tests": 5,
+    "seconds": 0.97
+   },
+   {
+    "mode": "plain",
+    "launch": 1924992002000000,
+    "tests": 5,
+    "seconds": 2.72
+   },
+   {
+    "mode": "plain",
+    "launch": 1832976002000000,
+    "tests": 1,
+    "seconds": 0.97
+   },
+   {
+    "mode": "plain",
+    "launch": 1856649602000000,
+    "tests": 1,
+    "seconds": 1.07
+   },
+   {
+    "mode": "plain",
+    "launch": 1864511995000000,
+    "tests": 1,
+    "seconds": 5.44
+   },
+   {
+    "mode": "plain",
+    "launch": 1864512002000000,
+    "tests": 1,
+    "seconds": 1.06
+   },
+   {
+    "mode": "plain",
+    "launch": 1830340800000000,
+    "tests": 7,
+    "seconds": 3.41
+   },
+   {
+    "mode": "plain",
+    "launch": 1886630402000000,
+    "tests": 1,
+    "seconds": 0.82
+   },
+   {
+    "mode": "plain",
+    "launch": 1830427200000000,
+    "tests": 7,
+    "seconds": 3.96
+   },
+   {
+    "mode": "plain",
+    "launch": 1893455999000000,
+    "tests": 1,
+    "seconds": 2.87
+   },
+   {
+    "mode": "plain",
+    "launch": 1830513600000000,
+    "tests": 7,
+    "seconds": 3.75
+   },
+   {
+    "mode": "plain",
+    "launch": 1993141802000000,
+    "tests": 1,
+    "seconds": 1.04
+   },
+   {
+    "mode": "plain",
+    "launch": 1832974200000000,
+    "tests": 34,
+    "seconds": 3.43
+   },
+   {
+    "mode": "plain",
+    "launch": 1995840002000000,
+    "tests": 1,
+    "seconds": 0.98
+   },
+   {
+    "mode": "plain",
+    "launch": 1830299400000000,
+    "tests": 2,
+    "seconds": 3.48
+   },
+   {
+    "mode": "plain",
+    "launch": 2082758402000000,
+    "tests": 41,
+    "seconds": 4.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1831550400000000,
+    "tests": 2,
+    "seconds": 3.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1801440002000000,
+    "tests": 40,
+    "seconds": 2.54
+   },
+   {
+    "mode": "plain",
+    "launch": 1835479800000000,
+    "tests": 3,
+    "seconds": 3.55
+   },
+   {
+    "mode": "plain",
+    "launch": 1872288002000000,
+    "tests": 36,
+    "seconds": 3.8
+   },
+   {
+    "mode": "plain",
+    "launch": 1832977800000000,
+    "tests": 32,
+    "seconds": 3.42
+   },
+   {
+    "mode": "plain",
+    "launch": 2017008002000000,
+    "tests": 31,
+    "seconds": 1.57
+   },
+   {
+    "mode": "plain",
+    "launch": 1834228800000000,
+    "tests": 32,
+    "seconds": 3.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1845936002000000,
+    "tests": 32,
+    "seconds": 3.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1838158200000000,
+    "tests": 34,
+    "seconds": 3.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1990742402000000,
+    "tests": 27,
+    "seconds": 1.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1836734400000000,
+    "tests": 33,
+    "seconds": 4.03
+   },
+   {
+    "mode": "plain",
+    "launch": 1956549602000000,
+    "tests": 5,
+    "seconds": 0.97
+   },
+   {
+    "mode": "plain",
+    "launch": 1840750200000000,
+    "tests": 35,
+    "seconds": 3.38
+   },
+   {
+    "mode": "plain",
+    "launch": 1845916202000000,
+    "tests": 3,
+    "seconds": 3.27
+   },
+   {
+    "mode": "plain",
+    "launch": 1838161800000000,
+    "tests": 35,
+    "seconds": 3.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1893455995000000,
+    "tests": 1,
+    "seconds": 3.07
+   },
+   {
+    "mode": "plain",
+    "launch": 1839412800000000,
+    "tests": 35,
+    "seconds": 5.03
+   },
+   {
+    "mode": "plain",
+    "launch": 1981324802000000,
+    "tests": 1,
+    "seconds": 0.98
+   },
+   {
+    "mode": "plain",
+    "launch": 1843428600000000,
+    "tests": 2,
+    "seconds": 3.93
+   },
+   {
+    "mode": "plain",
+    "launch": 1974844802000000,
+    "tests": 33,
+    "seconds": 5.1
+   },
+   {
+    "mode": "plain",
+    "launch": 1840753800000000,
+    "tests": 34,
+    "seconds": 3.33
+   },
+   {
+    "mode": "plain",
+    "launch": 1982880002000000,
+    "tests": 36,
+    "seconds": 3.44
+   },
+   {
+    "mode": "plain",
+    "launch": 1842004800000000,
+    "tests": 34,
+    "seconds": 3.44
+   },
+   {
+    "mode": "plain",
+    "launch": 2082780002000000,
+    "tests": 5,
+    "seconds": 0.97
+   },
+   {
+    "mode": "plain",
+    "launch": 1846020600000000,
+    "tests": 32,
+    "seconds": 3.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1874102402000000,
+    "tests": 1,
+    "seconds": 0.97
+   },
+   {
+    "mode": "plain",
+    "launch": 1843432200000000,
+    "tests": 2,
+    "seconds": 3.38
+   },
+   {
+    "mode": "plain",
+    "launch": 1918166402000000,
+    "tests": 1,
+    "seconds": 0.82
+   },
+   {
+    "mode": "plain",
+    "launch": 1844683200000000,
+    "tests": 2,
+    "seconds": 3.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1961625602000000,
+    "tests": 1,
+    "seconds": 1.07
+   },
+   {
+    "mode": "plain",
+    "launch": 1848699000000000,
+    "tests": 35,
+    "seconds": 3.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1974825002000000,
+    "tests": 3,
+    "seconds": 3.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1846024200000000,
+    "tests": 35,
+    "seconds": 3.48
+   },
+   {
+    "mode": "plain",
+    "launch": 2001024002000000,
+    "tests": 1,
+    "seconds": 0.97
+   },
+   {
+    "mode": "plain",
+    "launch": 1847275200000000,
+    "tests": 35,
+    "seconds": 3.48
+   },
+   {
+    "mode": "plain",
+    "launch": 1851379202000000,
+    "tests": 35,
+    "seconds": 3.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1851377400000000,
+    "tests": 35,
+    "seconds": 3.77
+   },
+   {
+    "mode": "plain",
+    "launch": 2085436802000000,
+    "tests": 37,
+    "seconds": 4.23
+   },
+   {
+    "mode": "plain",
+    "launch": 1848702600000000,
+    "tests": 35,
+    "seconds": 3.73
+   },
+   {
+    "mode": "plain",
+    "launch": 1998518402000000,
+    "tests": 27,
+    "seconds": 3.07
+   },
+   {
+    "mode": "plain",
+    "launch": 1849953600000000,
+    "tests": 35,
+    "seconds": 3.32
+   },
+   {
+    "mode": "plain",
+    "launch": 2035238402000000,
+    "tests": 26,
+    "seconds": 1.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1853969400000000,
+    "tests": 35,
+    "seconds": 5.44
+   },
+   {
+    "mode": "plain",
+    "launch": 1893477602000000,
+    "tests": 5,
+    "seconds": 0.98
+   },
+   {
+    "mode": "plain",
+    "launch": 1851381000000000,
+    "tests": 35,
+    "seconds": 3.49
+   },
+   {
+    "mode": "plain",
+    "launch": 1859241602000000,
+    "tests": 2,
+    "seconds": 0.97
+   },
+   {
+    "mode": "plain",
+    "launch": 1852632000000000,
+    "tests": 35,
+    "seconds": 3.43
+   },
+   {
+    "mode": "plain",
+    "launch": 2022278402000000,
+    "tests": 1,
+    "seconds": 1.01
+   },
+   {
+    "mode": "plain",
+    "launch": 1856647800000000,
+    "tests": 35,
+    "seconds": 3.42
+   },
+   {
+    "mode": "plain",
+    "launch": 2035218602000000,
+    "tests": 1,
+    "seconds": 0.95
+   },
+   {
+    "mode": "plain",
+    "launch": 1853973000000000,
+    "tests": 35,
+    "seconds": 3.62
+   },
+   {
+    "mode": "plain",
+    "launch": 1840752002000000,
+    "tests": 34,
+    "seconds": 3.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1855224000000000,
+    "tests": 35,
+    "seconds": 3.43
+   },
+   {
+    "mode": "plain",
+    "launch": 1896134402000000,
+    "tests": 30,
+    "seconds": 1.98
+   },
+   {
+    "mode": "plain",
+    "launch": 1859239800000000,
+    "tests": 35,
+    "seconds": 3.33
+   },
+   {
+    "mode": "plain",
+    "launch": 1816992002000000,
+    "tests": 40,
+    "seconds": 3.93
+   },
+   {
+    "mode": "plain",
+    "launch": 1856651400000000,
+    "tests": 35,
+    "seconds": 5.73
+   },
+   {
+    "mode": "plain",
+    "launch": 1961712002000000,
+    "tests": 35,
+    "seconds": 4.18
+   },
+   {
+    "mode": "plain",
+    "launch": 1857902400000000,
+    "tests": 35,
+    "seconds": 3.53
+   },
+   {
+    "mode": "plain",
+    "launch": 1853971202000000,
+    "tests": 2,
+    "seconds": 1.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1861918200000000,
+    "tests": 2,
+    "seconds": 3.59
+   },
+   {
+    "mode": "plain",
+    "launch": 1816972202000000,
+    "tests": 1,
+    "seconds": 1.02
+   },
+   {
+    "mode": "plain",
+    "launch": 1859243400000000,
+    "tests": 34,
+    "seconds": 3.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1894644002000000,
+    "tests": 1,
+    "seconds": 1.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1860494400000000,
+    "tests": 34,
+    "seconds": 3.98
+   },
+   {
+    "mode": "plain",
+    "launch": 1905638402000000,
+    "tests": 1,
+    "seconds": 1.02
+   },
+   {
+    "mode": "plain",
+    "launch": 1837650600000000,
+    "tests": 33,
+    "seconds": 5.53
+   },
+   {
+    "mode": "plain",
+    "launch": 1927670402000000,
+    "tests": 31,
+    "seconds": 1.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1837684800000000,
+    "tests": 33,
+    "seconds": 4.78
+   },
+   {
+    "mode": "plain",
+    "launch": 1953849602000000,
+    "tests": 31,
+    "seconds": 1.72
+   },
+   {
+    "mode": "plain",
+    "launch": 1856399400000000,
+    "tests": 35,
+    "seconds": 4.03
+   },
+   {
+    "mode": "plain",
+    "launch": 2111702402000000,
+    "tests": 35,
+    "seconds": 4.43
+   },
+   {
+    "mode": "plain",
+    "launch": 1856433600000000,
+    "tests": 35,
+    "seconds": 4.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1869589802000000,
+    "tests": 1,
+    "seconds": 1.27
+   },
+   {
+    "mode": "plain",
+    "launch": 1836441000000000,
+    "tests": 33,
+    "seconds": 4.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1838160002000000,
+    "tests": 35,
+    "seconds": 3.88
+   },
+   {
+    "mode": "plain",
+    "launch": 1836475200000000,
+    "tests": 33,
+    "seconds": 3.47
+   },
+   {
+    "mode": "plain",
+    "launch": 2024784002000000,
+    "tests": 5,
+    "seconds": 1.07
+   },
+   {
+    "mode": "plain",
+    "launch": 1857004200000000,
+    "tests": 35,
+    "seconds": 3.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1864492202000000,
+    "tests": 1,
+    "seconds": 1.12
+   },
+   {
+    "mode": "plain",
+    "launch": 1857038400000000,
+    "tests": 35,
+    "seconds": 4.99
+   },
+   {
+    "mode": "plain",
+    "launch": 1906502402000000,
+    "tests": 31,
+    "seconds": 1.69
+   },
+   {
+    "mode": "plain",
+    "launch": 1798848300000000,
+    "tests": 1,
+    "seconds": 1.35
+   },
+   {
+    "mode": "plain",
+    "launch": 1959206402000000,
+    "tests": 35,
+    "seconds": 4.3
+   },
+   {
+    "mode": "plain",
+    "launch": 1798859100000000,
+    "tests": 1,
+    "seconds": 1.11
+   },
+   {
+    "mode": "plain",
+    "launch": 1990828802000000,
+    "tests": 28,
+    "seconds": 2.54
+   },
+   {
+    "mode": "plain",
+    "launch": 1798869900000000,
+    "tests": 1,
+    "seconds": 0.93
+   },
+   {
+    "mode": "plain",
+    "launch": 2087942402000000,
+    "tests": 4,
+    "seconds": 1.1
+   },
+   {
+    "mode": "plain",
+    "launch": 1798880700000000,
+    "tests": 1,
+    "seconds": 1.38
+   },
+   {
+    "mode": "plain",
+    "launch": 1990722602000000,
+    "tests": 1,
+    "seconds": 1.28
+   },
+   {
+    "mode": "plain",
+    "launch": 1798891500000000,
+    "tests": 1,
+    "seconds": 1.05
+   },
+   {
+    "mode": "plain",
+    "launch": 2001196802000000,
+    "tests": 30,
+    "seconds": 2.43
+   },
+   {
+    "mode": "plain",
+    "launch": 1798902300000000,
+    "tests": 1,
+    "seconds": 0.99
+   },
+   {
+    "mode": "plain",
+    "launch": 1867017602000000,
+    "tests": 34,
+    "seconds": 4.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1798913100000000,
+    "tests": 1,
+    "seconds": 0.94
+   },
+   {
+    "mode": "plain",
+    "launch": 2085417002000000,
+    "tests": 1,
+    "seconds": 1.21
+   },
+   {
+    "mode": "plain",
+    "launch": 1798923900000000,
+    "tests": 1,
+    "seconds": 1.26
+   },
+   {
+    "mode": "plain",
+    "launch": 1969660802000000,
+    "tests": 35,
+    "seconds": 3.8
+   },
+   {
+    "mode": "plain",
+    "launch": 1798931100000000,
+    "tests": 1,
+    "seconds": 0.94
+   },
+   {
+    "mode": "plain",
+    "launch": 2003788802000000,
+    "tests": 30,
+    "seconds": 1.59
+   },
+   {
+    "mode": "plain",
+    "launch": 1798873800000000,
+    "tests": 1,
+    "seconds": 1.38
+   },
+   {
+    "mode": "plain",
+    "launch": 1964390402000000,
+    "tests": 36,
+    "seconds": 3.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1798985400000000,
+    "tests": 1,
+    "seconds": 0.94
+   },
+   {
+    "mode": "plain",
+    "launch": 2114380802000000,
+    "tests": 29,
+    "seconds": 1.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1799097000000000,
+    "tests": 1,
+    "seconds": 1.35
+   },
+   {
+    "mode": "plain",
+    "launch": 1840732202000000,
+    "tests": 1,
+    "seconds": 1.39
+   },
+   {
+    "mode": "plain",
+    "launch": 1799122200000000,
+    "tests": 1,
+    "seconds": 1.46
+   },
+   {
+    "mode": "plain",
+    "launch": 2103840002000000,
+    "tests": 3,
+    "seconds": 1.33
+   },
+   {
+    "mode": "plain",
+    "launch": 1799233800000000,
+    "tests": 1,
+    "seconds": 1.3
+   },
+   {
+    "mode": "plain",
+    "launch": 1799345400000000,
+    "tests": 1,
+    "seconds": 1.04
+   },
+   {
+    "mode": "plain",
+    "launch": 2111682602000000,
+    "tests": 1,
+    "seconds": 1.5
+   },
+   {
+    "mode": "plain",
+    "launch": 1799370600000000,
+    "tests": 1,
+    "seconds": 1.0
+   },
+   {
+    "mode": "plain",
+    "launch": 2098483202000000,
+    "tests": 38,
+    "seconds": 4.28
+   },
+   {
+    "mode": "plain",
+    "launch": 1799482200000000,
+    "tests": 1,
+    "seconds": 1.43
+   },
+   {
+    "mode": "plain",
+    "launch": 2019686402000000,
+    "tests": 26,
+    "seconds": 1.84
+   },
+   {
+    "mode": "plain",
+    "launch": 1799593800000000,
+    "tests": 1,
+    "seconds": 1.39
+   },
+   {
+    "mode": "plain",
+    "launch": 1825027202000000,
+    "tests": 1,
+    "seconds": 1.28
+   },
+   {
+    "mode": "plain",
+    "launch": 1799705400000000,
+    "tests": 1,
+    "seconds": 1.31
+   },
+   {
+    "mode": "plain",
+    "launch": 1896114602000000,
+    "tests": 1,
+    "seconds": 1.05
+   },
+   {
+    "mode": "plain",
+    "launch": 1799730600000000,
+    "tests": 1,
+    "seconds": 1.41
+   },
+   {
+    "mode": "plain",
+    "launch": 1940630402000000,
+    "tests": 30,
+    "seconds": 2.17
+   },
+   {
+    "mode": "plain",
+    "launch": 1799842200000000,
+    "tests": 1,
+    "seconds": 1.33
+   },
+   {
+    "mode": "plain",
+    "launch": 2048544002000000,
+    "tests": 30,
+    "seconds": 1.64
+   },
+   {
+    "mode": "plain",
+    "launch": 1799953800000000,
+    "tests": 2,
+    "seconds": 1.19
+   },
+   {
+    "mode": "plain",
+    "launch": 2035324802000000,
+    "tests": 29,
+    "seconds": 1.69
+   },
+   {
+    "mode": "plain",
+    "launch": 1799979000000000,
+    "tests": 2,
+    "seconds": 1.1
+   },
+   {
+    "mode": "plain",
+    "launch": 1864578602000000,
+    "tests": 1,
+    "seconds": 1.28
+   },
+   {
+    "mode": "plain",
+    "launch": 1800090600000000,
+    "tests": 7,
+    "seconds": 1.72
+   },
+   {
+    "mode": "plain",
+    "launch": 2093212802000000,
+    "tests": 39,
+    "seconds": 6.76
+   },
+   {
+    "mode": "plain",
+    "launch": 1800202200000000,
+    "tests": 7,
+    "seconds": 1.17
+   },
+   {
+    "mode": "plain",
+    "launch": 1922313602000000,
+    "tests": 4,
+    "seconds": 1.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1800313800000000,
+    "tests": 7,
+    "seconds": 1.07
+   },
+   {
+    "mode": "plain",
+    "launch": 1801420202000000,
+    "tests": 1,
+    "seconds": 1.12
+   },
+   {
+    "mode": "plain",
+    "launch": 1800339000000000,
+    "tests": 7,
+    "seconds": 1.17
+   },
+   {
+    "mode": "plain",
+    "launch": 1846022402000000,
+    "tests": 35,
+    "seconds": 4.48
+   },
+   {
+    "mode": "plain",
+    "launch": 1800450600000000,
+    "tests": 7,
+    "seconds": 1.67
+   },
+   {
+    "mode": "plain",
+    "launch": 2030054402000000,
+    "tests": 30,
+    "seconds": 2.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1800562200000000,
+    "tests": 7,
+    "seconds": 1.57
+   },
+   {
+    "mode": "plain",
+    "launch": 1903824002000000,
+    "tests": 5,
+    "seconds": 1.02
+   },
+   {
+    "mode": "plain",
+    "launch": 1800587400000000,
+    "tests": 7,
+    "seconds": 1.22
+   },
+   {
+    "mode": "plain",
+    "launch": 1953829802000000,
+    "tests": 1,
+    "seconds": 1.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1800699000000000,
+    "tests": 7,
+    "seconds": 1.27
+   },
+   {
+    "mode": "plain",
+    "launch": 1827619202000000,
+    "tests": 42,
+    "seconds": 2.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1800810600000000,
+    "tests": 7,
+    "seconds": 1.62
+   },
+   {
+    "mode": "plain",
+    "launch": 1877558402000000,
+    "tests": 37,
+    "seconds": 6.1
+   },
+   {
+    "mode": "plain",
+    "launch": 1800835800000000,
+    "tests": 7,
+    "seconds": 1.22
+   },
+   {
+    "mode": "plain",
+    "launch": 1966982402000000,
+    "tests": 36,
+    "seconds": 4.17
+   },
+   {
+    "mode": "plain",
+    "launch": 1800947400000000,
+    "tests": 7,
+    "seconds": 1.57
+   },
+   {
+    "mode": "plain",
+    "launch": 1801059000000000,
+    "tests": 7,
+    "seconds": 1.17
+   },
+   {
+    "mode": "plain",
+    "launch": 2030034602000000,
+    "tests": 1,
+    "seconds": 1.02
+   },
+   {
+    "mode": "plain",
+    "launch": 1801170600000000,
+    "tests": 7,
+    "seconds": 1.12
+   },
+   {
+    "mode": "plain",
+    "launch": 1874966402000000,
+    "tests": 37,
+    "seconds": 6.14
+   },
+   {
+    "mode": "plain",
+    "launch": 1801195800000000,
+    "tests": 7,
+    "seconds": 1.08
+   },
+   {
+    "mode": "plain",
+    "launch": 2032732802000000,
+    "tests": 3,
+    "seconds": 1.07
+   },
+   {
+    "mode": "plain",
+    "launch": 1801307400000000,
+    "tests": 7,
+    "seconds": 1.57
+   },
+   {
+    "mode": "plain",
+    "launch": 1898553602000000,
+    "tests": 3,
+    "seconds": 1.02
+   },
+   {
+    "mode": "plain",
+    "launch": 1801419000000000,
+    "tests": 40,
+    "seconds": 3.43
+   },
+   {
+    "mode": "plain",
+    "launch": 1969641002000000,
+    "tests": 1,
+    "seconds": 1.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1801444200000000,
+    "tests": 40,
+    "seconds": 2.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1811808002000000,
+    "tests": 41,
+    "seconds": 2.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1801555800000000,
+    "tests": 40,
+    "seconds": 1.87
+   },
+   {
+    "mode": "plain",
+    "launch": 2082738602000000,
+    "tests": 1,
+    "seconds": 1.12
+   },
+   {
+    "mode": "plain",
+    "launch": 1801667400000000,
+    "tests": 40,
+    "seconds": 2.23
+   },
+   {
+    "mode": "plain",
+    "launch": 2098463402000000,
+    "tests": 1,
+    "seconds": 0.97
+   },
+   {
+    "mode": "plain",
+    "launch": 1801779000000000,
+    "tests": 40,
+    "seconds": 1.78
+   },
+   {
+    "mode": "plain",
+    "launch": 1814400002000000,
+    "tests": 12,
+    "seconds": 1.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1801804200000000,
+    "tests": 40,
+    "seconds": 2.62
+   },
+   {
+    "mode": "plain",
+    "launch": 1956508202000000,
+    "tests": 1,
+    "seconds": 1.07
+   },
+   {
+    "mode": "plain",
+    "launch": 1801915800000000,
+    "tests": 40,
+    "seconds": 1.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1803859202000000,
+    "tests": 40,
+    "seconds": 1.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1802027400000000,
+    "tests": 40,
+    "seconds": 2.17
+   },
+   {
+    "mode": "plain",
+    "launch": 2095891202000000,
+    "tests": 38,
+    "seconds": 4.43
+   },
+   {
+    "mode": "plain",
+    "launch": 1802052600000000,
+    "tests": 40,
+    "seconds": 2.07
+   },
+   {
+    "mode": "plain",
+    "launch": 2093193002000000,
+    "tests": 1,
+    "seconds": 1.02
+   },
+   {
+    "mode": "plain",
+    "launch": 1802164200000000,
+    "tests": 40,
+    "seconds": 1.72
+   },
+   {
+    "mode": "plain",
+    "launch": 1809129602000000,
+    "tests": 40,
+    "seconds": 1.62
+   },
+   {
+    "mode": "plain",
+    "launch": 1802275800000000,
+    "tests": 40,
+    "seconds": 1.87
+   },
+   {
+    "mode": "plain",
+    "launch": 1961692202000000,
+    "tests": 1,
+    "seconds": 1.35
+   },
+   {
+    "mode": "plain",
+    "launch": 1802387400000000,
+    "tests": 40,
+    "seconds": 1.71
+   },
+   {
+    "mode": "plain",
+    "launch": 1974758402000000,
+    "tests": 2,
+    "seconds": 5.41
+   },
+   {
+    "mode": "plain",
+    "launch": 1802412600000000,
+    "tests": 40,
+    "seconds": 1.72
+   },
+   {
+    "mode": "plain",
+    "launch": 1802524200000000,
+    "tests": 40,
+    "seconds": 1.7
+   },
+   {
+    "mode": "plain",
+    "launch": 1846002602000000,
+    "tests": 1,
+    "seconds": 1.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1802635800000000,
+    "tests": 40,
+    "seconds": 2.01
+   },
+   {
+    "mode": "plain",
+    "launch": 1935360002000000,
+    "tests": 30,
+    "seconds": 1.62
+   },
+   {
+    "mode": "plain",
+    "launch": 1802661000000000,
+    "tests": 40,
+    "seconds": 2.55
+   },
+   {
+    "mode": "plain",
+    "launch": 1985472002000000,
+    "tests": 37,
+    "seconds": 3.61
+   },
+   {
+    "mode": "plain",
+    "launch": 1802772600000000,
+    "tests": 40,
+    "seconds": 2.57
+   },
+   {
+    "mode": "plain",
+    "launch": 1966962602000000,
+    "tests": 1,
+    "seconds": 1.01
+   },
+   {
+    "mode": "plain",
+    "launch": 1802884200000000,
+    "tests": 40,
+    "seconds": 1.71
+   },
+   {
+    "mode": "plain",
+    "launch": 1980201602000000,
+    "tests": 2,
+    "seconds": 1.06
+   },
+   {
+    "mode": "plain",
+    "launch": 1802909400000000,
+    "tests": 40,
+    "seconds": 2.56
+   },
+   {
+    "mode": "plain",
+    "launch": 1917043202000000,
+    "tests": 1,
+    "seconds": 1.27
+   },
+   {
+    "mode": "plain",
+    "launch": 1803021000000000,
+    "tests": 40,
+    "seconds": 1.67
+   },
+   {
+    "mode": "plain",
+    "launch": 2087922602000000,
+    "tests": 1,
+    "seconds": 1.49
+   },
+   {
+    "mode": "plain",
+    "launch": 1803132600000000,
+    "tests": 40,
+    "seconds": 1.72
+   },
+   {
+    "mode": "plain",
+    "launch": 1909094402000000,
+    "tests": 31,
+    "seconds": 1.85
+   },
+   {
+    "mode": "plain",
+    "launch": 1803244200000000,
+    "tests": 40,
+    "seconds": 2.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1803269400000000,
+    "tests": 40,
+    "seconds": 1.67
+   },
+   {
+    "mode": "plain",
+    "launch": 2027462402000000,
+    "tests": 3,
+    "seconds": 1.46
+   },
+   {
+    "mode": "plain",
+    "launch": 1803381000000000,
+    "tests": 40,
+    "seconds": 2.45
+   },
+   {
+    "mode": "plain",
+    "launch": 2101161602000000,
+    "tests": 2,
+    "seconds": 1.07
+   },
+   {
+    "mode": "plain",
+    "launch": 1803492600000000,
+    "tests": 40,
+    "seconds": 1.75
+   },
+   {
+    "mode": "plain",
+    "launch": 1874946602000000,
+    "tests": 1,
+    "seconds": 1.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1803517800000000,
+    "tests": 40,
+    "seconds": 2.59
+   },
+   {
+    "mode": "plain",
+    "launch": 1848700802000000,
+    "tests": 35,
+    "seconds": 3.68
+   },
+   {
+    "mode": "plain",
+    "launch": 1803629400000000,
+    "tests": 40,
+    "seconds": 2.15
+   },
+   {
+    "mode": "plain",
+    "launch": 1819756802000000,
+    "tests": 2,
+    "seconds": 1.02
+   },
+   {
+    "mode": "plain",
+    "launch": 1803741000000000,
+    "tests": 40,
+    "seconds": 1.8
+   },
+   {
+    "mode": "plain",
+    "launch": 1811788202000000,
+    "tests": 1,
+    "seconds": 1.01
+   },
+   {
+    "mode": "plain",
+    "launch": 1803852600000000,
+    "tests": 40,
+    "seconds": 2.63
+   },
+   {
+    "mode": "plain",
+    "launch": 2090620802000000,
+    "tests": 2,
+    "seconds": 1.07
+   },
+   {
+    "mode": "plain",
+    "launch": 1803877800000000,
+    "tests": 40,
+    "seconds": 2.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1898533802000000,
+    "tests": 1,
+    "seconds": 1.57
+   },
+   {
+    "mode": "plain",
+    "launch": 1803989400000000,
+    "tests": 40,
+    "seconds": 1.94
+   },
+   {
+    "mode": "plain",
+    "launch": 2009145602000000,
+    "tests": 2,
+    "seconds": 1.54
+   },
+   {
+    "mode": "plain",
+    "launch": 1804101000000000,
+    "tests": 40,
+    "seconds": 2.5
+   },
+   {
+    "mode": "plain",
+    "launch": 2003769002000000,
+    "tests": 1,
+    "seconds": 1.25
+   },
+   {
+    "mode": "plain",
+    "launch": 1804126200000000,
+    "tests": 40,
+    "seconds": 1.66
+   },
+   {
+    "mode": "plain",
+    "launch": 1804237800000000,
+    "tests": 40,
+    "seconds": 1.68
+   },
+   {
+    "mode": "plain",
+    "launch": 2048524202000000,
+    "tests": 1,
+    "seconds": 1.05
+   },
+   {
+    "mode": "plain",
+    "launch": 1804349400000000,
+    "tests": 40,
+    "seconds": 1.62
+   },
+   {
+    "mode": "plain",
+    "launch": 2095718402000000,
+    "tests": 1,
+    "seconds": 1.01
+   },
+   {
+    "mode": "plain",
+    "launch": 1804461000000000,
+    "tests": 40,
+    "seconds": 2.27
+   },
+   {
+    "mode": "plain",
+    "launch": 2014416002000000,
+    "tests": 2,
+    "seconds": 1.17
+   },
+   {
+    "mode": "plain",
+    "launch": 1804486200000000,
+    "tests": 40,
+    "seconds": 2.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1804597800000000,
+    "tests": 40,
+    "seconds": 1.72
+   },
+   {
+    "mode": "plain",
+    "launch": 1893436202000000,
+    "tests": 1,
+    "seconds": 0.97
+   },
+   {
+    "mode": "plain",
+    "launch": 1804709400000000,
+    "tests": 40,
+    "seconds": 1.62
+   },
+   {
+    "mode": "plain",
+    "launch": 1872268202000000,
+    "tests": 1,
+    "seconds": 0.97
+   },
+   {
+    "mode": "plain",
+    "launch": 1804734600000000,
+    "tests": 40,
+    "seconds": 2.48
+   },
+   {
+    "mode": "plain",
+    "launch": 2061590402000000,
+    "tests": 3,
+    "seconds": 1.07
+   },
+   {
+    "mode": "plain",
+    "launch": 1804846200000000,
+    "tests": 40,
+    "seconds": 1.72
+   },
+   {
+    "mode": "plain",
+    "launch": 1940610602000000,
+    "tests": 1,
+    "seconds": 1.07
+   },
+   {
+    "mode": "plain",
+    "launch": 1804957800000000,
+    "tests": 40,
+    "seconds": 1.62
+   },
+   {
+    "mode": "plain",
+    "launch": 2032473602000000,
+    "tests": 1,
+    "seconds": 1.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1804983000000000,
+    "tests": 40,
+    "seconds": 2.57
+   },
+   {
+    "mode": "plain",
+    "launch": 1805094600000000,
+    "tests": 40,
+    "seconds": 1.97
+   },
+   {
+    "mode": "plain",
+    "launch": 1993228202000000,
+    "tests": 1,
+    "seconds": 1.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1805206200000000,
+    "tests": 40,
+    "seconds": 1.72
+   },
+   {
+    "mode": "plain",
+    "launch": 1817078402000000,
+    "tests": 4,
+    "seconds": 1.17
+   },
+   {
+    "mode": "plain",
+    "launch": 1805317800000000,
+    "tests": 40,
+    "seconds": 1.62
+   },
+   {
+    "mode": "plain",
+    "launch": 2080080002000000,
+    "tests": 3,
+    "seconds": 1.02
+   },
+   {
+    "mode": "plain",
+    "launch": 1805343000000000,
+    "tests": 40,
+    "seconds": 1.62
+   },
+   {
+    "mode": "plain",
+    "launch": 1906243202000000,
+    "tests": 1,
+    "seconds": 1.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1805454600000000,
+    "tests": 40,
+    "seconds": 1.62
+   },
+   {
+    "mode": "plain",
+    "launch": 1805566200000000,
+    "tests": 40,
+    "seconds": 2.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1930089602000000,
+    "tests": 1,
+    "seconds": 1.27
+   },
+   {
+    "mode": "plain",
+    "launch": 1805591400000000,
+    "tests": 40,
+    "seconds": 1.77
+   },
+   {
+    "mode": "plain",
+    "launch": 2114361002000000,
+    "tests": 4,
+    "seconds": 3.48
+   },
+   {
+    "mode": "plain",
+    "launch": 1805703000000000,
+    "tests": 40,
+    "seconds": 1.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1938038402000000,
+    "tests": 2,
+    "seconds": 1.07
+   },
+   {
+    "mode": "plain",
+    "launch": 1805814600000000,
+    "tests": 40,
+    "seconds": 1.62
+   },
+   {
+    "mode": "plain",
+    "launch": 1935340202000000,
+    "tests": 1,
+    "seconds": 0.97
+   },
+   {
+    "mode": "plain",
+    "launch": 1805926200000000,
+    "tests": 40,
+    "seconds": 2.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1914451202000000,
+    "tests": 1,
+    "seconds": 1.07
+   },
+   {
+    "mode": "plain",
+    "launch": 1805951400000000,
+    "tests": 40,
+    "seconds": 2.32
+   },
+   {
+    "mode": "plain",
+    "launch": 2016988202000000,
+    "tests": 1,
+    "seconds": 1.07
+   },
+   {
+    "mode": "plain",
+    "launch": 1806063000000000,
+    "tests": 40,
+    "seconds": 1.82
+   },
+   {
+    "mode": "plain",
+    "launch": 1911772802000000,
+    "tests": 3,
+    "seconds": 1.62
+   },
+   {
+    "mode": "plain",
+    "launch": 1806174600000000,
+    "tests": 40,
+    "seconds": 1.77
+   },
+   {
+    "mode": "plain",
+    "launch": 1811548802000000,
+    "tests": 1,
+    "seconds": 1.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1806199800000000,
+    "tests": 40,
+    "seconds": 1.72
+   },
+   {
+    "mode": "plain",
+    "launch": 1806311400000000,
+    "tests": 40,
+    "seconds": 2.53
+   },
+   {
+    "mode": "plain",
+    "launch": 1869696002000000,
+    "tests": 35,
+    "seconds": 3.38
+   },
+   {
+    "mode": "plain",
+    "launch": 1806423000000000,
+    "tests": 40,
+    "seconds": 2.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1806537602000000,
+    "tests": 40,
+    "seconds": 2.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1806534600000000,
+    "tests": 41,
+    "seconds": 3.58
+   },
+   {
+    "mode": "plain",
+    "launch": 1890757802000000,
+    "tests": 1,
+    "seconds": 1.02
+   },
+   {
+    "mode": "plain",
+    "launch": 1806559800000000,
+    "tests": 40,
+    "seconds": 1.72
+   },
+   {
+    "mode": "plain",
+    "launch": 2038003202000000,
+    "tests": 26,
+    "seconds": 1.57
+   },
+   {
+    "mode": "plain",
+    "launch": 1806671400000000,
+    "tests": 40,
+    "seconds": 1.72
+   },
+   {
+    "mode": "plain",
+    "launch": 1851359402000000,
+    "tests": 1,
+    "seconds": 1.02
+   },
+   {
+    "mode": "plain",
+    "launch": 1806783000000000,
+    "tests": 40,
+    "seconds": 1.57
+   },
+   {
+    "mode": "plain",
+    "launch": 1901232002000000,
+    "tests": 3,
+    "seconds": 1.02
+   },
+   {
+    "mode": "plain",
+    "launch": 1806808200000000,
+    "tests": 40,
+    "seconds": 3.71
+   },
+   {
+    "mode": "plain",
+    "launch": 1848681002000000,
+    "tests": 1,
+    "seconds": 1.21
+   },
+   {
+    "mode": "plain",
+    "launch": 1806919800000000,
+    "tests": 40,
+    "seconds": 1.61
+   },
+   {
+    "mode": "plain",
+    "launch": 1885507202000000,
+    "tests": 2,
+    "seconds": 1.08
+   },
+   {
+    "mode": "plain",
+    "launch": 1807031400000000,
+    "tests": 40,
+    "seconds": 1.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1964370602000000,
+    "tests": 1,
+    "seconds": 1.15
+   },
+   {
+    "mode": "plain",
+    "launch": 1807056600000000,
+    "tests": 40,
+    "seconds": 1.75
+   },
+   {
+    "mode": "plain",
+    "launch": 1988064002000000,
+    "tests": 1,
+    "seconds": 1.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1807168200000000,
+    "tests": 40,
+    "seconds": 1.68
+   },
+   {
+    "mode": "plain",
+    "launch": 1882915202000000,
+    "tests": 37,
+    "seconds": 3.66
+   },
+   {
+    "mode": "plain",
+    "launch": 1807279800000000,
+    "tests": 40,
+    "seconds": 1.64
+   },
+   {
+    "mode": "plain",
+    "launch": 1982860202000000,
+    "tests": 1,
+    "seconds": 1.05
+   },
+   {
+    "mode": "plain",
+    "launch": 1807391400000000,
+    "tests": 40,
+    "seconds": 2.03
+   },
+   {
+    "mode": "plain",
+    "launch": 1974931202000000,
+    "tests": 2,
+    "seconds": 1.04
+   },
+   {
+    "mode": "plain",
+    "launch": 1807416600000000,
+    "tests": 40,
+    "seconds": 1.68
+   },
+   {
+    "mode": "plain",
+    "launch": 1838140202000000,
+    "tests": 1,
+    "seconds": 1.01
+   },
+   {
+    "mode": "plain",
+    "launch": 1807528200000000,
+    "tests": 40,
+    "seconds": 2.04
+   },
+   {
+    "mode": "plain",
+    "launch": 2053900802000000,
+    "tests": 3,
+    "seconds": 1.39
+   },
+   {
+    "mode": "plain",
+    "launch": 1807639800000000,
+    "tests": 40,
+    "seconds": 1.67
+   },
+   {
+    "mode": "observe",
+    "launch": 1830299400000000,
+    "tests": 3,
+    "seconds": 13.09
+   },
+   {
+    "mode": "plain",
+    "launch": 1830299400000000,
+    "tests": 1,
+    "seconds": 4.44
+   },
+   {
+    "mode": "observe",
+    "launch": 1835438400000000,
+    "tests": 3,
+    "seconds": 14.6
+   },
+   {
+    "mode": "plain",
+    "launch": 1835438400000000,
+    "tests": 1,
+    "seconds": 2.84
+   },
+   {
+    "mode": "observe",
+    "launch": 1843376400000000,
+    "tests": 3,
+    "seconds": 14.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1843376400000000,
+    "tests": 1,
+    "seconds": 4.41
+   },
+   {
+    "mode": "observe",
+    "launch": 1843941600000000,
+    "tests": 3,
+    "seconds": 12.87
+   },
+   {
+    "mode": "plain",
+    "launch": 1843941600000000,
+    "tests": 1,
+    "seconds": 2.88
+   },
+   {
+    "mode": "plain",
+    "launch": 1830299400000000,
+    "tests": 1,
+    "seconds": 0.92
+   },
+   {
+    "mode": "plain",
+    "launch": 1835438400000000,
+    "tests": 1,
+    "seconds": 0.87
+   },
+   {
+    "mode": "plain",
+    "launch": 1973430000000000,
+    "tests": 1,
+    "seconds": 0.87
+   },
+   {
+    "mode": "plain",
+    "launch": 2114299783574712,
+    "tests": 1,
+    "seconds": 1.27
+   },
+   {
+    "mode": "plain",
+    "launch": 1830297570000000,
+    "tests": 359,
+    "seconds": 5.13
+   },
+   {
+    "mode": "plain",
+    "launch": 1830297570000000,
+    "tests": 359,
+    "seconds": 4.98
+   },
+   {
+    "mode": "plain",
+    "launch": 1830297570000000,
+    "tests": 359,
+    "seconds": 4.93
+   },
+   {
+    "mode": "plain",
+    "launch": 1830297570000000,
+    "tests": 359,
+    "seconds": 4.78
+   },
+   {
+    "mode": "plain",
+    "launch": 1830297570000000,
+    "tests": 359,
+    "seconds": 6.69
+   },
+   {
+    "mode": "plain",
+    "launch": 1830297570000000,
+    "tests": 359,
+    "seconds": 7.27
+   },
+   {
+    "mode": "plain",
+    "launch": 1830297570000000,
+    "tests": 359,
+    "seconds": 6.35
+   },
+   {
+    "mode": "plain",
+    "launch": 1830297570000000,
+    "tests": 359,
+    "seconds": 5.51
+   },
+   {
+    "mode": "plain",
+    "launch": 1830297570000000,
+    "tests": 312,
+    "seconds": 5.33
+   },
+   {
+    "mode": "plain",
+    "launch": 1830297570000000,
+    "tests": 177,
+    "seconds": 4.18
+   },
+   {
+    "mode": "plain",
+    "launch": 1830297570000000,
+    "tests": 135,
+    "seconds": 4.01
+   },
+   {
+    "mode": "plain",
+    "launch": 1830297570000000,
+    "tests": 55,
+    "seconds": 1.58
+   },
+   {
+    "mode": "plain",
+    "launch": 1861919970000000,
+    "tests": 273,
+    "seconds": 5.45
+   },
+   {
+    "mode": "plain",
+    "launch": 1861919970000000,
+    "tests": 273,
+    "seconds": 5.62
+   },
+   {
+    "mode": "plain",
+    "launch": 1861919970000000,
+    "tests": 273,
+    "seconds": 5.18
+   },
+   {
+    "mode": "plain",
+    "launch": 1861919970000000,
+    "tests": 273,
+    "seconds": 5.18
+   },
+   {
+    "mode": "plain",
+    "launch": 1861919970000000,
+    "tests": 273,
+    "seconds": 5.07
+   },
+   {
+    "mode": "plain",
+    "launch": 1861919970000000,
+    "tests": 273,
+    "seconds": 5.03
+   },
+   {
+    "mode": "plain",
+    "launch": 1861919970000000,
+    "tests": 273,
+    "seconds": 6.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1861919970000000,
+    "tests": 273,
+    "seconds": 5.07
+   },
+   {
+    "mode": "plain",
+    "launch": 1861919970000000,
+    "tests": 193,
+    "seconds": 4.91
+   },
+   {
+    "mode": "plain",
+    "launch": 1861919970000000,
+    "tests": 69,
+    "seconds": 4.1
+   },
+   {
+    "mode": "plain",
+    "launch": 1861919970000000,
+    "tests": 54,
+    "seconds": 4.15
+   },
+   {
+    "mode": "plain",
+    "launch": 1861919970000000,
+    "tests": 10,
+    "seconds": 1.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1893455970000000,
+    "tests": 90,
+    "seconds": 3.21
+   },
+   {
+    "mode": "plain",
+    "launch": 1801353570000000,
+    "tests": 26,
+    "seconds": 1.87
+   },
+   {
+    "mode": "plain",
+    "launch": 1798847970000000,
+    "tests": 18,
+    "seconds": 2.25
+   },
+   {
+    "mode": "plain",
+    "launch": null,
+    "tests": 17,
+    "seconds": 1.5
+   },
+   {
+    "mode": "plain",
+    "launch": 1798847970000000,
+    "tests": 1,
+    "seconds": 1.07
+   },
+   {
+    "mode": "plain",
+    "launch": 1798847970000000,
+    "tests": 1,
+    "seconds": 1.13
+   },
+   {
+    "mode": "plain",
+    "launch": 1798847970000000,
+    "tests": 1,
+    "seconds": 1.44
+   },
+   {
+    "mode": "plain",
+    "launch": 1798847970000000,
+    "tests": 1,
+    "seconds": 1.09
+   },
+   {
+    "mode": "plain",
+    "launch": 1798847970000000,
+    "tests": 1,
+    "seconds": 1.06
+   },
+   {
+    "mode": "plain",
+    "launch": 1798847970000000,
+    "tests": 1,
+    "seconds": 1.54
+   },
+   {
+    "mode": "plain",
+    "launch": 1798847970000000,
+    "tests": 1,
+    "seconds": 1.17
+   },
+   {
+    "mode": "plain",
+    "launch": null,
+    "tests": 1,
+    "seconds": 1.09
+   },
+   {
+    "mode": "plain",
+    "launch": 1798847339500000,
+    "tests": 18,
+    "seconds": 1.56
+   },
+   {
+    "mode": "plain",
+    "launch": 1798848600500000,
+    "tests": 18,
+    "seconds": 1.59
+   },
+   {
+    "mode": "plain",
+    "launch": 1798847970000000,
+    "tests": 18,
+    "seconds": 2.13
+   },
+   {
+    "mode": "plain",
+    "launch": 1830319170000000,
+    "tests": 4,
+    "seconds": 1.16
+   },
+   {
+    "mode": "plain",
+    "launch": 1801439970000000,
+    "tests": 3,
+    "seconds": 1.57
+   },
+   {
+    "mode": "plain",
+    "launch": 1801439970000000,
+    "tests": 2,
+    "seconds": 1.54
+   },
+   {
+    "mode": "plain",
+    "launch": 1801439970000000,
+    "tests": 2,
+    "seconds": 1.4
+   },
+   {
+    "mode": "plain",
+    "launch": 1801439970000000,
+    "tests": 2,
+    "seconds": 1.59
+   },
+   {
+    "mode": "plain",
+    "launch": 1801439970000000,
+    "tests": 2,
+    "seconds": 1.62
+   },
+   {
+    "mode": "plain",
+    "launch": 1801439970000000,
+    "tests": 2,
+    "seconds": 1.16
+   },
+   {
+    "mode": "plain",
+    "launch": 1801439970000000,
+    "tests": 2,
+    "seconds": 1.6
+   },
+   {
+    "mode": "plain",
+    "launch": 1801439970000000,
+    "tests": 2,
+    "seconds": 1.57
+   },
+   {
+    "mode": "plain",
+    "launch": 1801439970000000,
+    "tests": 2,
+    "seconds": 1.06
+   },
+   {
+    "mode": "plain",
+    "launch": 1801439970000000,
+    "tests": 1,
+    "seconds": 1.23
+   },
+   {
+    "mode": "plain",
+    "launch": 1801439970000000,
+    "tests": 1,
+    "seconds": 1.18
+   },
+   {
+    "mode": "plain",
+    "launch": 1801439970000000,
+    "tests": 1,
+    "seconds": 1.29
+   },
+   {
+    "mode": "plain",
+    "launch": 1827619170000000,
+    "tests": 1,
+    "seconds": 1.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1810943970000000,
+    "tests": 1,
+    "seconds": 1.08
+   },
+   {
+    "mode": "plain",
+    "launch": 1823471970000000,
+    "tests": 1,
+    "seconds": 1.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1861898370000000,
+    "tests": 1,
+    "seconds": 1.5
+   },
+   {
+    "mode": "plain",
+    "launch": 1861898370000000,
+    "tests": 1,
+    "seconds": 1.12
+   },
+   {
+    "mode": "plain",
+    "launch": 1861898370000000,
+    "tests": 1,
+    "seconds": 1.02
+   },
+   {
+    "mode": "plain",
+    "launch": 1861898370000000,
+    "tests": 1,
+    "seconds": 1.48
+   },
+   {
+    "mode": "plain",
+    "launch": 1861898370000000,
+    "tests": 1,
+    "seconds": 1.01
+   },
+   {
+    "mode": "plain",
+    "launch": 1861898370000000,
+    "tests": 1,
+    "seconds": 1.57
+   },
+   {
+    "mode": "plain",
+    "launch": 1861898370000000,
+    "tests": 1,
+    "seconds": 1.5
+   },
+   {
+    "mode": "plain",
+    "launch": 1861898370000000,
+    "tests": 1,
+    "seconds": 1.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1861898370000000,
+    "tests": 1,
+    "seconds": 1.51
+   },
+   {
+    "mode": "plain",
+    "launch": 1861898370000000,
+    "tests": 1,
+    "seconds": 1.51
+   },
+   {
+    "mode": "plain",
+    "launch": 1861898370000000,
+    "tests": 1,
+    "seconds": 1.21
+   },
+   {
+    "mode": "plain",
+    "launch": 1801333770000000,
+    "tests": 1,
+    "seconds": 1.5
+   },
+   {
+    "mode": "plain",
+    "launch": 1804990702230129,
+    "tests": null,
+    "seconds": 25.14
+   },
+   {
+    "mode": "plain",
+    "launch": 1914095616964869,
+    "tests": null,
+    "seconds": 21.76
+   },
+   {
+    "mode": "plain",
+    "launch": 2015185612689113,
+    "tests": null,
+    "seconds": 19.99
+   },
+   {
+    "mode": "plain",
+    "launch": 2091257452638228,
+    "tests": null,
+    "seconds": 23.42
+   }
+  ],
+  "wall": 1918.7
+ },
+ "text": "No test was found to change outcome before 2037-01-01.\n\n18 tests fail if the clock turns at the wrong moment, which trying dates would not show:\n\ntests/test_date.py::TestDateDataParser::test_temporal_nouns_are_parsed_14_Anteontem\n    seen to fail, untouched, when 2027-01-02 00:00:00 UTC falls between two clock readings of the test\n    because now.date() - 2 days, 0:00:00 == (now + -2 days, 0:00:00).replace(None).date()  (tests/test_date.py:1686)\n    error   /usr/lib/python3.12/unittest/case.py:878: AssertionError: datetime.date(2026, 12, 31) != datetime.date(2026, 12, 30)\n    the two readings were 0.00214 s apart; such instants come every day on average: about one run in 40,000,000\n\ntests/test_date.py::TestDateDataParser::test_temporal_nouns_are_parsed_00_today\n    seen to fail, untouched, when 2027-01-02 00:00:00 UTC falls between two clock readings of the test\n    because now.date() - 0:00:00 == (now + 0:00:00).replace(None).date()  (tests/test_date.py:1686)\n    error   /usr/lib/python3.12/unittest/case.py:878: AssertionError: datetime.date(2027, 1, 2) != datetime.date(2027, 1, 1)\n    the two readings were 0.00144 s apart; such instants come every day on average: about one run in 60,000,000\n\ntests/test_date.py::TestDateDataParser::test_temporal_nouns_are_parsed_07__Yesterday_\n    seen to fail, untouched, when 2027-01-02 00:00:00 UTC falls between two clock readings of the test\n    because now.date() - 1 day, 0:00:00 == (now + -1 day, 0:00:00).replace(None).date()  (tests/test_date.py:1686)\n    error   /usr/lib/python3.12/unittest/case.py:878: AssertionError: datetime.date(2027, 1, 1) != datetime.date(2026, 12, 31)\n    the two readings were 0.00118 s apart; such instants come every day on average: about one run in 73,000,000\n\ntests/test_date.py::TestDateDataParser::test_temporal_nouns_are_parsed_17__\n    seen to fail, untouched, when 2027-01-02 00:00:00 UTC falls between two clock readings of the test\n    because now.date() - 1 day, 0:00:00 == (now + -1 day, 0:00:00).replace(None).date()  (tests/test_date.py:1686)\n    error   /usr/lib/python3.12/unittest/case.py:878: AssertionError: datetime.date(2027, 1, 1) != datetime.date(2026, 12, 31)\n    the two readings were 0.00113 s apart; such instants come every day on average: about one run in 76,000,000\n\ntests/test_date.py::TestDateDataParser::test_temporal_nouns_are_parsed_04_Hoje\n    seen to fail, untouched, when 2027-01-02 00:00:00 UTC falls between two clock readings of the test\n    because now.date() - 0:00:00 == (now + 0:00:00).replace(None).date()  (tests/test_date.py:1686)\n    error   /usr/lib/python3.12/unittest/case.py:878: AssertionError: datetime.date(2027, 1, 2) != datetime.date(2027, 1, 1)\n    the two readings were 0.00111 s apart; such instants come every day on average: about one run in 78,000,000\n\ntests/test_date.py::TestDateDataParser::test_temporal_nouns_are_parsed_11__\n    seen to fail, untouched, when 2027-01-02 00:00:00 UTC falls between two clock readings of the test\n    because now.date() - 1 day, 0:00:00 == (now + -1 day, 0:00:00).replace(None).date()  (tests/test_date.py:1686)\n    error   /usr/lib/python3.12/unittest/case.py:878: AssertionError: datetime.date(2027, 1, 1) != datetime.date(2026, 12, 31)\n    the two readings were 0.00107 s apart; such instants come every day on average: about one run in 80,000,000\n\ntests/test_date.py::TestDateDataParser::test_temporal_nouns_are_parsed_12_the_day_before_yesterday\n    seen to fail, untouched, when 2027-01-02 00:00:00 UTC falls between two clock readings of the test\n    because now.date() - 2 days, 0:00:00 == (now + -2 days, 0:00:00).replace(None).date()  (tests/test_date.py:1686)\n    error   /usr/lib/python3.12/unittest/case.py:878: AssertionError: datetime.date(2026, 12, 31) != datetime.date(2026, 12, 30)\n    the two readings were 0.00105 s apart; such instants come every day on average: about one run in 82,000,000\n\ntests/test_date.py::TestDateDataParser::test_temporal_nouns_are_parsed_09_Ieri\n    seen to fail, untouched, when 2027-01-02 00:00:00 UTC falls between two clock readings of the test\n    because now.date() - 1 day, 0:00:00 == (now + -1 day, 0:00:00).replace(None).date()  (tests/test_date.py:1686)\n    error   /usr/lib/python3.12/unittest/case.py:878: AssertionError: datetime.date(2027, 1, 1) != datetime.date(2026, 12, 31)\n    the two readings were 0.00105 s apart; such instants come every day on average: about one run in 82,000,000\n\ntests/test_date.py::TestDateDataParser::test_temporal_nouns_are_parsed_15_Avant_hier\n    seen to fail, untouched, when 2027-01-02 00:00:00 UTC falls between two clock readings of the test\n    because now.date() - 2 days, 0:00:00 == (now + -2 days, 0:00:00).replace(None).date()  (tests/test_date.py:1686)\n    error   /usr/lib/python3.12/unittest/case.py:878: AssertionError: datetime.date(2026, 12, 31) != datetime.date(2026, 12, 30)\n    the two readings were 0.00104 s apart; such instants come every day on average: about one run in 83,000,000\n\ntests/test_date.py::TestDateDataParser::test_temporal_nouns_are_parsed_13_The_DAY_before_Yesterday\n    seen to fail, untouched, when 2027-01-02 00:00:00 UTC falls between two clock readings of the test\n    because now.date() - 2 days, 0:00:00 == (now + -2 days, 0:00:00).replace(None).date()  (tests/test_date.py:1686)\n    error   /usr/lib/python3.12/unittest/case.py:878: AssertionError: datetime.date(2026, 12, 31) != datetime.date(2026, 12, 30)\n    the two readings were 0.00104 s apart; such instants come every day on average: about one run in 83,000,000\n\ntests/test_date.py::TestDateDataParser::test_temporal_nouns_are_parsed_01_Today\n    seen to fail, untouched, when 2027-01-02 00:00:00 UTC falls between two clock readings of the test\n    because now.date() - 0:00:00 == (now + 0:00:00).replace(None).date()  (tests/test_date.py:1686)\n    error   /usr/lib/python3.12/unittest/case.py:878: AssertionError: datetime.date(2027, 1, 2) != datetime.date(2027, 1, 1)\n    the two readings were 0.00104 s apart; such instants come every day on average: about one run in 83,000,000\n\ntests/test_date.py::TestDateDataParser::test_temporal_nouns_are_parsed_05_Oggi\n    seen to fail, untouched, when 2027-01-02 00:00:00 UTC falls between two clock readings of the test\n    because now.date() - 0:00:00 == (now + 0:00:00).replace(None).date()  (tests/test_date.py:1686)\n    error   /usr/lib/python3.12/unittest/case.py:878: AssertionError: datetime.date(2027, 1, 2) != datetime.date(2027, 1, 1)\n    the two readings were 0.00104 s apart; such instants come every day on average: about one run in 83,000,000\n\ntests/test_date.py::TestDateDataParser::test_temporal_nouns_are_parsed_03__\n    seen to fail, untouched, when 2027-01-02 00:00:00 UTC falls between two clock readings of the test\n    because now.date() - 0:00:00 == (now + 0:00:00).replace(None).date()  (tests/test_date.py:1686)\n    error   /usr/lib/python3.12/unittest/case.py:878: AssertionError: datetime.date(2027, 1, 2) != datetime.date(2027, 1, 1)\n    the two readings were 0.00103 s apart; such instants come every day on average: about one run in 84,000,000\n\ntests/test_date.py::TestDateDataParser::test_temporal_nouns_are_parsed_06_yesterday\n    seen to fail, untouched, when 2027-01-02 00:00:00 UTC falls between two clock readings of the test\n    because now.date() - 1 day, 0:00:00 == (now + -1 day, 0:00:00).replace(None).date()  (tests/test_date.py:1686)\n    error   /usr/lib/python3.12/unittest/case.py:878: AssertionError: datetime.date(2027, 1, 1) != datetime.date(2026, 12, 31)\n    the two readings were 0.00103 s apart; such instants come every day on average: about one run in 84,000,000\n\ntests/test_date.py::TestDateDataParser::test_temporal_nouns_are_parsed_02_TODAY\n    seen to fail, untouched, when 2027-01-02 00:00:00 UTC falls between two clock readings of the test\n    because now.date() - 0:00:00 == (now + 0:00:00).replace(None).date()  (tests/test_date.py:1686)\n    error   /usr/lib/python3.12/unittest/case.py:878: AssertionError: datetime.date(2027, 1, 2) != datetime.date(2027, 1, 1)\n    the two readings were 0.00103 s apart; such instants come every day on average: about one run in 84,000,000\n\ntests/test_date.py::TestDateDataParser::test_temporal_nouns_are_parsed_10__\n    seen to fail, untouched, when 2027-01-02 00:00:00 UTC falls between two clock readings of the test\n    because now.date() - 1 day, 0:00:00 == (now + -1 day, 0:00:00).replace(None).date()  (tests/test_date.py:1686)\n    error   /usr/lib/python3.12/unittest/case.py:878: AssertionError: datetime.date(2027, 1, 1) != datetime.date(2026, 12, 31)\n    the two readings were 0.00102 s apart; such instants come every day on average: about one run in 84,000,000\n\ntests/test_date.py::TestDateDataParser::test_temporal_nouns_are_parsed_16__\n    seen to fail, untouched, when 2027-01-02 00:00:00 UTC falls between two clock readings of the test\n    because now.date() - 1 day, 0:00:00 == (now + -1 day, 0:00:00).replace(None).date()  (tests/test_date.py:1686)\n    error   /usr/lib/python3.12/unittest/case.py:878: AssertionError: datetime.date(2027, 1, 1) != datetime.date(2026, 12, 31)\n    the two readings were 0.00101 s apart; such instants come every day on average: about one run in 86,000,000\n\ntests/test_date.py::TestDateDataParser::test_temporal_nouns_are_parsed_08_Ontem\n    seen to fail, untouched, when 2027-01-02 00:00:00 UTC falls between two clock readings of the test\n    because now.date() - 1 day, 0:00:00 == (now + -1 day, 0:00:00).replace(None).date()  (tests/test_date.py:1686)\n    error   /usr/lib/python3.12/unittest/case.py:878: AssertionError: datetime.date(2027, 1, 1) != datetime.date(2026, 12, 31)\n    the two readings were 0.000986 s apart; such instants come every day on average: about one run in 88,000,000\n\nWhat this rests on (2920 tests):\n   2104  never look at the clock, or only to measure durations\n     10  look at the date, and every instant of the period is accounted for\n      1  look at the date, and every instant is accounted for except those that fall between two of their clock readings: one of these was tried\n    717  look at the date, 48% of the period accounted for on average\n     87  depend on chance: what is computed only holds for the values drawn that day, so sampled as well\n      1  behave differently when observed, or do not run at every date: only sampled\nWhatever could not be computed was also run, untouched, at up to 338 other dates.\n27 observed and 429 untouched runs, 1889 s (one run of the suite: 21 s)",
+ "checks": [
+  {
+   "date": "2027-03-14T02:18:22.230129+00:00",
+   "seconds": 25.2,
+   "tests": 2920,
+   "predicted": 2790,
+   "wrong": [],
+   "opaque": 90,
+   "opaque_wrong": [],
+   "failing": []
+  },
+  {
+   "date": "2030-08-27T21:13:36.964869+00:00",
+   "seconds": 21.9,
+   "tests": 2920,
+   "predicted": 2087,
+   "wrong": [],
+   "opaque": 45,
+   "opaque_wrong": [],
+   "failing": []
+  },
+  {
+   "date": "2033-11-09T21:46:52.689113+00:00",
+   "seconds": 20.0,
+   "tests": 2920,
+   "predicted": 2076,
+   "wrong": [],
+   "opaque": 56,
+   "opaque_wrong": [],
+   "failing": []
+  },
+  {
+   "date": "2036-04-08T08:50:52.638228+00:00",
+   "seconds": 23.5,
+   "tests": 2920,
+   "predicted": 2761,
+   "wrong": [],
+   "opaque": 119,
+   "opaque_wrong": [],
+   "failing": []
+  }
+ ],
+ "found_by_sampling": {},
+ "total_seconds": 2009.8
+}

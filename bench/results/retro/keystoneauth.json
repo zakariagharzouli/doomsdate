@@ -1,0 +1,614 @@
+{
+ "name": "keystoneauth",
+ "repo": "openstack/keystoneauth",
+ "fix": "4461358",
+ "said": "Make tests pass in 2020",
+ "repaired": "2019-09-27T13:58:34+02:00",
+ "from": "2019-03-31T12:00:00+02:00",
+ "touched": [
+  "keystoneauth1/tests/unit/identity/test_identity_v2.py",
+  "keystoneauth1/tests/unit/identity/test_identity_v3.py"
+ ],
+ "scan": {
+  "from": "2019-03-31T10:00:00+00:00",
+  "to": "2029-03-30T20:12:00+00:00",
+  "tests": 252,
+  "failing_today": 0,
+  "changes": [
+   {
+    "test": "keystoneauth1/tests/unit/identity/test_identity_v2.py::V2IdentityPlugin::test_invalidate_response",
+    "from": "2019-12-31T23:58:10.000124+00:00",
+    "between": [
+     "2019-12-31T23:58:09.992239+00:00",
+     "2019-12-31T23:58:09.981811+00:00"
+    ],
+    "until": null,
+    "over_by": null,
+    "before": "passed",
+    "after": "failed",
+    "exact": true,
+    "confirmed": true,
+    "condition": "now + 0:02:00 > 2020-01-01 00:00:10.000123",
+    "file": "/tmp/claude-0/s/789592227797/scratchpad/retro/keystoneauth/keystoneauth1/access/access.py",
+    "line": 95,
+    "function": "will_expire_soon",
+    "error": "'NoneType' object is not iterable\n\nDuring handling of the above exception, another exception occurred:\nNOTE: Incompatible Exception Representation, displaying natively:\n\ntesttools.testresult.real._StringException: pythonlogging:'': {{{\nMaking authentication request to http://127.0.0.1:5000/v2.0/tokens\nPOST http://127.0.0.1:5000/v2.0/tokens 200\nMaking authentication request to http://127.0.0.1:5000/v2.0/tokens\nPOST http://127.0.0.1:5000/v2.0/tokens 200\n}}}\n\nTraceback (most recent call last):\n  File \"/tmp/claude-0/s/789592227797/scratchpad/retro/keystoneauth/keystoneauth1/tests/unit/identity/tes",
+    "failing_share": 0.924548,
+    "stretches": 1,
+    "all_known": true,
+    "by_chance_before": false
+   },
+   {
+    "test": "keystoneauth1/tests/unit/identity/test_identity_v3.py::V3IdentityPlugin::test_invalidate_response",
+    "from": "2019-12-31T23:58:10.000124+00:00",
+    "between": [
+     "2019-12-31T23:58:09.991292+00:00",
+     "2019-12-31T23:58:09.992742+00:00"
+    ],
+    "until": null,
+    "over_by": null,
+    "before": "passed",
+    "after": "failed",
+    "exact": true,
+    "confirmed": true,
+    "condition": "now + 0:02:00 > 2020-01-01 00:00:10.000123",
+    "file": "/tmp/claude-0/s/789592227797/scratchpad/retro/keystoneauth/keystoneauth1/access/access.py",
+    "line": 95,
+    "function": "will_expire_soon",
+    "error": "'NoneType' object is not iterable\n\nDuring handling of the above exception, another exception occurred:\nNOTE: Incompatible Exception Representation, displaying natively:\n\ntesttools.testresult.real._StringException: pythonlogging:'': {{{\nMaking authentication request to http://127.0.0.1:5000/v3/auth/tokens\nPOST http://127.0.0.1:5000/v3/auth/tokens 200\n{\"token\": {\"methods\": [\"token\", \"password\"], \"expires_at\": \"2020-01-01T00:00:10.000123Z\", \"project\": {\"domain\": {\"id\": \"696e0b24c5174474a8e86d678e2cec7d\", \"name\": \"1380a331de534ef98b56c8ce81f9b357\"}, \"id\": \"f099ba8df5084791b4b41fc425c317e5\", \"name\"",
+    "failing_share": 0.924548,
+    "stretches": 1,
+    "all_known": true,
+    "by_chance_before": false
+   }
+  ],
+  "fail_when_an_instant_passes_during_the_test": [],
+  "never_look_at_the_clock": 83,
+  "proved_over_whole_period": 9,
+  "partially_proved": {},
+  "sampled_only": {
+   "keystoneauth1/tests/unit/identity/test_access.py::AccessInfoPluginTests::test_auth_ref": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_access.py::AccessInfoPluginTests::test_auth_url": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_access.py::AccessInfoPluginTests::test_domain_auth_properties": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_access.py::AccessInfoPluginTests::test_invalidate": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_access.py::AccessInfoPluginTests::test_project_auth_properties": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V3::test_asking_for_auth_endpoint_ignores_checks": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V3::test_broken_discovery_endpoint": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V3::test_check_cache_id_match": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V3::test_check_cache_id_no_match": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V3::test_direct_discovering": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V3::test_direct_discovering_with_no_data": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V3::test_direct_discovering_with_relative_link": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V3::test_direct_discovery_provided_plugin_cache": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V3::test_discovering": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V3::test_discovering_version_no_discovery": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V3::test_discovering_version_with_discovery": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V3::test_discovering_when_version_missing": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V3::test_discovering_with_no_data": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V3::test_discovering_with_protocol_relative": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V3::test_discovering_with_relative_anchored_link": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V3::test_discovering_with_relative_link": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V3::test_discovery_trailing_slash": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V3::test_discovery_uses_plugin_cache": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V3::test_discovery_uses_provided_session_cache": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V3::test_discovery_uses_session_cache": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V3::test_discovery_uses_session_plugin_cache": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V3::test_endpoint_data_no_version": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V3::test_endpoint_data_no_version_no_discovery": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V3::test_endpoint_data_relative_version": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V3::test_endpoint_data_version_url_no_discovery": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V3::test_endpoint_no_version": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V3::test_get_all_version_data": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V3::test_get_all_version_data_adapter": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V3::test_get_all_version_data_all_interfaces": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V3::test_get_all_version_data_by_service_type": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V3::test_get_all_version_data_service_alias": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V3::test_get_auth_properties": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V3::test_get_current_versioned_data": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V3::test_get_set_auth_state": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V3::test_get_versioned_data": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V3::test_get_versioned_data_volume_project_id": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V3::test_get_versioned_data_volume_project_id_unversioned_first": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V3::test_interface_list": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V3::test_invalidate": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V3::test_no_reauthenticate": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V3::test_no_trailing_slash_on_catalog_endpoint": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V3::test_pathless_url": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V3::test_reauthenticate": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V3::test_trailing_slash_on_computed_endpoint": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V2::test_asking_for_auth_endpoint_ignores_checks": "passed to native code at utils.py:54",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V2::test_broken_discovery_endpoint": "passed to native code at encoder.py:258",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V2::test_check_cache_id_match": "passed to native code at utils.py:54",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V2::test_check_cache_id_no_match": "passed to native code at utils.py:54",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V2::test_direct_discovering": "passed to native code at utils.py:54",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V2::test_direct_discovering_with_no_data": "passed to native code at utils.py:54",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V2::test_direct_discovering_with_relative_link": "passed to native code at utils.py:54",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V2::test_direct_discovery_provided_plugin_cache": "passed to native code at encoder.py:258",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V2::test_discovering": "passed to native code at utils.py:54",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V2::test_discovering_version_no_discovery": "passed to native code at utils.py:54",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V2::test_discovering_version_with_discovery": "passed to native code at utils.py:54",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V2::test_discovering_when_version_missing": "passed to native code at utils.py:54",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V2::test_discovering_with_no_data": "passed to native code at utils.py:54",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V2::test_discovering_with_protocol_relative": "passed to native code at utils.py:54",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V2::test_discovering_with_relative_anchored_link": "passed to native code at utils.py:54",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V2::test_discovering_with_relative_link": "passed to native code at utils.py:54",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V2::test_discovery_trailing_slash": "passed to native code at encoder.py:258",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V2::test_discovery_uses_plugin_cache": "passed to native code at encoder.py:258",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V2::test_discovery_uses_provided_session_cache": "passed to native code at encoder.py:258",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V2::test_discovery_uses_session_cache": "passed to native code at encoder.py:258",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V2::test_discovery_uses_session_plugin_cache": "passed to native code at encoder.py:258",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V2::test_endpoint_data_no_version": "passed to native code at utils.py:54",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V2::test_endpoint_data_no_version_no_discovery": "passed to native code at utils.py:54",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V2::test_endpoint_data_relative_version": "passed to native code at utils.py:54",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V2::test_endpoint_data_version_url_no_discovery": "passed to native code at utils.py:54",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V2::test_endpoint_no_version": "passed to native code at utils.py:54",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V2::test_get_all_version_data": "passed to native code at utils.py:54",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V2::test_get_all_version_data_adapter": "passed to native code at utils.py:54",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V2::test_get_all_version_data_all_interfaces": "passed to native code at utils.py:54",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V2::test_get_all_version_data_by_service_type": "passed to native code at utils.py:54",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V2::test_get_all_version_data_service_alias": "passed to native code at utils.py:54",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V2::test_get_auth_properties": "passed to native code at utils.py:54",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V2::test_get_current_versioned_data": "passed to native code at encoder.py:258",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V2::test_get_set_auth_state": "passed to native code at utils.py:54",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V2::test_get_versioned_data": "passed to native code at encoder.py:258",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V2::test_get_versioned_data_volume_project_id": "passed to native code at encoder.py:258",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V2::test_get_versioned_data_volume_project_id_unversioned_first": "passed to native code at encoder.py:258",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V2::test_interface_list": "passed to native code at utils.py:54",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V2::test_invalidate": "passed to native code at utils.py:54",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V2::test_no_reauthenticate": "passed to native code at utils.py:54",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V2::test_no_trailing_slash_on_catalog_endpoint": "passed to native code at encoder.py:258",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V2::test_pathless_url": "passed to native code at utils.py:54",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V2::test_reauthenticate": "passed to native code at utils.py:54",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::V2::test_trailing_slash_on_computed_endpoint": "passed to native code at encoder.py:258",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::CatalogHackTests::test_endpoint_override_data_runs_discovery": "passed to native code at utils.py:54",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::CatalogHackTests::test_endpoint_override_skips_discovery": "passed to native code at utils.py:54",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::CatalogHackTests::test_forcing_discovery": "passed to native code at utils.py:54",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::CatalogHackTests::test_forcing_discovery_list_returns_url": "passed to native code at utils.py:54",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::CatalogHackTests::test_get_endpoint_data": "passed to native code at utils.py:54",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::CatalogHackTests::test_get_endpoint_data_compute": "passed to native code at utils.py:54",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::CatalogHackTests::test_getting_endpoints": "passed to native code at utils.py:54",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::CatalogHackTests::test_getting_endpoints_on_auth_interface": "passed to native code at utils.py:54",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::CatalogHackTests::test_getting_endpoints_project_id_and_trailing_slash_in_disc_url": "passed to native code at utils.py:54",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::CatalogHackTests::test_latest_version_gets_latest_version": "passed to native code at utils.py:54",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::CatalogHackTests::test_returns_original_skipping_discovery": "passed to native code at utils.py:54",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::CatalogHackTests::test_returns_original_when_discover_fails": "passed to native code at utils.py:54",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::CatalogHackTests::test_setting_no_discover_hack": "passed to native code at utils.py:54",
+   "keystoneauth1/tests/unit/identity/test_identity_common.py::CatalogHackTests::test_version_range": "passed to native code at utils.py:54",
+   "keystoneauth1/tests/unit/identity/test_identity_v2.py::V2IdentityPlugin::test_password_change_auth_state": "passed to native code at test_identity_v2.py:361",
+   "keystoneauth1/tests/unit/identity/test_identity_v3.py::V3IdentityPlugin::test_password_change_auth_state": "passed to native code at test_identity_v3.py:692",
+   "keystoneauth1/tests/unit/identity/test_identity_v3.py::V3IdentityPlugin::test_unscoped_request": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_identity_v3_federation.py::V3FederatedPlugin::test_federated_url": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_identity_v3_federation.py::V3FederatedPlugin::test_scoped_behaviour": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_identity_v3_federation.py::V3FederatedPlugin::test_unscoped_behaviour": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_identity_v3_federation.py::K2KAuthPluginTest::test_end_to_end_with_generic_password": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_identity_v3_federation.py::K2KAuthPluginTest::test_end_to_end_workflow": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_identity_v3_federation.py::K2KAuthPluginTest::test_end_to_end_workflow_303_redirect": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_identity_v3_federation.py::K2KAuthPluginTest::test_fail_getting_ecp_assertion": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_identity_v3_federation.py::K2KAuthPluginTest::test_get_ecp_assertion_empty_response": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_identity_v3_federation.py::K2KAuthPluginTest::test_get_ecp_assertion_wrong_headers": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_identity_v3_federation.py::K2KAuthPluginTest::test_remote_url": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_identity_v3_federation.py::K2KAuthPluginTest::test_send_ecp_authn_response": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_identity_v3_federation.py::K2KAuthPluginTest::test_send_ecp_authn_response_303_redirect": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_password.py::PasswordTests::test_create_plugin_no_reauthenticate": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_password.py::PasswordTests::test_create_v2_if_no_domain_params": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_password.py::PasswordTests::test_create_v3_if_domain_params": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_password.py::PasswordTests::test_default_domain_id_no_v3": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_password.py::PasswordTests::test_default_domain_id_with_v3": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_password.py::PasswordTests::test_default_domain_name_no_v3": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_password.py::PasswordTests::test_default_domain_name_with_v3": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_password.py::PasswordTests::test_disc_error_for_failure": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_password.py::PasswordTests::test_no_urls": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_password.py::PasswordTests::test_password_cache_id": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_password.py::PasswordTests::test_path_based_url_v2": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_password.py::PasswordTests::test_path_based_url_v3": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_password.py::PasswordTests::test_symbols": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_password.py::PasswordTests::test_unknown_discovery_version": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_password.py::PasswordTests::test_v2_params_v3_url": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_password.py::PasswordTests::test_v3_disocovery_failure_v2_url": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_password.py::PasswordTests::test_v3_domain_params_v2_url": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_password.py::PasswordTests::test_v3_params_v2_url": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_password.py::PasswordTests::test_v3_plugin_from_failure": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_password.py::PasswordTests::test_v3_user_params_v2_url": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_password.py::PasswordTests::test_with_user_domain_params": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_token.py::TokenTests::test_create_plugin_no_reauthenticate": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_token.py::TokenTests::test_create_v2_if_no_domain_params": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_token.py::TokenTests::test_create_v3_if_domain_params": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_token.py::TokenTests::test_default_domain_id_no_v3": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_token.py::TokenTests::test_default_domain_id_with_v3": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_token.py::TokenTests::test_default_domain_name_no_v3": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_token.py::TokenTests::test_default_domain_name_with_v3": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_token.py::TokenTests::test_disc_error_for_failure": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_token.py::TokenTests::test_no_urls": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_token.py::TokenTests::test_path_based_url_v2": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_token.py::TokenTests::test_path_based_url_v3": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_token.py::TokenTests::test_symbols": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_token.py::TokenTests::test_token_cache_id": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_token.py::TokenTests::test_unknown_discovery_version": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_token.py::TokenTests::test_v2_params_v3_url": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_token.py::TokenTests::test_v3_params_v2_url": "passed to native code at _utils.py:39",
+   "keystoneauth1/tests/unit/identity/test_token.py::TokenTests::test_v3_plugin_from_failure": "passed to native code at _utils.py:39"
+  },
+  "not_followable": {},
+  "unstable": [],
+  "runs": {
+   "observe": 12,
+   "plain": 25
+  },
+  "seconds": 41.1,
+  "suite_seconds": 1.2,
+  "log": [
+   {
+    "mode": "plain",
+    "launch": 1554026400000000,
+    "tests": null,
+    "seconds": 1.17
+   },
+   {
+    "mode": "observe",
+    "launch": 1554026400000000,
+    "tests": null,
+    "seconds": 3.12
+   },
+   {
+    "mode": "plain",
+    "launch": 1554029762000000,
+    "tests": 81,
+    "seconds": 0.77
+   },
+   {
+    "mode": "plain",
+    "launch": 1582891200000000,
+    "tests": 92,
+    "seconds": 0.82
+   },
+   {
+    "mode": "plain",
+    "launch": 1554026400000000,
+    "tests": 2,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1582891200000000,
+    "tests": 2,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1582891200000000,
+    "tests": 2,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1577836691000000,
+    "tests": 6,
+    "seconds": 0.47
+   },
+   {
+    "mode": "observe",
+    "launch": 1582891200000000,
+    "tests": 2,
+    "seconds": 0.67
+   },
+   {
+    "mode": "observe",
+    "launch": 1577838600000000,
+    "tests": 166,
+    "seconds": 2.72
+   },
+   {
+    "mode": "observe",
+    "launch": 1582977600000000,
+    "tests": 160,
+    "seconds": 2.62
+   },
+   {
+    "mode": "observe",
+    "launch": 1614553200000000,
+    "tests": 160,
+    "seconds": 2.92
+   },
+   {
+    "mode": "observe",
+    "launch": 1609455600000000,
+    "tests": 160,
+    "seconds": 2.62
+   },
+   {
+    "mode": "observe",
+    "launch": 1590915600000000,
+    "tests": 160,
+    "seconds": 2.62
+   },
+   {
+    "mode": "observe",
+    "launch": 1720969200000000,
+    "tests": 160,
+    "seconds": 2.62
+   },
+   {
+    "mode": "observe",
+    "launch": 1869372000000000,
+    "tests": 160,
+    "seconds": 2.57
+   },
+   {
+    "mode": "observe",
+    "launch": 1869509520000000,
+    "tests": 160,
+    "seconds": 2.62
+   },
+   {
+    "mode": "observe",
+    "launch": 1591480800000000,
+    "tests": 160,
+    "seconds": 2.62
+   },
+   {
+    "mode": "observe",
+    "launch": 1554026402000000,
+    "tests": 39,
+    "seconds": 1.07
+   },
+   {
+    "mode": "plain",
+    "launch": 1869512882000000,
+    "tests": 81,
+    "seconds": 0.77
+   },
+   {
+    "mode": "plain",
+    "launch": 1869512884000000,
+    "tests": 3,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1577836679919437,
+    "tests": 2,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1577836691992742,
+    "tests": 2,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1577836691992742,
+    "tests": 2,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1577836691992742,
+    "tests": 2,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1577836660000000,
+    "tests": 2,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1577836660000000,
+    "tests": 2,
+    "seconds": 0.41
+   },
+   {
+    "mode": "plain",
+    "launch": 1577836660000000,
+    "tests": 2,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1577836660000000,
+    "tests": 2,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1577836660000000,
+    "tests": 2,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1577836660000000,
+    "tests": 2,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1577836660000000,
+    "tests": 2,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1577836660000000,
+    "tests": 2,
+    "seconds": 0.41
+   },
+   {
+    "mode": "plain",
+    "launch": 1577836660000000,
+    "tests": 2,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1577836660000000,
+    "tests": 2,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1577836660000000,
+    "tests": 2,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1577836660000000,
+    "tests": 2,
+    "seconds": 0.42
+   }
+  ],
+  "wall": 41.5
+ },
+ "text": "2 of 252 tests will change outcome before 2029-03-30:\n\nkeystoneauth1/tests/unit/identity/test_identity_v2.py::V2IdentityPlugin::test_invalidate_response\n    passed now, FAILS from 2019-12-31 23:58:10 UTC\n    because now + 0:02:00 > 2020-01-01 00:00:10.000123  (keystoneauth1/access/access.py:95)\n    error   'NoneType' object is not iterable\n    confirmed by untouched runs before and after\n\nkeystoneauth1/tests/unit/identity/test_identity_v3.py::V3IdentityPlugin::test_invalidate_response\n    passed now, FAILS from 2019-12-31 23:58:10 UTC\n    because now + 0:02:00 > 2020-01-01 00:00:10.000123  (keystoneauth1/access/access.py:95)\n    error   'NoneType' object is not iterable\n    confirmed by untouched runs before and after\n\nWhat this rests on (252 tests):\n     83  never look at the clock, or only to measure durations\n      7  look at the date, and every instant of the period is accounted for\n      2  look at the date, and every instant is accounted for except those that fall between two of their clock readings: one of these was tried\n    160  give the time to code that cannot be followed: only sampled\nWhatever could not be computed was also run, untouched, at up to 5 other dates.\n12 observed and 25 untouched runs, 41 s (one run of the suite: 1 s)",
+ "plus16": [
+  "keystoneauth1/tests/unit/identity/test_identity_v2.py::V2IdentityPlugin::test_invalidate_response",
+  "keystoneauth1/tests/unit/identity/test_identity_v3.py::V3IdentityPlugin::test_invalidate_response"
+ ],
+ "spaced": {
+  "2019-07-05T12:47:41.052631+00:00": [],
+  "2019-10-09T15:35:22.105263+00:00": [],
+  "2020-01-13T18:23:03.157894+00:00": [
+   "keystoneauth1/tests/unit/identity/test_identity_v2.py::V2IdentityPlugin::test_invalidate_response",
+   "keystoneauth1/tests/unit/identity/test_identity_v3.py::V3IdentityPlugin::test_invalidate_response"
+  ],
+  "2020-04-18T21:10:44.210526+00:00": [
+   "keystoneauth1/tests/unit/identity/test_identity_v2.py::V2IdentityPlugin::test_invalidate_response",
+   "keystoneauth1/tests/unit/identity/test_identity_v3.py::V3IdentityPlugin::test_invalidate_response"
+  ],
+  "2020-07-23T23:58:25.263157+00:00": [
+   "keystoneauth1/tests/unit/identity/test_identity_v2.py::V2IdentityPlugin::test_invalidate_response",
+   "keystoneauth1/tests/unit/identity/test_identity_v3.py::V3IdentityPlugin::test_invalidate_response"
+  ],
+  "2020-10-28T02:46:06.315789+00:00": [
+   "keystoneauth1/tests/unit/identity/test_identity_v2.py::V2IdentityPlugin::test_invalidate_response",
+   "keystoneauth1/tests/unit/identity/test_identity_v3.py::V3IdentityPlugin::test_invalidate_response"
+  ],
+  "2021-02-01T05:33:47.368421+00:00": [
+   "keystoneauth1/tests/unit/identity/test_identity_v2.py::V2IdentityPlugin::test_invalidate_response",
+   "keystoneauth1/tests/unit/identity/test_identity_v3.py::V3IdentityPlugin::test_invalidate_response"
+  ],
+  "2021-05-08T08:21:28.421052+00:00": [
+   "keystoneauth1/tests/unit/identity/test_identity_v2.py::V2IdentityPlugin::test_invalidate_response",
+   "keystoneauth1/tests/unit/identity/test_identity_v3.py::V3IdentityPlugin::test_invalidate_response"
+  ],
+  "2021-08-12T11:09:09.473684+00:00": [
+   "keystoneauth1/tests/unit/identity/test_identity_v2.py::V2IdentityPlugin::test_invalidate_response",
+   "keystoneauth1/tests/unit/identity/test_identity_v3.py::V3IdentityPlugin::test_invalidate_response"
+  ],
+  "2021-11-16T13:56:50.526315+00:00": [
+   "keystoneauth1/tests/unit/identity/test_identity_v2.py::V2IdentityPlugin::test_invalidate_response",
+   "keystoneauth1/tests/unit/identity/test_identity_v3.py::V3IdentityPlugin::test_invalidate_response"
+  ],
+  "2022-02-20T16:44:31.578947+00:00": [
+   "keystoneauth1/tests/unit/identity/test_identity_v2.py::V2IdentityPlugin::test_invalidate_response",
+   "keystoneauth1/tests/unit/identity/test_identity_v3.py::V3IdentityPlugin::test_invalidate_response"
+  ],
+  "2022-05-27T19:32:12.631578+00:00": [
+   "keystoneauth1/tests/unit/identity/test_identity_v2.py::V2IdentityPlugin::test_invalidate_response",
+   "keystoneauth1/tests/unit/identity/test_identity_v3.py::V3IdentityPlugin::test_invalidate_response"
+  ],
+  "2022-08-31T22:19:53.684210+00:00": [
+   "keystoneauth1/tests/unit/identity/test_identity_v2.py::V2IdentityPlugin::test_invalidate_response",
+   "keystoneauth1/tests/unit/identity/test_identity_v3.py::V3IdentityPlugin::test_invalidate_response"
+  ],
+  "2022-12-06T01:07:34.736842+00:00": [
+   "keystoneauth1/tests/unit/identity/test_identity_v2.py::V2IdentityPlugin::test_invalidate_response",
+   "keystoneauth1/tests/unit/identity/test_identity_v3.py::V3IdentityPlugin::test_invalidate_response"
+  ],
+  "2023-03-12T03:55:15.789473+00:00": [
+   "keystoneauth1/tests/unit/identity/test_identity_v2.py::V2IdentityPlugin::test_invalidate_response",
+   "keystoneauth1/tests/unit/identity/test_identity_v3.py::V3IdentityPlugin::test_invalidate_response"
+  ],
+  "2023-06-16T06:42:56.842105+00:00": [
+   "keystoneauth1/tests/unit/identity/test_identity_v2.py::V2IdentityPlugin::test_invalidate_response",
+   "keystoneauth1/tests/unit/identity/test_identity_v3.py::V3IdentityPlugin::test_invalidate_response"
+  ],
+  "2023-09-20T09:30:37.894736+00:00": [
+   "keystoneauth1/tests/unit/identity/test_identity_v2.py::V2IdentityPlugin::test_invalidate_response",
+   "keystoneauth1/tests/unit/identity/test_identity_v3.py::V3IdentityPlugin::test_invalidate_response"
+  ],
+  "2023-12-25T12:18:18.947368+00:00": [
+   "keystoneauth1/tests/unit/identity/test_identity_v2.py::V2IdentityPlugin::test_invalidate_response",
+   "keystoneauth1/tests/unit/identity/test_identity_v3.py::V3IdentityPlugin::test_invalidate_response"
+  ],
+  "2024-03-30T15:06:00+00:00": [
+   "keystoneauth1/tests/unit/identity/test_identity_v2.py::V2IdentityPlugin::test_invalidate_response",
+   "keystoneauth1/tests/unit/identity/test_identity_v3.py::V3IdentityPlugin::test_invalidate_response"
+  ],
+  "2024-07-04T17:53:41.052631+00:00": [
+   "keystoneauth1/tests/unit/identity/test_identity_v2.py::V2IdentityPlugin::test_invalidate_response",
+   "keystoneauth1/tests/unit/identity/test_identity_v3.py::V3IdentityPlugin::test_invalidate_response"
+  ],
+  "2024-10-08T20:41:22.105263+00:00": [
+   "keystoneauth1/tests/unit/identity/test_identity_v2.py::V2IdentityPlugin::test_invalidate_response",
+   "keystoneauth1/tests/unit/identity/test_identity_v3.py::V3IdentityPlugin::test_invalidate_response"
+  ],
+  "2025-01-12T23:29:03.157894+00:00": [
+   "keystoneauth1/tests/unit/identity/test_identity_v2.py::V2IdentityPlugin::test_invalidate_response",
+   "keystoneauth1/tests/unit/identity/test_identity_v3.py::V3IdentityPlugin::test_invalidate_response"
+  ],
+  "2025-04-19T02:16:44.210526+00:00": [
+   "keystoneauth1/tests/unit/identity/test_identity_v2.py::V2IdentityPlugin::test_invalidate_response",
+   "keystoneauth1/tests/unit/identity/test_identity_v3.py::V3IdentityPlugin::test_invalidate_response"
+  ],
+  "2025-07-24T05:04:25.263157+00:00": [
+   "keystoneauth1/tests/unit/identity/test_identity_v2.py::V2IdentityPlugin::test_invalidate_response",
+   "keystoneauth1/tests/unit/identity/test_identity_v3.py::V3IdentityPlugin::test_invalidate_response"
+  ],
+  "2025-10-28T07:52:06.315789+00:00": [
+   "keystoneauth1/tests/unit/identity/test_identity_v2.py::V2IdentityPlugin::test_invalidate_response",
+   "keystoneauth1/tests/unit/identity/test_identity_v3.py::V3IdentityPlugin::test_invalidate_response"
+  ],
+  "2026-02-01T10:39:47.368421+00:00": [
+   "keystoneauth1/tests/unit/identity/test_identity_v2.py::V2IdentityPlugin::test_invalidate_response",
+   "keystoneauth1/tests/unit/identity/test_identity_v3.py::V3IdentityPlugin::test_invalidate_response"
+  ],
+  "2026-05-08T13:27:28.421052+00:00": [
+   "keystoneauth1/tests/unit/identity/test_identity_v2.py::V2IdentityPlugin::test_invalidate_response",
+   "keystoneauth1/tests/unit/identity/test_identity_v3.py::V3IdentityPlugin::test_invalidate_response"
+  ],
+  "2026-08-12T16:15:09.473684+00:00": [
+   "keystoneauth1/tests/unit/identity/test_identity_v2.py::V2IdentityPlugin::test_invalidate_response",
+   "keystoneauth1/tests/unit/identity/test_identity_v3.py::V3IdentityPlugin::test_invalidate_response"
+  ],
+  "2026-11-16T19:02:50.526315+00:00": [
+   "keystoneauth1/tests/unit/identity/test_identity_v2.py::V2IdentityPlugin::test_invalidate_response",
+   "keystoneauth1/tests/unit/identity/test_identity_v3.py::V3IdentityPlugin::test_invalidate_response"
+  ],
+  "2027-02-20T21:50:31.578947+00:00": [
+   "keystoneauth1/tests/unit/identity/test_identity_v2.py::V2IdentityPlugin::test_invalidate_response",
+   "keystoneauth1/tests/unit/identity/test_identity_v3.py::V3IdentityPlugin::test_invalidate_response"
+  ],
+  "2027-05-28T00:38:12.631578+00:00": [
+   "keystoneauth1/tests/unit/identity/test_identity_v2.py::V2IdentityPlugin::test_invalidate_response",
+   "keystoneauth1/tests/unit/identity/test_identity_v3.py::V3IdentityPlugin::test_invalidate_response"
+  ],
+  "2027-09-01T03:25:53.684210+00:00": [
+   "keystoneauth1/tests/unit/identity/test_identity_v2.py::V2IdentityPlugin::test_invalidate_response",
+   "keystoneauth1/tests/unit/identity/test_identity_v3.py::V3IdentityPlugin::test_invalidate_response"
+  ],
+  "2027-12-06T06:13:34.736842+00:00": [
+   "keystoneauth1/tests/unit/identity/test_identity_v2.py::V2IdentityPlugin::test_invalidate_response",
+   "keystoneauth1/tests/unit/identity/test_identity_v3.py::V3IdentityPlugin::test_invalidate_response"
+  ],
+  "2028-03-11T09:01:15.789473+00:00": [
+   "keystoneauth1/tests/unit/identity/test_identity_v2.py::V2IdentityPlugin::test_invalidate_response",
+   "keystoneauth1/tests/unit/identity/test_identity_v3.py::V3IdentityPlugin::test_invalidate_response"
+  ],
+  "2028-06-15T11:48:56.842105+00:00": [
+   "keystoneauth1/tests/unit/identity/test_identity_v2.py::V2IdentityPlugin::test_invalidate_response",
+   "keystoneauth1/tests/unit/identity/test_identity_v3.py::V3IdentityPlugin::test_invalidate_response"
+  ],
+  "2028-09-19T14:36:37.894736+00:00": [
+   "keystoneauth1/tests/unit/identity/test_identity_v2.py::V2IdentityPlugin::test_invalidate_response",
+   "keystoneauth1/tests/unit/identity/test_identity_v3.py::V3IdentityPlugin::test_invalidate_response"
+  ],
+  "2028-12-24T17:24:18.947368+00:00": [
+   "keystoneauth1/tests/unit/identity/test_identity_v2.py::V2IdentityPlugin::test_invalidate_response",
+   "keystoneauth1/tests/unit/identity/test_identity_v3.py::V3IdentityPlugin::test_invalidate_response"
+  ]
+ }
+}

@@ -28,7 +28,55 @@ Deux autres méthodes passent sur les mêmes projets :
 Les deux dernières colonnes de méthode comptent les tests fautifs trouvés. Les
 exécutions sont notées « observées + sans instrument ».
 
-@@RETRO@@
+| Projet | Écrit par l'auteur de la réparation | Annoncé 180 jours plus tôt | Tests | Cause désignée | +16 ans | Dates régulières | Exécutions |
+|---|---|---|---:|---|---:|---:|---:|
+| aiohttp-2023 | Make tests pass after year 2039 | 2039-01-01 12:00:00 | 1 | `now >= 2039-01-01 12:00:00+00:00` | 0 | 0 | 3+22 |
+| aiohttp-2026 | Make tests pass after year 2027 | 2027-05-31 10:00:06 | 2 | *trouvé par essais : heure lue par du code C* | 2 | 2 | 50+60 |
+| arrow | Allow test failures on humanize month tests | 2020-07-07 00:00:00 | 2 | `abs(round((….replace(tzutc(), 0).replace(0) - combine(….date(), 00:00:` | 0 | 2 | 56+205 |
+| botocore | Without this patch, at least 2 tests failed in 2020 | 2020-01-01 00:00:00 | 2 | `(now.replace(0, 0, 0, 0).replace(2020, 1, 1, 0, 0, 0, 0).replace(tzloc` | 2 | 2 | 13+383 |
+| dateparser-january | use current year in test_search_dates_with_prepositions | 2026-01-01 00:00:00 | 243 | `now.replace(None).replace(1, 12, 0, 0, 0, 0, None, 0).replace(None).re` | 1 | 243 | 30+596 |
+| dateparser-november | the test fails from 2027-01-01 | 2027-01-01 00:00:00 | 451 | `now.replace(9, 15, 0, 0, 0, 0, None, 0).replace(None).replace(zoneinfo` | 1 | 1 | 110+377 |
+| dulwich | Make tests pass after 2023-03-30 | 2023-03-30 13:10:22 | 2 | *trouvé par essais : heure lue par un autre programme* | 2 | 2 | 42+58 |
+| faker | ISSUE-1123 handle leap day year shifts | 2020-02-29 00:00:00 | 6 | `now.date().replace((now.date().year - 19))` | 0 | 0 | 19+221 |
+| keystoneauth | Make tests pass in 2020 | 2019-12-31 23:58:10 | 2 | `now + 0:02:00 > 2020-01-01 00:00:10.000123` | 2 | 2 | 12+25 |
+| keystonemiddleware | Make tests pass in 2022 | 2022-10-03 16:56:01 | 2 | `now + 0:02:00 > 2022-10-03 16:58:01` | 2 | 2 | 12+112 |
+| khal | Make tests independent of current date | 2016-03-13 06:59:59 | 2 | `now < 2016-03-13 07:00:00` | 2 | 2 | 22+95 |
+| mitmproxy | Fix tests after 2037 | 2037-07-15 00:00:00 | 1 | `now >= 2131228800` | 1 | 1 | 3+12 |
+| parsedatetime | failed on June 30th after noon and […] on February 28th of a leap year | 2026-06-30 12:00:00 | 2 | `now < now.replace(6, 30, 12, 0, 0, 0, None, 0)` | 0 | 0 | 61+194 |
+| PyGithub | Without this patch, tests fail after 2024-11-25 | 2024-11-25 00:59:42 | 1 | `now > 2024-11-25 00:59:42+00:00` | 1 | 1 | 12+40 |
+| pysaml2-2020 | Allow tests to pass after 2020 | 2020-02-10 00:00:03 | 90 | `now.strftime('%Y-%m-%dT%H:%M:%SZ')` | 90 | 90 | 81+289 |
+| pysaml2-2024 | Make tests pass after 2024 | 2020-02-10 09:59:30 | 2 | *trouvé par essais* | 2 | 6 | 85+122 |
+| python-keystoneclient | Without this patch, build failed after 2019-12-31 | 2019-12-31 23:58:10 | 19 | `now + 0:02:00 > 2020-01-01 00:00:10.000123` | 19 | 19 | 11+101 |
+| python3-saml-august | tests: make tests pass in 2020 | 2020-06-17 14:59:14 | 14 | `(now - 1970-01-01 00:00:00) // 0:00:01 >= 1592405954` | 14 | 14 | 108+134 |
+| python3-saml-may | Make tests pass in 2020 | 2020-03-05 18:19:42 | 15 | *trouvé par essais* | 15 | 15 | 109+158 |
+| tempora | Fix broken assumption for leap year | 2023-02-28 18:11:00 | 1 | `(now + 365 days, 5:49:00).replace(now.year)` | 0 | 0 | 14+77 |
+| trustme | broke tests […] when running after 2038-01-01 | 2038-01-01 00:00:00 | 6 | `now <= 2038-01-01 00:00:00` | 6 | 6 | 16+17 |
+| tuf-2026 | re-sign repository_data with an expiry in 2050 | 2030-01-01 00:00:00 | 28 | `now >= 2030-01-01 00:00:00+00:00` | 28 | 28 | 100+91 |
+| urllib3 | expects the current date to be no more than two years in the future of RECENT_DATE | 2017-12-31 00:00:00 | 1 | `(now - 730 days, 0:00:00).date() < 2016-01-01` | 1 | 1 | 2+9 |
+
+**Ce qu'on y lit.** 23 cas ont pu être rejoués.
+
+- Dans 22 cas, la panne annoncée est celle que l'auteur a réparée : mêmes fichiers, ou
+  tests qui lisent ces fichiers.
+- Dans le 23ᵉ, `pysaml2-2024`, deux tests sont annoncés à juste titre, mais **pour une autre
+  raison** (un fichier périmé le 10 février 2020). La panne de 2024 décrite par l'auteur ne se
+  produit pas sur ma machine : l'exécution « +16 ans » ne la montre pas non plus.
+- L'exécution « +16 ans » ne voit rien dans 5 cas (`aiohttp-2023`, `arrow`, `faker`,
+  `parsedatetime`, `tempora`), et un seul test sur 243 et sur 451 dans les deux cas
+  `dateparser`.
+- Pour les dates régulières, c'est 4 cas sans rien, et un seul test sur 451 dans
+  `dateparser-november`.
+
+**Vérification.** Chaque annonce a été comparée aux exécutions à dates régulières, faites
+sans l'outil : 32 813 comparaisons, 5 démenties. Les cinq viennent de trois tests de
+`pysaml2-2020` qui échouent de temps en temps au hasard, quelle que soit la date. Relancés
+40 fois sans l'outil à une même date, ils échouent de 1 à 3 fois
+([`by_chance.txt`](../bench/results/by_chance.txt)). À l'inverse, quatre tests de
+`pysaml2-2024`, de la même famille, ont échoué à certaines de ces dates sans avoir été
+annoncés. L'outil avait signalé l'un comme échouant au hasard et un autre comme douteux.
+
+**Trois cas choisis n'ont pas pu être rejoués.** `aiosmtplib` demande Python 3.9,
+`holidays-2019` Python 2, et la réparation de `celery` ne concernait finalement aucun test.
 
 **Ce que ce tableau ne prouve pas.**
 
@@ -60,7 +108,34 @@ La suite de tests de projets libres, prise telle quelle, est parcourue sur dix
 ans. Ensuite la suite d'origine est relancée **sans l'outil** à des instants tirés
 au hasard. On compte, pour chaque test, si le résultat annoncé est le bon.
 
-@@CORPUS@@
+| Projet | Tests | Déjà en échec | Hors date | Calculés | En partie | Essayés | Changements | Prévisions vérifiées | Fausses | Suite (s) | Parcours (s) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| apscheduler3 | 441 | 0 | 0 | 421 | 0 | 20 | 0 | 1684 | 0 | 1 | 22 |
+| arrow | 1904 | 0 | 1845 | 24 | 27 | 8 | 0 | 7481 | 0 | 19 | 584 |
+| babel | 8308 | 0 | 7001 | 24 | 1265 | 18 | 0 | 28101 | 0 | 17 | 3845 |
+| cachetools | 500 | 0 | 490 | 0 | 0 | 10 | 0 | 1960 | 0 | 1 | 9 |
+| croniter | 314 | 0 | 307 | 0 | 2 | 5 | 0 | 1228 | 0 | 3 | 106 |
+| dateparser | 2920 | 0 | 2104 | 11 | 717 | 88 | 0 | 9714 | 0 | 21 | 1919 |
+| dateutil | 5349 | 4 | 0 | 5314 | 5 | 26 | 0 | 21259 | 0 | 22 | 776 |
+| flask | 494 | 0 | 459 | 0 | 34 | 1 | 0 | 1836 | 0 | 2 | 186 |
+| holidays | 1512 | 0 | 1088 | 412 | 9 | 3 | 0 | 6018 | 0 | 9 | 299 |
+| humanize | 911 | 0 | 0 | 910 | 0 | 1 | 0 | 3640 | 0 | 8 | 133 |
+| itsdangerous | 297 | 0 | 297 | 0 | 0 | 0 | 0 | 1188 | 0 | 1 | 3 |
+| jinja | 911 | 0 | 904 | 0 | 0 | 7 | 0 | 3616 | 0 | 3 | 49 |
+| parsedatetime | 1744 | 0 | 1723 | 0 | 20 | 1 | 0 | 6892 | 0 | 9 | 180 |
+| pyjwt | 500 | 0 | 470 | 2 | 25 | 3 | 0 | 1888 | 0 | 6 | 99 |
+| python-jose | 470 | 1 | 457 | 0 | 11 | 1 | 0 | 1828 | 0 | 26 | 188 |
+| schedule | 81 | 0 | 53 | 15 | 10 | 3 | 0 | 276 | 0 | 0 | 77 |
+| vobject | 1513 | 3 | 1377 | 8 | 112 | 13 | 0 | 5540 | 0 | 32 | 2375 |
+| werkzeug | 1031 | 0 | 993 | 0 | 6 | 32 | 0 | 3972 | 0 | 9 | 301 |
+
+**18 projets, 29 200 tests, 108 121 prévisions vérifiées, aucune fausse.** Aucun changement
+n'est annoncé, et aucun n'a été vu aux dates d'essai.
+
+À lire avec prudence. Les trois quarts de ces prévisions portent sur des tests « hors
+date », pour lesquels dire « rien ne changera » est facile. Il en reste environ 30 000 sur
+des tests qui regardent vraiment l'heure. Et la vérification se fait à quatre dates par
+projet, toutes les mêmes pour tous ses tests.
 
 « Déjà en échec » : le test échoue dès aujourd'hui dans ma machine, avec ou sans
 l'outil (données ou service manquants) ; il est laissé de côté. « Hors date » : le test
@@ -70,7 +145,24 @@ le test n'est essayé qu'à quelques dates.
 
 ### Des tests exposés à un instant malheureux
 
-@@CROSSINGS@@
+Au cours des 41 parcours des parties 1 et 2, l'outil a trouvé, dans 6 projets, 28 tests qui
+échouent si minuit, ou un autre instant, tombe entre deux de leurs lectures de l'heure. Chaque échec a été provoqué
+deux fois sans instrument, et disparaît quand la même pause tombe dix minutes plus tôt ou
+plus tard.
+
+| Projet | Tests | Instant | Écart entre les deux lectures |
+|---|---:|---|---|
+| `dateparser` | 18 | minuit | environ 1 ms |
+| `khal` | 1 | minuit, depuis le chargement du fichier | 0,16 s |
+| `khal` | 3 | le Nouvel An | 0,05 ms |
+| `arrow` | 3 | changement d'heure aux États-Unis | 0,2 ms |
+| `babel` | 1 | le Nouvel An | 0,2 ms |
+| `schedule` | 1 | retour à l'heure d'hiver | 0,05 ms |
+| `tempora` | 1 | midi, entre autres | 0,4 ms |
+
+**Aucun n'est urgent.** Le plus exposé, celui de `khal`, échouerait une fois sur 530 000
+exécutions environ. C'est l'explication d'un échec rare et inexpliqué, pas une panne à
+réparer toutes affaires cessantes.
 
 Ces projets ont été choisis parce qu'ils manipulent des dates ; ils ne
 représentent pas l'ensemble des projets Python.

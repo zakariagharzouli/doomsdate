@@ -1,0 +1,1801 @@
+{
+ "name": "parsedatetime",
+ "repo": "bear/parsedatetime",
+ "fix": "cec5444",
+ "said": "failed on June 30th after noon and […] on February 28th of a leap year",
+ "repaired": "2026-12-22T21:12:59-05:00",
+ "from": "2026-06-25T12:00:00-05:00",
+ "touched": [
+  "tests/TestComplexDateTimes.py",
+  "tests/TestSimpleOffsets.py"
+ ],
+ "scan": {
+  "from": "2026-06-25T17:00:00+00:00",
+  "to": "2036-06-25T03:12:00+00:00",
+  "tests": 149,
+  "failing_today": 0,
+  "changes": [
+   {
+    "test": "tests/TestComplexDateTimes.py::test::testDate3ConfusedHourAndYear",
+    "from": "2026-06-30T12:00:00+00:00",
+    "between": [
+     "2026-06-30T11:59:59.976417+00:00",
+     "2026-06-30T11:59:59.963583+00:00"
+    ],
+    "until": "2026-07-01T00:00:00+00:00",
+    "over_by": "2026-07-01T00:00:00+00:00",
+    "before": "passed",
+    "after": "failed",
+    "exact": true,
+    "confirmed": true,
+    "condition": "now < now.replace(6, 30, 12, 0, 0, 0, None, 0)",
+    "file": "/tmp/claude-0/s/789592227797/scratchpad/retro/parsedatetime/tests/TestComplexDateTimes.py",
+    "line": 44,
+    "function": "testDate3ConfusedHourAndYear",
+    "error": "/usr/lib/python3.12/unittest/case.py:715: AssertionError: Result does not match target value\n\n\tResult:\n\t(time.struct_time(tm_year=2026, tm_mon=6, tm_mday=30, tm_hour=12, tm_min=0, tm_sec=0, tm_wday=1, tm_yday=181, tm_isdst=-1), pdtContext(accuracy=pdtContext.ACU_MONTH | pdtContext.ACU_DAY | pdtContext.ACU_HOUR))\n\n\tExpected:\n\t(time.struct_time(tm_year=2027, tm_mon=6, tm_mday=30, tm_hour=12, tm_min=0, tm_sec=0, tm_wday=2, tm_yday=181, tm_isdst=-1), pdtContext(accuracy=pdtContext.ACU_MONTH | pdtContext.ACU_DAY | pdtContext.ACU_HOUR))",
+    "failing_share": 0.000274,
+    "stretches": 2,
+    "all_known": false,
+    "by_chance_before": false
+   },
+   {
+    "test": "tests/TestSimpleOffsets.py::test::testNextMonth",
+    "from": "2028-02-28T00:00:02.269556+00:00",
+    "between": [
+     "2028-02-27T23:59:39.997120+00:00",
+     "2028-02-28T00:00:02.269556+00:00"
+    ],
+    "until": null,
+    "over_by": "2028-02-29T00:00:02.264649+00:00",
+    "before": "passed",
+    "after": "failed",
+    "exact": false,
+    "confirmed": true,
+    "condition": "",
+    "file": "",
+    "line": 0,
+    "function": "",
+    "error": "/usr/lib/python3.12/unittest/case.py:715: AssertionError: Tuples differ: ((2030, 2, 28, 0, 0, 0, 0, 0, 0), pdtContext([47 chars]DAY)) != ((2029, 2, 28, 0, 0, 0, 0, 0, 0), pdtContext([47 chars]DAY))\n\nFirst differing element 0:\n(2030, 2, 28, 0, 0, 0, 0, 0, 0)\n(2029, 2, 28, 0, 0, 0, 0, 0, 0)\n\n- ((2030, 2, 28, 0, 0, 0, 0, 0, 0),\n?     ^^\n\n+ ((2029, 2, 28, 0, 0, 0, 0, 0, 0),\n?     ^^\n\n   pdtContext(accuracy=pdtContext.ACU_MONTH | pdtContext.ACU_DAY))",
+    "failing_share": 0.0,
+    "stretches": 1,
+    "all_known": false,
+    "by_chance_before": false
+   }
+  ],
+  "fail_when_an_instant_passes_during_the_test": [],
+  "never_look_at_the_clock": 65,
+  "proved_over_whole_period": 1,
+  "partially_proved": {
+   "tests/TestAlternativeAbbreviations.py::test::testDaysOfWeek": 0.0,
+   "tests/TestAlternativeAbbreviations.py::test::testMonths": 0.0,
+   "tests/TestAustralianLocale.py::test::testDates": 0.0,
+   "tests/TestAustralianLocale.py::test::testTimes": 0.0025,
+   "tests/TestComplexDateTimes.py::test::testDate3ConfusedHourAndYear": 0.0006,
+   "tests/TestComplexDateTimes.py::test::testDates": 0.1027,
+   "tests/TestContext.py::test::testContext": 0.0,
+   "tests/TestContext.py::test::testSources": 0.0025,
+   "tests/TestErrors.py::test::testErrors": 0.0,
+   "tests/TestFrenchLocale.py::test::testDates": 0.0,
+   "tests/TestFrenchLocale.py::test::testTimes": 0.0025,
+   "tests/TestFrenchLocale.py::test::testWeekDays": 0.0,
+   "tests/TestGermanLocale.py::test::testDates": 0.0,
+   "tests/TestGermanLocale.py::test::testTimes": 0.0025,
+   "tests/TestInputLimits.py::test::testLimitIsConfigurable": 0.0025,
+   "tests/TestInputLimits.py::test::testParseAtLimitIsAccepted": 0.0,
+   "tests/TestLocaleBase.py::test::testDates": 0.0,
+   "tests/TestLocaleBase.py::test::testTimes": 0.0025,
+   "tests/TestLocaleBase.py::test::testWeekDays": 0.0,
+   "tests/TestLocaleBase.py::TestDayOffsets::testDates": 0.0,
+   "tests/TestLocaleBase.py::TestDayOffsets::testTimes": 0.0025,
+   "tests/TestLocaleBase.py::TestDayOffsets::testWeekDays": 0.0,
+   "tests/TestLocaleBase.py::TestDayOffsets::test_dayoffsets": 0.0025,
+   "tests/TestModifierComplexity.py::test::testNestedReuseDoesNotChangeResults": 0.0,
+   "tests/TestModifierComplexity.py::test::testRepeatedModifierIsFast": 0.0,
+   "tests/TestMultiple.py::test::testMultipleItemsSingleCharUnits": 0.0,
+   "tests/TestMultiple.py::test::testMultipleItemsWithPunctuation": 0.0,
+   "tests/TestMultiple.py::test::testSimpleMultipleItems": 0.0,
+   "tests/TestMultiple.py::test::testUnixATStyle": 0.0001,
+   "tests/TestMultiple.py::test::testUnixATStyleNegative": 0.0001,
+   "tests/TestParseDTTimezone.py::test_default_source_time_is_now_in_tzinfo[now-delta0-tz0]": 0.0,
+   "tests/TestParseDTTimezone.py::test_default_source_time_is_now_in_tzinfo[now-delta0-tz1]": 0.0,
+   "tests/TestParseDTTimezone.py::test_default_source_time_is_now_in_tzinfo[in 2 hours-delta1-tz0]": 0.0,
+   "tests/TestParseDTTimezone.py::test_default_source_time_is_now_in_tzinfo[in 2 hours-delta1-tz1]": 0.0,
+   "tests/TestParseDTTimezone.py::test_default_source_time_is_now_in_tzinfo[3 days ago-delta2-tz0]": 0.0,
+   "tests/TestParseDTTimezone.py::test_default_source_time_is_now_in_tzinfo[3 days ago-delta2-tz1]": 0.0,
+   "tests/TestParseDTTimezone.py::test_relative_day_uses_the_date_in_tzinfo[tz0]": 0.0027,
+   "tests/TestParseDTTimezone.py::test_relative_day_uses_the_date_in_tzinfo[tz1]": 0.0027,
+   "tests/TestParseDTTimezone.py::test_default_source_time_without_tzinfo_is_local": 0.0,
+   "tests/TestPhrases.py::test::testEndOfPhrases": 0.0025,
+   "tests/TestPhrases.py::test::testPhraseWithDays_DOWStyle_1_False": 0.0,
+   "tests/TestPhrases.py::test::testPhrases": 0.0,
+   "tests/TestRanges.py::test::testDates": 0.0,
+   "tests/TestRanges.py::test::testTimes": 0.0001,
+   "tests/TestRussianLocale.py::test::testDates": 0.0,
+   "tests/TestRussianLocale.py::test::testDatesLang": 0.0,
+   "tests/TestRussianLocale.py::test::testTimes": 0.0025,
+   "tests/TestRussianLocale.py::test::testdayOffsets": 0.0025,
+   "tests/TestSimpleDateTimes.py::test::testDates": 0.0,
+   "tests/TestSimpleDateTimes.py::test::testDaySuffixes": 0.0,
+   "tests/TestSimpleDateTimes.py::test::testDays": 0.0,
+   "tests/TestSimpleDateTimes.py::test::testDaysOfWeek": 0.0,
+   "tests/TestSimpleDateTimes.py::test::testLeapDays": 0.0,
+   "tests/TestSimpleDateTimes.py::test::testMidnight": 0.0025,
+   "tests/TestSimpleDateTimes.py::test::testNoon": 0.0025,
+   "tests/TestSimpleDateTimes.py::test::testSpecialTimes": 0.0025,
+   "tests/TestSimpleDateTimes.py::test::testTimes": 0.0,
+   "tests/TestSimpleDateTimes.py::test::testYearParseStyle": 0.0,
+   "tests/TestSimpleOffsets.py::test::testMinutesBeforeNow": 0.0,
+   "tests/TestSimpleOffsets.py::test::testMinutesFromNow": 0.0,
+   "tests/TestSimpleOffsets.py::test::testNextMonth": 0.0,
+   "tests/TestSimpleOffsets.py::test::testNextWeekDay": 0.0,
+   "tests/TestSimpleOffsets.py::test::testNextWeekDayWithTime": 0.0,
+   "tests/TestSimpleOffsets.py::test::testNow": 0.0,
+   "tests/TestSimpleOffsets.py::test::testRightNow": 0.0,
+   "tests/TestSimpleOffsets.py::test::testSpecials": 0.0025,
+   "tests/TestSimpleOffsets.py::test::testWeekBeforeNow": 0.0,
+   "tests/TestSimpleOffsets.py::test::testWeekFromNow": 0.0,
+   "tests/TestSimpleOffsetsHours.py::test::testHoursBeforeNow": 0.0,
+   "tests/TestSimpleOffsetsHours.py::test::testHoursFromNow": 0.0,
+   "tests/TestSimpleOffsetsNoon.py::test::testOffsetAfterNoon": 0.0018,
+   "tests/TestSimpleOffsetsNoon.py::test::testOffsetBeforeModifiedNoon": 0.0,
+   "tests/TestSimpleOffsetsNoon.py::test::testOffsetBeforeNoon": 0.0,
+   "tests/TestStartTimeFromSourceTime.py::test::testEndOfPhrases": 0.0025,
+   "tests/TestUnits.py::test::testDays": 0.0,
+   "tests/TestUnits.py::test::testHours": 0.0,
+   "tests/TestUnits.py::test::testMinutes": 0.0,
+   "tests/TestUnits.py::test::testMonths": 0.0,
+   "tests/TestUnits.py::test::testNegativeDays": 0.0,
+   "tests/TestUnits.py::test::testWeeks": 0.0,
+   "tests/TestUnits.py::test::testYears": 0.0
+  },
+  "sampled_only": {
+   "tests/TestInputLimits.py::test::testWorstCaseInputIsBounded": "the clock is observed too many times",
+   "tests/TestSimpleDateTimes.py::test::testWordBoundaries": "the clock is observed too many times"
+  },
+  "not_followable": {},
+  "unstable": [],
+  "runs": {
+   "observe": 61,
+   "plain": 194
+  },
+  "seconds": 423.1,
+  "suite_seconds": 2.3,
+  "log": [
+   {
+    "mode": "plain",
+    "launch": 1782406800000000,
+    "tests": null,
+    "seconds": 2.33
+   },
+   {
+    "mode": "observe",
+    "launch": 1782406800000000,
+    "tests": null,
+    "seconds": 33.23
+   },
+   {
+    "mode": "plain",
+    "launch": 1782432002000000,
+    "tests": 82,
+    "seconds": 1.72
+   },
+   {
+    "mode": "plain",
+    "launch": 1835352000000000,
+    "tests": 84,
+    "seconds": 1.57
+   },
+   {
+    "mode": "plain",
+    "launch": 1782406800000000,
+    "tests": 1,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1835352000000000,
+    "tests": 1,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1835352000000000,
+    "tests": 1,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1782410402000000,
+    "tests": 60,
+    "seconds": 1.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1835483400000000,
+    "tests": 83,
+    "seconds": 1.57
+   },
+   {
+    "mode": "plain",
+    "launch": 1782950402000000,
+    "tests": 83,
+    "seconds": 1.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1835397000000000,
+    "tests": 83,
+    "seconds": 1.72
+   },
+   {
+    "mode": "plain",
+    "launch": 1782493202000000,
+    "tests": 83,
+    "seconds": 2.22
+   },
+   {
+    "mode": "plain",
+    "launch": 1835393400000000,
+    "tests": 83,
+    "seconds": 1.57
+   },
+   {
+    "mode": "plain",
+    "launch": 1783011602000000,
+    "tests": 83,
+    "seconds": 1.62
+   },
+   {
+    "mode": "plain",
+    "launch": 1832932800000000,
+    "tests": 83,
+    "seconds": 2.22
+   },
+   {
+    "mode": "plain",
+    "launch": 1782925202000000,
+    "tests": 83,
+    "seconds": 1.97
+   },
+   {
+    "mode": "plain",
+    "launch": 1861876800000000,
+    "tests": 83,
+    "seconds": 1.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1785542402000000,
+    "tests": 10,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1801396800000000,
+    "tests": 83,
+    "seconds": 1.72
+   },
+   {
+    "mode": "plain",
+    "launch": 1785603602000000,
+    "tests": 9,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1801310400000000,
+    "tests": 83,
+    "seconds": 1.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1782406862000000,
+    "tests": 8,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1801224000000000,
+    "tests": 83,
+    "seconds": 2.42
+   },
+   {
+    "mode": "observe",
+    "launch": 1835352000000000,
+    "tests": 1,
+    "seconds": 0.52
+   },
+   {
+    "mode": "observe",
+    "launch": 1830294000000000,
+    "tests": 84,
+    "seconds": 15.32
+   },
+   {
+    "mode": "observe",
+    "launch": 1782666001000000,
+    "tests": 83,
+    "seconds": 14.36
+   },
+   {
+    "mode": "observe",
+    "launch": 1798763400000000,
+    "tests": 83,
+    "seconds": 15.5
+   },
+   {
+    "mode": "observe",
+    "launch": 1812319200000000,
+    "tests": 83,
+    "seconds": 14.86
+   },
+   {
+    "mode": "observe",
+    "launch": 1941807600000000,
+    "tests": 83,
+    "seconds": 14.81
+   },
+   {
+    "mode": "observe",
+    "launch": 1812319309000000,
+    "tests": 51,
+    "seconds": 11.26
+   },
+   {
+    "mode": "observe",
+    "launch": 1811754000000000,
+    "tests": 83,
+    "seconds": 13.81
+   },
+   {
+    "mode": "observe",
+    "launch": 2097889920000000,
+    "tests": 83,
+    "seconds": 15.11
+   },
+   {
+    "mode": "observe",
+    "launch": 1835438400000000,
+    "tests": 83,
+    "seconds": 14.11
+   },
+   {
+    "mode": "observe",
+    "launch": 1867014000000000,
+    "tests": 83,
+    "seconds": 14.5
+   },
+   {
+    "mode": "observe",
+    "launch": 1830211201000000,
+    "tests": 7,
+    "seconds": 1.08
+   },
+   {
+    "mode": "observe",
+    "launch": 1923652799995077,
+    "tests": 7,
+    "seconds": 0.77
+   },
+   {
+    "mode": "observe",
+    "launch": 1802649599997896,
+    "tests": 4,
+    "seconds": 0.87
+   },
+   {
+    "mode": "observe",
+    "launch": 1830297601000000,
+    "tests": 4,
+    "seconds": 4.13
+   },
+   {
+    "mode": "observe",
+    "launch": 1859241601000000,
+    "tests": 3,
+    "seconds": 0.62
+   },
+   {
+    "mode": "observe",
+    "launch": 1818417599998034,
+    "tests": 2,
+    "seconds": 0.47
+   },
+   {
+    "mode": "observe",
+    "launch": 1817078401000000,
+    "tests": 1,
+    "seconds": 0.47
+   },
+   {
+    "mode": "observe",
+    "launch": 1818979201000000,
+    "tests": 1,
+    "seconds": 0.42
+   },
+   {
+    "mode": "observe",
+    "launch": 1830211302000000,
+    "tests": 5,
+    "seconds": 0.92
+   },
+   {
+    "mode": "observe",
+    "launch": 1782406802000000,
+    "tests": 2,
+    "seconds": 0.67
+   },
+   {
+    "mode": "observe",
+    "launch": 1827792001000000,
+    "tests": 3,
+    "seconds": 0.87
+   },
+   {
+    "mode": "observe",
+    "launch": 1835395201000000,
+    "tests": 4,
+    "seconds": 0.87
+   },
+   {
+    "mode": "observe",
+    "launch": 1835395261000000,
+    "tests": 4,
+    "seconds": 0.97
+   },
+   {
+    "mode": "observe",
+    "launch": 1831636799997449,
+    "tests": 2,
+    "seconds": 3.47
+   },
+   {
+    "mode": "observe",
+    "launch": 1796083201000000,
+    "tests": 2,
+    "seconds": 0.58
+   },
+   {
+    "mode": "observe",
+    "launch": 1828656001000000,
+    "tests": 1,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 2082758402000000,
+    "tests": 83,
+    "seconds": 1.52
+   },
+   {
+    "mode": "plain",
+    "launch": 2085436802000000,
+    "tests": 83,
+    "seconds": 1.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1835483400000000,
+    "tests": 1,
+    "seconds": 0.27
+   },
+   {
+    "mode": "plain",
+    "launch": 2095891202000000,
+    "tests": 83,
+    "seconds": 1.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1835397000000000,
+    "tests": 1,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1848700802000000,
+    "tests": 83,
+    "seconds": 1.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1835393400000000,
+    "tests": 1,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1835393400000000,
+    "tests": 1,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1835393400000000,
+    "tests": 1,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 2082931202000000,
+    "tests": 82,
+    "seconds": 2.52
+   },
+   {
+    "mode": "plain",
+    "launch": 2085955202000000,
+    "tests": 82,
+    "seconds": 1.57
+   },
+   {
+    "mode": "plain",
+    "launch": 2096236802000000,
+    "tests": 82,
+    "seconds": 1.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1832976002000000,
+    "tests": 82,
+    "seconds": 1.52
+   },
+   {
+    "mode": "plain",
+    "launch": 2096064002000000,
+    "tests": 82,
+    "seconds": 1.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1782464402000000,
+    "tests": 80,
+    "seconds": 1.77
+   },
+   {
+    "mode": "plain",
+    "launch": 1803816000000000,
+    "tests": 82,
+    "seconds": 1.52
+   },
+   {
+    "mode": "plain",
+    "launch": 2096150402000000,
+    "tests": 82,
+    "seconds": 1.55
+   },
+   {
+    "mode": "plain",
+    "launch": 1803861000000000,
+    "tests": 82,
+    "seconds": 1.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1782424802000000,
+    "tests": 60,
+    "seconds": 1.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1806494400000000,
+    "tests": 82,
+    "seconds": 1.57
+   },
+   {
+    "mode": "plain",
+    "launch": 1782442802000000,
+    "tests": 80,
+    "seconds": 1.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1806408000000000,
+    "tests": 82,
+    "seconds": 2.02
+   },
+   {
+    "mode": "plain",
+    "launch": 2085868802000000,
+    "tests": 20,
+    "seconds": 0.62
+   },
+   {
+    "mode": "plain",
+    "launch": 1830254400000000,
+    "tests": 61,
+    "seconds": 1.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1812844802000000,
+    "tests": 19,
+    "seconds": 1.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1830168000000000,
+    "tests": 81,
+    "seconds": 1.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1941148802000000,
+    "tests": 17,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1798804800000000,
+    "tests": 65,
+    "seconds": 1.57
+   },
+   {
+    "mode": "plain",
+    "launch": 1782896402000000,
+    "tests": 15,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1798891200000000,
+    "tests": 82,
+    "seconds": 1.72
+   },
+   {
+    "mode": "plain",
+    "launch": 1798794002000000,
+    "tests": 11,
+    "seconds": 1.12
+   },
+   {
+    "mode": "plain",
+    "launch": 1798977600000000,
+    "tests": 82,
+    "seconds": 1.52
+   },
+   {
+    "mode": "plain",
+    "launch": 2093216402000000,
+    "tests": 10,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1801438200000000,
+    "tests": 82,
+    "seconds": 1.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1817110802000000,
+    "tests": 9,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1798763400000000,
+    "tests": 64,
+    "seconds": 1.58
+   },
+   {
+    "mode": "plain",
+    "launch": 1798675202000000,
+    "tests": 8,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1800014400000000,
+    "tests": 82,
+    "seconds": 1.57
+   },
+   {
+    "mode": "plain",
+    "launch": 2085350402000000,
+    "tests": 7,
+    "seconds": 1.22
+   },
+   {
+    "mode": "plain",
+    "launch": 1803857400000000,
+    "tests": 82,
+    "seconds": 1.52
+   },
+   {
+    "mode": "plain",
+    "launch": 2085469202000000,
+    "tests": 8,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1801441800000000,
+    "tests": 82,
+    "seconds": 1.77
+   },
+   {
+    "mode": "plain",
+    "launch": 1798763462000000,
+    "tests": 7,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1802692800000000,
+    "tests": 82,
+    "seconds": 1.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1811754062000000,
+    "tests": 7,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1806535800000000,
+    "tests": 82,
+    "seconds": 1.62
+   },
+   {
+    "mode": "plain",
+    "launch": 1827651602000000,
+    "tests": 7,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1805112000000000,
+    "tests": 82,
+    "seconds": 1.82
+   },
+   {
+    "mode": "plain",
+    "launch": 1830470402000000,
+    "tests": 7,
+    "seconds": 1.02
+   },
+   {
+    "mode": "plain",
+    "launch": 1809127800000000,
+    "tests": 82,
+    "seconds": 1.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1867014062000000,
+    "tests": 7,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1806539400000000,
+    "tests": 82,
+    "seconds": 1.58
+   },
+   {
+    "mode": "plain",
+    "launch": 2087856002000000,
+    "tests": 6,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1807790400000000,
+    "tests": 82,
+    "seconds": 1.52
+   },
+   {
+    "mode": "plain",
+    "launch": 2093817602000000,
+    "tests": 5,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1811806200000000,
+    "tests": 65,
+    "seconds": 2.12
+   },
+   {
+    "mode": "plain",
+    "launch": 2082704402000000,
+    "tests": 2,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1809131400000000,
+    "tests": 82,
+    "seconds": 1.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1783504802000000,
+    "tests": 1,
+    "seconds": 0.27
+   },
+   {
+    "mode": "plain",
+    "launch": 1810382400000000,
+    "tests": 82,
+    "seconds": 1.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1783512002000000,
+    "tests": 1,
+    "seconds": 0.27
+   },
+   {
+    "mode": "plain",
+    "launch": 1814398200000000,
+    "tests": 82,
+    "seconds": 1.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1782406800000000,
+    "tests": 1,
+    "seconds": 0.26
+   },
+   {
+    "mode": "plain",
+    "launch": 1814398200000000,
+    "tests": 1,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1814398200000000,
+    "tests": 1,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1802649662000000,
+    "tests": 1,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1811809800000000,
+    "tests": 81,
+    "seconds": 1.57
+   },
+   {
+    "mode": "plain",
+    "launch": 1812880802000000,
+    "tests": 1,
+    "seconds": 0.27
+   },
+   {
+    "mode": "plain",
+    "launch": 1813060800000000,
+    "tests": 81,
+    "seconds": 1.97
+   },
+   {
+    "mode": "plain",
+    "launch": 1817076600000000,
+    "tests": 81,
+    "seconds": 1.52
+   },
+   {
+    "mode": "plain",
+    "launch": 2082758462000000,
+    "tests": 1,
+    "seconds": 0.27
+   },
+   {
+    "mode": "plain",
+    "launch": 1814401800000000,
+    "tests": 81,
+    "seconds": 1.52
+   },
+   {
+    "mode": "plain",
+    "launch": 2085437102000000,
+    "tests": 1,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1815652800000000,
+    "tests": 81,
+    "seconds": 1.53
+   },
+   {
+    "mode": "plain",
+    "launch": 2087337602000000,
+    "tests": 1,
+    "seconds": 0.27
+   },
+   {
+    "mode": "plain",
+    "launch": 1819755000000000,
+    "tests": 80,
+    "seconds": 1.52
+   },
+   {
+    "mode": "plain",
+    "launch": 2096020802000000,
+    "tests": 1,
+    "seconds": 0.27
+   },
+   {
+    "mode": "plain",
+    "launch": 1817080200000000,
+    "tests": 81,
+    "seconds": 1.62
+   },
+   {
+    "mode": "plain",
+    "launch": 2096668802000000,
+    "tests": 1,
+    "seconds": 0.27
+   },
+   {
+    "mode": "plain",
+    "launch": 1818331200000000,
+    "tests": 81,
+    "seconds": 1.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1943308802000000,
+    "tests": 81,
+    "seconds": 1.62
+   },
+   {
+    "mode": "plain",
+    "launch": 1822347000000000,
+    "tests": 80,
+    "seconds": 1.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1783209602000000,
+    "tests": 81,
+    "seconds": 1.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1819758600000000,
+    "tests": 80,
+    "seconds": 1.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1796342402000000,
+    "tests": 81,
+    "seconds": 1.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1821009600000000,
+    "tests": 80,
+    "seconds": 1.47
+   },
+   {
+    "mode": "plain",
+    "launch": 2083017602000000,
+    "tests": 81,
+    "seconds": 1.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1825025400000000,
+    "tests": 80,
+    "seconds": 1.48
+   },
+   {
+    "mode": "plain",
+    "launch": 2083190402000000,
+    "tests": 81,
+    "seconds": 1.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1822350600000000,
+    "tests": 80,
+    "seconds": 1.47
+   },
+   {
+    "mode": "plain",
+    "launch": 2085609602000000,
+    "tests": 81,
+    "seconds": 1.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1823601600000000,
+    "tests": 80,
+    "seconds": 1.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1809302402000000,
+    "tests": 81,
+    "seconds": 1.57
+   },
+   {
+    "mode": "plain",
+    "launch": 1827617400000000,
+    "tests": 80,
+    "seconds": 1.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1782428402000000,
+    "tests": 59,
+    "seconds": 1.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1825029000000000,
+    "tests": 80,
+    "seconds": 1.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1865116802000000,
+    "tests": 81,
+    "seconds": 1.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1826280000000000,
+    "tests": 80,
+    "seconds": 1.89
+   },
+   {
+    "mode": "plain",
+    "launch": 1798815602000000,
+    "tests": 64,
+    "seconds": 1.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1830295800000000,
+    "tests": 61,
+    "seconds": 1.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1782907202000000,
+    "tests": 13,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1827621000000000,
+    "tests": 80,
+    "seconds": 1.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1817121602000000,
+    "tests": 9,
+    "seconds": 0.31
+   },
+   {
+    "mode": "plain",
+    "launch": 1828872000000000,
+    "tests": 80,
+    "seconds": 1.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1924905602000000,
+    "tests": 7,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1806201000000000,
+    "tests": 81,
+    "seconds": 1.52
+   },
+   {
+    "mode": "plain",
+    "launch": 2085490802000000,
+    "tests": 8,
+    "seconds": 0.57
+   },
+   {
+    "mode": "plain",
+    "launch": 1806235200000000,
+    "tests": 81,
+    "seconds": 1.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1827662402000000,
+    "tests": 7,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1824949800000000,
+    "tests": 80,
+    "seconds": 1.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1927584002000000,
+    "tests": 6,
+    "seconds": 1.02
+   },
+   {
+    "mode": "plain",
+    "launch": 1824984000000000,
+    "tests": 80,
+    "seconds": 1.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1867014007000000,
+    "tests": 6,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1804991400000000,
+    "tests": 81,
+    "seconds": 1.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1783468802000000,
+    "tests": 5,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1805025600000000,
+    "tests": 81,
+    "seconds": 1.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1798758002000000,
+    "tests": 5,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1825554600000000,
+    "tests": 80,
+    "seconds": 1.48
+   },
+   {
+    "mode": "plain",
+    "launch": 1798156802000000,
+    "tests": 2,
+    "seconds": 0.27
+   },
+   {
+    "mode": "plain",
+    "launch": 1825588800000000,
+    "tests": 80,
+    "seconds": 1.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1798804802000000,
+    "tests": 2,
+    "seconds": 1.02
+   },
+   {
+    "mode": "plain",
+    "launch": 1782432300000000,
+    "tests": 79,
+    "seconds": 1.53
+   },
+   {
+    "mode": "plain",
+    "launch": 1812888002000000,
+    "tests": 2,
+    "seconds": 1.02
+   },
+   {
+    "mode": "plain",
+    "launch": 1782443100000000,
+    "tests": 79,
+    "seconds": 1.54
+   },
+   {
+    "mode": "plain",
+    "launch": 2082726002000000,
+    "tests": 2,
+    "seconds": 0.27
+   },
+   {
+    "mode": "plain",
+    "launch": 1782453900000000,
+    "tests": 79,
+    "seconds": 1.52
+   },
+   {
+    "mode": "plain",
+    "launch": 2095286402000000,
+    "tests": 2,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1782464700000000,
+    "tests": 79,
+    "seconds": 1.53
+   },
+   {
+    "mode": "plain",
+    "launch": 1783591202000000,
+    "tests": 1,
+    "seconds": 0.27
+   },
+   {
+    "mode": "plain",
+    "launch": 1782475500000000,
+    "tests": 81,
+    "seconds": 1.54
+   },
+   {
+    "mode": "plain",
+    "launch": 1796817602000000,
+    "tests": 1,
+    "seconds": 0.27
+   },
+   {
+    "mode": "plain",
+    "launch": 1782486300000000,
+    "tests": 81,
+    "seconds": 1.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1802649602000000,
+    "tests": 1,
+    "seconds": 0.27
+   },
+   {
+    "mode": "plain",
+    "launch": 1782497100000000,
+    "tests": 81,
+    "seconds": 1.53
+   },
+   {
+    "mode": "plain",
+    "launch": 1811116802000000,
+    "tests": 1,
+    "seconds": 0.27
+   },
+   {
+    "mode": "plain",
+    "launch": 1782507900000000,
+    "tests": 81,
+    "seconds": 1.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1782515100000000,
+    "tests": 81,
+    "seconds": 1.53
+   },
+   {
+    "mode": "plain",
+    "launch": 2085436502000000,
+    "tests": 1,
+    "seconds": 0.27
+   },
+   {
+    "mode": "plain",
+    "launch": 1782457800000000,
+    "tests": 79,
+    "seconds": 1.48
+   },
+   {
+    "mode": "plain",
+    "launch": 2093212862000000,
+    "tests": 1,
+    "seconds": 0.28
+   },
+   {
+    "mode": "plain",
+    "launch": 1782569400000000,
+    "tests": 81,
+    "seconds": 1.52
+   },
+   {
+    "mode": "plain",
+    "launch": 2096013602000000,
+    "tests": 1,
+    "seconds": 0.27
+   },
+   {
+    "mode": "plain",
+    "launch": 1782681000000000,
+    "tests": 62,
+    "seconds": 1.53
+   },
+   {
+    "mode": "plain",
+    "launch": 1890777602000000,
+    "tests": 81,
+    "seconds": 1.48
+   },
+   {
+    "mode": "plain",
+    "launch": 1782706200000000,
+    "tests": 79,
+    "seconds": 1.48
+   },
+   {
+    "mode": "plain",
+    "launch": 1814486402000000,
+    "tests": 81,
+    "seconds": 1.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1782817800000000,
+    "tests": 81,
+    "seconds": 1.47
+   },
+   {
+    "mode": "plain",
+    "launch": 2085696002000000,
+    "tests": 81,
+    "seconds": 1.48
+   },
+   {
+    "mode": "plain",
+    "launch": 1782929400000000,
+    "tests": 81,
+    "seconds": 1.52
+   },
+   {
+    "mode": "observe",
+    "launch": 1835393400000000,
+    "tests": 1,
+    "seconds": 0.67
+   },
+   {
+    "mode": "observe",
+    "launch": 1814398200000000,
+    "tests": 1,
+    "seconds": 1.47
+   },
+   {
+    "mode": "observe",
+    "launch": 1814356794345111,
+    "tests": 1,
+    "seconds": 0.42
+   },
+   {
+    "mode": "observe",
+    "launch": 1832889602000000,
+    "tests": 1,
+    "seconds": 0.52
+   },
+   {
+    "mode": "observe",
+    "launch": 1814400002000000,
+    "tests": 1,
+    "seconds": 0.53
+   },
+   {
+    "mode": "observe",
+    "launch": 1832976002000000,
+    "tests": 1,
+    "seconds": 0.63
+   },
+   {
+    "mode": "observe",
+    "launch": 1782820801000000,
+    "tests": 1,
+    "seconds": 1.82
+   },
+   {
+    "mode": "observe",
+    "launch": 1833062402000000,
+    "tests": 1,
+    "seconds": 0.52
+   },
+   {
+    "mode": "observe",
+    "launch": 1782820794317332,
+    "tests": 1,
+    "seconds": 0.36
+   },
+   {
+    "mode": "observe",
+    "launch": 1833148802000000,
+    "tests": 1,
+    "seconds": 0.52
+   },
+   {
+    "mode": "observe",
+    "launch": 1782864002000000,
+    "tests": 1,
+    "seconds": 0.42
+   },
+   {
+    "mode": "observe",
+    "launch": 1833235202000000,
+    "tests": 1,
+    "seconds": 0.52
+   },
+   {
+    "mode": "observe",
+    "launch": 1782406901000000,
+    "tests": 1,
+    "seconds": 0.42
+   },
+   {
+    "mode": "observe",
+    "launch": 1834358402000000,
+    "tests": 1,
+    "seconds": 0.52
+   },
+   {
+    "mode": "observe",
+    "launch": 1782407002000000,
+    "tests": 1,
+    "seconds": 0.42
+   },
+   {
+    "mode": "observe",
+    "launch": 1834876802000000,
+    "tests": 1,
+    "seconds": 0.52
+   },
+   {
+    "mode": "observe",
+    "launch": 1782407103000000,
+    "tests": 1,
+    "seconds": 0.42
+   },
+   {
+    "mode": "observe",
+    "launch": 1835136002000000,
+    "tests": 1,
+    "seconds": 0.52
+   },
+   {
+    "mode": "observe",
+    "launch": 1782407204000000,
+    "tests": 1,
+    "seconds": 0.42
+   },
+   {
+    "mode": "observe",
+    "launch": 1835308802000000,
+    "tests": 1,
+    "seconds": 0.52
+   },
+   {
+    "mode": "observe",
+    "launch": 1782407305000000,
+    "tests": 1,
+    "seconds": 0.37
+   },
+   {
+    "mode": "observe",
+    "launch": 1835222402000000,
+    "tests": 1,
+    "seconds": 0.52
+   },
+   {
+    "mode": "observe",
+    "launch": 1782407406000000,
+    "tests": 1,
+    "seconds": 0.42
+   },
+   {
+    "mode": "observe",
+    "launch": 1835308778850006,
+    "tests": 1,
+    "seconds": 0.52
+   },
+   {
+    "mode": "observe",
+    "launch": 1835395202000000,
+    "tests": 1,
+    "seconds": 0.47
+   },
+   {
+    "mode": "observe",
+    "launch": 1835395178850006,
+    "tests": 1,
+    "seconds": 0.52
+   },
+   {
+    "mode": "observe",
+    "launch": 1782691201000000,
+    "tests": 1,
+    "seconds": 0.52
+   },
+   {
+    "mode": "observe",
+    "launch": 1783296001000000,
+    "tests": 1,
+    "seconds": 0.57
+   },
+   {
+    "mode": "observe",
+    "launch": 1783900801000000,
+    "tests": 1,
+    "seconds": 0.47
+   },
+   {
+    "mode": "observe",
+    "launch": 1784505601000000,
+    "tests": 1,
+    "seconds": 0.47
+   },
+   {
+    "mode": "observe",
+    "launch": 1785110401000000,
+    "tests": 1,
+    "seconds": 0.52
+   },
+   {
+    "mode": "observe",
+    "launch": 1785715201000000,
+    "tests": 1,
+    "seconds": 0.47
+   },
+   {
+    "mode": "observe",
+    "launch": 1786320001000000,
+    "tests": 1,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1782820791293749,
+    "tests": 1,
+    "seconds": 0.27
+   },
+   {
+    "mode": "plain",
+    "launch": 1782820801963583,
+    "tests": 1,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1782820801963583,
+    "tests": 1,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1782820801963583,
+    "tests": 1,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1835308755847126,
+    "tests": 1,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1835308804269556,
+    "tests": 1,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1835308804269556,
+    "tests": 1,
+    "seconds": 0.31
+   },
+   {
+    "mode": "plain",
+    "launch": 1835308804269556,
+    "tests": 1,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1798763372000000,
+    "tests": 47,
+    "seconds": 0.62
+   },
+   {
+    "mode": "plain",
+    "launch": 1782431970000000,
+    "tests": 20,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1798763371000000,
+    "tests": 10,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1798763371000000,
+    "tests": 10,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1798763371000000,
+    "tests": 10,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1798763371000000,
+    "tests": 10,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1798763371000000,
+    "tests": 10,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1798763371000000,
+    "tests": 10,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1798763371000000,
+    "tests": 10,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1798763371000000,
+    "tests": 10,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1798763371000000,
+    "tests": 2,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1798763371000000,
+    "tests": 2,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1798763371000000,
+    "tests": 2,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1798763371000000,
+    "tests": 2,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1798804770000000,
+    "tests": 1,
+    "seconds": 0.32
+   }
+  ],
+  "wall": 453.5
+ },
+ "text": "2 of 149 tests will change outcome before 2036-06-25:\n\ntests/TestComplexDateTimes.py::test::testDate3ConfusedHourAndYear\n    passed now, FAILS from 2026-06-30 12:00:00 UTC until 2026-07-01 00:00:00 UTC, at least 2 such stretches\n    because now < now.replace(6, 30, 12, 0, 0, 0, None, 0)  (tests/TestComplexDateTimes.py:44)\n    error   /usr/lib/python3.12/unittest/case.py:715: AssertionError: Result does not match target value\n    confirmed by untouched runs before and after\n\ntests/TestSimpleOffsets.py::test::testNextMonth\n    passed now, FAILS some time after 2028-02-27 23:59:39 and before 2028-02-28 00:00:02 UTC; passed again on 2028-02-29 00:00:02 UTC, unknown in between\n    because of code that cannot be followed: found by trial\n    error   /usr/lib/python3.12/unittest/case.py:715: AssertionError: Tuples differ: ((2030, 2, 28, 0, 0, 0, 0, 0, 0), pdtContext([47 chars]DAY)) != ((2029, 2, 28, 0, 0, 0,\n    confirmed by untouched runs before and after\n\nWhat this rests on (149 tests):\n     65  never look at the clock, or only to measure durations\n      1  look at the date, and every instant of the period is accounted for\n     81  look at the date, 0% of the period accounted for on average\n      2  give the time to code that cannot be followed: only sampled\nWhatever could not be computed was also run, untouched, at up to 162 other dates.\n61 observed and 194 untouched runs, 423 s (one run of the suite: 2 s)",
+ "plus16": [],
+ "spaced": {
+  "2026-07-31T20:54:10.693069+00:00": [],
+  "2026-09-06T00:48:21.386138+00:00": [],
+  "2026-10-12T04:42:32.079207+00:00": [],
+  "2026-11-17T08:36:42.772277+00:00": [],
+  "2026-12-23T12:30:53.465346+00:00": [],
+  "2027-01-28T16:25:04.158415+00:00": [],
+  "2027-03-05T20:19:14.851485+00:00": [],
+  "2027-04-11T00:13:25.544554+00:00": [],
+  "2027-05-17T04:07:36.237623+00:00": [],
+  "2027-06-22T08:01:46.930693+00:00": [],
+  "2027-07-28T11:55:57.623762+00:00": [],
+  "2027-09-02T15:50:08.316831+00:00": [],
+  "2027-10-08T19:44:19.009900+00:00": [],
+  "2027-11-13T23:38:29.702970+00:00": [],
+  "2027-12-20T03:32:40.396039+00:00": [],
+  "2028-01-25T07:26:51.089108+00:00": [],
+  "2028-03-01T11:21:01.782178+00:00": [],
+  "2028-04-06T15:15:12.475247+00:00": [],
+  "2028-05-12T19:09:23.168316+00:00": [],
+  "2028-06-17T23:03:33.861386+00:00": [],
+  "2028-07-24T02:57:44.554455+00:00": [],
+  "2028-08-29T06:51:55.247524+00:00": [],
+  "2028-10-04T10:46:05.940594+00:00": [],
+  "2028-11-09T14:40:16.633663+00:00": [],
+  "2028-12-15T18:34:27.326732+00:00": [],
+  "2029-01-20T22:28:38.019801+00:00": [],
+  "2029-02-26T02:22:48.712871+00:00": [],
+  "2029-04-03T06:16:59.405940+00:00": [],
+  "2029-05-09T10:11:10.099009+00:00": [],
+  "2029-06-14T14:05:20.792079+00:00": [],
+  "2029-07-20T17:59:31.485148+00:00": [],
+  "2029-08-25T21:53:42.178217+00:00": [],
+  "2029-10-01T01:47:52.871287+00:00": [],
+  "2029-11-06T05:42:03.564356+00:00": [],
+  "2029-12-12T09:36:14.257425+00:00": [],
+  "2030-01-17T13:30:24.950495+00:00": [],
+  "2030-02-22T17:24:35.643564+00:00": [],
+  "2030-03-30T21:18:46.336633+00:00": [],
+  "2030-05-06T01:12:57.029702+00:00": [],
+  "2030-06-11T05:07:07.722772+00:00": [],
+  "2030-07-17T09:01:18.415841+00:00": [],
+  "2030-08-22T12:55:29.108910+00:00": [],
+  "2030-09-27T16:49:39.801980+00:00": [],
+  "2030-11-02T20:43:50.495049+00:00": [],
+  "2030-12-09T00:38:01.188118+00:00": [],
+  "2031-01-14T04:32:11.881188+00:00": [],
+  "2031-02-19T08:26:22.574257+00:00": [],
+  "2031-03-27T12:20:33.267326+00:00": [],
+  "2031-05-02T16:14:43.960396+00:00": [],
+  "2031-06-07T20:08:54.653465+00:00": [],
+  "2031-07-14T00:03:05.346534+00:00": [],
+  "2031-08-19T03:57:16.039603+00:00": [],
+  "2031-09-24T07:51:26.732673+00:00": [],
+  "2031-10-30T11:45:37.425742+00:00": [],
+  "2031-12-05T15:39:48.118811+00:00": [],
+  "2032-01-10T19:33:58.811881+00:00": [],
+  "2032-02-15T23:28:09.504950+00:00": [],
+  "2032-03-23T03:22:20.198019+00:00": [],
+  "2032-04-28T07:16:30.891089+00:00": [],
+  "2032-06-03T11:10:41.584158+00:00": [],
+  "2032-07-09T15:04:52.277227+00:00": [],
+  "2032-08-14T18:59:02.970297+00:00": [],
+  "2032-09-19T22:53:13.663366+00:00": [],
+  "2032-10-26T02:47:24.356435+00:00": [],
+  "2032-12-01T06:41:35.049504+00:00": [],
+  "2033-01-06T10:35:45.742574+00:00": [],
+  "2033-02-11T14:29:56.435643+00:00": [],
+  "2033-03-19T18:24:07.128712+00:00": [],
+  "2033-04-24T22:18:17.821782+00:00": [],
+  "2033-05-31T02:12:28.514851+00:00": [],
+  "2033-07-06T06:06:39.207920+00:00": [],
+  "2033-08-11T10:00:49.900990+00:00": [],
+  "2033-09-16T13:55:00.594059+00:00": [],
+  "2033-10-22T17:49:11.287128+00:00": [],
+  "2033-11-27T21:43:21.980198+00:00": [],
+  "2034-01-03T01:37:32.673267+00:00": [],
+  "2034-02-08T05:31:43.366336+00:00": [],
+  "2034-03-16T09:25:54.059405+00:00": [],
+  "2034-04-21T13:20:04.752475+00:00": [],
+  "2034-05-27T17:14:15.445544+00:00": [],
+  "2034-07-02T21:08:26.138613+00:00": [],
+  "2034-08-08T01:02:36.831683+00:00": [],
+  "2034-09-13T04:56:47.524752+00:00": [],
+  "2034-10-19T08:50:58.217821+00:00": [],
+  "2034-11-24T12:45:08.910891+00:00": [],
+  "2034-12-30T16:39:19.603960+00:00": [],
+  "2035-02-04T20:33:30.297029+00:00": [],
+  "2035-03-13T00:27:40.990099+00:00": [],
+  "2035-04-18T04:21:51.683168+00:00": [],
+  "2035-05-24T08:16:02.376237+00:00": [],
+  "2035-06-29T12:10:13.069306+00:00": [],
+  "2035-08-04T16:04:23.762376+00:00": [],
+  "2035-09-09T19:58:34.455445+00:00": [],
+  "2035-10-15T23:52:45.148514+00:00": [],
+  "2035-11-21T03:46:55.841584+00:00": [],
+  "2035-12-27T07:41:06.534653+00:00": [],
+  "2036-02-01T11:35:17.227722+00:00": [],
+  "2036-03-08T15:29:27.920792+00:00": [],
+  "2036-04-13T19:23:38.613861+00:00": [],
+  "2036-05-19T23:17:49.306930+00:00": []
+ }
+}

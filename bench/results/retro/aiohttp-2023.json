@@ -1,0 +1,240 @@
+{
+ "name": "aiohttp-2023",
+ "repo": "aio-libs/aiohttp",
+ "fix": "82c944c",
+ "said": "Make tests pass after year 2039",
+ "repaired": "2023-02-11T00:12:35+00:00",
+ "from": "2022-08-15T12:00:00+00:00",
+ "touched": [
+  "CHANGES/7191.misc",
+  "tests/test_cookiejar.py"
+ ],
+ "scan": {
+  "from": "2022-08-15T12:00:00+00:00",
+  "to": "2039-08-15T14:56:24+00:00",
+  "tests": 45,
+  "failing_today": 0,
+  "changes": [
+   {
+    "test": "tests/test_cookiejar.py::test_constructor[pyloop]",
+    "from": "2039-01-01T12:00:00+00:00",
+    "between": [
+     "2039-01-01T11:59:59.983432+00:00",
+     "2039-01-01T12:00:00.985632+00:00"
+    ],
+    "until": null,
+    "over_by": null,
+    "before": "passed",
+    "after": "failed",
+    "exact": true,
+    "confirmed": true,
+    "condition": "now >= 2039-01-01 12:00:00+00:00",
+    "file": "/tmp/claude-0/s/789592227797/scratchpad/retro/aiohttp-2023/aiohttp/cookiejar.py",
+    "line": 119,
+    "function": "clear",
+    "error": "/tmp/claude-0/s/789592227797/scratchpad/retro/aiohttp-2023/tests/test_cookiejar.py:177: AssertionError: assert <SimpleCookie...okie='fourth'> == <SimpleCookie...okie='fourth'>\n  \n  Omitting 15 identical items, use -vv to show\n  Right contains 1 more item:\n  {'expires-cookie': <Morsel: expires-cookie=thirteenth; Domain=expirestest.com; expires=Tue, 1 Jan 2039 12:00:00 GMT; Path=/>}\n  Use -v to get more diff",
+    "failing_share": 0.036418,
+    "stretches": 1,
+    "all_known": true,
+    "by_chance_before": false
+   }
+  ],
+  "fail_when_an_instant_passes_during_the_test": [],
+  "never_look_at_the_clock": 25,
+  "proved_over_whole_period": 19,
+  "partially_proved": {},
+  "sampled_only": {},
+  "not_followable": {
+   "tests/test_cookiejar.py::TestCookieJarSafe::test_max_age": "/tmp/claude-0/s/789592227797/scratchpad/retro/aiohttp-2023.venv/lib/python3.11/site-packages/freezegun/api.py:404: TypeError: fromutc: argument must be a datetime"
+  },
+  "unstable": [],
+  "runs": {
+   "observe": 3,
+   "plain": 22
+  },
+  "seconds": 132.4,
+  "suite_seconds": 6.0,
+  "log": [
+   {
+    "mode": "plain",
+    "launch": 1660564800000000,
+    "tests": null,
+    "seconds": 5.99
+   },
+   {
+    "mode": "observe",
+    "launch": 1660564800000000,
+    "tests": null,
+    "seconds": 6.64
+   },
+   {
+    "mode": "plain",
+    "launch": 1660564800000000,
+    "tests": 1,
+    "seconds": 5.08
+   },
+   {
+    "mode": "plain",
+    "launch": 2177496002000000,
+    "tests": 2,
+    "seconds": 5.19
+   },
+   {
+    "mode": "plain",
+    "launch": 1660564800000000,
+    "tests": 1,
+    "seconds": 5.13
+   },
+   {
+    "mode": "plain",
+    "launch": 2177496002000000,
+    "tests": 1,
+    "seconds": 5.2
+   },
+   {
+    "mode": "plain",
+    "launch": 2177496002000000,
+    "tests": 1,
+    "seconds": 5.09
+   },
+   {
+    "mode": "observe",
+    "launch": 2177496002000000,
+    "tests": 1,
+    "seconds": 5.54
+   },
+   {
+    "mode": "plain",
+    "launch": 1709121600000000,
+    "tests": 1,
+    "seconds": 5.18
+   },
+   {
+    "mode": "plain",
+    "launch": 1709253000000000,
+    "tests": 1,
+    "seconds": 5.18
+   },
+   {
+    "mode": "plain",
+    "launch": 1709166600000000,
+    "tests": 1,
+    "seconds": 5.14
+   },
+   {
+    "mode": "plain",
+    "launch": 1709163000000000,
+    "tests": 1,
+    "seconds": 5.33
+   },
+   {
+    "mode": "plain",
+    "launch": 1706702400000000,
+    "tests": 1,
+    "seconds": 5.08
+   },
+   {
+    "mode": "plain",
+    "launch": 1735646400000000,
+    "tests": 1,
+    "seconds": 5.13
+   },
+   {
+    "mode": "plain",
+    "launch": 1675166400000000,
+    "tests": 1,
+    "seconds": 5.14
+   },
+   {
+    "mode": "observe",
+    "launch": 2177495995162240,
+    "tests": 1,
+    "seconds": 5.55
+   },
+   {
+    "mode": "plain",
+    "launch": 2177495991145672,
+    "tests": 1,
+    "seconds": 5.04
+   },
+   {
+    "mode": "plain",
+    "launch": 2177496002985632,
+    "tests": 1,
+    "seconds": 5.05
+   },
+   {
+    "mode": "plain",
+    "launch": 2177496002985632,
+    "tests": 1,
+    "seconds": 5.13
+   },
+   {
+    "mode": "plain",
+    "launch": 2177496002985632,
+    "tests": 1,
+    "seconds": 5.23
+   },
+   {
+    "mode": "plain",
+    "launch": 1672533000000000,
+    "tests": 1,
+    "seconds": 5.58
+   },
+   {
+    "mode": "plain",
+    "launch": 1709208000000000,
+    "tests": 1,
+    "seconds": 5.24
+   },
+   {
+    "mode": "plain",
+    "launch": 1910271600000000,
+    "tests": 1,
+    "seconds": 5.19
+   },
+   {
+    "mode": "plain",
+    "launch": 2147601600000000,
+    "tests": 1,
+    "seconds": 5.18
+   },
+   {
+    "mode": "plain",
+    "launch": 2196946584000000,
+    "tests": 1,
+    "seconds": 5.14
+   }
+  ],
+  "wall": 132.4
+ },
+ "text": "1 of 45 tests will change outcome before 2039-08-15:\n\ntests/test_cookiejar.py::test_constructor[pyloop]\n    passed now, FAILS from 2039-01-01 12:00:00 UTC\n    because now >= 2039-01-01 12:00:00+00:00  (aiohttp/cookiejar.py:119)\n    error   tests/test_cookiejar.py:177: AssertionError: assert <SimpleCookie...okie='fourth'> == <SimpleCookie...okie='fourth'>\n    confirmed by untouched runs before and after\n\nWhat this rests on (45 tests):\n     25  never look at the clock, or only to measure durations\n     19  look at the date, and every instant of the period is accounted for\n      1  behave differently when observed, or do not run at every date: only sampled\nWhatever could not be computed was also run, untouched, at up to 8 other dates.\n3 observed and 22 untouched runs, 132 s (one run of the suite: 6 s)",
+ "plus16": [],
+ "spaced": {
+  "2023-04-11T07:29:51.692307+00:00": [],
+  "2023-12-06T02:59:43.384615+00:00": [],
+  "2024-07-31T22:29:35.076923+00:00": [],
+  "2025-03-27T17:59:26.769230+00:00": [],
+  "2025-11-21T13:29:18.461538+00:00": [],
+  "2026-07-18T08:59:10.153846+00:00": [],
+  "2027-03-14T04:29:01.846153+00:00": [],
+  "2027-11-07T23:58:53.538461+00:00": [],
+  "2028-07-03T19:28:45.230769+00:00": [],
+  "2029-02-27T14:58:36.923076+00:00": [],
+  "2029-10-24T10:28:28.615384+00:00": [],
+  "2030-06-20T05:58:20.307692+00:00": [],
+  "2031-02-14T01:28:12+00:00": [],
+  "2031-10-10T20:58:03.692307+00:00": [],
+  "2032-06-05T16:27:55.384615+00:00": [],
+  "2033-01-30T11:57:47.076923+00:00": [],
+  "2033-09-26T07:27:38.769230+00:00": [],
+  "2034-05-23T02:57:30.461538+00:00": [],
+  "2035-01-16T22:27:22.153846+00:00": [],
+  "2035-09-12T17:57:13.846153+00:00": [],
+  "2036-05-08T13:27:05.538461+00:00": [],
+  "2037-01-02T08:56:57.230769+00:00": [],
+  "2037-08-29T04:26:48.923076+00:00": [],
+  "2038-04-24T23:56:40.615384+00:00": [],
+  "2038-12-19T19:26:32.307692+00:00": []
+ }
+}

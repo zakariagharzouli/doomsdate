@@ -1,0 +1,2857 @@
+{
+ "name": "botocore",
+ "repo": "boto/botocore",
+ "fix": "fb9b3c50dd",
+ "said": "Without this patch, at least 2 tests failed in 2020",
+ "repaired": "2018-12-06T04:40:08+01:00",
+ "from": "2018-06-09T12:00:00+01:00",
+ "touched": [
+  "tests/unit/test_credentials.py"
+ ],
+ "scan": {
+  "from": "2018-06-09T11:00:00+00:00",
+  "to": "2028-06-08T21:12:00+00:00",
+  "tests": 144,
+  "failing_today": 0,
+  "changes": [
+   {
+    "test": "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+    "from": "2020-01-01T00:00:00.000001+00:00",
+    "between": [
+     "2019-12-31T23:59:59.983159+00:00",
+     "2019-12-31T23:59:59.982474+00:00"
+    ],
+    "until": null,
+    "over_by": null,
+    "before": "passed",
+    "after": "failed",
+    "exact": true,
+    "confirmed": true,
+    "condition": "(now.replace(0, 0, 0, 0).replace(2020, 1, 1, 0, 0, 0, 0).replace(tzlocal()) - now).total_seconds() >= 0",
+    "file": "/tmp/claude-0/s/789592227797/scratchpad/retro/botocore/botocore/credentials.py",
+    "line": 386,
+    "function": "refresh_needed",
+    "error": "/tmp/claude-0/s/789592227797/scratchpad/retro/botocore/botocore/credentials.py:456: RuntimeError: Credentials were refreshed, but the refreshed credentials are still expired.",
+    "failing_share": 0.843791,
+    "stretches": 1,
+    "all_known": true,
+    "by_chance_before": false
+   },
+   {
+    "test": "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token",
+    "from": "2020-01-01T00:00:00.000001+00:00",
+    "between": [
+     "2019-12-31T23:59:59.991619+00:00",
+     "2019-12-31T23:59:59.994781+00:00"
+    ],
+    "until": null,
+    "over_by": null,
+    "before": "passed",
+    "after": "failed",
+    "exact": true,
+    "confirmed": true,
+    "condition": "(now.replace(0, 0, 0, 0).replace(2020, 1, 1, 0, 0, 0, 0).replace(tzlocal()) - now).total_seconds() >= 0",
+    "file": "/tmp/claude-0/s/789592227797/scratchpad/retro/botocore/botocore/credentials.py",
+    "line": 386,
+    "function": "refresh_needed",
+    "error": "/tmp/claude-0/s/789592227797/scratchpad/retro/botocore/botocore/credentials.py:456: RuntimeError: Credentials were refreshed, but the refreshed credentials are still expired.",
+    "failing_share": 0.843791,
+    "stretches": 1,
+    "all_known": true,
+    "by_chance_before": false
+   }
+  ],
+  "fail_when_an_instant_passes_during_the_test": [],
+  "never_look_at_the_clock": 105,
+  "proved_over_whole_period": 3,
+  "partially_proved": {
+   "tests/unit/test_credentials.py::TestAssumeRoleCredentialFetcher::test_expiration_in_datetime_format": 0.0,
+   "tests/unit/test_credentials.py::TestRefreshLogic::test_advisory_refresh_needed": 0.0,
+   "tests/unit/test_credentials.py::TestRefreshLogic::test_mandatory_refresh_needed": 0.0,
+   "tests/unit/test_credentials.py::TestRefreshLogic::test_refresh_giving_expired_credentials_raises_exception": 0.0
+  },
+  "sampled_only": {
+   "tests/unit/test_credentials.py::TestRefreshableCredentials::test_refresh_needed": "passed to native code at credentials.py:479",
+   "tests/unit/test_credentials.py::TestDeferredRefreshableCredentials::test_refresh_only_called_once": "passed to native code at credentials.py:479",
+   "tests/unit/test_credentials.py::TestDeferredRefreshableCredentials::test_refresh_using_called_on_first_access": "passed to native code at credentials.py:479",
+   "tests/unit/test_credentials.py::TestAssumeRoleCredentialFetcher::test_refreshes": "passed to native code at credentials.py:137",
+   "tests/unit/test_credentials.py::TestAssumeRoleCredentialFetcher::test_retrieves_from_cache": "passed to native code at credentials.py:137",
+   "tests/unit/test_credentials.py::TestEnvVar::test_can_override_expiry_env_var_mapping": "passed to native code at credentials.py:479",
+   "tests/unit/test_credentials.py::TestEnvVar::test_credentials_only_refresh_when_needed": "passed to native code at credentials.py:927",
+   "tests/unit/test_credentials.py::TestEnvVar::test_credentials_refresh": "passed to native code at credentials.py:479",
+   "tests/unit/test_credentials.py::TestEnvVar::test_credentials_throw_error_if_expiry_goes_away": "passed to native code at credentials.py:927",
+   "tests/unit/test_credentials.py::TestEnvVar::test_missing_access_key_id_raises_error": "passed to native code at credentials.py:927",
+   "tests/unit/test_credentials.py::TestInstanceMetadataProvider::test_load_from_instance_metadata": "passed to native code at credentials.py:460",
+   "tests/unit/test_credentials.py::TestAssumeRoleCredentialProvider::test_assume_role_in_cache_but_expired": "passed to native code at credentials.py:479",
+   "tests/unit/test_credentials.py::TestAssumeRoleCredentialProvider::test_assume_role_mfa_cannot_refresh_credentials": "passed to native code at credentials.py:479",
+   "tests/unit/test_credentials.py::TestAssumeRoleCredentialProvider::test_assume_role_populates_session_name_on_refresh": "passed to native code at credentials.py:479",
+   "tests/unit/test_credentials.py::TestAssumeRoleCredentialProvider::test_assume_role_retrieves_from_cache": "passed to native code at credentials.py:479",
+   "tests/unit/test_credentials.py::TestAssumeRoleCredentialProvider::test_assume_role_with_credential_source": "passed to native code at credentials.py:479",
+   "tests/unit/test_credentials.py::TestAssumeRoleCredentialProvider::test_assume_role_with_datetime": "passed to native code at credentials.py:479",
+   "tests/unit/test_credentials.py::TestAssumeRoleCredentialProvider::test_assume_role_with_mfa": "passed to native code at credentials.py:479",
+   "tests/unit/test_credentials.py::TestAssumeRoleCredentialProvider::test_assume_role_with_no_cache": "passed to native code at credentials.py:479",
+   "tests/unit/test_credentials.py::TestAssumeRoleCredentialProvider::test_cache_key_is_windows_safe": "passed to native code at credentials.py:479",
+   "tests/unit/test_credentials.py::TestAssumeRoleCredentialProvider::test_cache_key_with_role_session_name": "passed to native code at credentials.py:479",
+   "tests/unit/test_credentials.py::TestAssumeRoleCredentialProvider::test_chain_prefers_cache": "passed to native code at credentials.py:479",
+   "tests/unit/test_credentials.py::TestAssumeRoleCredentialProvider::test_external_id_provided": "passed to native code at credentials.py:479",
+   "tests/unit/test_credentials.py::TestAssumeRoleCredentialProvider::test_recursive_assume_role": "passed to native code at credentials.py:479",
+   "tests/unit/test_credentials.py::TestAssumeRoleCredentialProvider::test_role_session_name_provided": "passed to native code at credentials.py:479",
+   "tests/unit/test_credentials.py::TestAssumeRoleCredentialProvider::test_source_profile_can_reference_self": "passed to native code at credentials.py:479",
+   "tests/unit/test_credentials.py::TestContainerProvider::test_can_pass_basic_auth_token": "passed to native code at credentials.py:137",
+   "tests/unit/test_credentials.py::TestContainerProvider::test_can_use_full_url": "passed to native code at credentials.py:137",
+   "tests/unit/test_credentials.py::TestContainerProvider::test_creds_refresh_when_needed": "passed to native code at credentials.py:479",
+   "tests/unit/test_credentials.py::TestContainerProvider::test_http_error_propagated_on_refresh": "passed to native code at credentials.py:137",
+   "tests/unit/test_credentials.py::TestContainerProvider::test_retrieve_from_provider_if_env_var_present": "passed to native code at credentials.py:137",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_refresh_credentials": "passed to native code at test_credentials.py:2537"
+  },
+  "not_followable": {},
+  "unstable": [],
+  "runs": {
+   "observe": 13,
+   "plain": 383
+  },
+  "seconds": 440.0,
+  "suite_seconds": 0.6,
+  "log": [
+   {
+    "mode": "plain",
+    "launch": 1528542000000000,
+    "tests": null,
+    "seconds": 0.62
+   },
+   {
+    "mode": "observe",
+    "launch": 1528542000000000,
+    "tests": null,
+    "seconds": 22.55
+   },
+   {
+    "mode": "plain",
+    "launch": 1528628402000000,
+    "tests": 31,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1582891200000000,
+    "tests": 33,
+    "seconds": 0.62
+   },
+   {
+    "mode": "plain",
+    "launch": 1528542000000000,
+    "tests": 2,
+    "seconds": 0.62
+   },
+   {
+    "mode": "plain",
+    "launch": 1582891200000000,
+    "tests": 2,
+    "seconds": 0.57
+   },
+   {
+    "mode": "plain",
+    "launch": 1582891200000000,
+    "tests": 2,
+    "seconds": 0.57
+   },
+   {
+    "mode": "plain",
+    "launch": 1528627502000000,
+    "tests": 24,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1583022600000000,
+    "tests": 31,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1528542102000000,
+    "tests": 7,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1582936200000000,
+    "tests": 31,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1528545602000000,
+    "tests": 10,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1582932600000000,
+    "tests": 31,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1580472000000000,
+    "tests": 31,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1528544702000000,
+    "tests": 1,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1609416000000000,
+    "tests": 31,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1528548302000000,
+    "tests": 1,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1548936000000000,
+    "tests": 31,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1528556402000000,
+    "tests": 1,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1548849600000000,
+    "tests": 31,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1528613102000000,
+    "tests": 1,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1548763200000000,
+    "tests": 31,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1528614002000000,
+    "tests": 1,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1551355200000000,
+    "tests": 31,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1551400200000000,
+    "tests": 31,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1554033600000000,
+    "tests": 31,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1553947200000000,
+    "tests": 31,
+    "seconds": 0.62
+   },
+   {
+    "mode": "plain",
+    "launch": 1577793600000000,
+    "tests": 31,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1577707200000000,
+    "tests": 31,
+    "seconds": 0.72
+   },
+   {
+    "mode": "plain",
+    "launch": 1546344000000000,
+    "tests": 31,
+    "seconds": 0.57
+   },
+   {
+    "mode": "plain",
+    "launch": 1546430400000000,
+    "tests": 31,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1546516800000000,
+    "tests": 31,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1548977400000000,
+    "tests": 31,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1546302600000000,
+    "tests": 31,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1547553600000000,
+    "tests": 31,
+    "seconds": 0.52
+   },
+   {
+    "mode": "observe",
+    "launch": 1582891200000000,
+    "tests": 2,
+    "seconds": 4.15
+   },
+   {
+    "mode": "observe",
+    "launch": 1546302600000000,
+    "tests": 36,
+    "seconds": 17.7
+   },
+   {
+    "mode": "observe",
+    "launch": 1537422300259841,
+    "tests": 33,
+    "seconds": 12.45
+   },
+   {
+    "mode": "observe",
+    "launch": 1582977600000000,
+    "tests": 36,
+    "seconds": 27.33
+   },
+   {
+    "mode": "observe",
+    "launch": 1577833200000000,
+    "tests": 36,
+    "seconds": 19.08
+   },
+   {
+    "mode": "observe",
+    "launch": 1559293200000000,
+    "tests": 36,
+    "seconds": 19.88
+   },
+   {
+    "mode": "observe",
+    "launch": 1559858400000000,
+    "tests": 36,
+    "seconds": 23.75
+   },
+   {
+    "mode": "observe",
+    "launch": 1614553200000000,
+    "tests": 36,
+    "seconds": 26.34
+   },
+   {
+    "mode": "observe",
+    "launch": 1689346800000000,
+    "tests": 36,
+    "seconds": 28.65
+   },
+   {
+    "mode": "observe",
+    "launch": 1844025120000000,
+    "tests": 36,
+    "seconds": 23.74
+   },
+   {
+    "mode": "plain",
+    "launch": 1546388102000000,
+    "tests": 7,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1537507802000000,
+    "tests": 7,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1546298102000000,
+    "tests": 7,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1537417802000000,
+    "tests": 8,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1537421402000000,
+    "tests": 8,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1546218902000000,
+    "tests": 8,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1844025222000000,
+    "tests": 7,
+    "seconds": 0.51
+   },
+   {
+    "mode": "plain",
+    "launch": 1844026122000000,
+    "tests": 1,
+    "seconds": 0.64
+   },
+   {
+    "mode": "plain",
+    "launch": 1844026123000000,
+    "tests": 1,
+    "seconds": 0.48
+   },
+   {
+    "mode": "plain",
+    "launch": 1844031422000000,
+    "tests": 1,
+    "seconds": 0.48
+   },
+   {
+    "mode": "plain",
+    "launch": 1559378702000000,
+    "tests": 7,
+    "seconds": 0.49
+   },
+   {
+    "mode": "plain",
+    "launch": 1844020622000000,
+    "tests": 7,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1546298402000000,
+    "tests": 7,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1546301702000000,
+    "tests": 6,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1559209502000000,
+    "tests": 8,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1843941422000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1537436702000000,
+    "tests": 1,
+    "seconds": 0.49
+   },
+   {
+    "mode": "plain",
+    "launch": 1546305302000000,
+    "tests": 4,
+    "seconds": 0.54
+   },
+   {
+    "mode": "plain",
+    "launch": 1551396600000000,
+    "tests": 8,
+    "seconds": 0.65
+   },
+   {
+    "mode": "plain",
+    "launch": 1548981000000000,
+    "tests": 8,
+    "seconds": 0.49
+   },
+   {
+    "mode": "plain",
+    "launch": 1844025223000000,
+    "tests": 1,
+    "seconds": 0.54
+   },
+   {
+    "mode": "plain",
+    "launch": 1550232000000000,
+    "tests": 8,
+    "seconds": 0.5
+   },
+   {
+    "mode": "plain",
+    "launch": 1559943902000000,
+    "tests": 7,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1554075000000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1559288702000000,
+    "tests": 7,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1552651200000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1559292302000000,
+    "tests": 6,
+    "seconds": 0.57
+   },
+   {
+    "mode": "plain",
+    "launch": 1556667000000000,
+    "tests": 8,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1582977702000000,
+    "tests": 4,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1554078600000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1559295902000000,
+    "tests": 4,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1555329600000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1559345400000000,
+    "tests": 7,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1577918702000000,
+    "tests": 7,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1556670600000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1559289002000000,
+    "tests": 7,
+    "seconds": 0.48
+   },
+   {
+    "mode": "plain",
+    "launch": 1557921600000000,
+    "tests": 8,
+    "seconds": 0.5
+   },
+   {
+    "mode": "plain",
+    "launch": 1559296802000000,
+    "tests": 6,
+    "seconds": 0.48
+   },
+   {
+    "mode": "plain",
+    "launch": 1561937400000000,
+    "tests": 8,
+    "seconds": 0.49
+   },
+   {
+    "mode": "plain",
+    "launch": 1559857502000000,
+    "tests": 6,
+    "seconds": 0.49
+   },
+   {
+    "mode": "plain",
+    "launch": 1559349000000000,
+    "tests": 7,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1614553302000000,
+    "tests": 4,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1560600000000000,
+    "tests": 8,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1559861102000000,
+    "tests": 4,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1564615800000000,
+    "tests": 8,
+    "seconds": 0.72
+   },
+   {
+    "mode": "plain",
+    "launch": 1561941000000000,
+    "tests": 8,
+    "seconds": 0.57
+   },
+   {
+    "mode": "plain",
+    "launch": 1583063102000000,
+    "tests": 7,
+    "seconds": 0.72
+   },
+   {
+    "mode": "plain",
+    "launch": 1563192000000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1559853902000000,
+    "tests": 7,
+    "seconds": 0.72
+   },
+   {
+    "mode": "plain",
+    "launch": 1567294200000000,
+    "tests": 8,
+    "seconds": 0.57
+   },
+   {
+    "mode": "plain",
+    "launch": 1537508702000000,
+    "tests": 8,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1564619400000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1559774702000000,
+    "tests": 8,
+    "seconds": 0.62
+   },
+   {
+    "mode": "plain",
+    "launch": 1565870400000000,
+    "tests": 8,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1689346902000000,
+    "tests": 4,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1569886200000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1577835902000000,
+    "tests": 4,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1567297800000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1844097122000000,
+    "tests": 1,
+    "seconds": 0.62
+   },
+   {
+    "mode": "plain",
+    "launch": 1568548800000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1614638702000000,
+    "tests": 7,
+    "seconds": 0.64
+   },
+   {
+    "mode": "plain",
+    "launch": 1572564600000000,
+    "tests": 8,
+    "seconds": 0.49
+   },
+   {
+    "mode": "plain",
+    "launch": 1577828702000000,
+    "tests": 7,
+    "seconds": 0.49
+   },
+   {
+    "mode": "plain",
+    "launch": 1569889800000000,
+    "tests": 8,
+    "seconds": 0.48
+   },
+   {
+    "mode": "plain",
+    "launch": 1844028722000000,
+    "tests": 10,
+    "seconds": 0.49
+   },
+   {
+    "mode": "plain",
+    "launch": 1571140800000000,
+    "tests": 8,
+    "seconds": 0.49
+   },
+   {
+    "mode": "plain",
+    "launch": 1577749502000000,
+    "tests": 8,
+    "seconds": 0.6
+   },
+   {
+    "mode": "plain",
+    "launch": 1575156600000000,
+    "tests": 8,
+    "seconds": 0.56
+   },
+   {
+    "mode": "plain",
+    "launch": 1844024222000000,
+    "tests": 6,
+    "seconds": 0.54
+   },
+   {
+    "mode": "plain",
+    "launch": 1572568200000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1559307602000000,
+    "tests": 1,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1573819200000000,
+    "tests": 8,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1577835000000000,
+    "tests": 4,
+    "seconds": 0.57
+   },
+   {
+    "mode": "plain",
+    "launch": 1689432302000000,
+    "tests": 7,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1575160200000000,
+    "tests": 8,
+    "seconds": 0.72
+   },
+   {
+    "mode": "plain",
+    "launch": 1582973102000000,
+    "tests": 7,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1576411200000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1577832302000000,
+    "tests": 6,
+    "seconds": 0.62
+   },
+   {
+    "mode": "plain",
+    "launch": 1553999400000000,
+    "tests": 8,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1582893902000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1572143400000000,
+    "tests": 8,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1844027822000000,
+    "tests": 1,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1572177600000000,
+    "tests": 8,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1844096222000000,
+    "tests": 1,
+    "seconds": 0.62
+   },
+   {
+    "mode": "plain",
+    "launch": 1552185000000000,
+    "tests": 8,
+    "seconds": 0.7
+   },
+   {
+    "mode": "plain",
+    "launch": 1614548702000000,
+    "tests": 7,
+    "seconds": 0.55
+   },
+   {
+    "mode": "plain",
+    "launch": 1552219200000000,
+    "tests": 8,
+    "seconds": 0.63
+   },
+   {
+    "mode": "plain",
+    "launch": 1582976702000000,
+    "tests": 6,
+    "seconds": 0.49
+   },
+   {
+    "mode": "plain",
+    "launch": 1572748200000000,
+    "tests": 8,
+    "seconds": 0.46
+   },
+   {
+    "mode": "plain",
+    "launch": 1614469502000000,
+    "tests": 8,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1572782400000000,
+    "tests": 8,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1844020922000000,
+    "tests": 7,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1528589100000000,
+    "tests": 7,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1582980302000000,
+    "tests": 4,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1528599900000000,
+    "tests": 7,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1528610700000000,
+    "tests": 7,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1689342302000000,
+    "tests": 7,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1528621500000000,
+    "tests": 7,
+    "seconds": 0.51
+   },
+   {
+    "mode": "plain",
+    "launch": 1559854202000000,
+    "tests": 7,
+    "seconds": 0.51
+   },
+   {
+    "mode": "plain",
+    "launch": 1528632300000000,
+    "tests": 8,
+    "seconds": 0.53
+   },
+   {
+    "mode": "plain",
+    "launch": 1614552302000000,
+    "tests": 6,
+    "seconds": 0.49
+   },
+   {
+    "mode": "plain",
+    "launch": 1528643100000000,
+    "tests": 8,
+    "seconds": 0.49
+   },
+   {
+    "mode": "plain",
+    "launch": 1689263102000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1528653900000000,
+    "tests": 8,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1614555902000000,
+    "tests": 4,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1528664700000000,
+    "tests": 8,
+    "seconds": 0.59
+   },
+   {
+    "mode": "plain",
+    "launch": 1528671900000000,
+    "tests": 8,
+    "seconds": 0.64
+   },
+   {
+    "mode": "plain",
+    "launch": 1689345902000000,
+    "tests": 6,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1528614600000000,
+    "tests": 7,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1689350402000000,
+    "tests": 6,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1528726200000000,
+    "tests": 8,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1559872802000000,
+    "tests": 1,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1528837800000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1689349502000000,
+    "tests": 4,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1528863000000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1528974600000000,
+    "tests": 8,
+    "seconds": 0.62
+   },
+   {
+    "mode": "plain",
+    "launch": 1559379602000000,
+    "tests": 8,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1529086200000000,
+    "tests": 8,
+    "seconds": 0.49
+   },
+   {
+    "mode": "plain",
+    "launch": 1577829002000000,
+    "tests": 7,
+    "seconds": 0.68
+   },
+   {
+    "mode": "plain",
+    "launch": 1529111400000000,
+    "tests": 8,
+    "seconds": 0.66
+   },
+   {
+    "mode": "plain",
+    "launch": 1614556802000000,
+    "tests": 6,
+    "seconds": 0.51
+   },
+   {
+    "mode": "plain",
+    "launch": 1529223000000000,
+    "tests": 8,
+    "seconds": 0.55
+   },
+   {
+    "mode": "plain",
+    "launch": 1689433202000000,
+    "tests": 8,
+    "seconds": 0.53
+   },
+   {
+    "mode": "plain",
+    "launch": 1529334600000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1844039522000000,
+    "tests": 1,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1529446200000000,
+    "tests": 8,
+    "seconds": 0.57
+   },
+   {
+    "mode": "plain",
+    "launch": 1614639602000000,
+    "tests": 8,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1529471400000000,
+    "tests": 8,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1577847602000000,
+    "tests": 1,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1529583000000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1582973402000000,
+    "tests": 7,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1529694600000000,
+    "tests": 8,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1614549002000000,
+    "tests": 7,
+    "seconds": 0.72
+   },
+   {
+    "mode": "plain",
+    "launch": 1529719800000000,
+    "tests": 8,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1689342602000000,
+    "tests": 7,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1529831400000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1614567602000000,
+    "tests": 1,
+    "seconds": 0.51
+   },
+   {
+    "mode": "plain",
+    "launch": 1529943000000000,
+    "tests": 8,
+    "seconds": 0.49
+   },
+   {
+    "mode": "plain",
+    "launch": 1689361202000000,
+    "tests": 1,
+    "seconds": 0.49
+   },
+   {
+    "mode": "plain",
+    "launch": 1530054600000000,
+    "tests": 8,
+    "seconds": 0.49
+   },
+   {
+    "mode": "plain",
+    "launch": 1530079800000000,
+    "tests": 8,
+    "seconds": 0.48
+   },
+   {
+    "mode": "plain",
+    "launch": 1530191400000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1530303000000000,
+    "tests": 8,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1530328200000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1530439800000000,
+    "tests": 8,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1530551400000000,
+    "tests": 8,
+    "seconds": 0.71
+   },
+   {
+    "mode": "plain",
+    "launch": 1530576600000000,
+    "tests": 8,
+    "seconds": 0.6
+   },
+   {
+    "mode": "plain",
+    "launch": 1530688200000000,
+    "tests": 8,
+    "seconds": 0.54
+   },
+   {
+    "mode": "plain",
+    "launch": 1530799800000000,
+    "tests": 8,
+    "seconds": 0.55
+   },
+   {
+    "mode": "plain",
+    "launch": 1530911400000000,
+    "tests": 8,
+    "seconds": 0.48
+   },
+   {
+    "mode": "plain",
+    "launch": 1530936600000000,
+    "tests": 8,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1531048200000000,
+    "tests": 8,
+    "seconds": 0.57
+   },
+   {
+    "mode": "plain",
+    "launch": 1531159800000000,
+    "tests": 8,
+    "seconds": 0.62
+   },
+   {
+    "mode": "plain",
+    "launch": 1531185000000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1531296600000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1531408200000000,
+    "tests": 8,
+    "seconds": 0.63
+   },
+   {
+    "mode": "plain",
+    "launch": 1531519800000000,
+    "tests": 8,
+    "seconds": 0.48
+   },
+   {
+    "mode": "plain",
+    "launch": 1531545000000000,
+    "tests": 8,
+    "seconds": 0.56
+   },
+   {
+    "mode": "plain",
+    "launch": 1531656600000000,
+    "tests": 8,
+    "seconds": 0.49
+   },
+   {
+    "mode": "plain",
+    "launch": 1531768200000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1531793400000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1531905000000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1532016600000000,
+    "tests": 8,
+    "seconds": 0.54
+   },
+   {
+    "mode": "plain",
+    "launch": 1532128200000000,
+    "tests": 8,
+    "seconds": 0.68
+   },
+   {
+    "mode": "plain",
+    "launch": 1532153400000000,
+    "tests": 8,
+    "seconds": 0.53
+   },
+   {
+    "mode": "plain",
+    "launch": 1532265000000000,
+    "tests": 8,
+    "seconds": 0.66
+   },
+   {
+    "mode": "plain",
+    "launch": 1532376600000000,
+    "tests": 8,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1532401800000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1532513400000000,
+    "tests": 8,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1532625000000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1532650200000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1532761800000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1532873400000000,
+    "tests": 8,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1532985000000000,
+    "tests": 8,
+    "seconds": 0.49
+   },
+   {
+    "mode": "plain",
+    "launch": 1533010200000000,
+    "tests": 8,
+    "seconds": 0.49
+   },
+   {
+    "mode": "plain",
+    "launch": 1533121800000000,
+    "tests": 8,
+    "seconds": 0.5
+   },
+   {
+    "mode": "plain",
+    "launch": 1533233400000000,
+    "tests": 8,
+    "seconds": 0.46
+   },
+   {
+    "mode": "plain",
+    "launch": 1533258600000000,
+    "tests": 8,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1533370200000000,
+    "tests": 8,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1533481800000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1533593400000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1533618600000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1533730200000000,
+    "tests": 8,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1533841800000000,
+    "tests": 8,
+    "seconds": 0.62
+   },
+   {
+    "mode": "plain",
+    "launch": 1533867000000000,
+    "tests": 8,
+    "seconds": 0.57
+   },
+   {
+    "mode": "plain",
+    "launch": 1533978600000000,
+    "tests": 8,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1534090200000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1534201800000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1534227000000000,
+    "tests": 8,
+    "seconds": 0.62
+   },
+   {
+    "mode": "plain",
+    "launch": 1534338600000000,
+    "tests": 8,
+    "seconds": 0.54
+   },
+   {
+    "mode": "plain",
+    "launch": 1534450200000000,
+    "tests": 8,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1534475400000000,
+    "tests": 8,
+    "seconds": 0.5
+   },
+   {
+    "mode": "plain",
+    "launch": 1534587000000000,
+    "tests": 8,
+    "seconds": 0.51
+   },
+   {
+    "mode": "plain",
+    "launch": 1534698600000000,
+    "tests": 8,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1534723800000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1534835400000000,
+    "tests": 8,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1534947000000000,
+    "tests": 8,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1535058600000000,
+    "tests": 8,
+    "seconds": 0.73
+   },
+   {
+    "mode": "plain",
+    "launch": 1535083800000000,
+    "tests": 8,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1535195400000000,
+    "tests": 8,
+    "seconds": 0.53
+   },
+   {
+    "mode": "plain",
+    "launch": 1535307000000000,
+    "tests": 8,
+    "seconds": 0.64
+   },
+   {
+    "mode": "plain",
+    "launch": 1535332200000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1535443800000000,
+    "tests": 8,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1535555400000000,
+    "tests": 8,
+    "seconds": 0.63
+   },
+   {
+    "mode": "plain",
+    "launch": 1535667000000000,
+    "tests": 8,
+    "seconds": 0.59
+   },
+   {
+    "mode": "plain",
+    "launch": 1535692200000000,
+    "tests": 8,
+    "seconds": 0.48
+   },
+   {
+    "mode": "plain",
+    "launch": 1535803800000000,
+    "tests": 8,
+    "seconds": 0.5
+   },
+   {
+    "mode": "plain",
+    "launch": 1535915400000000,
+    "tests": 8,
+    "seconds": 0.5
+   },
+   {
+    "mode": "plain",
+    "launch": 1535940600000000,
+    "tests": 8,
+    "seconds": 0.68
+   },
+   {
+    "mode": "plain",
+    "launch": 1536052200000000,
+    "tests": 8,
+    "seconds": 0.7
+   },
+   {
+    "mode": "plain",
+    "launch": 1536163800000000,
+    "tests": 8,
+    "seconds": 0.62
+   },
+   {
+    "mode": "plain",
+    "launch": 1536275400000000,
+    "tests": 8,
+    "seconds": 0.55
+   },
+   {
+    "mode": "plain",
+    "launch": 1536300600000000,
+    "tests": 8,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1536412200000000,
+    "tests": 8,
+    "seconds": 0.69
+   },
+   {
+    "mode": "plain",
+    "launch": 1536523800000000,
+    "tests": 8,
+    "seconds": 0.53
+   },
+   {
+    "mode": "plain",
+    "launch": 1536549000000000,
+    "tests": 8,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1536660600000000,
+    "tests": 8,
+    "seconds": 0.6
+   },
+   {
+    "mode": "plain",
+    "launch": 1536772200000000,
+    "tests": 8,
+    "seconds": 0.62
+   },
+   {
+    "mode": "plain",
+    "launch": 1536797400000000,
+    "tests": 8,
+    "seconds": 0.62
+   },
+   {
+    "mode": "plain",
+    "launch": 1536909000000000,
+    "tests": 8,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1537020600000000,
+    "tests": 8,
+    "seconds": 0.62
+   },
+   {
+    "mode": "plain",
+    "launch": 1537132200000000,
+    "tests": 8,
+    "seconds": 0.61
+   },
+   {
+    "mode": "plain",
+    "launch": 1537157400000000,
+    "tests": 8,
+    "seconds": 0.69
+   },
+   {
+    "mode": "plain",
+    "launch": 1537269000000000,
+    "tests": 8,
+    "seconds": 0.58
+   },
+   {
+    "mode": "plain",
+    "launch": 1537380600000000,
+    "tests": 8,
+    "seconds": 0.51
+   },
+   {
+    "mode": "plain",
+    "launch": 1537405800000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1537517400000000,
+    "tests": 8,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1537629000000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1537740600000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1537765800000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1537877400000000,
+    "tests": 8,
+    "seconds": 0.62
+   },
+   {
+    "mode": "plain",
+    "launch": 1537989000000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1538014200000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1538125800000000,
+    "tests": 8,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1538237400000000,
+    "tests": 8,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1538349000000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1538374200000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1538485800000000,
+    "tests": 8,
+    "seconds": 0.62
+   },
+   {
+    "mode": "plain",
+    "launch": 1538597400000000,
+    "tests": 8,
+    "seconds": 0.49
+   },
+   {
+    "mode": "plain",
+    "launch": 1538622600000000,
+    "tests": 8,
+    "seconds": 0.49
+   },
+   {
+    "mode": "plain",
+    "launch": 1538734200000000,
+    "tests": 8,
+    "seconds": 0.51
+   },
+   {
+    "mode": "plain",
+    "launch": 1538845800000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1538871000000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1538982600000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1539094200000000,
+    "tests": 8,
+    "seconds": 0.53
+   },
+   {
+    "mode": "plain",
+    "launch": 1539205800000000,
+    "tests": 8,
+    "seconds": 0.73
+   },
+   {
+    "mode": "plain",
+    "launch": 1539231000000000,
+    "tests": 8,
+    "seconds": 0.73
+   },
+   {
+    "mode": "plain",
+    "launch": 1539342600000000,
+    "tests": 8,
+    "seconds": 0.64
+   },
+   {
+    "mode": "plain",
+    "launch": 1539454200000000,
+    "tests": 8,
+    "seconds": 0.62
+   },
+   {
+    "mode": "plain",
+    "launch": 1539479400000000,
+    "tests": 8,
+    "seconds": 0.68
+   },
+   {
+    "mode": "plain",
+    "launch": 1539591000000000,
+    "tests": 8,
+    "seconds": 0.5
+   },
+   {
+    "mode": "plain",
+    "launch": 1539702600000000,
+    "tests": 8,
+    "seconds": 0.49
+   },
+   {
+    "mode": "plain",
+    "launch": 1539814200000000,
+    "tests": 8,
+    "seconds": 0.6
+   },
+   {
+    "mode": "plain",
+    "launch": 1539839400000000,
+    "tests": 8,
+    "seconds": 0.65
+   },
+   {
+    "mode": "plain",
+    "launch": 1539951000000000,
+    "tests": 8,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1540062600000000,
+    "tests": 8,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1540087800000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1540199400000000,
+    "tests": 8,
+    "seconds": 0.57
+   },
+   {
+    "mode": "plain",
+    "launch": 1540311000000000,
+    "tests": 8,
+    "seconds": 0.62
+   },
+   {
+    "mode": "plain",
+    "launch": 1540422600000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1540447800000000,
+    "tests": 8,
+    "seconds": 0.62
+   },
+   {
+    "mode": "plain",
+    "launch": 1540559400000000,
+    "tests": 8,
+    "seconds": 0.72
+   },
+   {
+    "mode": "plain",
+    "launch": 1540671000000000,
+    "tests": 8,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1540696200000000,
+    "tests": 8,
+    "seconds": 0.62
+   },
+   {
+    "mode": "plain",
+    "launch": 1540807800000000,
+    "tests": 8,
+    "seconds": 0.72
+   },
+   {
+    "mode": "plain",
+    "launch": 1540919400000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1540944600000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1541056200000000,
+    "tests": 8,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1541167800000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1541279400000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1541304600000000,
+    "tests": 8,
+    "seconds": 0.62
+   },
+   {
+    "mode": "plain",
+    "launch": 1541416200000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1541527800000000,
+    "tests": 8,
+    "seconds": 0.57
+   },
+   {
+    "mode": "plain",
+    "launch": 1541553000000000,
+    "tests": 8,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1541664600000000,
+    "tests": 8,
+    "seconds": 0.62
+   },
+   {
+    "mode": "plain",
+    "launch": 1541776200000000,
+    "tests": 8,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1541887800000000,
+    "tests": 8,
+    "seconds": 0.72
+   },
+   {
+    "mode": "plain",
+    "launch": 1541913000000000,
+    "tests": 8,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1542024600000000,
+    "tests": 8,
+    "seconds": 0.62
+   },
+   {
+    "mode": "plain",
+    "launch": 1542136200000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1542161400000000,
+    "tests": 8,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1542273000000000,
+    "tests": 8,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1542384600000000,
+    "tests": 8,
+    "seconds": 0.57
+   },
+   {
+    "mode": "plain",
+    "launch": 1542496200000000,
+    "tests": 8,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1542521400000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1542633000000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1542744600000000,
+    "tests": 8,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1542769800000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1542881400000000,
+    "tests": 8,
+    "seconds": 0.57
+   },
+   {
+    "mode": "plain",
+    "launch": 1542993000000000,
+    "tests": 8,
+    "seconds": 0.57
+   },
+   {
+    "mode": "plain",
+    "launch": 1543018200000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1543129800000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1543241400000000,
+    "tests": 8,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1543353000000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1543378200000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1543489800000000,
+    "tests": 8,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1543601400000000,
+    "tests": 8,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1543626600000000,
+    "tests": 8,
+    "seconds": 0.57
+   },
+   {
+    "mode": "plain",
+    "launch": 1543738200000000,
+    "tests": 8,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1543849800000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1543961400000000,
+    "tests": 8,
+    "seconds": 0.72
+   },
+   {
+    "mode": "plain",
+    "launch": 1543986600000000,
+    "tests": 8,
+    "seconds": 0.57
+   },
+   {
+    "mode": "plain",
+    "launch": 1544098200000000,
+    "tests": 8,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1544209800000000,
+    "tests": 8,
+    "seconds": 0.72
+   },
+   {
+    "mode": "plain",
+    "launch": 1544235000000000,
+    "tests": 8,
+    "seconds": 0.72
+   },
+   {
+    "mode": "plain",
+    "launch": 1544346600000000,
+    "tests": 8,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1544458200000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1544569800000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1544595000000000,
+    "tests": 8,
+    "seconds": 0.53
+   },
+   {
+    "mode": "plain",
+    "launch": 1544706600000000,
+    "tests": 8,
+    "seconds": 0.64
+   },
+   {
+    "mode": "plain",
+    "launch": 1544818200000000,
+    "tests": 8,
+    "seconds": 0.49
+   },
+   {
+    "mode": "plain",
+    "launch": 1544843400000000,
+    "tests": 8,
+    "seconds": 0.54
+   },
+   {
+    "mode": "plain",
+    "launch": 1544955000000000,
+    "tests": 8,
+    "seconds": 0.53
+   },
+   {
+    "mode": "plain",
+    "launch": 1545066600000000,
+    "tests": 8,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1545091800000000,
+    "tests": 8,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1545203400000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1545315000000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1545426600000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1545451800000000,
+    "tests": 8,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1545563400000000,
+    "tests": 8,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1545675000000000,
+    "tests": 8,
+    "seconds": 0.57
+   },
+   {
+    "mode": "plain",
+    "launch": 1545700200000000,
+    "tests": 8,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1545811800000000,
+    "tests": 8,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1545923400000000,
+    "tests": 8,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1546035000000000,
+    "tests": 8,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1546060200000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1546171800000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1546283400000000,
+    "tests": 7,
+    "seconds": 0.57
+   },
+   {
+    "mode": "plain",
+    "launch": 1546308600000000,
+    "tests": 6,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1546420200000000,
+    "tests": 8,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1546531800000000,
+    "tests": 8,
+    "seconds": 0.62
+   },
+   {
+    "mode": "plain",
+    "launch": 1546643400000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1546668600000000,
+    "tests": 8,
+    "seconds": 0.57
+   },
+   {
+    "mode": "plain",
+    "launch": 1546780200000000,
+    "tests": 8,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1546891800000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1546917000000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "observe",
+    "launch": 1577835902000001,
+    "tests": 2,
+    "seconds": 2.72
+   },
+   {
+    "mode": "observe",
+    "launch": 1577836202000001,
+    "tests": 2,
+    "seconds": 2.98
+   },
+   {
+    "mode": "plain",
+    "launch": 1577836791203168,
+    "tests": 2,
+    "seconds": 0.57
+   },
+   {
+    "mode": "plain",
+    "launch": 1577836801994781,
+    "tests": 2,
+    "seconds": 0.72
+   },
+   {
+    "mode": "plain",
+    "launch": 1577836801994781,
+    "tests": 2,
+    "seconds": 0.62
+   },
+   {
+    "mode": "plain",
+    "launch": 1577836801994781,
+    "tests": 2,
+    "seconds": 0.57
+   },
+   {
+    "mode": "plain",
+    "launch": 1546302571000000,
+    "tests": 1,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1546302571000000,
+    "tests": 1,
+    "seconds": 0.57
+   },
+   {
+    "mode": "plain",
+    "launch": 1546302571000000,
+    "tests": 1,
+    "seconds": 0.57
+   },
+   {
+    "mode": "plain",
+    "launch": 1546302571000000,
+    "tests": 1,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1546302571000000,
+    "tests": 1,
+    "seconds": 0.57
+   },
+   {
+    "mode": "plain",
+    "launch": 1546302571000000,
+    "tests": 1,
+    "seconds": 0.57
+   },
+   {
+    "mode": "plain",
+    "launch": 1546302571000000,
+    "tests": 1,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1546302571000000,
+    "tests": 1,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1546302571000000,
+    "tests": 1,
+    "seconds": 0.52
+   }
+  ],
+  "wall": 442.3
+ },
+ "text": "2 of 144 tests will change outcome before 2028-06-08:\n\ntests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process\n    passed now, FAILS from 2020-01-01 00:00:00 UTC\n    because (now.replace(0, 0, 0, 0).replace(2020, 1, 1, 0, 0, 0, 0).replace(tzlocal()) - now).total_seconds() >= 0  (botocore/credentials.py:386)\n    error   botocore/credentials.py:456: RuntimeError: Credentials were refreshed, but the refreshed credentials are still expired.\n    confirmed by untouched runs before and after\n\ntests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token\n    passed now, FAILS from 2020-01-01 00:00:00 UTC\n    because (now.replace(0, 0, 0, 0).replace(2020, 1, 1, 0, 0, 0, 0).replace(tzlocal()) - now).total_seconds() >= 0  (botocore/credentials.py:386)\n    error   botocore/credentials.py:456: RuntimeError: Credentials were refreshed, but the refreshed credentials are still expired.\n    confirmed by untouched runs before and after\n\nWhat this rests on (144 tests):\n    105  never look at the clock, or only to measure durations\n      3  look at the date, and every instant of the period is accounted for\n      4  look at the date, 0% of the period accounted for on average\n     32  give the time to code that cannot be followed: only sampled\nWhatever could not be computed was also run, untouched, at up to 366 other dates.\n13 observed and 383 untouched runs, 440 s (one run of the suite: 1 s)",
+ "plus16": [
+  "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+  "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+ ],
+ "spaced": {
+  "2018-07-15T14:54:10.693069+00:00": [],
+  "2018-08-20T18:48:21.386138+00:00": [],
+  "2018-09-25T22:42:32.079207+00:00": [],
+  "2018-11-01T02:36:42.772277+00:00": [],
+  "2018-12-07T06:30:53.465346+00:00": [],
+  "2019-01-12T10:25:04.158415+00:00": [],
+  "2019-02-17T14:19:14.851485+00:00": [],
+  "2019-03-25T18:13:25.544554+00:00": [],
+  "2019-04-30T22:07:36.237623+00:00": [],
+  "2019-06-06T02:01:46.930693+00:00": [],
+  "2019-07-12T05:55:57.623762+00:00": [],
+  "2019-08-17T09:50:08.316831+00:00": [],
+  "2019-09-22T13:44:19.009900+00:00": [],
+  "2019-10-28T17:38:29.702970+00:00": [],
+  "2019-12-03T21:32:40.396039+00:00": [],
+  "2020-01-09T01:26:51.089108+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2020-02-14T05:21:01.782178+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2020-03-21T09:15:12.475247+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2020-04-26T13:09:23.168316+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2020-06-01T17:03:33.861386+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2020-07-07T20:57:44.554455+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2020-08-13T00:51:55.247524+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2020-09-18T04:46:05.940594+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2020-10-24T08:40:16.633663+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2020-11-29T12:34:27.326732+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2021-01-04T16:28:38.019801+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2021-02-09T20:22:48.712871+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2021-03-18T00:16:59.405940+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2021-04-23T04:11:10.099009+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2021-05-29T08:05:20.792079+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2021-07-04T11:59:31.485148+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2021-08-09T15:53:42.178217+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2021-09-14T19:47:52.871287+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2021-10-20T23:42:03.564356+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2021-11-26T03:36:14.257425+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2022-01-01T07:30:24.950495+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2022-02-06T11:24:35.643564+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2022-03-14T15:18:46.336633+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2022-04-19T19:12:57.029702+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2022-05-25T23:07:07.722772+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2022-07-01T03:01:18.415841+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2022-08-06T06:55:29.108910+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2022-09-11T10:49:39.801980+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2022-10-17T14:43:50.495049+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2022-11-22T18:38:01.188118+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2022-12-28T22:32:11.881188+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2023-02-03T02:26:22.574257+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2023-03-11T06:20:33.267326+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2023-04-16T10:14:43.960396+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2023-05-22T14:08:54.653465+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2023-06-27T18:03:05.346534+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2023-08-02T21:57:16.039603+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2023-09-08T01:51:26.732673+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2023-10-14T05:45:37.425742+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2023-11-19T09:39:48.118811+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2023-12-25T13:33:58.811881+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2024-01-30T17:28:09.504950+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2024-03-06T21:22:20.198019+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2024-04-12T01:16:30.891089+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2024-05-18T05:10:41.584158+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2024-06-23T09:04:52.277227+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2024-07-29T12:59:02.970297+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2024-09-03T16:53:13.663366+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2024-10-09T20:47:24.356435+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2024-11-15T00:41:35.049504+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2024-12-21T04:35:45.742574+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2025-01-26T08:29:56.435643+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2025-03-03T12:24:07.128712+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2025-04-08T16:18:17.821782+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2025-05-14T20:12:28.514851+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2025-06-20T00:06:39.207920+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2025-07-26T04:00:49.900990+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2025-08-31T07:55:00.594059+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2025-10-06T11:49:11.287128+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2025-11-11T15:43:21.980198+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2025-12-17T19:37:32.673267+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2026-01-22T23:31:43.366336+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2026-02-28T03:25:54.059405+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2026-04-05T07:20:04.752475+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2026-05-11T11:14:15.445544+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2026-06-16T15:08:26.138613+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2026-07-22T19:02:36.831683+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2026-08-27T22:56:47.524752+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2026-10-03T02:50:58.217821+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2026-11-08T06:45:08.910891+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2026-12-14T10:39:19.603960+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2027-01-19T14:33:30.297029+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2027-02-24T18:27:40.990099+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2027-04-01T22:21:51.683168+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2027-05-08T02:16:02.376237+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2027-06-13T06:10:13.069306+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2027-07-19T10:04:23.762376+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2027-08-24T13:58:34.455445+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2027-09-29T17:52:45.148514+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2027-11-04T21:46:55.841584+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2027-12-11T01:41:06.534653+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2028-01-16T05:35:17.227722+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2028-02-21T09:29:27.920792+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2028-03-28T13:23:38.613861+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ],
+  "2028-05-03T17:17:49.306930+00:00": [
+   "tests/unit/test_credentials.py::TestProcessProvider::test_can_retrieve_via_process",
+   "tests/unit/test_credentials.py::TestProcessProvider::test_missing_session_token"
+  ]
+ }
+}

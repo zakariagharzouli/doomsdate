@@ -1415,7 +1415,7 @@ class Report:
             lines += ["", *self._change(c)]
         if doubt:
             lines += ["", f"{len(doubt)} more changed under observation, but not in an untouched run "
-                          "(probably an error of this tool):"]
+                          "(a failure by chance, or an error of this tool):"]
             lines += [f"  {c.test}  ({when(c.at):%Y-%m-%d %H:%M:%S})" for c in doubt]
         if s.torn:
             lines += ["", f"{len(s.torn)} {'tests fail' if len(s.torn) > 1 else 'test fails'} if the clock turns at the wrong moment, which trying dates would not show:"]

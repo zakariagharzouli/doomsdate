@@ -1,0 +1,976 @@
+{
+ "name": "schedule",
+ "repo": "dbader/schedule",
+ "commit": "82a43db1b938d8fdf60103bd41f329e06c8d3651",
+ "scan": {
+  "from": "2027-01-01T15:15:58.531230+00:00",
+  "to": "2037-01-01T01:27:58.531230+00:00",
+  "tests": 81,
+  "failing_today": 0,
+  "changes": [],
+  "fail_when_an_instant_passes_during_the_test": [
+   {
+    "test": "test_schedule.py::SchedulerTests::test_until_time",
+    "seen_at": "2027-10-31T01:00:00+00:00",
+    "mean_period_seconds": 31556952,
+    "width_seconds": 4.9e-05,
+    "since_loading": false,
+    "condition": "now + -1 day, 23:59:00 < now",
+    "file": "/tmp/claude-0/s/789592227797/scratchpad/corpus/schedule/schedule/__init__.py",
+    "line": 638,
+    "error": "/usr/lib/python3.12/unittest/case.py:200: AssertionError: ScheduleValueError not raised by until"
+   }
+  ],
+  "never_look_at_the_clock": 53,
+  "proved_over_whole_period": 15,
+  "partially_proved": {
+   "test_schedule.py::SchedulerTests::test_align_utc_offset_after_fold_fixate": 0.1814,
+   "test_schedule.py::SchedulerTests::test_align_utc_offset_no_change": 0.1814,
+   "test_schedule.py::SchedulerTests::test_align_utc_offset_with_dst_fold": 0.1814,
+   "test_schedule.py::SchedulerTests::test_align_utc_offset_with_dst_fold_fixate_1": 0.1814,
+   "test_schedule.py::SchedulerTests::test_align_utc_offset_with_dst_fold_fixate_2": 0.1814,
+   "test_schedule.py::SchedulerTests::test_align_utc_offset_with_dst_gap": 0.1814,
+   "test_schedule.py::SchedulerTests::test_at_time": 0.8737,
+   "test_schedule.py::SchedulerTests::test_repr_functools_partial_job_func": 0.0,
+   "test_schedule.py::SchedulerTests::test_to_repr": 0.0,
+   "test_schedule.py::SchedulerTests::test_tz_minutes_year_round": 0.0002
+  },
+  "sampled_only": {
+   "test_schedule.py::SchedulerTests::test_time_range": "depends on values drawn at random",
+   "test_schedule.py::SchedulerTests::test_time_range_repr": "depends on values drawn at random",
+   "test_schedule.py::SchedulerTests::test_time_units": "depends on values drawn at random"
+  },
+  "not_followable": {},
+  "unstable": [],
+  "runs": {
+   "observe": 12,
+   "plain": 134
+  },
+  "seconds": 75.5,
+  "suite_seconds": 0.5,
+  "log": [
+   {
+    "mode": "plain",
+    "launch": null,
+    "tests": null,
+    "seconds": 0.54
+   },
+   {
+    "mode": "observe",
+    "launch": null,
+    "tests": null,
+    "seconds": 3.04
+   },
+   {
+    "mode": "plain",
+    "launch": 1798844402000000,
+    "tests": 14,
+    "seconds": 0.46
+   },
+   {
+    "mode": "plain",
+    "launch": 1835352000000000,
+    "tests": 9,
+    "seconds": 0.34
+   },
+   {
+    "mode": "plain",
+    "launch": 1798833542000000,
+    "tests": 4,
+    "seconds": 0.34
+   },
+   {
+    "mode": "plain",
+    "launch": 1835483400000000,
+    "tests": 14,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1806102002000000,
+    "tests": 14,
+    "seconds": 0.41
+   },
+   {
+    "mode": "plain",
+    "launch": 1835397000000000,
+    "tests": 14,
+    "seconds": 0.36
+   },
+   {
+    "mode": "plain",
+    "launch": 1806138002000000,
+    "tests": 13,
+    "seconds": 0.33
+   },
+   {
+    "mode": "plain",
+    "launch": 1835393400000000,
+    "tests": 14,
+    "seconds": 0.33
+   },
+   {
+    "mode": "observe",
+    "launch": 1798844401000000,
+    "tests": 14,
+    "seconds": 2.75
+   },
+   {
+    "mode": "observe",
+    "launch": 1830299400000000,
+    "tests": 12,
+    "seconds": 2.69
+   },
+   {
+    "mode": "observe",
+    "launch": 1824933601000000,
+    "tests": 9,
+    "seconds": 1.7
+   },
+   {
+    "mode": "observe",
+    "launch": 1835438400000000,
+    "tests": 12,
+    "seconds": 3.48
+   },
+   {
+    "mode": "observe",
+    "launch": 1867014000000000,
+    "tests": 12,
+    "seconds": 2.79
+   },
+   {
+    "mode": "observe",
+    "launch": 1843376400000000,
+    "tests": 12,
+    "seconds": 2.87
+   },
+   {
+    "mode": "observe",
+    "launch": 1843941600000000,
+    "tests": 12,
+    "seconds": 3.08
+   },
+   {
+    "mode": "observe",
+    "launch": 1837638001000000,
+    "tests": 6,
+    "seconds": 1.81
+   },
+   {
+    "mode": "observe",
+    "launch": 1973430000000000,
+    "tests": 12,
+    "seconds": 3.13
+   },
+   {
+    "mode": "observe",
+    "launch": 2114299678531230,
+    "tests": 12,
+    "seconds": 1.83
+   },
+   {
+    "mode": "observe",
+    "launch": 1861916400000000,
+    "tests": 6,
+    "seconds": 0.99
+   },
+   {
+    "mode": "plain",
+    "launch": 1806188402000000,
+    "tests": 9,
+    "seconds": 0.33
+   },
+   {
+    "mode": "plain",
+    "launch": 1798882202000000,
+    "tests": 4,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1824847202000000,
+    "tests": 9,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1837551602000000,
+    "tests": 3,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1837587602000000,
+    "tests": 9,
+    "seconds": 0.38
+   },
+   {
+    "mode": "plain",
+    "launch": 1832932800000000,
+    "tests": 3,
+    "seconds": 0.38
+   },
+   {
+    "mode": "plain",
+    "launch": 1856383202000000,
+    "tests": 9,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1861876800000000,
+    "tests": 9,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1856296802000000,
+    "tests": 3,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1832846400000000,
+    "tests": 3,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1856332802000000,
+    "tests": 9,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1832760000000000,
+    "tests": 3,
+    "seconds": 0.34
+   },
+   {
+    "mode": "plain",
+    "launch": 2108584802000000,
+    "tests": 9,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1838116800000000,
+    "tests": 3,
+    "seconds": 0.39
+   },
+   {
+    "mode": "plain",
+    "launch": 1856422802000000,
+    "tests": 9,
+    "seconds": 0.33
+   },
+   {
+    "mode": "plain",
+    "launch": 1838030400000000,
+    "tests": 3,
+    "seconds": 0.34
+   },
+   {
+    "mode": "plain",
+    "launch": 1869037202000000,
+    "tests": 9,
+    "seconds": 0.56
+   },
+   {
+    "mode": "plain",
+    "launch": 1861790400000000,
+    "tests": 9,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1964041202000000,
+    "tests": 9,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1830340800000000,
+    "tests": 3,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 2108624402000000,
+    "tests": 9,
+    "seconds": 0.4
+   },
+   {
+    "mode": "plain",
+    "launch": 1830427200000000,
+    "tests": 3,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 2090444402000000,
+    "tests": 9,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1830513600000000,
+    "tests": 3,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1869001202000000,
+    "tests": 3,
+    "seconds": 0.34
+   },
+   {
+    "mode": "plain",
+    "launch": 1832974200000000,
+    "tests": 3,
+    "seconds": 0.48
+   },
+   {
+    "mode": "plain",
+    "launch": 1982700002000000,
+    "tests": 9,
+    "seconds": 0.35
+   },
+   {
+    "mode": "plain",
+    "launch": 1830299400000000,
+    "tests": 3,
+    "seconds": 0.34
+   },
+   {
+    "mode": "plain",
+    "launch": 1964048402000000,
+    "tests": 9,
+    "seconds": 0.33
+   },
+   {
+    "mode": "plain",
+    "launch": 1831550400000000,
+    "tests": 3,
+    "seconds": 0.34
+   },
+   {
+    "mode": "plain",
+    "launch": 1963954802000000,
+    "tests": 9,
+    "seconds": 0.33
+   },
+   {
+    "mode": "plain",
+    "launch": 1835479800000000,
+    "tests": 3,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1950732002000000,
+    "tests": 9,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1832977800000000,
+    "tests": 3,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 2014236002000000,
+    "tests": 9,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1834228800000000,
+    "tests": 3,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 2014149602000000,
+    "tests": 9,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1838158200000000,
+    "tests": 3,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1982786402000000,
+    "tests": 9,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1836734400000000,
+    "tests": 3,
+    "seconds": 0.33
+   },
+   {
+    "mode": "plain",
+    "launch": 1982736002000000,
+    "tests": 9,
+    "seconds": 0.38
+   },
+   {
+    "mode": "plain",
+    "launch": 1840750200000000,
+    "tests": 3,
+    "seconds": 0.31
+   },
+   {
+    "mode": "plain",
+    "launch": 1869087602000000,
+    "tests": 9,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1838161800000000,
+    "tests": 3,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1950645602000000,
+    "tests": 9,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1839412800000000,
+    "tests": 3,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1843428600000000,
+    "tests": 3,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1840753800000000,
+    "tests": 3,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1842004800000000,
+    "tests": 3,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1846020600000000,
+    "tests": 3,
+    "seconds": 0.31
+   },
+   {
+    "mode": "plain",
+    "launch": 1843432200000000,
+    "tests": 3,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1844683200000000,
+    "tests": 3,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1848699000000000,
+    "tests": 3,
+    "seconds": 0.31
+   },
+   {
+    "mode": "plain",
+    "launch": 1846024200000000,
+    "tests": 3,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1847275200000000,
+    "tests": 3,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1851377400000000,
+    "tests": 3,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1848702600000000,
+    "tests": 3,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1849953600000000,
+    "tests": 3,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1853969400000000,
+    "tests": 3,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1851381000000000,
+    "tests": 3,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1852632000000000,
+    "tests": 3,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1856647800000000,
+    "tests": 3,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1853973000000000,
+    "tests": 3,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1855224000000000,
+    "tests": 3,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1859239800000000,
+    "tests": 3,
+    "seconds": 0.31
+   },
+   {
+    "mode": "plain",
+    "launch": 1856651400000000,
+    "tests": 3,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1857902400000000,
+    "tests": 9,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1861918200000000,
+    "tests": 2,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1859243400000000,
+    "tests": 3,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1860494400000000,
+    "tests": 9,
+    "seconds": 0.31
+   },
+   {
+    "mode": "plain",
+    "launch": 1837650600000000,
+    "tests": 3,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1837684800000000,
+    "tests": 3,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1856399400000000,
+    "tests": 3,
+    "seconds": 0.31
+   },
+   {
+    "mode": "plain",
+    "launch": 1856433600000000,
+    "tests": 9,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1798880370000000,
+    "tests": 5,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1798880370000000,
+    "tests": 5,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1798880370000000,
+    "tests": 5,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1798880370000000,
+    "tests": 5,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1798880370000000,
+    "tests": 5,
+    "seconds": 0.31
+   },
+   {
+    "mode": "plain",
+    "launch": 1798880370000000,
+    "tests": 5,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1798880370000000,
+    "tests": 5,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1798880370000000,
+    "tests": 5,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1798844370000000,
+    "tests": 4,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1798844370000000,
+    "tests": 4,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1798844370000000,
+    "tests": 4,
+    "seconds": 0.31
+   },
+   {
+    "mode": "plain",
+    "launch": 1798844370000000,
+    "tests": 4,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1798844370000000,
+    "tests": 4,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1798844370000000,
+    "tests": 4,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1798844370000000,
+    "tests": 4,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1798844370000000,
+    "tests": 4,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1798844370000000,
+    "tests": 2,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1798844370000000,
+    "tests": 2,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1798844370000000,
+    "tests": 2,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1798844370000000,
+    "tests": 2,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1830299371000000,
+    "tests": 3,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1830299371000000,
+    "tests": 3,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1830299371000000,
+    "tests": 3,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1830299371000000,
+    "tests": 3,
+    "seconds": 0.57
+   },
+   {
+    "mode": "plain",
+    "launch": 1830299371000000,
+    "tests": 3,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1830299371000000,
+    "tests": 3,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1830299371000000,
+    "tests": 3,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1830299371000000,
+    "tests": 3,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1830299371000000,
+    "tests": 2,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1830299371000000,
+    "tests": 1,
+    "seconds": 0.36
+   },
+   {
+    "mode": "plain",
+    "launch": 1830299371000000,
+    "tests": 1,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1830299371000000,
+    "tests": 1,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1798833510000000,
+    "tests": 1,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1798882170000000,
+    "tests": 1,
+    "seconds": 0.31
+   },
+   {
+    "mode": "plain",
+    "launch": 1798882170000000,
+    "tests": 1,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1798882170000000,
+    "tests": 1,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1798882170000000,
+    "tests": 1,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1798882170000000,
+    "tests": 1,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1798882170000000,
+    "tests": 1,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1798882170000000,
+    "tests": 1,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1798882170000000,
+    "tests": 1,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1798882170000000,
+    "tests": 1,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1824944370000000,
+    "tests": 1,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": null,
+    "tests": 1,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1824943739500000,
+    "tests": 1,
+    "seconds": 0.33
+   },
+   {
+    "mode": "plain",
+    "launch": 1824945000500000,
+    "tests": 1,
+    "seconds": 0.33
+   },
+   {
+    "mode": "plain",
+    "launch": 1824944370000000,
+    "tests": 1,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1870600928102824,
+    "tests": null,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1882822009720138,
+    "tests": null,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 2028720338907661,
+    "tests": null,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 2072340178195351,
+    "tests": null,
+    "seconds": 0.47
+   }
+  ],
+  "wall": 76.9
+ },
+ "text": "No test was found to change outcome before 2037-01-01.\n\n1 test fails if the clock turns at the wrong moment, which trying dates would not show:\n\ntest_schedule.py::SchedulerTests::test_until_time\n    seen to fail, untouched, when 2027-10-31 01:00:00 UTC falls between two clock readings of the test\n    because now + -1 day, 23:59:00 < now  (schedule/__init__.py:638)\n    error   /usr/lib/python3.12/unittest/case.py:200: AssertionError: ScheduleValueError not raised by until\n    the two readings were 4.9e-05 s apart; such instants come every year on average: about one run in 640,000,000,000\n\nWhat this rests on (81 tests):\n     53  never look at the clock, or only to measure durations\n     10  look at the date, and every instant of the period is accounted for\n      5  look at the date, and every instant is accounted for except those that fall between two of their clock readings: one of these was tried\n     10  look at the date, 20% of the period accounted for on average\n      3  depend on chance: what is computed only holds for the values drawn that day, so sampled as well\nWhatever could not be computed was also run, untouched, at up to 82 other dates.\n12 observed and 130 untouched runs, 76 s (one run of the suite: 1 s)",
+ "checks": [
+  {
+   "date": "2029-04-11T11:22:08.102824+00:00",
+   "seconds": 0.4,
+   "tests": 81,
+   "predicted": 69,
+   "wrong": [],
+   "opaque": 3,
+   "opaque_wrong": [],
+   "failing": []
+  },
+  {
+   "date": "2029-08-30T22:06:49.720138+00:00",
+   "seconds": 0.5,
+   "tests": 81,
+   "predicted": 69,
+   "wrong": [],
+   "opaque": 3,
+   "opaque_wrong": [],
+   "failing": []
+  },
+  {
+   "date": "2034-04-15T13:25:38.907661+00:00",
+   "seconds": 0.5,
+   "tests": 81,
+   "predicted": 69,
+   "wrong": [],
+   "opaque": 3,
+   "opaque_wrong": [],
+   "failing": []
+  },
+  {
+   "date": "2035-09-02T10:02:58.195351+00:00",
+   "seconds": 0.5,
+   "tests": 81,
+   "predicted": 69,
+   "wrong": [],
+   "opaque": 3,
+   "opaque_wrong": [],
+   "failing": []
+  }
+ ],
+ "found_by_sampling": {},
+ "total_seconds": 81.9
+}

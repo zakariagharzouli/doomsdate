@@ -1,0 +1,168 @@
+{
+ "name": "cachetools",
+ "repo": "tkem/cachetools",
+ "commit": "e1d6511a04d61a819c61691965b5bbdc7511418c",
+ "scan": {
+  "from": "2027-01-01T15:15:41.244975+00:00",
+  "to": "2037-01-01T01:27:41.244975+00:00",
+  "tests": 500,
+  "failing_today": 0,
+  "changes": [],
+  "fail_when_an_instant_passes_during_the_test": [],
+  "never_look_at_the_clock": 490,
+  "proved_over_whole_period": 0,
+  "partially_proved": {},
+  "sampled_only": {
+   "tests/test_rr.py::RRCacheTest::test_clear": "depends on values drawn at random",
+   "tests/test_rr.py::RRCacheTest::test_copy": "depends on values drawn at random",
+   "tests/test_rr.py::RRCacheTest::test_copy_attributes": "depends on values drawn at random",
+   "tests/test_rr.py::RRCacheTest::test_getsizeof_param": "depends on values drawn at random",
+   "tests/test_rr.py::RRCacheTest::test_getsizeof_replace_grow": "depends on values drawn at random",
+   "tests/test_rr.py::RRCacheTest::test_getsizeof_subclass": "depends on values drawn at random",
+   "tests/test_rr.py::RRCacheTest::test_insert": "depends on values drawn at random",
+   "tests/test_rr.py::RRCacheTest::test_missing": "depends on values drawn at random",
+   "tests/test_rr.py::RRCacheTest::test_missing_getsizeof": "depends on values drawn at random",
+   "tests/test_rr.py::RRCacheTest::test_popitem": "depends on values drawn at random"
+  },
+  "not_followable": {},
+  "unstable": [],
+  "runs": {
+   "observe": 9,
+   "plain": 5
+  },
+  "seconds": 8.8,
+  "suite_seconds": 1.2,
+  "log": [
+   {
+    "mode": "plain",
+    "launch": null,
+    "tests": null,
+    "seconds": 1.22
+   },
+   {
+    "mode": "observe",
+    "launch": null,
+    "tests": null,
+    "seconds": 4.7
+   },
+   {
+    "mode": "observe",
+    "launch": 1830299400000000,
+    "tests": 10,
+    "seconds": 0.32
+   },
+   {
+    "mode": "observe",
+    "launch": 1835438400000000,
+    "tests": 10,
+    "seconds": 0.32
+   },
+   {
+    "mode": "observe",
+    "launch": 1867014000000000,
+    "tests": 10,
+    "seconds": 0.38
+   },
+   {
+    "mode": "observe",
+    "launch": 1861916400000000,
+    "tests": 10,
+    "seconds": 0.38
+   },
+   {
+    "mode": "observe",
+    "launch": 1843376400000000,
+    "tests": 10,
+    "seconds": 0.38
+   },
+   {
+    "mode": "observe",
+    "launch": 1843941600000000,
+    "tests": 10,
+    "seconds": 0.38
+   },
+   {
+    "mode": "observe",
+    "launch": 1973430000000000,
+    "tests": 10,
+    "seconds": 0.38
+   },
+   {
+    "mode": "observe",
+    "launch": 2114299661244975,
+    "tests": 10,
+    "seconds": 0.33
+   },
+   {
+    "mode": "plain",
+    "launch": 1813422322991265,
+    "tests": null,
+    "seconds": 1.33
+   },
+   {
+    "mode": "plain",
+    "launch": 1915417473806298,
+    "tests": null,
+    "seconds": 1.25
+   },
+   {
+    "mode": "plain",
+    "launch": 1977645739955387,
+    "tests": null,
+    "seconds": 1.25
+   },
+   {
+    "mode": "plain",
+    "launch": 2100538294264195,
+    "tests": null,
+    "seconds": 1.41
+   }
+  ],
+  "wall": 8.9
+ },
+ "text": "No test was found to change outcome before 2037-01-01.\n\nWhat this rests on (500 tests):\n    490  never look at the clock, or only to measure durations\n     10  depend on chance: what is computed only holds for the values drawn that day, so sampled as well\n9 observed and 1 untouched runs, 9 s (one run of the suite: 1 s)",
+ "checks": [
+  {
+   "date": "2027-06-19T16:25:22.991265+00:00",
+   "seconds": 1.3,
+   "tests": 500,
+   "predicted": 490,
+   "wrong": [],
+   "opaque": 10,
+   "opaque_wrong": [],
+   "failing": []
+  },
+  {
+   "date": "2030-09-12T04:24:33.806298+00:00",
+   "seconds": 1.3,
+   "tests": 500,
+   "predicted": 490,
+   "wrong": [],
+   "opaque": 10,
+   "opaque_wrong": [],
+   "failing": []
+  },
+  {
+   "date": "2032-09-01T10:02:19.955387+00:00",
+   "seconds": 1.3,
+   "tests": 500,
+   "predicted": 490,
+   "wrong": [],
+   "opaque": 10,
+   "opaque_wrong": [],
+   "failing": []
+  },
+  {
+   "date": "2036-07-24T18:51:34.264195+00:00",
+   "seconds": 1.4,
+   "tests": 500,
+   "predicted": 490,
+   "wrong": [],
+   "opaque": 10,
+   "opaque_wrong": [],
+   "failing": []
+  }
+ ],
+ "found_by_sampling": {},
+ "total_seconds": 14.9
+}

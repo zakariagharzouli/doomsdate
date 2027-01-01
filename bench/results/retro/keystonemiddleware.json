@@ -1,0 +1,1291 @@
+{
+ "name": "keystonemiddleware",
+ "repo": "openstack/keystonemiddleware",
+ "fix": "4a4c96c",
+ "said": "Make tests pass in 2022",
+ "repaired": "2019-09-17T13:19:24+02:00",
+ "from": "2019-03-21T12:00:00+02:00",
+ "touched": [
+  "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py"
+ ],
+ "scan": {
+  "from": "2019-03-21T10:00:00+00:00",
+  "to": "2029-03-20T20:12:00+00:00",
+  "tests": 212,
+  "failing_today": 0,
+  "changes": [
+   {
+    "test": "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_not_required",
+    "from": "2022-10-03T16:56:01.000001+00:00",
+    "between": [
+     "2022-10-03T16:56:00.819570+00:00",
+     "2022-10-03T16:56:00.822222+00:00"
+    ],
+    "until": null,
+    "over_by": null,
+    "before": "passed",
+    "after": "failed",
+    "exact": true,
+    "confirmed": true,
+    "condition": "now + 0:02:00 > 2022-10-03 16:58:01",
+    "file": "/tmp/claude-0/s/789592227797/scratchpad/retro/keystonemiddleware/keystonemiddleware/auth_token/_auth.py",
+    "line": 84,
+    "function": "get_token",
+    "error": "'NoneType' object is not iterable\n\nDuring handling of the above exception, another exception occurred:\nNOTE: Incompatible Exception Representation, displaying natively:\n\ntesttools.testresult.real._StringException: Empty attachments:\n  pythonlogging:''-1\n\npythonlogging:'': {{{\nStarting Keystone auth_token middleware\nAuthToken middleware is set with keystone_authtoken.service_token_roles_required set to False. This is backwards compatible but deprecated behaviour. Please set this to True.\nUse of the auth_admin_prefix, auth_host, auth_port, auth_protocol, identity_uri, admin_token, admin_user, ad",
+    "failing_share": 0.645932,
+    "stretches": 1,
+    "all_known": false,
+    "by_chance_before": false
+   },
+   {
+    "test": "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_required",
+    "from": "2022-10-03T16:56:01.000001+00:00",
+    "between": [
+     "2022-10-03T16:56:00.956242+00:00",
+     "2022-10-03T16:56:00.956265+00:00"
+    ],
+    "until": null,
+    "over_by": null,
+    "before": "passed",
+    "after": "failed",
+    "exact": true,
+    "confirmed": true,
+    "condition": "now + 0:02:00 > 2022-10-03 16:58:01",
+    "file": "/tmp/claude-0/s/789592227797/scratchpad/retro/keystonemiddleware/keystonemiddleware/auth_token/_auth.py",
+    "line": 84,
+    "function": "get_token",
+    "error": "'NoneType' object is not iterable\n\nDuring handling of the above exception, another exception occurred:\nNOTE: Incompatible Exception Representation, displaying natively:\n\ntesttools.testresult.real._StringException: Empty attachments:\n  pythonlogging:''-1\n\npythonlogging:'': {{{\nStarting Keystone auth_token middleware\nAuthToken middleware is set with keystone_authtoken.service_token_roles_required set to False. This is backwards compatible but deprecated behaviour. Please set this to True.\nUse of the auth_admin_prefix, auth_host, auth_port, auth_protocol, identity_uri, admin_token, admin_user, ad",
+    "failing_share": 0.645932,
+    "stretches": 1,
+    "all_known": false,
+    "by_chance_before": false
+   }
+  ],
+  "fail_when_an_instant_passes_during_the_test": [],
+  "never_look_at_the_clock": 49,
+  "proved_over_whole_period": 0,
+  "partially_proved": {},
+  "sampled_only": {
+   "keystonemiddleware/tests/unit/auth_token/test_auth.py::DefaultAuthPluginTests::test_with_user_pass": "passed to native code at encoder.py:258",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::GeneralAuthTokenMiddlewareTest::test_auth_region_name": "passed to native code at test_auth_token_middleware.py:478",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::GeneralAuthTokenMiddlewareTest::test_conf_values_type_convert": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::GeneralAuthTokenMiddlewareTest::test_conf_values_type_convert_with_wrong_key": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::GeneralAuthTokenMiddlewareTest::test_conf_values_type_convert_with_wrong_value": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::GeneralAuthTokenMiddlewareTest::test_deprecated_conf_values": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::GeneralAuthTokenMiddlewareTest::test_fixed_cache_key_length": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v2AuthTokenMiddlewareTest::test_auth_plugin": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v2AuthTokenMiddlewareTest::test_auth_plugin_service_token": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v2AuthTokenMiddlewareTest::test_auth_with_no_token_does_not_call_http": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v2AuthTokenMiddlewareTest::test_caching_token_on_verify": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v2AuthTokenMiddlewareTest::test_default_tenant_uuid_token": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v2AuthTokenMiddlewareTest::test_discovery_failure": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v2AuthTokenMiddlewareTest::test_doesnt_auto_set_content_type": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v2AuthTokenMiddlewareTest::test_http_error_not_cached_token": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v2AuthTokenMiddlewareTest::test_http_request_max_retries": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v2AuthTokenMiddlewareTest::test_init_by_ipv6Addr_auth_host": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v2AuthTokenMiddlewareTest::test_init_does_not_call_http": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v2AuthTokenMiddlewareTest::test_memcache_hit_invalid_token": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v2AuthTokenMiddlewareTest::test_memcache_set_expired": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v2AuthTokenMiddlewareTest::test_memcache_set_invalid_uuid": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v2AuthTokenMiddlewareTest::test_nocatalog": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v2AuthTokenMiddlewareTest::test_request_blank_token": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v2AuthTokenMiddlewareTest::test_request_invalid_uuid_token": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v2AuthTokenMiddlewareTest::test_request_no_token": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v2AuthTokenMiddlewareTest::test_request_no_token_http": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v2AuthTokenMiddlewareTest::test_request_prevent_service_catalog_injection": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v2AuthTokenMiddlewareTest::test_request_timeout": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v2AuthTokenMiddlewareTest::test_service_token_with_invalid_service_role_not_required": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v2AuthTokenMiddlewareTest::test_service_token_with_invalid_service_role_required": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v2AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_not_required": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v2AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_required": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v2AuthTokenMiddlewareTest::test_swift_memcache_set_expired": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v2AuthTokenMiddlewareTest::test_user_plugin_token_properties": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v2AuthTokenMiddlewareTest::test_uuid_bind_token_disabled_with_incorrect_ticket": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v2AuthTokenMiddlewareTest::test_uuid_bind_token_disabled_with_kerb_user": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v2AuthTokenMiddlewareTest::test_uuid_bind_token_named_kerberos_with_incorrect_ticket": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v2AuthTokenMiddlewareTest::test_uuid_bind_token_named_kerberos_with_kerb_user": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v2AuthTokenMiddlewareTest::test_uuid_bind_token_named_kerberos_with_unknown_bind": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v2AuthTokenMiddlewareTest::test_uuid_bind_token_named_kerberos_without_bind": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v2AuthTokenMiddlewareTest::test_uuid_bind_token_named_kerberos_without_kerb_user": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v2AuthTokenMiddlewareTest::test_uuid_bind_token_permissive_with_incorrect_ticket": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v2AuthTokenMiddlewareTest::test_uuid_bind_token_permissive_with_kerb_user": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v2AuthTokenMiddlewareTest::test_uuid_bind_token_permissive_with_unknown_bind": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v2AuthTokenMiddlewareTest::test_uuid_bind_token_permissive_without_kerb_user": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v2AuthTokenMiddlewareTest::test_uuid_bind_token_required_with_kerb_user": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v2AuthTokenMiddlewareTest::test_uuid_bind_token_required_with_unknown_bind": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v2AuthTokenMiddlewareTest::test_uuid_bind_token_required_without_bind": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v2AuthTokenMiddlewareTest::test_uuid_bind_token_required_without_kerb_user": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v2AuthTokenMiddlewareTest::test_uuid_bind_token_strict_with_kerb_user": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v2AuthTokenMiddlewareTest::test_uuid_bind_token_strict_with_kerbout_user": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v2AuthTokenMiddlewareTest::test_uuid_bind_token_strict_with_unknown_bind": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v2AuthTokenMiddlewareTest::test_uuid_bind_token_with_unknown_named_FOO": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v2AuthTokenMiddlewareTest::test_valid_uuid_request": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v2AuthTokenMiddlewareTest::test_valid_uuid_request_with_auth_fragments": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::CrossVersionAuthTokenMiddlewareTest::test_valid_uuid_request_forced_to_2_0": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_app_cred_access_rules_service_request": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_app_cred_access_rules_token": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_app_cred_matching_rules": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_app_cred_no_access_rules_token": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_app_cred_token_without_access_rules": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_auth_plugin": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_auth_plugin_service_token": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_auth_with_no_token_does_not_call_http": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_caching_token_on_verify": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_discovery_failure": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_doesnt_auto_set_content_type": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_domain_scoped_uuid_request": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_endpoint_not_found_in_token": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_expire_stored_in_cache": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_http_error_not_cached_token": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_http_request_max_retries": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_init_by_ipv6Addr_auth_host": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_init_does_not_call_http": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_memcache_hit_invalid_token": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_memcache_set_expired": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_memcache_set_invalid_uuid": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_nocatalog": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_not_is_admin_project": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_request_blank_token": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_request_invalid_uuid_token": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_request_no_token": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_request_no_token_http": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_request_timeout": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_invalid_service_role_not_required": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_invalid_service_role_required": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_not_required": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_required": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_swift_memcache_set_expired": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_user_plugin_token_properties": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_uuid_bind_token_disabled_with_incorrect_ticket": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_uuid_bind_token_disabled_with_kerb_user": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_uuid_bind_token_named_kerberos_with_incorrect_ticket": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_uuid_bind_token_named_kerberos_with_kerb_user": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_uuid_bind_token_named_kerberos_with_unknown_bind": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_uuid_bind_token_named_kerberos_without_bind": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_uuid_bind_token_named_kerberos_without_kerb_user": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_uuid_bind_token_permissive_with_incorrect_ticket": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_uuid_bind_token_permissive_with_kerb_user": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_uuid_bind_token_permissive_with_unknown_bind": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_uuid_bind_token_permissive_without_kerb_user": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_uuid_bind_token_required_with_kerb_user": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_uuid_bind_token_required_with_unknown_bind": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_uuid_bind_token_required_without_bind": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_uuid_bind_token_required_without_kerb_user": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_uuid_bind_token_strict_with_kerb_user": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_uuid_bind_token_strict_with_kerbout_user": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_uuid_bind_token_strict_with_unknown_bind": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_uuid_bind_token_with_unknown_named_FOO": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_valid_system_scoped_token_request": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_valid_unscoped_uuid_request": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_valid_uuid_request": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_valid_uuid_request_with_auth_fragments": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::DelayedAuthTests::test_auth_plugin_with_token": "passed to native code at _identity.py:68",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::DelayedAuthTests::test_auth_plugin_with_token_keystone_down": "passed to native code at _identity.py:68",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v2CompositeAuthTests::test_composite_auth_delay_invalid_service_and_user_tokens": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v2CompositeAuthTests::test_composite_auth_delay_invalid_service_token": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v2CompositeAuthTests::test_composite_auth_delay_invalid_user_token": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v2CompositeAuthTests::test_composite_auth_delay_no_service_token": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v2CompositeAuthTests::test_composite_auth_delay_no_user_token": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v2CompositeAuthTests::test_composite_auth_delay_ok": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v2CompositeAuthTests::test_composite_auth_invalid_service_token": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v2CompositeAuthTests::test_composite_auth_invalid_user_token": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v2CompositeAuthTests::test_composite_auth_no_service_token": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v2CompositeAuthTests::test_composite_auth_no_user_token": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v2CompositeAuthTests::test_composite_auth_ok": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v2CompositeAuthTests::test_composite_auth_with_bind": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3CompositeAuthTests::test_composite_auth_delay_invalid_service_and_user_tokens": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3CompositeAuthTests::test_composite_auth_delay_invalid_service_token": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3CompositeAuthTests::test_composite_auth_delay_invalid_user_token": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3CompositeAuthTests::test_composite_auth_delay_no_service_token": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3CompositeAuthTests::test_composite_auth_delay_no_user_token": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3CompositeAuthTests::test_composite_auth_delay_ok": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3CompositeAuthTests::test_composite_auth_invalid_service_token": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3CompositeAuthTests::test_composite_auth_invalid_user_token": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3CompositeAuthTests::test_composite_auth_no_service_token": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3CompositeAuthTests::test_composite_auth_no_user_token": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3CompositeAuthTests::test_composite_auth_ok": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3CompositeAuthTests::test_composite_auth_with_bind": "passed to native code at client_fixtures.py:395",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::OtherTests::test_default_auth_version": "passed to native code at _identity.py:68",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::OtherTests::test_micro_version": "passed to native code at _identity.py:46",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::OtherTests::test_unknown_server_versions": "passed to native code at encoder.py:258",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::OtherTests::test_unsupported_auth_version": "passed to native code at _identity.py:46",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::AuthProtocolLoadingTests::test_loading_password_plugin": "passed to native code at test_auth_token_middleware.py:2055",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::AuthProtocolLoadingTests::test_plugin_loading_mixed_opts": "passed to native code at test_auth_token_middleware.py:2055",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::AuthProtocolLoadingTests::test_plugin_loading_with_auth_section": "passed to native code at test_auth_token_middleware.py:2055",
+   "keystonemiddleware/tests/unit/auth_token/test_base_middleware.py::BaseAuthProtocolTests::test_expired_service_token": "passed to native code at __init__.py:437",
+   "keystonemiddleware/tests/unit/auth_token/test_base_middleware.py::BaseAuthProtocolTests::test_expired_user_token": "passed to native code at __init__.py:437",
+   "keystonemiddleware/tests/unit/auth_token/test_base_middleware.py::BaseAuthProtocolTests::test_good_v3_service_token": "passed to native code at test_base_middleware.py:145",
+   "keystonemiddleware/tests/unit/auth_token/test_base_middleware.py::BaseAuthProtocolTests::test_good_v3_user_token": "passed to native code at test_base_middleware.py:81",
+   "keystonemiddleware/tests/unit/auth_token/test_request.py::RequestObjectTests::test_project_scoped_service_headers": "passed to native code at test_request.py:148",
+   "keystonemiddleware/tests/unit/auth_token/test_request.py::RequestObjectTests::test_project_scoped_user_headers": "passed to native code at test_request.py:138",
+   "keystonemiddleware/tests/unit/auth_token/test_request.py::RequestObjectTests::test_token_info": "passed to native code at test_request.py:193",
+   "keystonemiddleware/tests/unit/auth_token/test_request.py::RequestObjectTests::test_token_without_catalog": "passed to native code at test_request.py:201",
+   "keystonemiddleware/tests/unit/auth_token/test_request.py::CatalogConversionTests::test_basic_convert": "passed to native code at test_request.py:218",
+   "keystonemiddleware/tests/unit/auth_token/test_request.py::CatalogConversionTests::test_multi_region": "passed to native code at test_request.py:242",
+   "keystonemiddleware/tests/unit/auth_token/test_user_auth_plugin.py::V2UserPluginTests::test_trust_scope": "passed to native code at encoder.py:258",
+   "keystonemiddleware/tests/unit/auth_token/test_user_auth_plugin.py::V2UserPluginTests::test_user_information": "passed to native code at encoder.py:258",
+   "keystonemiddleware/tests/unit/auth_token/test_user_auth_plugin.py::V2UserPluginTests::test_with_service_information": "passed to native code at encoder.py:258",
+   "keystonemiddleware/tests/unit/auth_token/test_user_auth_plugin.py::V3UserPluginTests::test_domain_scope": "passed to native code at test_user_auth_plugin.py:183",
+   "keystonemiddleware/tests/unit/auth_token/test_user_auth_plugin.py::V3UserPluginTests::test_trust_scope": "passed to native code at test_user_auth_plugin.py:183",
+   "keystonemiddleware/tests/unit/auth_token/test_user_auth_plugin.py::V3UserPluginTests::test_user_information": "passed to native code at test_user_auth_plugin.py:183",
+   "keystonemiddleware/tests/unit/auth_token/test_user_auth_plugin.py::V3UserPluginTests::test_with_service_information": "passed to native code at test_user_auth_plugin.py:183"
+  },
+  "not_followable": {},
+  "unstable": [],
+  "runs": {
+   "observe": 12,
+   "plain": 112
+  },
+  "seconds": 193.6,
+  "suite_seconds": 3.8,
+  "log": [
+   {
+    "mode": "plain",
+    "launch": 1553162400000000,
+    "tests": null,
+    "seconds": 3.84
+   },
+   {
+    "mode": "observe",
+    "launch": 1553162400000000,
+    "tests": null,
+    "seconds": 13.66
+   },
+   {
+    "mode": "plain",
+    "launch": 1664816162000000,
+    "tests": 115,
+    "seconds": 2.63
+   },
+   {
+    "mode": "plain",
+    "launch": 1553162400000000,
+    "tests": 2,
+    "seconds": 0.77
+   },
+   {
+    "mode": "plain",
+    "launch": 1664816162000000,
+    "tests": 2,
+    "seconds": 0.77
+   },
+   {
+    "mode": "plain",
+    "launch": 1664816162000000,
+    "tests": 2,
+    "seconds": 0.77
+   },
+   {
+    "mode": "plain",
+    "launch": 1582891200000000,
+    "tests": 111,
+    "seconds": 2.54
+   },
+   {
+    "mode": "plain",
+    "launch": 1553165889000000,
+    "tests": 17,
+    "seconds": 1.02
+   },
+   {
+    "mode": "plain",
+    "launch": 1583022600000000,
+    "tests": 111,
+    "seconds": 2.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1553165887000000,
+    "tests": 63,
+    "seconds": 1.72
+   },
+   {
+    "mode": "plain",
+    "launch": 1582936200000000,
+    "tests": 111,
+    "seconds": 2.47
+   },
+   {
+    "mode": "observe",
+    "launch": 1664816162000000,
+    "tests": 2,
+    "seconds": 1.22
+   },
+   {
+    "mode": "observe",
+    "launch": 1720969200000000,
+    "tests": 163,
+    "seconds": 8.74
+   },
+   {
+    "mode": "observe",
+    "launch": 1577838600000000,
+    "tests": 163,
+    "seconds": 8.7
+   },
+   {
+    "mode": "observe",
+    "launch": 1582977600000000,
+    "tests": 163,
+    "seconds": 9.2
+   },
+   {
+    "mode": "observe",
+    "launch": 1614553200000000,
+    "tests": 163,
+    "seconds": 9.11
+   },
+   {
+    "mode": "observe",
+    "launch": 1868645520000000,
+    "tests": 163,
+    "seconds": 9.25
+   },
+   {
+    "mode": "observe",
+    "launch": 1609455600000000,
+    "tests": 163,
+    "seconds": 9.24
+   },
+   {
+    "mode": "observe",
+    "launch": 1590915600000000,
+    "tests": 163,
+    "seconds": 9.21
+   },
+   {
+    "mode": "observe",
+    "launch": 1591480800000000,
+    "tests": 163,
+    "seconds": 9.25
+   },
+   {
+    "mode": "plain",
+    "launch": 1868649010000000,
+    "tests": 18,
+    "seconds": 0.97
+   },
+   {
+    "mode": "plain",
+    "launch": 1868649005000000,
+    "tests": 59,
+    "seconds": 2.17
+   },
+   {
+    "mode": "plain",
+    "launch": 1868649008000000,
+    "tests": 17,
+    "seconds": 1.12
+   },
+   {
+    "mode": "plain",
+    "launch": 1868649009000000,
+    "tests": 16,
+    "seconds": 1.02
+   },
+   {
+    "mode": "plain",
+    "launch": 1582932600000000,
+    "tests": 4,
+    "seconds": 0.82
+   },
+   {
+    "mode": "plain",
+    "launch": 1868649004000000,
+    "tests": 52,
+    "seconds": 1.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1580472000000000,
+    "tests": 4,
+    "seconds": 0.82
+   },
+   {
+    "mode": "plain",
+    "launch": 1868649007000000,
+    "tests": 14,
+    "seconds": 1.02
+   },
+   {
+    "mode": "plain",
+    "launch": 1868649007000000,
+    "tests": 2,
+    "seconds": 0.82
+   },
+   {
+    "mode": "plain",
+    "launch": 1868649007000000,
+    "tests": 2,
+    "seconds": 0.82
+   },
+   {
+    "mode": "plain",
+    "launch": 1609416000000000,
+    "tests": 4,
+    "seconds": 0.82
+   },
+   {
+    "mode": "plain",
+    "launch": 1577841970000000,
+    "tests": 4,
+    "seconds": 0.82
+   },
+   {
+    "mode": "plain",
+    "launch": 1580385600000000,
+    "tests": 4,
+    "seconds": 0.82
+   },
+   {
+    "mode": "plain",
+    "launch": 1868649006000000,
+    "tests": 9,
+    "seconds": 0.92
+   },
+   {
+    "mode": "plain",
+    "launch": 1580299200000000,
+    "tests": 4,
+    "seconds": 0.82
+   },
+   {
+    "mode": "plain",
+    "launch": 1868649002000000,
+    "tests": 21,
+    "seconds": 1.02
+   },
+   {
+    "mode": "plain",
+    "launch": 1585656000000000,
+    "tests": 4,
+    "seconds": 0.77
+   },
+   {
+    "mode": "plain",
+    "launch": 1585569600000000,
+    "tests": 4,
+    "seconds": 0.77
+   },
+   {
+    "mode": "plain",
+    "launch": 1577841969000000,
+    "tests": 4,
+    "seconds": 0.77
+   },
+   {
+    "mode": "plain",
+    "launch": 1609329600000000,
+    "tests": 4,
+    "seconds": 0.77
+   },
+   {
+    "mode": "plain",
+    "launch": 1614556689000000,
+    "tests": 30,
+    "seconds": 1.22
+   },
+   {
+    "mode": "plain",
+    "launch": 1577880000000000,
+    "tests": 4,
+    "seconds": 0.77
+   },
+   {
+    "mode": "plain",
+    "launch": 1614556684000000,
+    "tests": 11,
+    "seconds": 0.87
+   },
+   {
+    "mode": "plain",
+    "launch": 1577966400000000,
+    "tests": 4,
+    "seconds": 0.77
+   },
+   {
+    "mode": "plain",
+    "launch": 1614556687000000,
+    "tests": 17,
+    "seconds": 1.02
+   },
+   {
+    "mode": "plain",
+    "launch": 1578052800000000,
+    "tests": 4,
+    "seconds": 0.77
+   },
+   {
+    "mode": "plain",
+    "launch": 1614556686000000,
+    "tests": 2,
+    "seconds": 0.77
+   },
+   {
+    "mode": "plain",
+    "launch": 1580513400000000,
+    "tests": 4,
+    "seconds": 0.77
+   },
+   {
+    "mode": "plain",
+    "launch": 1614556690000000,
+    "tests": 2,
+    "seconds": 0.72
+   },
+   {
+    "mode": "plain",
+    "launch": 1577838600000000,
+    "tests": 4,
+    "seconds": 0.92
+   },
+   {
+    "mode": "plain",
+    "launch": 1577841962000000,
+    "tests": 4,
+    "seconds": 0.77
+   },
+   {
+    "mode": "plain",
+    "launch": 1579089600000000,
+    "tests": 4,
+    "seconds": 0.77
+   },
+   {
+    "mode": "plain",
+    "launch": 1614556682000000,
+    "tests": 1,
+    "seconds": 0.72
+   },
+   {
+    "mode": "plain",
+    "launch": 1583019000000000,
+    "tests": 4,
+    "seconds": 0.77
+   },
+   {
+    "mode": "plain",
+    "launch": 1614556685000000,
+    "tests": 1,
+    "seconds": 0.74
+   },
+   {
+    "mode": "plain",
+    "launch": 1580517000000000,
+    "tests": 4,
+    "seconds": 0.77
+   },
+   {
+    "mode": "plain",
+    "launch": 1614556688000000,
+    "tests": 1,
+    "seconds": 0.72
+   },
+   {
+    "mode": "plain",
+    "launch": 1581768000000000,
+    "tests": 4,
+    "seconds": 0.77
+   },
+   {
+    "mode": "plain",
+    "launch": 1582980970000000,
+    "tests": 4,
+    "seconds": 0.77
+   },
+   {
+    "mode": "plain",
+    "launch": 1585697400000000,
+    "tests": 4,
+    "seconds": 0.77
+   },
+   {
+    "mode": "plain",
+    "launch": 1590918970000000,
+    "tests": 4,
+    "seconds": 0.77
+   },
+   {
+    "mode": "plain",
+    "launch": 1584273600000000,
+    "tests": 4,
+    "seconds": 0.77
+   },
+   {
+    "mode": "plain",
+    "launch": 1582980962000000,
+    "tests": 4,
+    "seconds": 0.77
+   },
+   {
+    "mode": "plain",
+    "launch": 1588289400000000,
+    "tests": 4,
+    "seconds": 0.77
+   },
+   {
+    "mode": "plain",
+    "launch": 1868648890000000,
+    "tests": 15,
+    "seconds": 0.92
+   },
+   {
+    "mode": "plain",
+    "launch": 1585701000000000,
+    "tests": 4,
+    "seconds": 0.87
+   },
+   {
+    "mode": "plain",
+    "launch": 1590918962000000,
+    "tests": 4,
+    "seconds": 0.87
+   },
+   {
+    "mode": "plain",
+    "launch": 1586952000000000,
+    "tests": 4,
+    "seconds": 0.77
+   },
+   {
+    "mode": "plain",
+    "launch": 1591484170000000,
+    "tests": 4,
+    "seconds": 0.82
+   },
+   {
+    "mode": "plain",
+    "launch": 1590967800000000,
+    "tests": 4,
+    "seconds": 0.77
+   },
+   {
+    "mode": "plain",
+    "launch": 1868648882000000,
+    "tests": 1,
+    "seconds": 0.72
+   },
+   {
+    "mode": "plain",
+    "launch": 1588293000000000,
+    "tests": 4,
+    "seconds": 0.77
+   },
+   {
+    "mode": "plain",
+    "launch": 1609458970000000,
+    "tests": 4,
+    "seconds": 0.82
+   },
+   {
+    "mode": "plain",
+    "launch": 1589544000000000,
+    "tests": 4,
+    "seconds": 0.77
+   },
+   {
+    "mode": "plain",
+    "launch": 1591484162000000,
+    "tests": 4,
+    "seconds": 0.87
+   },
+   {
+    "mode": "plain",
+    "launch": 1593559800000000,
+    "tests": 4,
+    "seconds": 0.82
+   },
+   {
+    "mode": "plain",
+    "launch": 1614556570000000,
+    "tests": 4,
+    "seconds": 0.77
+   },
+   {
+    "mode": "plain",
+    "launch": 1590971400000000,
+    "tests": 4,
+    "seconds": 0.82
+   },
+   {
+    "mode": "plain",
+    "launch": 1609458962000000,
+    "tests": 4,
+    "seconds": 0.82
+   },
+   {
+    "mode": "plain",
+    "launch": 1592222400000000,
+    "tests": 4,
+    "seconds": 0.82
+   },
+   {
+    "mode": "plain",
+    "launch": 1720972570000000,
+    "tests": 4,
+    "seconds": 0.87
+   },
+   {
+    "mode": "plain",
+    "launch": 1596238200000000,
+    "tests": 4,
+    "seconds": 0.82
+   },
+   {
+    "mode": "plain",
+    "launch": 1614556562000000,
+    "tests": 4,
+    "seconds": 0.82
+   },
+   {
+    "mode": "plain",
+    "launch": 1593563400000000,
+    "tests": 4,
+    "seconds": 0.82
+   },
+   {
+    "mode": "plain",
+    "launch": 1720972562000000,
+    "tests": 4,
+    "seconds": 0.78
+   },
+   {
+    "mode": "plain",
+    "launch": 1594814400000000,
+    "tests": 4,
+    "seconds": 0.77
+   },
+   {
+    "mode": "plain",
+    "launch": 1598916600000000,
+    "tests": 4,
+    "seconds": 0.77
+   },
+   {
+    "mode": "plain",
+    "launch": 1596241800000000,
+    "tests": 4,
+    "seconds": 0.77
+   },
+   {
+    "mode": "plain",
+    "launch": 1597492800000000,
+    "tests": 4,
+    "seconds": 0.77
+   },
+   {
+    "mode": "plain",
+    "launch": 1601508600000000,
+    "tests": 4,
+    "seconds": 0.82
+   },
+   {
+    "mode": "plain",
+    "launch": 1598920200000000,
+    "tests": 4,
+    "seconds": 0.77
+   },
+   {
+    "mode": "plain",
+    "launch": 1600171200000000,
+    "tests": 4,
+    "seconds": 0.77
+   },
+   {
+    "mode": "plain",
+    "launch": 1604187000000000,
+    "tests": 4,
+    "seconds": 0.82
+   },
+   {
+    "mode": "plain",
+    "launch": 1601512200000000,
+    "tests": 4,
+    "seconds": 0.77
+   },
+   {
+    "mode": "plain",
+    "launch": 1602763200000000,
+    "tests": 4,
+    "seconds": 0.77
+   },
+   {
+    "mode": "plain",
+    "launch": 1606779000000000,
+    "tests": 4,
+    "seconds": 0.77
+   },
+   {
+    "mode": "plain",
+    "launch": 1604190600000000,
+    "tests": 4,
+    "seconds": 0.77
+   },
+   {
+    "mode": "plain",
+    "launch": 1605441600000000,
+    "tests": 4,
+    "seconds": 0.77
+   },
+   {
+    "mode": "plain",
+    "launch": 1609457400000000,
+    "tests": 4,
+    "seconds": 0.77
+   },
+   {
+    "mode": "plain",
+    "launch": 1606782600000000,
+    "tests": 4,
+    "seconds": 0.77
+   },
+   {
+    "mode": "plain",
+    "launch": 1608033600000000,
+    "tests": 4,
+    "seconds": 0.77
+   },
+   {
+    "mode": "plain",
+    "launch": 1585449000000000,
+    "tests": 4,
+    "seconds": 0.77
+   },
+   {
+    "mode": "plain",
+    "launch": 1585483200000000,
+    "tests": 4,
+    "seconds": 0.77
+   },
+   {
+    "mode": "plain",
+    "launch": 1603593000000000,
+    "tests": 4,
+    "seconds": 0.77
+   },
+   {
+    "mode": "plain",
+    "launch": 1603627200000000,
+    "tests": 4,
+    "seconds": 0.77
+   },
+   {
+    "mode": "plain",
+    "launch": 1583634600000000,
+    "tests": 4,
+    "seconds": 0.77
+   },
+   {
+    "mode": "plain",
+    "launch": 1583668800000000,
+    "tests": 4,
+    "seconds": 0.82
+   },
+   {
+    "mode": "plain",
+    "launch": 1604197800000000,
+    "tests": 4,
+    "seconds": 0.82
+   },
+   {
+    "mode": "plain",
+    "launch": 1604232000000000,
+    "tests": 4,
+    "seconds": 0.82
+   },
+   {
+    "mode": "plain",
+    "launch": 1553213100000000,
+    "tests": 4,
+    "seconds": 0.77
+   },
+   {
+    "mode": "plain",
+    "launch": 1553223900000000,
+    "tests": 4,
+    "seconds": 0.82
+   },
+   {
+    "mode": "plain",
+    "launch": 1553234700000000,
+    "tests": 4,
+    "seconds": 0.82
+   },
+   {
+    "mode": "plain",
+    "launch": 1553245500000000,
+    "tests": 4,
+    "seconds": 0.74
+   },
+   {
+    "mode": "plain",
+    "launch": 1553256300000000,
+    "tests": 4,
+    "seconds": 0.82
+   },
+   {
+    "mode": "plain",
+    "launch": 1553267100000000,
+    "tests": 4,
+    "seconds": 0.77
+   },
+   {
+    "mode": "plain",
+    "launch": 1553277900000000,
+    "tests": 4,
+    "seconds": 0.82
+   },
+   {
+    "mode": "observe",
+    "launch": 1868649007000000,
+    "tests": 2,
+    "seconds": 1.27
+   },
+   {
+    "mode": "observe",
+    "launch": 1664816149085971,
+    "tests": 2,
+    "seconds": 1.27
+   },
+   {
+    "mode": "plain",
+    "launch": 1664816145905540,
+    "tests": 2,
+    "seconds": 0.72
+   },
+   {
+    "mode": "plain",
+    "launch": 1664816162956265,
+    "tests": 2,
+    "seconds": 0.77
+   },
+   {
+    "mode": "plain",
+    "launch": 1664816162956265,
+    "tests": 2,
+    "seconds": 0.77
+   },
+   {
+    "mode": "plain",
+    "launch": 1664816162956265,
+    "tests": 2,
+    "seconds": 0.72
+   },
+   {
+    "mode": "plain",
+    "launch": 1664996400000000,
+    "tests": 2,
+    "seconds": 0.77
+   },
+   {
+    "mode": "plain",
+    "launch": 1868645520000000,
+    "tests": 2,
+    "seconds": 0.77
+   }
+  ],
+  "wall": 194.4
+ },
+ "text": "2 of 212 tests will change outcome before 2029-03-20:\n\nkeystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_not_required\n    passed now, FAILS from 2022-10-03 16:56:01 UTC\n    because now + 0:02:00 > 2022-10-03 16:58:01  (keystonemiddleware/auth_token/_auth.py:84)\n    error   'NoneType' object is not iterable\n    confirmed by untouched runs before and after\n\nkeystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_required\n    passed now, FAILS from 2022-10-03 16:56:01 UTC\n    because now + 0:02:00 > 2022-10-03 16:58:01  (keystonemiddleware/auth_token/_auth.py:84)\n    error   'NoneType' object is not iterable\n    confirmed by untouched runs before and after\n\nWhat this rests on (212 tests):\n     49  never look at the clock, or only to measure durations\n    163  give the time to code that cannot be followed: only sampled\nWhatever could not be computed was also run, untouched, at up to 100 other dates.\n12 observed and 112 untouched runs, 194 s (one run of the suite: 4 s)",
+ "plus16": [
+  "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_not_required",
+  "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_required"
+ ],
+ "spaced": {
+  "2019-04-26T13:54:10.693069+00:00": [],
+  "2019-06-01T17:48:21.386138+00:00": [],
+  "2019-07-07T21:42:32.079207+00:00": [],
+  "2019-08-13T01:36:42.772277+00:00": [],
+  "2019-09-18T05:30:53.465346+00:00": [],
+  "2019-10-24T09:25:04.158415+00:00": [],
+  "2019-11-29T13:19:14.851485+00:00": [],
+  "2020-01-04T17:13:25.544554+00:00": [],
+  "2020-02-09T21:07:36.237623+00:00": [],
+  "2020-03-17T01:01:46.930693+00:00": [],
+  "2020-04-22T04:55:57.623762+00:00": [],
+  "2020-05-28T08:50:08.316831+00:00": [],
+  "2020-07-03T12:44:19.009900+00:00": [],
+  "2020-08-08T16:38:29.702970+00:00": [],
+  "2020-09-13T20:32:40.396039+00:00": [],
+  "2020-10-20T00:26:51.089108+00:00": [],
+  "2020-11-25T04:21:01.782178+00:00": [],
+  "2020-12-31T08:15:12.475247+00:00": [],
+  "2021-02-05T12:09:23.168316+00:00": [],
+  "2021-03-13T16:03:33.861386+00:00": [],
+  "2021-04-18T19:57:44.554455+00:00": [],
+  "2021-05-24T23:51:55.247524+00:00": [],
+  "2021-06-30T03:46:05.940594+00:00": [],
+  "2021-08-05T07:40:16.633663+00:00": [],
+  "2021-09-10T11:34:27.326732+00:00": [],
+  "2021-10-16T15:28:38.019801+00:00": [],
+  "2021-11-21T19:22:48.712871+00:00": [],
+  "2021-12-27T23:16:59.405940+00:00": [],
+  "2022-02-02T03:11:10.099009+00:00": [],
+  "2022-03-10T07:05:20.792079+00:00": [],
+  "2022-04-15T10:59:31.485148+00:00": [],
+  "2022-05-21T14:53:42.178217+00:00": [],
+  "2022-06-26T18:47:52.871287+00:00": [],
+  "2022-08-01T22:42:03.564356+00:00": [],
+  "2022-09-07T02:36:14.257425+00:00": [],
+  "2022-10-13T06:30:24.950495+00:00": [
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_not_required",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_required"
+  ],
+  "2022-11-18T10:24:35.643564+00:00": [
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_not_required",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_required"
+  ],
+  "2022-12-24T14:18:46.336633+00:00": [
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_not_required",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_required"
+  ],
+  "2023-01-29T18:12:57.029702+00:00": [
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_not_required",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_required"
+  ],
+  "2023-03-06T22:07:07.722772+00:00": [
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_not_required",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_required"
+  ],
+  "2023-04-12T02:01:18.415841+00:00": [
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_not_required",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_required"
+  ],
+  "2023-05-18T05:55:29.108910+00:00": [
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_not_required",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_required"
+  ],
+  "2023-06-23T09:49:39.801980+00:00": [
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_not_required",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_required"
+  ],
+  "2023-07-29T13:43:50.495049+00:00": [
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_not_required",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_required"
+  ],
+  "2023-09-03T17:38:01.188118+00:00": [
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_not_required",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_required"
+  ],
+  "2023-10-09T21:32:11.881188+00:00": [
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_not_required",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_required"
+  ],
+  "2023-11-15T01:26:22.574257+00:00": [
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_not_required",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_required"
+  ],
+  "2023-12-21T05:20:33.267326+00:00": [
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_not_required",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_required"
+  ],
+  "2024-01-26T09:14:43.960396+00:00": [
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_not_required",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_required"
+  ],
+  "2024-03-02T13:08:54.653465+00:00": [
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_not_required",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_required"
+  ],
+  "2024-04-07T17:03:05.346534+00:00": [
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_not_required",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_required"
+  ],
+  "2024-05-13T20:57:16.039603+00:00": [
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_not_required",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_required"
+  ],
+  "2024-06-19T00:51:26.732673+00:00": [
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_not_required",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_required"
+  ],
+  "2024-07-25T04:45:37.425742+00:00": [
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_not_required",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_required"
+  ],
+  "2024-08-30T08:39:48.118811+00:00": [
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_not_required",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_required"
+  ],
+  "2024-10-05T12:33:58.811881+00:00": [
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_not_required",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_required"
+  ],
+  "2024-11-10T16:28:09.504950+00:00": [
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_not_required",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_required"
+  ],
+  "2024-12-16T20:22:20.198019+00:00": [
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_not_required",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_required"
+  ],
+  "2025-01-22T00:16:30.891089+00:00": [
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_not_required",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_required"
+  ],
+  "2025-02-27T04:10:41.584158+00:00": [
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_not_required",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_required"
+  ],
+  "2025-04-04T08:04:52.277227+00:00": [
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_not_required",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_required"
+  ],
+  "2025-05-10T11:59:02.970297+00:00": [
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_not_required",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_required"
+  ],
+  "2025-06-15T15:53:13.663366+00:00": [
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_not_required",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_required"
+  ],
+  "2025-07-21T19:47:24.356435+00:00": [
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_not_required",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_required"
+  ],
+  "2025-08-26T23:41:35.049504+00:00": [
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_not_required",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_required"
+  ],
+  "2025-10-02T03:35:45.742574+00:00": [
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_not_required",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_required"
+  ],
+  "2025-11-07T07:29:56.435643+00:00": [
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_not_required",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_required"
+  ],
+  "2025-12-13T11:24:07.128712+00:00": [
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_not_required",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_required"
+  ],
+  "2026-01-18T15:18:17.821782+00:00": [
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_not_required",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_required"
+  ],
+  "2026-02-23T19:12:28.514851+00:00": [
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_not_required",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_required"
+  ],
+  "2026-03-31T23:06:39.207920+00:00": [
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_not_required",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_required"
+  ],
+  "2026-05-07T03:00:49.900990+00:00": [
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_not_required",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_required"
+  ],
+  "2026-06-12T06:55:00.594059+00:00": [
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_not_required",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_required"
+  ],
+  "2026-07-18T10:49:11.287128+00:00": [
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_not_required",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_required"
+  ],
+  "2026-08-23T14:43:21.980198+00:00": [
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_not_required",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_required"
+  ],
+  "2026-09-28T18:37:32.673267+00:00": [
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_not_required",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_required"
+  ],
+  "2026-11-03T22:31:43.366336+00:00": [
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_not_required",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_required"
+  ],
+  "2026-12-10T02:25:54.059405+00:00": [
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_not_required",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_required"
+  ],
+  "2027-01-15T06:20:04.752475+00:00": [
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_not_required",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_required"
+  ],
+  "2027-02-20T10:14:15.445544+00:00": [
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_not_required",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_required"
+  ],
+  "2027-03-28T14:08:26.138613+00:00": [
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_not_required",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_required"
+  ],
+  "2027-05-03T18:02:36.831683+00:00": [
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_not_required",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_required"
+  ],
+  "2027-06-08T21:56:47.524752+00:00": [
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_not_required",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_required"
+  ],
+  "2027-07-15T01:50:58.217821+00:00": [
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_not_required",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_required"
+  ],
+  "2027-08-20T05:45:08.910891+00:00": [
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_not_required",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_required"
+  ],
+  "2027-09-25T09:39:19.603960+00:00": [
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_not_required",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_required"
+  ],
+  "2027-10-31T13:33:30.297029+00:00": [
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_not_required",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_required"
+  ],
+  "2027-12-06T17:27:40.990099+00:00": [
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_not_required",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_required"
+  ],
+  "2028-01-11T21:21:51.683168+00:00": [
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_not_required",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_required"
+  ],
+  "2028-02-17T01:16:02.376237+00:00": [
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_not_required",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_required"
+  ],
+  "2028-03-24T05:10:13.069306+00:00": [
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_not_required",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_required"
+  ],
+  "2028-04-29T09:04:23.762376+00:00": [
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_not_required",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_required"
+  ],
+  "2028-06-04T12:58:34.455445+00:00": [
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_not_required",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_required"
+  ],
+  "2028-07-10T16:52:45.148514+00:00": [
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_not_required",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_required"
+  ],
+  "2028-08-15T20:46:55.841584+00:00": [
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_not_required",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_required"
+  ],
+  "2028-09-21T00:41:06.534653+00:00": [
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_not_required",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_required"
+  ],
+  "2028-10-27T04:35:17.227722+00:00": [
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_not_required",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_required"
+  ],
+  "2028-12-02T08:29:27.920792+00:00": [
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_not_required",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_required"
+  ],
+  "2029-01-07T12:23:38.613861+00:00": [
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_not_required",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_required"
+  ],
+  "2029-02-12T16:17:49.306930+00:00": [
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_not_required",
+   "keystonemiddleware/tests/unit/auth_token/test_auth_token_middleware.py::v3AuthTokenMiddlewareTest::test_service_token_with_valid_service_role_required"
+  ]
+ }
+}

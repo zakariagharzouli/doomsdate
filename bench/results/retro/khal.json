@@ -1,0 +1,1273 @@
+{
+ "name": "khal",
+ "repo": "pimutils/khal",
+ "fix": "e4fbb56732",
+ "said": "Make tests independent of current date",
+ "repaired": "2016-03-14T09:49:57+01:00",
+ "from": "2015-12-01T12:00:00+01:00",
+ "touched": [
+  "khal/aux.py",
+  "tests/aux_test.py",
+  "tests/event_test.py"
+ ],
+ "scan": {
+  "from": "2015-12-01T11:00:00+00:00",
+  "to": "2025-11-30T21:12:00+00:00",
+  "tests": 43,
+  "failing_today": 2,
+  "changes": [
+   {
+    "test": "tests/event_test.py::test_dt_two_tz",
+    "from": "2016-03-13T06:59:59.585657+00:00",
+    "between": [
+     "2016-03-13T06:59:59.977529+00:00",
+     "2016-03-13T06:59:59.977465+00:00"
+    ],
+    "until": null,
+    "over_by": null,
+    "before": "passed",
+    "after": "failed",
+    "exact": true,
+    "confirmed": true,
+    "condition": "now < 2016-03-13 07:00:00",
+    "file": "/tmp/claude-0/s/789592227797/scratchpad/retro/khal/khal/khalendar/event.py",
+    "line": 650,
+    "function": "create_timezone",
+    "error": "/tmp/claude-0/s/789592227797/scratchpad/retro/khal/tests/event_test.py:139: AssertionError: assert ('VCALENDAR',...enset())}))})) == ('VCALENDAR',...enset())}))}))\n  \n  At index 2 diff: frozenset({('VTIMEZONE', b'BEGIN:VTIMEZONE\\r\\nTZID:America/New_York\\r\\nEND:VTIMEZONE\\r\\n', frozenset({('DAYLIGHT', b'BEGIN:DAYLIGHT\\r\\nDTSTART;VALUE=DATE-TIME:20140309T030000\\r\\nRDATE:20150308T030000,20160313T030000\\r\\nTZNAME:EDT\\r\\nTZOFFSETFROM:-0500\\r\\nTZOFFSETTO:-0400\\r\\nEND:DAYLIGHT\\r\\n', frozenset()), ('STANDARD', b'BEGIN:STANDARD\\r\\nDTSTART;VALUE=DATE-TIME:20141102T010000\\r\\nRDATE:20151101T010000\\r\\nTZNAM",
+    "failing_share": 0.00211,
+    "stretches": 1,
+    "all_known": false,
+    "by_chance_before": false
+   },
+   {
+    "test": "tests/event_test.py::test_raw_dt",
+    "from": "2016-03-27T01:00:00+00:00",
+    "between": [
+     "2016-03-27T00:59:59.995756+00:00",
+     "2016-03-27T00:59:59.995607+00:00"
+    ],
+    "until": null,
+    "over_by": null,
+    "before": "passed",
+    "after": "failed",
+    "exact": true,
+    "confirmed": true,
+    "condition": "now < 2016-03-27 01:00:00",
+    "file": "/tmp/claude-0/s/789592227797/scratchpad/retro/khal/khal/khalendar/event.py",
+    "line": 650,
+    "function": "create_timezone",
+    "error": "/tmp/claude-0/s/789592227797/scratchpad/retro/khal/tests/event_test.py:50: AssertionError: assert ('VCALENDAR',...enset())}))})) == ('VCALENDAR',...enset())}))}))\n  \n  At index 2 diff: frozenset({('VEVENT', b'BEGIN:VEVENT\\r\\nSUMMARY:An Event\\r\\nDTSTART;TZID=Europe/Berlin;VALUE=DATE-TIME:20140409T093000\\r\\nDTEND;TZID=Europe/Berlin;VALUE=DATE-TIME:20140409T103000\\r\\nDTSTAMP;VALUE=DATE-TIME:20140401T234817Z\\r\\nUID:V042MJ8B3SJNFXQOJL6P53OFMHJE8Z3VZWOU\\r\\nEND:VEVENT\\r\\n', frozenset()), ('VTIMEZONE', b'BEGIN:VTIMEZONE\\r\\nTZID:Europe/Berlin\\r\\nEND:VTIMEZONE\\r\\n', frozenset({('DAYLIGHT', b'BEGIN:DAYLI",
+    "failing_share": 0.002179,
+    "stretches": 1,
+    "all_known": false,
+    "by_chance_before": false
+   }
+  ],
+  "fail_when_an_instant_passes_during_the_test": [
+   {
+    "test": "tests/aux_test.py::TestGuessDatetimefstr::test_today",
+    "seen_at": "2015-12-02T00:00:00+00:00",
+    "mean_period_seconds": 86350,
+    "width_seconds": 0.163494,
+    "since_loading": true,
+    "condition": "now.date() == now.date()",
+    "file": "/tmp/claude-0/s/789592227797/scratchpad/retro/khal/tests/aux_test.py",
+    "line": 71,
+    "error": "/tmp/claude-0/s/789592227797/scratchpad/retro/khal/tests/aux_test.py:71: assert datetime.date(2015, 12, 1) == datetime.date(2015, 12, 2)\n +  where datetime.date(2015, 12, 2) = <built-in method date of datetime.datetime object at 0x7f1a1b5ed620>()\n +    where <built-in method date of datetime.datetime object at 0x7f1a1b5ed620> = datetime.datetime(2015, 12, 2, 0, 0, 0, 2616).date"
+   },
+   {
+    "test": "tests/aux_test.py::test_construct_event_format_us",
+    "seen_at": "2016-01-01T00:00:00+00:00",
+    "mean_period_seconds": 23026800,
+    "width_seconds": 4.6e-05,
+    "since_loading": false,
+    "condition": "combine(now.date().replace(12, 18), 00:00:00).year != now.year",
+    "file": "/tmp/claude-0/s/789592227797/scratchpad/retro/khal/khal/aux.py",
+    "line": 294,
+    "error": "/tmp/claude-0/s/789592227797/scratchpad/retro/khal/tests/aux_test.py:224: AssertionError: assert b'BEGIN:VEVEN...ND:VEVENT\\r\\n' == b'BEGIN:VEVEN...ND:VEVENT\\r\\n'\n  \n  At index 61 diff: b'6' != b'5'\n  Use -v to get more diff"
+   },
+   {
+    "test": "tests/aux_test.py::test_description",
+    "seen_at": "2016-01-01T00:00:00+00:00",
+    "mean_period_seconds": 23026800,
+    "width_seconds": 4.4e-05,
+    "since_loading": false,
+    "condition": "combine(now.date().replace(6, 15), 00:00:00).year != now.year",
+    "file": "/tmp/claude-0/s/789592227797/scratchpad/retro/khal/khal/aux.py",
+    "line": 294,
+    "error": "/tmp/claude-0/s/789592227797/scratchpad/retro/khal/tests/aux_test.py:327: AssertionError: assert b'BEGIN:VEVEN...ND:VEVENT\\r\\n' == b'BEGIN:VEVEN...ND:VEVENT\\r\\n'\n  \n  At index 61 diff: b'6' != b'5'\n  Use -v to get more diff"
+   },
+   {
+    "test": "tests/aux_test.py::test_construct_event_format_de_complexer",
+    "seen_at": "2016-01-01T00:00:00+00:00",
+    "mean_period_seconds": 23026800,
+    "width_seconds": 4.3e-05,
+    "since_loading": false,
+    "condition": "combine(now.date().replace(6, 15), 00:00:00).year != now.year",
+    "file": "/tmp/claude-0/s/789592227797/scratchpad/retro/khal/khal/aux.py",
+    "line": 294,
+    "error": "/tmp/claude-0/s/789592227797/scratchpad/retro/khal/tests/aux_test.py:263: AssertionError: assert b'BEGIN:VEVEN...ND:VEVENT\\r\\n' == b'BEGIN:VEVEN...ND:VEVENT\\r\\n'\n  \n  At index 61 diff: b'6' != b'5'\n  Use -v to get more diff"
+   }
+  ],
+  "never_look_at_the_clock": 0,
+  "proved_over_whole_period": 0,
+  "partially_proved": {
+   "tests/aux_test.py::test_normalize_component": 0.0023,
+   "tests/aux_test.py::TestGuessDatetimefstr::test_today": 0.0,
+   "tests/aux_test.py::TestGuessDatetimefstr::test_tomorrow": 0.0,
+   "tests/aux_test.py::TestGuessDatetimefstr::test_time_tomorrow": 0.0023,
+   "tests/aux_test.py::TestIcsFromList::test_ics_from_list": 0.0023,
+   "tests/event_test.py::test_no_initialization": 0.0023,
+   "tests/event_test.py::test_invalid_keyword_argument": 0.0023,
+   "tests/event_test.py::test_raw_dt": 0.0051,
+   "tests/event_test.py::test_update_simple": 0.0026,
+   "tests/event_test.py::test_raw_d": 0.0023,
+   "tests/event_test.py::test_update_sequence": 0.0023,
+   "tests/event_test.py::test_event_organizer": 0.0023,
+   "tests/event_test.py::test_transform_event": 0.0026,
+   "tests/event_test.py::test_update_event_d": 0.0023,
+   "tests/event_test.py::test_update_event_duration": 0.0023,
+   "tests/event_test.py::test_dt_two_tz": 0.0051,
+   "tests/event_test.py::test_event_dt_duration": 0.0023,
+   "tests/event_test.py::test_event_dt_floating": 0.0023,
+   "tests/event_test.py::test_event_dt_tz_missing": 0.0023,
+   "tests/event_test.py::test_event_dt_rr": 0.0023,
+   "tests/event_test.py::test_event_d_rr": 0.0023,
+   "tests/event_test.py::test_event_rd": 0.0023,
+   "tests/event_test.py::test_event_d_long": 0.0023,
+   "tests/event_test.py::test_event_dt_long": 0.0023,
+   "tests/event_test.py::test_event_raw_UTC": 0.0023,
+   "tests/event_test.py::test_dtend_equals_dtstart": 0.0023,
+   "tests/event_test.py::test_multi_uid": 0.0026,
+   "tests/event_test.py::test_recur": 0.0023,
+   "tests/event_test.py::test_type_inference": 0.0023,
+   "tests/event_test.py::test_remove_instance_from_rrule": 0.0023,
+   "tests/event_test.py::test_remove_instance_from_rdate": 0.0023,
+   "tests/event_test.py::test_remove_instance_from_two_rdate": 0.0023,
+   "tests/event_test.py::test_remove_instance_from_recuid": 0.0026
+  },
+  "sampled_only": {
+   "tests/aux_test.py::test_construct_event_format_de": "depends on values drawn at random",
+   "tests/aux_test.py::test_construct_event_format_us": "depends on values drawn at random",
+   "tests/aux_test.py::test_construct_event_format_de_complexer": "depends on values drawn at random",
+   "tests/aux_test.py::test_leap_year": "depends on values drawn at random",
+   "tests/aux_test.py::test_description": "depends on values drawn at random",
+   "tests/aux_test.py::test_description_and_location": "depends on values drawn at random",
+   "tests/aux_test.py::TestIcsFromList::test_ics_from_list_random_uid": "depends on values drawn at random",
+   "tests/event_test.py::test_duplicate_event": "depends on values drawn at random"
+  },
+  "not_followable": {},
+  "unstable": [],
+  "runs": {
+   "observe": 22,
+   "plain": 95
+  },
+  "seconds": 74.1,
+  "suite_seconds": 0.5,
+  "log": [
+   {
+    "mode": "plain",
+    "launch": 1448967600000000,
+    "tests": null,
+    "seconds": 0.47
+   },
+   {
+    "mode": "observe",
+    "launch": 1448967600000000,
+    "tests": null,
+    "seconds": 3.38
+   },
+   {
+    "mode": "plain",
+    "launch": 1449014402000000,
+    "tests": 41,
+    "seconds": 0.62
+   },
+   {
+    "mode": "plain",
+    "launch": 1456660800000000,
+    "tests": 41,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1451606402000000,
+    "tests": 41,
+    "seconds": 0.62
+   },
+   {
+    "mode": "plain",
+    "launch": 1456792200000000,
+    "tests": 41,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1459036802000000,
+    "tests": 3,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1456705800000000,
+    "tests": 41,
+    "seconds": 0.47
+   },
+   {
+    "mode": "observe",
+    "launch": 1451608200000000,
+    "tests": 41,
+    "seconds": 2.17
+   },
+   {
+    "mode": "observe",
+    "launch": 1456747200000000,
+    "tests": 41,
+    "seconds": 2.32
+   },
+   {
+    "mode": "observe",
+    "launch": 1483225200000000,
+    "tests": 41,
+    "seconds": 2.82
+   },
+   {
+    "mode": "plain",
+    "launch": 1448967600000000,
+    "tests": 2,
+    "seconds": 0.37
+   },
+   {
+    "mode": "observe",
+    "launch": 1464685200000000,
+    "tests": 41,
+    "seconds": 2.88
+   },
+   {
+    "mode": "observe",
+    "launch": 1465250400000000,
+    "tests": 41,
+    "seconds": 2.32
+   },
+   {
+    "mode": "observe",
+    "launch": 1488322800000000,
+    "tests": 41,
+    "seconds": 3.02
+   },
+   {
+    "mode": "observe",
+    "launch": 1594738800000000,
+    "tests": 41,
+    "seconds": 2.47
+   },
+   {
+    "mode": "observe",
+    "launch": 1764450720000000,
+    "tests": 41,
+    "seconds": 2.82
+   },
+   {
+    "mode": "observe",
+    "launch": 1449014402000000,
+    "tests": 6,
+    "seconds": 1.07
+   },
+   {
+    "mode": "plain",
+    "launch": 1735689602000000,
+    "tests": 41,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1735689602000000,
+    "tests": 2,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1735689602000000,
+    "tests": 2,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1449100802000000,
+    "tests": 4,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1477785602000000,
+    "tests": 3,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1483228802000000,
+    "tests": 39,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1456702200000000,
+    "tests": 39,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1761440402000000,
+    "tests": 4,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1454241600000000,
+    "tests": 39,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1490486402000000,
+    "tests": 3,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1483185600000000,
+    "tests": 2,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1454155200000000,
+    "tests": 39,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1577836802000000,
+    "tests": 39,
+    "seconds": 0.62
+   },
+   {
+    "mode": "plain",
+    "launch": 1454068800000000,
+    "tests": 39,
+    "seconds": 0.57
+   },
+   {
+    "mode": "plain",
+    "launch": 1477789202000000,
+    "tests": 4,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1459425600000000,
+    "tests": 39,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1477872002000000,
+    "tests": 3,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1459339200000000,
+    "tests": 39,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1483099200000000,
+    "tests": 39,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1514764802000000,
+    "tests": 39,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1451649600000000,
+    "tests": 2,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1743296402000000,
+    "tests": 4,
+    "seconds": 0.36
+   },
+   {
+    "mode": "plain",
+    "launch": 1451736000000000,
+    "tests": 39,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1764460802000000,
+    "tests": 2,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1451822400000000,
+    "tests": 39,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1761523202000000,
+    "tests": 1,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1454283000000000,
+    "tests": 39,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1451608200000000,
+    "tests": 2,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1603584002000000,
+    "tests": 3,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1452859200000000,
+    "tests": 39,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1490490002000000,
+    "tests": 4,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1456788600000000,
+    "tests": 2,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1509238802000000,
+    "tests": 4,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1454286600000000,
+    "tests": 39,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1730073602000000,
+    "tests": 3,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1455537600000000,
+    "tests": 39,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1729990802000000,
+    "tests": 4,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1459467000000000,
+    "tests": 39,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1603670402000000,
+    "tests": 3,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1458043200000000,
+    "tests": 39,
+    "seconds": 0.62
+   },
+   {
+    "mode": "plain",
+    "launch": 1462059000000000,
+    "tests": 39,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1711846802000000,
+    "tests": 4,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1459470600000000,
+    "tests": 39,
+    "seconds": 0.62
+   },
+   {
+    "mode": "plain",
+    "launch": 1585526402000000,
+    "tests": 3,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1460721600000000,
+    "tests": 39,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1490572802000000,
+    "tests": 3,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1464737400000000,
+    "tests": 2,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1585443602000000,
+    "tests": 4,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1462062600000000,
+    "tests": 39,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1609459202000000,
+    "tests": 7,
+    "seconds": 0.37
+   },
+   {
+    "mode": "observe",
+    "launch": 1735689602000000,
+    "tests": 2,
+    "seconds": 0.82
+   },
+   {
+    "mode": "observe",
+    "launch": 1457852400974865,
+    "tests": 1,
+    "seconds": 0.82
+   },
+   {
+    "mode": "plain",
+    "launch": 1448967600000000,
+    "tests": 1,
+    "seconds": 0.37
+   },
+   {
+    "mode": "observe",
+    "launch": 1459040402000000,
+    "tests": 1,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1448967600000000,
+    "tests": 1,
+    "seconds": 0.37
+   },
+   {
+    "mode": "observe",
+    "launch": 1457852393504221,
+    "tests": 1,
+    "seconds": 0.62
+   },
+   {
+    "mode": "observe",
+    "launch": 1459040394127751,
+    "tests": 1,
+    "seconds": 0.62
+   },
+   {
+    "mode": "observe",
+    "launch": 1449100802000000,
+    "tests": 2,
+    "seconds": 0.67
+   },
+   {
+    "mode": "observe",
+    "launch": 1449187202000000,
+    "tests": 2,
+    "seconds": 0.67
+   },
+   {
+    "mode": "observe",
+    "launch": 1449273602000000,
+    "tests": 2,
+    "seconds": 0.67
+   },
+   {
+    "mode": "observe",
+    "launch": 1449360002000000,
+    "tests": 2,
+    "seconds": 0.77
+   },
+   {
+    "mode": "observe",
+    "launch": 1449446402000000,
+    "tests": 2,
+    "seconds": 0.67
+   },
+   {
+    "mode": "observe",
+    "launch": 1449532802000000,
+    "tests": 2,
+    "seconds": 1.02
+   },
+   {
+    "mode": "observe",
+    "launch": 1449619202000000,
+    "tests": 2,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1457852390896093,
+    "tests": 1,
+    "seconds": 0.38
+   },
+   {
+    "mode": "plain",
+    "launch": 1457852401977465,
+    "tests": 1,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1457852401977465,
+    "tests": 1,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1457852401977465,
+    "tests": 1,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1459040391123507,
+    "tests": 1,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1459040401995607,
+    "tests": 1,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1459040401995607,
+    "tests": 1,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1459040401995607,
+    "tests": 1,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1458046800000000,
+    "tests": 1,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1459234800000000,
+    "tests": 1,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1764450720000000,
+    "tests": 2,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1449014371000000,
+    "tests": 25,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1449100771000000,
+    "tests": 4,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1451606370000000,
+    "tests": 3,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1448967600000000,
+    "tests": 3,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1451605739500000,
+    "tests": 3,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1451607000500000,
+    "tests": 3,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1451606370000000,
+    "tests": 3,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1451608171000000,
+    "tests": 2,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1451608171000000,
+    "tests": 2,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1451608171000000,
+    "tests": 2,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1451608171000000,
+    "tests": 2,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1451608171000000,
+    "tests": 2,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1451608171000000,
+    "tests": 2,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1451608171000000,
+    "tests": 2,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1451608171000000,
+    "tests": 2,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1451608171000000,
+    "tests": 2,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1451608171000000,
+    "tests": 2,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1451608171000000,
+    "tests": 1,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1451608171000000,
+    "tests": 1,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1449014370000000,
+    "tests": 1,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1448967600000000,
+    "tests": 1,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1449013739500000,
+    "tests": 1,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1449015000500000,
+    "tests": 1,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1449014370000000,
+    "tests": 1,
+    "seconds": 0.52
+   }
+  ],
+  "wall": 75.3
+ },
+ "text": "2 of 43 tests will change outcome before 2025-11-30:\n\ntests/event_test.py::test_dt_two_tz\n    passed now, FAILS from 2016-03-13 06:59:59 UTC\n    because now < 2016-03-13 07:00:00  (khal/khalendar/event.py:650)\n    error   tests/event_test.py:139: AssertionError: assert ('VCALENDAR',...enset())}))})) == ('VCALENDAR',...enset())}))}))\n    confirmed by untouched runs before and after\n\ntests/event_test.py::test_raw_dt\n    passed now, FAILS from 2016-03-27 01:00:00 UTC\n    because now < 2016-03-27 01:00:00  (khal/khalendar/event.py:650)\n    error   tests/event_test.py:50: AssertionError: assert ('VCALENDAR',...enset())}))})) == ('VCALENDAR',...enset())}))}))\n    confirmed by untouched runs before and after\n\n4 tests fail if the clock turns at the wrong moment, which trying dates would not show:\n\ntests/aux_test.py::TestGuessDatetimefstr::test_today\n    seen to fail, untouched, when 2015-12-02 00:00:00 UTC falls between the loading of the file and the test\n    because now.date() == now.date()  (tests/aux_test.py:71)\n    error   /tmp/claude-0/s/789592227797/scratchpad/retro/khal/tests/aux_test.py:71: assert datetime.date(2015, 12, 1) == datetime.date(2015, 12, 2)\n    the two readings were 0.163 s apart; such instants come every day on average: about one run in 530,000\n\ntests/aux_test.py::test_construct_event_format_us\n    seen to fail, untouched, when 2016-01-01 00:00:00 UTC falls between two clock readings of the test\n    because combine(now.date().replace(12, 18), 00:00:00).year != now.year  (khal/aux.py:294)\n    error   /tmp/claude-0/s/789592227797/scratchpad/retro/khal/tests/aux_test.py:224: AssertionError: assert b'BEGIN:VEVEN...ND:VEVENT\\r\\n' == b'BEGIN:VEVEN...ND:VEVENT\\r\\n'\n    the two readings were 4.6e-05 s apart; such instants come every 267 days on average: about one run in 500,000,000,000\n\ntests/aux_test.py::test_description\n    seen to fail, untouched, when 2016-01-01 00:00:00 UTC falls between two clock readings of the test\n    because combine(now.date().replace(6, 15), 00:00:00).year != now.year  (khal/aux.py:294)\n    error   /tmp/claude-0/s/789592227797/scratchpad/retro/khal/tests/aux_test.py:327: AssertionError: assert b'BEGIN:VEVEN...ND:VEVENT\\r\\n' == b'BEGIN:VEVEN...ND:VEVENT\\r\\n'\n    the two readings were 4.4e-05 s apart; such instants come every 267 days on average: about one run in 520,000,000,000\n\ntests/aux_test.py::test_construct_event_format_de_complexer\n    seen to fail, untouched, when 2016-01-01 00:00:00 UTC falls between two clock readings of the test\n    because combine(now.date().replace(6, 15), 00:00:00).year != now.year  (khal/aux.py:294)\n    error   /tmp/claude-0/s/789592227797/scratchpad/retro/khal/tests/aux_test.py:263: AssertionError: assert b'BEGIN:VEVEN...ND:VEVENT\\r\\n' == b'BEGIN:VEVEN...ND:VEVENT\\r\\n'\n    the two readings were 4.3e-05 s apart; such instants come every 267 days on average: about one run in 540,000,000,000\n\nWhat this rests on (43 tests):\n     33  look at the date, 0% of the period accounted for on average\n      8  depend on chance: what is computed only holds for the values drawn that day, so sampled as well\n      2  already failing today, left aside\nWhatever could not be computed was also run, untouched, at up to 54 other dates.\n22 observed and 95 untouched runs, 74 s (one run of the suite: 0 s)",
+ "plus16": [
+  "tests/event_test.py::test_dt_two_tz",
+  "tests/event_test.py::test_raw_dt"
+ ],
+ "spaced": {
+  "2016-01-06T14:54:10.693069+00:00": [],
+  "2016-02-11T18:48:21.386138+00:00": [],
+  "2016-03-18T22:42:32.079207+00:00": [
+   "tests/event_test.py::test_dt_two_tz"
+  ],
+  "2016-04-24T02:36:42.772277+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2016-05-30T06:30:53.465346+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2016-07-05T10:25:04.158415+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2016-08-10T14:19:14.851485+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2016-09-15T18:13:25.544554+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2016-10-21T22:07:36.237623+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2016-11-27T02:01:46.930693+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2017-01-02T05:55:57.623762+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2017-02-07T09:50:08.316831+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2017-03-15T13:44:19.009900+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2017-04-20T17:38:29.702970+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2017-05-26T21:32:40.396039+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2017-07-02T01:26:51.089108+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2017-08-07T05:21:01.782178+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2017-09-12T09:15:12.475247+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2017-10-18T13:09:23.168316+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2017-11-23T17:03:33.861386+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2017-12-29T20:57:44.554455+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2018-02-04T00:51:55.247524+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2018-03-12T04:46:05.940594+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2018-04-17T08:40:16.633663+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2018-05-23T12:34:27.326732+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2018-06-28T16:28:38.019801+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2018-08-03T20:22:48.712871+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2018-09-09T00:16:59.405940+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2018-10-15T04:11:10.099009+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2018-11-20T08:05:20.792079+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2018-12-26T11:59:31.485148+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2019-01-31T15:53:42.178217+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2019-03-08T19:47:52.871287+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2019-04-13T23:42:03.564356+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2019-05-20T03:36:14.257425+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2019-06-25T07:30:24.950495+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2019-07-31T11:24:35.643564+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2019-09-05T15:18:46.336633+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2019-10-11T19:12:57.029702+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2019-11-16T23:07:07.722772+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2019-12-23T03:01:18.415841+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2020-01-28T06:55:29.108910+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2020-03-04T10:49:39.801980+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2020-04-09T14:43:50.495049+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2020-05-15T18:38:01.188118+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2020-06-20T22:32:11.881188+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2020-07-27T02:26:22.574257+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2020-09-01T06:20:33.267326+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2020-10-07T10:14:43.960396+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2020-11-12T14:08:54.653465+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2020-12-18T18:03:05.346534+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2021-01-23T21:57:16.039603+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2021-03-01T01:51:26.732673+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2021-04-06T05:45:37.425742+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2021-05-12T09:39:48.118811+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2021-06-17T13:33:58.811881+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2021-07-23T17:28:09.504950+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2021-08-28T21:22:20.198019+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2021-10-04T01:16:30.891089+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2021-11-09T05:10:41.584158+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2021-12-15T09:04:52.277227+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2022-01-20T12:59:02.970297+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2022-02-25T16:53:13.663366+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2022-04-02T20:47:24.356435+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2022-05-09T00:41:35.049504+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2022-06-14T04:35:45.742574+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2022-07-20T08:29:56.435643+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2022-08-25T12:24:07.128712+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2022-09-30T16:18:17.821782+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2022-11-05T20:12:28.514851+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2022-12-12T00:06:39.207920+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2023-01-17T04:00:49.900990+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2023-02-22T07:55:00.594059+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2023-03-30T11:49:11.287128+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2023-05-05T15:43:21.980198+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2023-06-10T19:37:32.673267+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2023-07-16T23:31:43.366336+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2023-08-22T03:25:54.059405+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2023-09-27T07:20:04.752475+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2023-11-02T11:14:15.445544+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2023-12-08T15:08:26.138613+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2024-01-13T19:02:36.831683+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2024-02-18T22:56:47.524752+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2024-03-26T02:50:58.217821+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2024-05-01T06:45:08.910891+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2024-06-06T10:39:19.603960+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2024-07-12T14:33:30.297029+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2024-08-17T18:27:40.990099+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2024-09-22T22:21:51.683168+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2024-10-29T02:16:02.376237+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2024-12-04T06:10:13.069306+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2025-01-09T10:04:23.762376+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2025-02-14T13:58:34.455445+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2025-03-22T17:52:45.148514+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2025-04-27T21:46:55.841584+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2025-06-03T01:41:06.534653+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2025-07-09T05:35:17.227722+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2025-08-14T09:29:27.920792+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2025-09-19T13:23:38.613861+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ],
+  "2025-10-25T17:17:49.306930+00:00": [
+   "tests/event_test.py::test_dt_two_tz",
+   "tests/event_test.py::test_raw_dt"
+  ]
+ }
+}

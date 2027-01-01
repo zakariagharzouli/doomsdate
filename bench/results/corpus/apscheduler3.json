@@ -1,0 +1,178 @@
+{
+ "name": "apscheduler3",
+ "repo": "agronholm/apscheduler",
+ "commit": "905274e3cc157b3437d17096681ddddf2f384a6f",
+ "scan": {
+  "from": "2027-01-01T15:17:17.486640+00:00",
+  "to": "2037-01-01T01:29:17.486640+00:00",
+  "tests": 441,
+  "failing_today": 0,
+  "changes": [],
+  "fail_when_an_instant_passes_during_the_test": [],
+  "never_look_at_the_clock": 0,
+  "proved_over_whole_period": 421,
+  "partially_proved": {},
+  "sampled_only": {
+   "tests/triggers/test_combining.py::TestAndTrigger::test_jitter[pytz]": "depends on values drawn at random",
+   "tests/triggers/test_combining.py::TestAndTrigger::test_jitter[zoneinfo]": "depends on values drawn at random",
+   "tests/triggers/test_combining.py::TestOrTrigger::test_jitter[pytz]": "depends on values drawn at random",
+   "tests/triggers/test_combining.py::TestOrTrigger::test_jitter[zoneinfo]": "depends on values drawn at random",
+   "tests/triggers/test_cron.py::test_jitter_produces_differrent_valid_results[pytz]": "depends on values drawn at random",
+   "tests/triggers/test_cron.py::test_jitter_produces_differrent_valid_results[zoneinfo]": "depends on values drawn at random",
+   "tests/triggers/test_cron.py::test_jitter_with_timezone[pytz]": "depends on values drawn at random",
+   "tests/triggers/test_cron.py::test_jitter_with_timezone[zoneinfo]": "depends on values drawn at random",
+   "tests/triggers/test_cron.py::test_jitter_dst_change[absolute_spring]": "depends on values drawn at random",
+   "tests/triggers/test_cron.py::test_jitter_dst_change[absolute_autumn]": "depends on values drawn at random",
+   "tests/triggers/test_cron.py::test_jitter_dst_change[interval_spring]": "depends on values drawn at random",
+   "tests/triggers/test_cron.py::test_jitter_dst_change[interval_autumn]": "depends on values drawn at random",
+   "tests/triggers/test_cron.py::test_jitter_with_end_date[pytz]": "depends on values drawn at random",
+   "tests/triggers/test_cron.py::test_jitter_with_end_date[zoneinfo]": "depends on values drawn at random",
+   "tests/triggers/test_interval.py::test_jitter_produces_different_valid_results[pytz]": "used as a dictionary key or set member at test_interval.py:219; depends on values drawn at random",
+   "tests/triggers/test_interval.py::test_jitter_produces_different_valid_results[zoneinfo]": "used as a dictionary key or set member at test_interval.py:219; depends on values drawn at random",
+   "tests/triggers/test_interval.py::test_jitter_dst_change[interval_spring]": "depends on values drawn at random",
+   "tests/triggers/test_interval.py::test_jitter_dst_change[interval_autumn]": "depends on values drawn at random",
+   "tests/triggers/test_interval.py::test_jitter_with_end_date[pytz]": "depends on values drawn at random",
+   "tests/triggers/test_interval.py::test_jitter_with_end_date[zoneinfo]": "depends on values drawn at random"
+  },
+  "not_followable": {},
+  "unstable": [],
+  "runs": {
+   "observe": 9,
+   "plain": 5
+  },
+  "seconds": 21.7,
+  "suite_seconds": 1.1,
+  "log": [
+   {
+    "mode": "plain",
+    "launch": null,
+    "tests": null,
+    "seconds": 1.12
+   },
+   {
+    "mode": "observe",
+    "launch": null,
+    "tests": null,
+    "seconds": 3.02
+   },
+   {
+    "mode": "observe",
+    "launch": 1830299400000000,
+    "tests": 20,
+    "seconds": 2.72
+   },
+   {
+    "mode": "observe",
+    "launch": 1835438400000000,
+    "tests": 20,
+    "seconds": 2.42
+   },
+   {
+    "mode": "observe",
+    "launch": 1867014000000000,
+    "tests": 20,
+    "seconds": 2.02
+   },
+   {
+    "mode": "observe",
+    "launch": 1861916400000000,
+    "tests": 20,
+    "seconds": 2.22
+   },
+   {
+    "mode": "observe",
+    "launch": 1843376400000000,
+    "tests": 20,
+    "seconds": 1.97
+   },
+   {
+    "mode": "observe",
+    "launch": 1843941600000000,
+    "tests": 20,
+    "seconds": 2.12
+   },
+   {
+    "mode": "observe",
+    "launch": 1973430000000000,
+    "tests": 20,
+    "seconds": 1.97
+   },
+   {
+    "mode": "observe",
+    "launch": 2114299757486640,
+    "tests": 20,
+    "seconds": 2.07
+   },
+   {
+    "mode": "plain",
+    "launch": 1838835088907708,
+    "tests": null,
+    "seconds": 0.97
+   },
+   {
+    "mode": "plain",
+    "launch": 1943203313847099,
+    "tests": null,
+    "seconds": 1.02
+   },
+   {
+    "mode": "plain",
+    "launch": 1957839145627169,
+    "tests": null,
+    "seconds": 0.97
+   },
+   {
+    "mode": "plain",
+    "launch": 2111481956879478,
+    "tests": null,
+    "seconds": 1.02
+   }
+  ],
+  "wall": 21.9
+ },
+ "text": "No test was found to change outcome before 2037-01-01.\n\nWhat this rests on (441 tests):\n    421  look at the date, and every instant of the period is accounted for\n     20  depend on chance: what is computed only holds for the values drawn that day, so sampled as well\n9 observed and 1 untouched runs, 22 s (one run of the suite: 1 s)",
+ "checks": [
+  {
+   "date": "2028-04-08T19:31:28.907708+00:00",
+   "seconds": 1.0,
+   "tests": 441,
+   "predicted": 421,
+   "wrong": [],
+   "opaque": 20,
+   "opaque_wrong": [],
+   "failing": []
+  },
+  {
+   "date": "2031-07-30T18:41:53.847099+00:00",
+   "seconds": 1.0,
+   "tests": 441,
+   "predicted": 421,
+   "wrong": [],
+   "opaque": 20,
+   "opaque_wrong": [],
+   "failing": []
+  },
+  {
+   "date": "2032-01-16T04:12:25.627169+00:00",
+   "seconds": 1.0,
+   "tests": 441,
+   "predicted": 421,
+   "wrong": [],
+   "opaque": 20,
+   "opaque_wrong": [],
+   "failing": []
+  },
+  {
+   "date": "2036-11-28T10:45:56.879478+00:00",
+   "seconds": 1.0,
+   "tests": 441,
+   "predicted": 421,
+   "wrong": [],
+   "opaque": 20,
+   "opaque_wrong": [],
+   "failing": []
+  }
+ ],
+ "found_by_sampling": {},
+ "total_seconds": 25.9
+}

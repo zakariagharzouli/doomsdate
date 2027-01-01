@@ -1,0 +1,171 @@
+{
+ "name": "mitmproxy",
+ "repo": "mitmproxy/mitmproxy",
+ "fix": "d06afcc",
+ "said": "Fix tests after 2037",
+ "repaired": "2023-01-06T22:37:55+01:00",
+ "from": "2022-07-10T12:00:00+01:00",
+ "touched": [
+  "test/mitmproxy/net/http/test_cookies.py"
+ ],
+ "scan": {
+  "from": "2022-07-10T11:00:00+00:00",
+  "to": "2039-07-10T13:56:24+00:00",
+  "tests": 11,
+  "failing_today": 0,
+  "changes": [
+   {
+    "test": "test/mitmproxy/net/http/test_cookies.py::test_is_expired",
+    "from": "2037-07-15T00:00:00+00:00",
+    "between": [
+     "2037-07-14T23:59:59.998634+00:00",
+     "2037-07-14T23:59:59.995750+00:00"
+    ],
+    "until": null,
+    "over_by": null,
+    "before": "passed",
+    "after": "failed",
+    "exact": true,
+    "confirmed": true,
+    "condition": "now >= 2131228800",
+    "file": "/tmp/claude-0/s/789592227797/scratchpad/retro/mitmproxy/mitmproxy/net/http/cookies.py",
+    "line": 358,
+    "function": "is_expired",
+    "error": "/tmp/claude-0/s/789592227797/scratchpad/retro/mitmproxy/test/mitmproxy/net/http/test_cookies.py:264: AssertionError: assert not True\n +  where True = <function is_expired at 0x7fecefd6df80>(CookieAttrs[('Expires', 'Wed, 15-Jul-2037 00:00:00 GMT'), ('Max-Age', '1')])\n +    where <function is_expired at 0x7fecefd6df80> = cookies.is_expired\n +    and   CookieAttrs[('Expires', 'Wed, 15-Jul-2037 00:00:00 GMT'), ('Max-Age', '1')] = <class 'mitmproxy.net.http.cookies.CookieAttrs'>([('Expires', 'Wed, 15-Jul-2037 00:00:00 GMT'), ('Max-Age', '1')])",
+    "failing_share": 0.116857,
+    "stretches": 1,
+    "all_known": true,
+    "by_chance_before": false
+   }
+  ],
+  "fail_when_an_instant_passes_during_the_test": [],
+  "never_look_at_the_clock": 10,
+  "proved_over_whole_period": 1,
+  "partially_proved": {},
+  "sampled_only": {},
+  "not_followable": {},
+  "unstable": [],
+  "runs": {
+   "observe": 3,
+   "plain": 12
+  },
+  "seconds": 5.2,
+  "suite_seconds": 0.3,
+  "log": [
+   {
+    "mode": "plain",
+    "launch": 1657450800000000,
+    "tests": null,
+    "seconds": 0.31
+   },
+   {
+    "mode": "observe",
+    "launch": 1657450800000000,
+    "tests": null,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 2134684802000000,
+    "tests": 1,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1657450800000000,
+    "tests": 1,
+    "seconds": 0.31
+   },
+   {
+    "mode": "plain",
+    "launch": 2134684802000000,
+    "tests": 1,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 2134684802000000,
+    "tests": 1,
+    "seconds": 0.32
+   },
+   {
+    "mode": "observe",
+    "launch": 2134684802000000,
+    "tests": 1,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 2131228802000000,
+    "tests": 1,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 2131228802000000,
+    "tests": 1,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 2131228802000000,
+    "tests": 1,
+    "seconds": 0.32
+   },
+   {
+    "mode": "observe",
+    "launch": 2131228802000000,
+    "tests": 1,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 2131228791768635,
+    "tests": 1,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 2131228801995750,
+    "tests": 1,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 2131228801995750,
+    "tests": 1,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 2131228801995750,
+    "tests": 1,
+    "seconds": 0.32
+   }
+  ],
+  "wall": 5.3
+ },
+ "text": "1 of 11 tests will change outcome before 2039-07-10:\n\ntest/mitmproxy/net/http/test_cookies.py::test_is_expired\n    passed now, FAILS from 2037-07-15 00:00:00 UTC\n    because now >= 2131228800  (mitmproxy/net/http/cookies.py:358)\n    error   test/mitmproxy/net/http/test_cookies.py:264: AssertionError: assert not True\n    confirmed by untouched runs before and after\n\nWhat this rests on (11 tests):\n     10  never look at the clock, or only to measure durations\n      1  look at the date, and every instant of the period is accounted for\nWhatever could not be computed was also run, untouched, at up to 2 other dates.\n3 observed and 12 untouched runs, 5 s (one run of the suite: 0 s)",
+ "plus16": [
+  "test/mitmproxy/net/http/test_cookies.py::test_is_expired"
+ ],
+ "spaced": {
+  "2023-08-02T12:41:01.500000+00:00": [],
+  "2024-08-24T14:22:03+00:00": [],
+  "2025-09-16T16:03:04.500000+00:00": [],
+  "2026-10-09T17:44:06+00:00": [],
+  "2027-11-01T19:25:07.500000+00:00": [],
+  "2028-11-23T21:06:09+00:00": [],
+  "2029-12-16T22:47:10.500000+00:00": [],
+  "2031-01-09T00:28:12+00:00": [],
+  "2032-02-01T02:09:13.500000+00:00": [],
+  "2033-02-23T03:50:15+00:00": [],
+  "2034-03-18T05:31:16.500000+00:00": [],
+  "2035-04-10T07:12:18+00:00": [],
+  "2036-05-02T08:53:19.500000+00:00": [],
+  "2037-05-25T10:34:21+00:00": [],
+  "2038-06-17T12:15:22.500000+00:00": [
+   "test/mitmproxy/net/http/test_cookies.py::test_is_expired"
+  ]
+ }
+}

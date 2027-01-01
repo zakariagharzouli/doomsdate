@@ -1,0 +1,109 @@
+{
+ "name": "itsdangerous",
+ "repo": "pallets/itsdangerous",
+ "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+ "scan": {
+  "from": "2027-01-01T15:01:12.070352+00:00",
+  "to": "2037-01-01T01:13:12.070352+00:00",
+  "tests": 297,
+  "failing_today": 0,
+  "changes": [],
+  "fail_when_an_instant_passes_during_the_test": [],
+  "never_look_at_the_clock": 297,
+  "proved_over_whole_period": 0,
+  "partially_proved": {},
+  "sampled_only": {},
+  "not_followable": {},
+  "unstable": [],
+  "runs": {
+   "observe": 1,
+   "plain": 5
+  },
+  "seconds": 2.8,
+  "suite_seconds": 1.3,
+  "log": [
+   {
+    "mode": "plain",
+    "launch": null,
+    "tests": null,
+    "seconds": 1.27
+   },
+   {
+    "mode": "observe",
+    "launch": null,
+    "tests": null,
+    "seconds": 1.57
+   },
+   {
+    "mode": "plain",
+    "launch": 1859611997456260,
+    "tests": null,
+    "seconds": 1.02
+   },
+   {
+    "mode": "plain",
+    "launch": 1880088143276846,
+    "tests": null,
+    "seconds": 1.02
+   },
+   {
+    "mode": "plain",
+    "launch": 1974738985846499,
+    "tests": null,
+    "seconds": 1.02
+   },
+   {
+    "mode": "plain",
+    "launch": 2063405486129969,
+    "tests": null,
+    "seconds": 1.02
+   }
+  ],
+  "wall": 2.9
+ },
+ "text": "No test was found to change outcome before 2037-01-01.\n\nWhat this rests on (297 tests):\n    297  never look at the clock, or only to measure durations\n1 observed and 1 untouched runs, 3 s (one run of the suite: 1 s)",
+ "checks": [
+  {
+   "date": "2028-12-05T06:53:17.456260+00:00",
+   "seconds": 1.0,
+   "tests": 297,
+   "predicted": 297,
+   "wrong": [],
+   "opaque": 0,
+   "opaque_wrong": [],
+   "failing": []
+  },
+  {
+   "date": "2029-07-30T06:42:23.276846+00:00",
+   "seconds": 1.0,
+   "tests": 297,
+   "predicted": 297,
+   "wrong": [],
+   "opaque": 0,
+   "opaque_wrong": [],
+   "failing": []
+  },
+  {
+   "date": "2032-07-29T18:36:25.846499+00:00",
+   "seconds": 1.0,
+   "tests": 297,
+   "predicted": 297,
+   "wrong": [],
+   "opaque": 0,
+   "opaque_wrong": [],
+   "failing": []
+  },
+  {
+   "date": "2035-05-22T00:11:26.129969+00:00",
+   "seconds": 1.0,
+   "tests": 297,
+   "predicted": 297,
+   "wrong": [],
+   "opaque": 0,
+   "opaque_wrong": [],
+   "failing": []
+  }
+ ],
+ "found_by_sampling": {},
+ "total_seconds": 7.0
+}

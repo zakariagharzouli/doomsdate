@@ -1,0 +1,1275 @@
+{
+ "name": "vobject",
+ "repo": "py-vobject/vobject",
+ "commit": "fb00d1d4aee62ffee96107d6f5597c3c88032a5a",
+ "scan": {
+  "from": "2027-01-01T15:01:12.144243+00:00",
+  "to": "2037-01-01T01:13:12.144243+00:00",
+  "tests": 1513,
+  "failing_today": 3,
+  "changes": [],
+  "fail_when_an_instant_passes_during_the_test": [],
+  "never_look_at_the_clock": 1377,
+  "proved_over_whole_period": 8,
+  "partially_proved": {
+   "tests/test_calendar_serialization.py::test_unicode_multiline": 0.0,
+   "tests/test_calendar_serialization.py::test_generated_event_uids_are_distinct_and_stable": 0.0,
+   "tests/test_calendar_serialization.py::test_serialization_preserves_explicit_event_uid": 0.0,
+   "tests/test_content_line_headers.py::test_serialization_rejects_newlines_in_header_tokens[name]": 0.0,
+   "tests/test_content_line_headers.py::test_serialization_rejects_newlines_in_header_tokens[group]": 0.0,
+   "tests/test_content_line_headers.py::test_serialization_rejects_newlines_in_header_tokens[parameter]": 0.0,
+   "tests/test_content_line_headers.py::test_serialization_rejects_newlines_in_header_tokens[singleton]": 0.0,
+   "tests/test_empty_recurrence_dates.py::test_empty_recurrence_date_is_ignored_only_in_permissive_mode[RDATE]": 0.0,
+   "tests/test_empty_recurrence_dates.py::test_empty_recurrence_date_is_ignored_only_in_permissive_mode[EXDATE]": 0.0,
+   "tests/test_encodings.py::test_vcalendar_1_0_quoted_printable": 0.0,
+   "tests/test_get_rruleset_impossible_rules.py::test_refused[FREQ=YEARLY;INTERVAL=0-rrule]": 0.0,
+   "tests/test_get_rruleset_impossible_rules.py::test_refused[FREQ=YEARLY;INTERVAL=0-exrule]": 0.0,
+   "tests/test_get_rruleset_impossible_rules.py::test_refused[FREQ=DAILY;INTERVAL=0;COUNT=3-rrule]": 0.0,
+   "tests/test_get_rruleset_impossible_rules.py::test_refused[FREQ=DAILY;INTERVAL=0;COUNT=3-exrule]": 0.0,
+   "tests/test_get_rruleset_impossible_rules.py::test_refused[FREQ=DAILY;INTERVAL=-1-rrule]": 0.0,
+   "tests/test_get_rruleset_impossible_rules.py::test_refused[FREQ=DAILY;INTERVAL=-1-exrule]": 0.0,
+   "tests/test_get_rruleset_impossible_rules.py::test_refused[FREQ=DAILY;INTERVAL=1;INTERVAL=0-rrule]": 0.0,
+   "tests/test_get_rruleset_impossible_rules.py::test_refused[FREQ=DAILY;INTERVAL=1;INTERVAL=0-exrule]": 0.0,
+   "tests/test_get_rruleset_impossible_rules.py::test_refused[RRULE:INTERVAL=0;FREQ=DAILY-rrule]": 0.0,
+   "tests/test_get_rruleset_impossible_rules.py::test_refused[RRULE:INTERVAL=0;FREQ=DAILY-exrule]": 0.0,
+   "tests/test_get_rruleset_impossible_rules.py::test_refused[RRULE:FREQ=DAILY RRULE:INTERVAL=0;FREQ=DAILY-rrule]": 0.0,
+   "tests/test_get_rruleset_impossible_rules.py::test_refused[RRULE:FREQ=DAILY RRULE:INTERVAL=0;FREQ=DAILY-exrule]": 0.0,
+   "tests/test_get_rruleset_impossible_rules.py::test_refused[FREQ=YEARLY;INTERVAL=0;BYMONTH=2;BYMONTHDAY=30-rrule]": 0.0,
+   "tests/test_get_rruleset_impossible_rules.py::test_refused[FREQ=YEARLY;INTERVAL=0;BYMONTH=2;BYMONTHDAY=30-exrule]": 0.0,
+   "tests/test_get_rruleset_impossible_rules.py::test_refused[FREQ=DAILY;BYMONTH=2;BYMONTHDAY=-30,31-rrule]": 0.0,
+   "tests/test_get_rruleset_impossible_rules.py::test_refused[FREQ=DAILY;BYMONTH=2;BYMONTHDAY=-30,31-exrule]": 0.0,
+   "tests/test_get_rruleset_impossible_rules.py::test_refused[FREQ=MONTHLY;BYMONTH=4,6,9,11;BYMONTHDAY=31-rrule]": 0.0,
+   "tests/test_get_rruleset_impossible_rules.py::test_refused[FREQ=MONTHLY;BYMONTH=4,6,9,11;BYMONTHDAY=31-exrule]": 0.0,
+   "tests/test_get_rruleset_impossible_rules.py::test_refused[FREQ=DAILY;BYMONTHDAY=32-rrule]": 0.0,
+   "tests/test_get_rruleset_impossible_rules.py::test_refused[FREQ=DAILY;BYMONTHDAY=32-exrule]": 0.0,
+   "tests/test_get_rruleset_impossible_rules.py::test_refused[FREQ=DAILY;BYMONTH=13-rrule]": 0.0,
+   "tests/test_get_rruleset_impossible_rules.py::test_refused[FREQ=DAILY;BYMONTH=13-exrule]": 0.0,
+   "tests/test_get_rruleset_impossible_rules.py::test_accepted[FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=29-2000-2-29]": 0.0,
+   "tests/test_get_rruleset_impossible_rules.py::test_accepted[FREQ=YEARLY;BYMONTH=2,3;BYMONTHDAY=30-2000-3-30]": 0.0,
+   "tests/test_get_rruleset_impossible_rules.py::test_accepted[FREQ=MONTHLY;BYMONTHDAY=-31-2000-3-1]": 0.0,
+   "tests/test_get_rruleset_impossible_rules.py::test_accepted[FREQ=DAILY;BYMONTHDAY=30,31;BYMONTH=4-2000-4-30]": 0.0,
+   "tests/test_get_rruleset_impossible_rules.py::test_accepted[FREQ=DAILY;INTERVAL=2-2000-1-30]": 0.0,
+   "tests/test_get_rruleset_impossible_rules.py::test_day_taken_from_dtstart": 0.0,
+   "tests/test_get_rruleset_impossible_rules.py::test_reading_and_writing_are_unaffected": 0.0,
+   "tests/test_get_rruleset_time_of_day.py::test_get_rruleset_does_not_check_rule_against_current_time[20260105T080000-FREQ=HOURLY;INTERVAL=2;BYHOUR=8,10,12;COUNT=3-expected0]": 0.0,
+   "tests/test_get_rruleset_time_of_day.py::test_get_rruleset_does_not_check_rule_against_current_time[20260105T090000-FREQ=HOURLY;INTERVAL=2;BYHOUR=9,11,13;COUNT=3-expected1]": 0.0,
+   "tests/test_get_rruleset_time_of_day.py::test_get_rruleset_does_not_check_rule_against_current_time[20260105T080000Z-FREQ=HOURLY;INTERVAL=2;BYHOUR=8,10,12;UNTIL=20260105T120000Z-expected2]": 0.0,
+   "tests/test_get_rruleset_time_of_day.py::test_get_rruleset_does_not_check_rule_against_current_time[20260105T090000Z-FREQ=HOURLY;INTERVAL=2;BYHOUR=9,11,13;UNTIL=20260105T130000Z-expected3]": 0.0,
+   "tests/test_icalendar.py::test_recurrence": 0.0,
+   "tests/test_icalendar.py::test_date_until_includes_that_day_for_floating_dtstart": 0.0,
+   "tests/test_icalendar.py::test_recurring_component": 0.0,
+   "tests/test_icalendar.py::test_recurrence_without_tz": 0.0,
+   "tests/test_icalendar.py::test_recurrence_offset_naive": 0.0,
+   "tests/test_icalendar.py::test_recurrence_exdate_date_value_with_datetime_dtstart": 0.0,
+   "tests/test_icalendar.py::test_recurrence_exdate_date_value_across_dst[True]": 0.0,
+   "tests/test_icalendar.py::test_recurrence_exdate_date_value_across_dst[False]": 0.0,
+   "tests/test_icalendar.py::test_recurrence_rdate_date_value_with_datetime_dtstart[True]": 0.0,
+   "tests/test_icalendar.py::test_recurrence_rdate_date_value_with_datetime_dtstart[False]": 0.0,
+   "tests/test_icalendar.py::test_recurrence_rdate_date_value_with_floating_datetime_dtstart": 0.0,
+   "tests/test_icalendar.py::test_recurrence_rdate_date_value_with_date_dtstart": 0.0,
+   "tests/test_icalendar.py::test_recurrence_exdate_datetime_value_with_zoned_dtstart[EXDATE:20260708T090000-True]": 0.0,
+   "tests/test_icalendar.py::test_recurrence_exdate_datetime_value_with_zoned_dtstart[EXDATE:20260708T090000-False]": 0.0,
+   "tests/test_icalendar.py::test_recurrence_exdate_datetime_value_with_zoned_dtstart[EXDATE:20260708T130000Z-True]": 0.0,
+   "tests/test_icalendar.py::test_recurrence_rdate_floating_datetime_value_with_zoned_dtstart": 0.0,
+   "tests/test_icalendar.py::test_recurrence_zoned_exdate_datetime_value_with_floating_dtstart[DTSTART;VALUE=DATE:20260107-EXDATE:20260708T000000Z]": 0.0,
+   "tests/test_icalendar.py::test_recurrence_zoned_exdate_datetime_value_with_floating_dtstart[DTSTART:20260107T090000-EXDATE:20260708T090000Z]": 0.0,
+   "tests/test_icalendar.py::test_serialize_rdate_periods_without_value_param[period0-RDATE;VALUE=PERIOD:20000104T090000Z/PT1H]": 0.0,
+   "tests/test_icalendar.py::test_serialize_rdate_periods_without_value_param[period1-RDATE;VALUE=PERIOD:20000104T090000Z/20000104T100000Z]": 0.0,
+   "tests/test_icalendar.py::test_serialize_stale_value_param_replaced": 0.0,
+   "tests/test_icalendar.py::test_serialize_rdate_period_keeps_timezone": 0.0,
+   "tests/test_icalendar.py::test_serialize_mixed_timezones_use_first_timezone": 0.0,
+   "tests/test_icalendar.py::test_serialize_mixed_timezones_first_utc": 0.0,
+   "tests/test_icalendar.py::test_serialize_unwritable_values_always_raise[value0-same type-False]": 0.0,
+   "tests/test_icalendar.py::test_serialize_unwritable_values_always_raise[value1-same type-False]": 0.0,
+   "tests/test_icalendar.py::test_serialize_unwritable_values_always_raise[value2-floating-False]": 0.0,
+   "tests/test_icalendar.py::test_serialize_unwritable_values_always_raise[value3-floating-False]": 0.0,
+   "tests/test_icalendar.py::test_serialize_unwritable_values_always_raise[value4-must be dates-False]": 0.0,
+   "tests/test_icalendar.py::test_serialize_empty_value[rdate]": 0.0,
+   "tests/test_icalendar.py::test_serialize_empty_value[exdate]": 0.0,
+   "tests/test_icalendar.py::test_serialize_exdate_period": 0.0,
+   "tests/test_icalendar.py::test_serialize_multidate_adds_vtimezone[exdate-value0-expected_tzids0]": 0.0,
+   "tests/test_icalendar.py::test_serialize_multidate_adds_vtimezone[rdate-value1-expected_tzids1]": 0.0,
+   "tests/test_icalendar.py::test_serialize_multidate_adds_vtimezone[exdate-value2-expected_tzids2]": 0.0,
+   "tests/test_icalendar.py::test_serialize_multidate_adds_vtimezone[exdate-value3-expected_tzids3]": 0.0,
+   "tests/test_rdate_period_starts.py::test_rdate_period_starts_and_durations_survive_round_trip": 0.0,
+   "tests/test_rfc7986_calendar_properties.py::test_set_from_code": 0.0,
+   "tests/test_rfc7986_calendar_properties.py::test_string_is_one_value": 0.0,
+   "tests/test_rfc7986_calendar_properties.py::test_bytes_need_base64[ATTACH]": 0.0,
+   "tests/test_rfc7986_calendar_properties.py::test_bytes_need_base64[IMAGE]": 0.0,
+   "tests/test_serialize_flags.py::test_icalendar_add_implicit": 0.0,
+   "tests/test_set_rruleset.py::test_set_rruleset_with_ordinal_byday[FREQ=MONTHLY;COUNT=3;BYDAY=1MO-FREQ=MONTHLY;COUNT=3;BYDAY=1MO]": 0.0,
+   "tests/test_set_rruleset.py::test_set_rruleset_with_ordinal_byday[FREQ=MONTHLY;COUNT=3;BYDAY=-1FR-FREQ=MONTHLY;COUNT=3;BYDAY=-1FR]": 0.0,
+   "tests/test_set_rruleset.py::test_set_rruleset_with_ordinal_byday[FREQ=YEARLY;COUNT=3;BYMONTH=11;BYDAY=4TH-FREQ=YEARLY;COUNT=3;BYDAY=4TH;BYMONTH=11]": 0.0,
+   "tests/test_set_rruleset.py::test_set_rruleset_with_ordinal_byday[FREQ=MONTHLY;COUNT=4;BYDAY=MO,2TU-FREQ=MONTHLY;COUNT=4;BYDAY=MO,2TU]": 0.0,
+   "tests/test_set_rruleset.py::test_set_rruleset_built_in_code_with_ordinal_byday": 0.0,
+   "tests/test_set_rruleset_time_parts.py::test_set_rruleset_keeps_time_parts[FREQ=DAILY;COUNT=4;BYHOUR=9,17-FREQ=DAILY;COUNT=4;BYHOUR=9,17]": 0.0,
+   "tests/test_set_rruleset_time_parts.py::test_set_rruleset_keeps_time_parts[FREQ=HOURLY;INTERVAL=3;COUNT=3;BYMINUTE=15-FREQ=HOURLY;INTERVAL=3;COUNT=3;BYMINUTE=15]": 0.0,
+   "tests/test_set_rruleset_time_parts.py::test_set_rruleset_keeps_time_parts[FREQ=WEEKLY;COUNT=4;BYDAY=MO;BYHOUR=8,12;BYMINUTE=30-FREQ=WEEKLY;COUNT=4;BYHOUR=8,12;BYMINUTE=30]": 0.0,
+   "tests/test_set_rruleset_time_parts.py::test_set_rruleset_leaves_out_time_parts_from_dtstart[FREQ=DAILY;COUNT=3-FREQ=DAILY;COUNT=3]": 0.0,
+   "tests/test_set_rruleset_time_parts.py::test_set_rruleset_leaves_out_time_parts_from_dtstart[FREQ=DAILY;COUNT=3;BYHOUR=10;BYMINUTE=0-FREQ=DAILY;COUNT=3]": 0.0,
+   "tests/test_set_rruleset_time_parts.py::test_set_rruleset_leaves_out_time_parts_from_dtstart[FREQ=HOURLY;COUNT=3-FREQ=HOURLY;COUNT=3]": 0.0,
+   "tests/test_set_rruleset_time_parts.py::test_set_rruleset_all_day_event": 0.0,
+   "tests/test_timezone_equivalence.py::test_standard_offset_change_after_2020_is_not_utc": 0.0,
+   "tests/test_timezone_equivalence.py::test_zero_offset_at_a_single_instant_keeps_tzid[Europe/London]": 0.0,
+   "tests/test_timezone_equivalence.py::test_zero_offset_at_a_single_instant_keeps_tzid[Africa/Abidjan]": 0.0,
+   "tests/test_timezones.py::test_timezone_serializing": 0.0,
+   "tests/test_timezones.py::test_pytz_timezone_serializing": 0.0,
+   "tests/test_timezones.py::test_vtimezone_without_observances_serialize": 0.0,
+   "tests/test_tzid_scoping.py::test_tzid_fallback_recurrence_across_dst": 0.0,
+   "tests/test_tzid_scoping.py::test_tzid_fallback_does_not_poison_vtimezone": 0.0,
+   "tests/test_tzid_scoping.py::test_vtimezone_scoped_per_calendar": 0.0,
+   "tests/test_tzid_scoping.py::test_zoneinfo_vtimezone_serialization": 0.0,
+   "tests/test_tzid_scoping.py::test_zoneinfo_nuuk_historical_until_roundtrip": 0.0,
+   "tests/test_vobject_parsing.py::test_empty_param_value_preserved_not_singleton": 0.0,
+   "tests/test_vtimezone.py::test_generated_vtimezone_covers_multidate_year[exdate-value0-check_local0--5]": 0.0,
+   "tests/test_vtimezone.py::test_generated_vtimezone_covers_multidate_year[rdate-value1-check_local1--5]": 0.0,
+   "tests/test_vtimezone.py::test_generated_vtimezone_covers_multidate_year[rdate-value2-check_local2-3]": 0.0
+  },
+  "sampled_only": {
+   "tests/test_anonymize_vcard.py::test_command_line": "2 processes started",
+   "tests/test_cli.py::test_vobject_command[python -m]": "4 processes started",
+   "tests/test_cli.py::test_import_vobject_doesnt_load_the_tools": "1 processes started",
+   "tests/test_cli.py::test_help_doesnt_load_the_commands": "1 processes started",
+   "tests/test_cli.py::test_compatibility_modules_warn_when_enabled[-vobject.change_tz-vobject.cli.tz]": "1 processes started",
+   "tests/test_cli.py::test_compatibility_modules_warn_when_enabled[-vobject.ics_diff-vobject.cli.diff]": "1 processes started",
+   "tests/test_cli.py::test_compatibility_modules_warn_when_enabled[env-vobject.change_tz-vobject.cli.tz]": "1 processes started",
+   "tests/test_cli.py::test_compatibility_modules_warn_when_enabled[env-vobject.ics_diff-vobject.cli.diff]": "1 processes started",
+   "tests/test_cli.py::test_compatibility_modules_warn_when_enabled[call-vobject.change_tz-vobject.cli.tz]": "1 processes started",
+   "tests/test_cli.py::test_compatibility_modules_warn_when_enabled[call-vobject.ics_diff-vobject.cli.diff]": "1 processes started",
+   "tests/test_vobject_parsing.py::test_malformed_parameters_fail_fast": "1 processes started",
+   "tests/test_vtimezone_rules.py::test_long_count_matches_dateutil[00010101T000000-FREQ=YEARLY;INTERVAL=3;COUNT=3000;UNTIL=80000101T000000]": "the clock is observed too many times"
+  },
+  "not_followable": {
+   "tests/test_vobject_parsing.py::test_parsing_quopri_many_folded_lines_is_linear": "/tmp/claude-0/s/789592227797/scratchpad/corpus/vobject/tests/test_vobject_parsing.py:329: assert 2.506049671996152 < 2.0"
+  },
+  "unstable": [],
+  "runs": {
+   "observe": 10,
+   "plain": 169
+  },
+  "seconds": 2362.7,
+  "suite_seconds": 32.0,
+  "log": [
+   {
+    "mode": "plain",
+    "launch": null,
+    "tests": null,
+    "seconds": 31.97
+   },
+   {
+    "mode": "observe",
+    "launch": null,
+    "tests": null,
+    "seconds": 190.61
+   },
+   {
+    "mode": "plain",
+    "launch": null,
+    "tests": 1,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1798819202000000,
+    "tests": 114,
+    "seconds": 15.78
+   },
+   {
+    "mode": "plain",
+    "launch": 1835352000000000,
+    "tests": 114,
+    "seconds": 15.14
+   },
+   {
+    "mode": "plain",
+    "launch": 1798815766000000,
+    "tests": 58,
+    "seconds": 13.98
+   },
+   {
+    "mode": "plain",
+    "launch": 1835483400000000,
+    "tests": 114,
+    "seconds": 15.13
+   },
+   {
+    "mode": "plain",
+    "launch": 1798902002000000,
+    "tests": 18,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1835397000000000,
+    "tests": 114,
+    "seconds": 17.7
+   },
+   {
+    "mode": "plain",
+    "launch": 1801494002000000,
+    "tests": 8,
+    "seconds": 0.72
+   },
+   {
+    "mode": "plain",
+    "launch": 1835393400000000,
+    "tests": 114,
+    "seconds": 16.77
+   },
+   {
+    "mode": "plain",
+    "launch": 1798815764000000,
+    "tests": 5,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1832932800000000,
+    "tests": 114,
+    "seconds": 15.71
+   },
+   {
+    "mode": "plain",
+    "launch": 1798815833000000,
+    "tests": 4,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1861876800000000,
+    "tests": 114,
+    "seconds": 15.51
+   },
+   {
+    "mode": "plain",
+    "launch": 1798815755000000,
+    "tests": 3,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1832846400000000,
+    "tests": 114,
+    "seconds": 15.31
+   },
+   {
+    "mode": "plain",
+    "launch": 1798815842000000,
+    "tests": 3,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1832760000000000,
+    "tests": 114,
+    "seconds": 16.23
+   },
+   {
+    "mode": "plain",
+    "launch": 1798815772000000,
+    "tests": 2,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1838116800000000,
+    "tests": 114,
+    "seconds": 14.78
+   },
+   {
+    "mode": "observe",
+    "launch": 1830299400000000,
+    "tests": 124,
+    "seconds": 93.78
+   },
+   {
+    "mode": "observe",
+    "launch": 1800662401000000,
+    "tests": 113,
+    "seconds": 89.9
+   },
+   {
+    "mode": "observe",
+    "launch": 1835438400000000,
+    "tests": 124,
+    "seconds": 91.83
+   },
+   {
+    "mode": "observe",
+    "launch": 1867014000000000,
+    "tests": 124,
+    "seconds": 92.53
+   },
+   {
+    "mode": "observe",
+    "launch": 1861916400000000,
+    "tests": 124,
+    "seconds": 97.75
+   },
+   {
+    "mode": "observe",
+    "launch": 1843376400000000,
+    "tests": 124,
+    "seconds": 93.43
+   },
+   {
+    "mode": "observe",
+    "launch": 1843941600000000,
+    "tests": 124,
+    "seconds": 107.91
+   },
+   {
+    "mode": "observe",
+    "launch": 1973430000000000,
+    "tests": 124,
+    "seconds": 89.3
+   },
+   {
+    "mode": "observe",
+    "launch": 2114298792144243,
+    "tests": 124,
+    "seconds": 87.3
+   },
+   {
+    "mode": "plain",
+    "launch": 1800662405000000,
+    "tests": 57,
+    "seconds": 15.5
+   },
+   {
+    "mode": "plain",
+    "launch": 1799398802000000,
+    "tests": 18,
+    "seconds": 0.38
+   },
+   {
+    "mode": "plain",
+    "launch": 1800662472000000,
+    "tests": 8,
+    "seconds": 0.44
+   },
+   {
+    "mode": "plain",
+    "launch": 1801472402000000,
+    "tests": 8,
+    "seconds": 0.57
+   },
+   {
+    "mode": "plain",
+    "launch": 1843941690000000,
+    "tests": 8,
+    "seconds": 0.38
+   },
+   {
+    "mode": "plain",
+    "launch": 1800662402000000,
+    "tests": 4,
+    "seconds": 0.38
+   },
+   {
+    "mode": "plain",
+    "launch": 1800662404000000,
+    "tests": 4,
+    "seconds": 0.36
+   },
+   {
+    "mode": "plain",
+    "launch": 1800662410000000,
+    "tests": 4,
+    "seconds": 13.93
+   },
+   {
+    "mode": "plain",
+    "launch": 1798815771000000,
+    "tests": 1,
+    "seconds": 0.49
+   },
+   {
+    "mode": "plain",
+    "launch": 1799370002000000,
+    "tests": 18,
+    "seconds": 0.43
+   },
+   {
+    "mode": "plain",
+    "launch": 1838030400000000,
+    "tests": 114,
+    "seconds": 17.1
+   },
+   {
+    "mode": "plain",
+    "launch": 1830299405000000,
+    "tests": 57,
+    "seconds": 19.46
+   },
+   {
+    "mode": "plain",
+    "launch": 1861790400000000,
+    "tests": 114,
+    "seconds": 16.39
+   },
+   {
+    "mode": "plain",
+    "launch": 1801443602000000,
+    "tests": 8,
+    "seconds": 0.6
+   },
+   {
+    "mode": "plain",
+    "launch": 1830340800000000,
+    "tests": 114,
+    "seconds": 22.6
+   },
+   {
+    "mode": "plain",
+    "launch": 1830299406000000,
+    "tests": 6,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1830427200000000,
+    "tests": 114,
+    "seconds": 15.13
+   },
+   {
+    "mode": "plain",
+    "launch": 2114298862000000,
+    "tests": 6,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1830513600000000,
+    "tests": 114,
+    "seconds": 16.01
+   },
+   {
+    "mode": "plain",
+    "launch": 1830299404000000,
+    "tests": 5,
+    "seconds": 0.36
+   },
+   {
+    "mode": "plain",
+    "launch": 1832974200000000,
+    "tests": 114,
+    "seconds": 16.25
+   },
+   {
+    "mode": "plain",
+    "launch": 1830299410000000,
+    "tests": 4,
+    "seconds": 13.68
+   },
+   {
+    "mode": "plain",
+    "launch": 1830299400000000,
+    "tests": 114,
+    "seconds": 19.88
+   },
+   {
+    "mode": "plain",
+    "launch": 1830299475000000,
+    "tests": 4,
+    "seconds": 0.43
+   },
+   {
+    "mode": "plain",
+    "launch": 1831550400000000,
+    "tests": 114,
+    "seconds": 17.56
+   },
+   {
+    "mode": "plain",
+    "launch": 1830299476000000,
+    "tests": 4,
+    "seconds": 0.38
+   },
+   {
+    "mode": "plain",
+    "launch": 1835479800000000,
+    "tests": 114,
+    "seconds": 17.06
+   },
+   {
+    "mode": "plain",
+    "launch": 1830299402000000,
+    "tests": 3,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1832977800000000,
+    "tests": 114,
+    "seconds": 15.35
+   },
+   {
+    "mode": "plain",
+    "launch": 1835438405000000,
+    "tests": 57,
+    "seconds": 14.44
+   },
+   {
+    "mode": "plain",
+    "launch": 1834228800000000,
+    "tests": 114,
+    "seconds": 16.48
+   },
+   {
+    "mode": "plain",
+    "launch": 1798840802000000,
+    "tests": 18,
+    "seconds": 0.45
+   },
+   {
+    "mode": "plain",
+    "launch": 1838158200000000,
+    "tests": 114,
+    "seconds": 17.9
+   },
+   {
+    "mode": "plain",
+    "launch": 1801519202000000,
+    "tests": 8,
+    "seconds": 0.54
+   },
+   {
+    "mode": "plain",
+    "launch": 1836734400000000,
+    "tests": 114,
+    "seconds": 26.25
+   },
+   {
+    "mode": "plain",
+    "launch": 1835438474000000,
+    "tests": 8,
+    "seconds": 0.62
+   },
+   {
+    "mode": "plain",
+    "launch": 1840750200000000,
+    "tests": 114,
+    "seconds": 17.17
+   },
+   {
+    "mode": "plain",
+    "launch": 1861916481000000,
+    "tests": 8,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1838161800000000,
+    "tests": 114,
+    "seconds": 24.53
+   },
+   {
+    "mode": "plain",
+    "launch": 1835438404000000,
+    "tests": 5,
+    "seconds": 0.4
+   },
+   {
+    "mode": "plain",
+    "launch": 1839412800000000,
+    "tests": 114,
+    "seconds": 32.63
+   },
+   {
+    "mode": "plain",
+    "launch": 1835438406000000,
+    "tests": 5,
+    "seconds": 0.69
+   },
+   {
+    "mode": "plain",
+    "launch": 1843428600000000,
+    "tests": 114,
+    "seconds": 26.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1835438410000000,
+    "tests": 4,
+    "seconds": 18.05
+   },
+   {
+    "mode": "plain",
+    "launch": 1840753800000000,
+    "tests": 114,
+    "seconds": 15.66
+   },
+   {
+    "mode": "plain",
+    "launch": 1835438402000000,
+    "tests": 3,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1842004800000000,
+    "tests": 114,
+    "seconds": 16.05
+   },
+   {
+    "mode": "plain",
+    "launch": 1843376405000000,
+    "tests": 57,
+    "seconds": 14.64
+   },
+   {
+    "mode": "plain",
+    "launch": 1846020600000000,
+    "tests": 114,
+    "seconds": 18.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1798844402000000,
+    "tests": 18,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1843432200000000,
+    "tests": 114,
+    "seconds": 18.54
+   },
+   {
+    "mode": "plain",
+    "launch": 1811840402000000,
+    "tests": 8,
+    "seconds": 0.77
+   },
+   {
+    "mode": "plain",
+    "launch": 1844683200000000,
+    "tests": 114,
+    "seconds": 15.16
+   },
+   {
+    "mode": "plain",
+    "launch": 1867014075000000,
+    "tests": 8,
+    "seconds": 0.43
+   },
+   {
+    "mode": "plain",
+    "launch": 1848699000000000,
+    "tests": 114,
+    "seconds": 15.25
+   },
+   {
+    "mode": "plain",
+    "launch": 1843376474000000,
+    "tests": 7,
+    "seconds": 0.38
+   },
+   {
+    "mode": "plain",
+    "launch": 1846024200000000,
+    "tests": 114,
+    "seconds": 16.9
+   },
+   {
+    "mode": "plain",
+    "launch": 1843376404000000,
+    "tests": 5,
+    "seconds": 0.34
+   },
+   {
+    "mode": "plain",
+    "launch": 1847275200000000,
+    "tests": 114,
+    "seconds": 14.9
+   },
+   {
+    "mode": "plain",
+    "launch": 1843376410000000,
+    "tests": 4,
+    "seconds": 14.12
+   },
+   {
+    "mode": "plain",
+    "launch": 1851377400000000,
+    "tests": 114,
+    "seconds": 15.24
+   },
+   {
+    "mode": "plain",
+    "launch": 1843376402000000,
+    "tests": 3,
+    "seconds": 0.33
+   },
+   {
+    "mode": "plain",
+    "launch": 1848702600000000,
+    "tests": 114,
+    "seconds": 19.72
+   },
+   {
+    "mode": "plain",
+    "launch": 1843376473000000,
+    "tests": 1,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1849953600000000,
+    "tests": 114,
+    "seconds": 23.79
+   },
+   {
+    "mode": "plain",
+    "launch": 1843941606000000,
+    "tests": 57,
+    "seconds": 16.93
+   },
+   {
+    "mode": "plain",
+    "launch": 1853969400000000,
+    "tests": 114,
+    "seconds": 15.26
+   },
+   {
+    "mode": "plain",
+    "launch": 1799366402000000,
+    "tests": 18,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1851381000000000,
+    "tests": 114,
+    "seconds": 16.82
+   },
+   {
+    "mode": "plain",
+    "launch": 1811851202000000,
+    "tests": 8,
+    "seconds": 0.82
+   },
+   {
+    "mode": "plain",
+    "launch": 1852632000000000,
+    "tests": 114,
+    "seconds": 23.2
+   },
+   {
+    "mode": "plain",
+    "launch": 1843941604000000,
+    "tests": 5,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1856647800000000,
+    "tests": 114,
+    "seconds": 21.75
+   },
+   {
+    "mode": "plain",
+    "launch": 1843941605000000,
+    "tests": 5,
+    "seconds": 0.41
+   },
+   {
+    "mode": "plain",
+    "launch": 1853973000000000,
+    "tests": 114,
+    "seconds": 22.74
+   },
+   {
+    "mode": "plain",
+    "launch": 1843941611000000,
+    "tests": 4,
+    "seconds": 13.95
+   },
+   {
+    "mode": "plain",
+    "launch": 1855224000000000,
+    "tests": 114,
+    "seconds": 14.91
+   },
+   {
+    "mode": "plain",
+    "launch": 1843941602000000,
+    "tests": 3,
+    "seconds": 0.36
+   },
+   {
+    "mode": "plain",
+    "launch": 1859239800000000,
+    "tests": 114,
+    "seconds": 21.92
+   },
+   {
+    "mode": "plain",
+    "launch": 1798880402000000,
+    "tests": 18,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1856651400000000,
+    "tests": 114,
+    "seconds": 15.26
+   },
+   {
+    "mode": "plain",
+    "launch": 1861916405000000,
+    "tests": 57,
+    "seconds": 16.16
+   },
+   {
+    "mode": "plain",
+    "launch": 1857902400000000,
+    "tests": 114,
+    "seconds": 15.31
+   },
+   {
+    "mode": "plain",
+    "launch": 1811811602000000,
+    "tests": 8,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1861918200000000,
+    "tests": 114,
+    "seconds": 15.34
+   },
+   {
+    "mode": "plain",
+    "launch": 1861916406000000,
+    "tests": 8,
+    "seconds": 0.38
+   },
+   {
+    "mode": "plain",
+    "launch": 1859243400000000,
+    "tests": 114,
+    "seconds": 22.35
+   },
+   {
+    "mode": "plain",
+    "launch": 1861916404000000,
+    "tests": 5,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1860494400000000,
+    "tests": 114,
+    "seconds": 23.43
+   },
+   {
+    "mode": "plain",
+    "launch": 1830299400000000,
+    "tests": 1,
+    "seconds": 0.77
+   },
+   {
+    "mode": "plain",
+    "launch": 1835438400000000,
+    "tests": 1,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1973430000000000,
+    "tests": 1,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 2114298792144243,
+    "tests": 1,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1830299430000000,
+    "tests": 57,
+    "seconds": 1.62
+   },
+   {
+    "mode": "plain",
+    "launch": 1830299430000000,
+    "tests": 57,
+    "seconds": 1.72
+   },
+   {
+    "mode": "plain",
+    "launch": 1830299430000000,
+    "tests": 57,
+    "seconds": 1.77
+   },
+   {
+    "mode": "plain",
+    "launch": 1830299430000000,
+    "tests": 57,
+    "seconds": 1.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1830299430000000,
+    "tests": 57,
+    "seconds": 2.57
+   },
+   {
+    "mode": "plain",
+    "launch": 1830299430000000,
+    "tests": 57,
+    "seconds": 2.58
+   },
+   {
+    "mode": "plain",
+    "launch": 1830299430000000,
+    "tests": 57,
+    "seconds": 1.72
+   },
+   {
+    "mode": "plain",
+    "launch": 1830299430000000,
+    "tests": 57,
+    "seconds": 1.87
+   },
+   {
+    "mode": "plain",
+    "launch": 1830299430000000,
+    "tests": 37,
+    "seconds": 1.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1830299430000000,
+    "tests": 3,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1830299430000000,
+    "tests": 2,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1830299430000000,
+    "tests": 1,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1798815750000000,
+    "tests": 44,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1798815750000000,
+    "tests": 44,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1798815750000000,
+    "tests": 44,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1798815750000000,
+    "tests": 44,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1798815750000000,
+    "tests": 44,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1798815750000000,
+    "tests": 44,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1798815750000000,
+    "tests": 44,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1798815750000000,
+    "tests": 44,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1798815750000000,
+    "tests": 10,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1798815750000000,
+    "tests": 1,
+    "seconds": 0.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1798815750000000,
+    "tests": 1,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1798815750000000,
+    "tests": 1,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1800662430000000,
+    "tests": 4,
+    "seconds": 20.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1800662430000000,
+    "tests": 1,
+    "seconds": 18.16
+   },
+   {
+    "mode": "plain",
+    "launch": 1800662430000000,
+    "tests": 1,
+    "seconds": 21.57
+   },
+   {
+    "mode": "plain",
+    "launch": 1800662430000000,
+    "tests": 1,
+    "seconds": 14.0
+   },
+   {
+    "mode": "plain",
+    "launch": 1800662430000000,
+    "tests": 1,
+    "seconds": 18.59
+   },
+   {
+    "mode": "plain",
+    "launch": 1800662430000000,
+    "tests": 1,
+    "seconds": 19.79
+   },
+   {
+    "mode": "plain",
+    "launch": 1800662430000000,
+    "tests": 1,
+    "seconds": 17.75
+   },
+   {
+    "mode": "plain",
+    "launch": 1800662430000000,
+    "tests": 1,
+    "seconds": 15.61
+   },
+   {
+    "mode": "plain",
+    "launch": 1798815810000000,
+    "tests": 4,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1798815810000000,
+    "tests": 4,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1798815810000000,
+    "tests": 4,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1798815810000000,
+    "tests": 4,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1798815810000000,
+    "tests": 4,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1798815810000000,
+    "tests": 4,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1798815810000000,
+    "tests": 4,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1798815810000000,
+    "tests": 4,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1798815810000000,
+    "tests": 2,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1798815810000000,
+    "tests": 1,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1798815810000000,
+    "tests": 1,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1798815870000000,
+    "tests": 3,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1798815870000000,
+    "tests": 3,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1798815870000000,
+    "tests": 3,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1798815870000000,
+    "tests": 3,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1798815870000000,
+    "tests": 3,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1798815870000000,
+    "tests": 3,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1798815870000000,
+    "tests": 3,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1798815870000000,
+    "tests": 3,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1798815870000000,
+    "tests": 1,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1862541820009609,
+    "tests": null,
+    "seconds": 37.95
+   },
+   {
+    "mode": "plain",
+    "launch": 1917982391582459,
+    "tests": null,
+    "seconds": 35.54
+   },
+   {
+    "mode": "plain",
+    "launch": 2034190995743274,
+    "tests": null,
+    "seconds": 35.26
+   },
+   {
+    "mode": "plain",
+    "launch": 2058686835088151,
+    "tests": null,
+    "seconds": 38.02
+   }
+  ],
+  "wall": 2375.4
+ },
+ "text": "No test was found to change outcome before 2037-01-01.\n\nWhat this rests on (1513 tests):\n   1377  never look at the clock, or only to measure durations\n      8  look at the date, and every instant of the period is accounted for\n    112  look at the date, 0% of the period accounted for on average\n     12  give the time to code that cannot be followed: only sampled\n      1  behave differently when observed, or do not run at every date: only sampled\n      3  already failing today, left aside\nWhatever could not be computed was also run, untouched, at up to 107 other dates.\n10 observed and 165 untouched runs, 2363 s (one run of the suite: 32 s)",
+ "checks": [
+  {
+   "date": "2029-01-08T04:43:40.009609+00:00",
+   "seconds": 38.0,
+   "tests": 1510,
+   "predicted": 1385,
+   "wrong": [],
+   "opaque": 11,
+   "opaque_wrong": [],
+   "failing": []
+  },
+  {
+   "date": "2030-10-11T20:53:11.582459+00:00",
+   "seconds": 35.6,
+   "tests": 1510,
+   "predicted": 1385,
+   "wrong": [],
+   "opaque": 11,
+   "opaque_wrong": [],
+   "failing": []
+  },
+  {
+   "date": "2034-06-17T21:03:15.743274+00:00",
+   "seconds": 35.3,
+   "tests": 1510,
+   "predicted": 1385,
+   "wrong": [],
+   "opaque": 11,
+   "opaque_wrong": [],
+   "failing": []
+  },
+  {
+   "date": "2035-03-28T09:27:15.088151+00:00",
+   "seconds": 38.1,
+   "tests": 1510,
+   "predicted": 1385,
+   "wrong": [],
+   "opaque": 11,
+   "opaque_wrong": [],
+   "failing": []
+  }
+ ],
+ "found_by_sampling": {},
+ "total_seconds": 2522.6
+}

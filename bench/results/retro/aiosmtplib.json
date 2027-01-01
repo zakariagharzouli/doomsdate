@@ -1,0 +1,7 @@
+{
+ "name": "aiosmtplib",
+ "repo": "cole/aiosmtplib",
+ "fix": "5a3cdfb",
+ "said": "Extend test cert validity [\u2026] to make tests pass after 2028",
+ "impossible": "RuntimeError: its tests need asyncio locks with a loop argument, removed in Python 3.10\n"
+}

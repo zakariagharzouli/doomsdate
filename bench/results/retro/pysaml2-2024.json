@@ -1,0 +1,2305 @@
+{
+ "name": "pysaml2-2024",
+ "repo": "IdentityPython/pysaml2",
+ "fix": "7e75d95",
+ "said": "Make tests pass after 2024",
+ "repaired": "2019-04-12T21:50:52+02:00",
+ "from": "2018-10-14T12:00:00+02:00",
+ "touched": [
+  "tests/attribute_response.xml",
+  "tests/create_certs.sh",
+  "tests/openssl.cnf",
+  "tests/pki/test_3.crt",
+  "tests/root_cert/localhost.ca.crt",
+  "tests/test_1.crt",
+  "tests/test_2.crt"
+ ],
+ "scan": {
+  "from": "2018-10-14T10:00:00+00:00",
+  "to": "2028-10-13T20:12:00+00:00",
+  "tests": 666,
+  "failing_today": 109,
+  "changes": [
+   {
+    "test": "tests/test_30_mdstore_old.py::test_switch_1",
+    "from": "2020-02-10T09:59:30.917209+00:00",
+    "between": [
+     "2020-02-10T09:57:43.770138+00:00",
+     "2020-02-10T09:59:30.917209+00:00"
+    ],
+    "until": null,
+    "over_by": null,
+    "before": "passed",
+    "after": "failed",
+    "exact": false,
+    "confirmed": true,
+    "condition": "",
+    "file": "",
+    "line": 0,
+    "function": "",
+    "error": "/tmp/claude-0/s/789592227797/scratchpad/retro/pysaml2-2024/src/saml2/mdstore.py:538: saml2.mdstore.ToOld: Metadata not valid anymore, it's only valid until 2020-02-10T09:59:21Z",
+    "failing_share": 0.0,
+    "stretches": 1,
+    "all_known": false,
+    "by_chance_before": false
+   },
+   {
+    "test": "tests/test_30_mdstore.py::test_switch_1",
+    "from": "2020-02-10T09:59:37.461201+00:00",
+    "between": [
+     "2020-02-10T09:58:41.081027+00:00",
+     "2020-02-10T09:59:37.461201+00:00"
+    ],
+    "until": null,
+    "over_by": null,
+    "before": "passed",
+    "after": "failed",
+    "exact": false,
+    "confirmed": true,
+    "condition": "",
+    "file": "",
+    "line": 0,
+    "function": "",
+    "error": "/tmp/claude-0/s/789592227797/scratchpad/retro/pysaml2-2024/src/saml2/mdstore.py:538: saml2.mdstore.ToOld: Metadata not valid anymore, it's only valid until 2020-02-10T09:59:21Z",
+    "failing_share": 0.0,
+    "stretches": 1,
+    "all_known": false,
+    "by_chance_before": false
+   },
+   {
+    "test": "tests/test_51_client.py::TestClient::test_sign_then_encrypt_assertion2",
+    "from": "2023-07-14T15:00:37.240698+00:00",
+    "between": [
+     "2023-07-14T15:00:05.824383+00:00",
+     "2023-07-14T15:00:37.240698+00:00"
+    ],
+    "until": null,
+    "over_by": "2023-07-14T15:02:29.956163+00:00",
+    "before": "passed",
+    "after": "failed",
+    "exact": false,
+    "confirmed": false,
+    "condition": " (5 processes started; 593 clock readings by native code)",
+    "file": "",
+    "line": 0,
+    "function": "",
+    "error": "/tmp/claude-0/s/789592227797/scratchpad/retro/pysaml2-2024/src/saml2/sigver.py:908: UnicodeDecodeError: 'utf-8' codec can't decode byte 0x9d in position 106: invalid start byte",
+    "failing_share": 0.0,
+    "stretches": 1,
+    "all_known": false,
+    "by_chance_before": false
+   }
+  ],
+  "fail_when_an_instant_passes_during_the_test": [],
+  "never_look_at_the_clock": 0,
+  "proved_over_whole_period": 0,
+  "partially_proved": {
+   "tests/test_00_xmldsig.py::TestObject::testAccessors": 0.0,
+   "tests/test_00_xmldsig.py::TestObject::testUsingTestData": 0.0,
+   "tests/test_00_xmldsig.py::TestMgmtData::testAccessors": 0.0,
+   "tests/test_00_xmldsig.py::TestMgmtData::testUsingTestData": 0.0,
+   "tests/test_00_xmldsig.py::TestSPKISexp::testAccessors": 0.0,
+   "tests/test_00_xmldsig.py::TestSPKISexp::testUsingTestData": 0.0,
+   "tests/test_00_xmldsig.py::TestSPKIData::testAccessors": 0.0,
+   "tests/test_00_xmldsig.py::TestSPKIData::testUsingTestData": 0.0,
+   "tests/test_00_xmldsig.py::TestPGPData::testAccessors": 0.0,
+   "tests/test_00_xmldsig.py::TestPGPData::testUsingTestData": 0.0,
+   "tests/test_00_xmldsig.py::TestX509IssuerSerial::testAccessors": 0.0,
+   "tests/test_00_xmldsig.py::TestX509IssuerSerial::testUsingTestData": 0.0,
+   "tests/test_00_xmldsig.py::TestX509Data::testAccessors": 0.0,
+   "tests/test_00_xmldsig.py::TestX509Data::testUsingTestData": 0.0,
+   "tests/test_00_xmldsig.py::TestTransform::testAccessors": 0.0,
+   "tests/test_00_xmldsig.py::TestTransform::testUsingTestData": 0.0,
+   "tests/test_00_xmldsig.py::TestTransforms::testAccessors": 0.0,
+   "tests/test_00_xmldsig.py::TestTransforms::testUsingTestData": 0.0,
+   "tests/test_00_xmldsig.py::TestRetrievalMethod::testAccessors": 0.0,
+   "tests/test_00_xmldsig.py::TestRetrievalMethod::testUsingTestData": 0.0,
+   "tests/test_00_xmldsig.py::TestRSAKeyValue::testAccessors": 0.0,
+   "tests/test_00_xmldsig.py::TestRSAKeyValue::testUsingTestData": 0.0,
+   "tests/test_00_xmldsig.py::TestDSAKeyValue::testAccessors": 0.0,
+   "tests/test_00_xmldsig.py::TestDSAKeyValue::testUsingTestData": 0.0,
+   "tests/test_00_xmldsig.py::TestKeyValue::testAccessors": 0.0,
+   "tests/test_00_xmldsig.py::TestKeyValue::testUsingTestData": 0.0,
+   "tests/test_00_xmldsig.py::TestKeyName::testAccessors": 0.0,
+   "tests/test_00_xmldsig.py::TestKeyName::testUsingTestData": 0.0,
+   "tests/test_00_xmldsig.py::TestKeyInfo::testAccessors": 0.0,
+   "tests/test_00_xmldsig.py::TestKeyInfo::testUsingTestData": 0.0,
+   "tests/test_00_xmldsig.py::TestDigestValue::testAccessors": 0.0,
+   "tests/test_00_xmldsig.py::TestDigestValue::testUsingTestData": 0.0,
+   "tests/test_00_xmldsig.py::TestDigestMethod::testAccessors": 0.0,
+   "tests/test_00_xmldsig.py::TestDigestMethod::testUsingTestData": 0.0,
+   "tests/test_00_xmldsig.py::TestReference::testAccessors": 0.0,
+   "tests/test_00_xmldsig.py::TestReference::testUsingTestData": 0.0,
+   "tests/test_00_xmldsig.py::TestSignatureMethod::testAccessors": 0.0,
+   "tests/test_00_xmldsig.py::TestSignatureMethod::testUsingTestData": 0.0,
+   "tests/test_00_xmldsig.py::TestCanonicalizationMethod::testAccessors": 0.0,
+   "tests/test_00_xmldsig.py::TestCanonicalizationMethod::testUsingTestData": 0.0,
+   "tests/test_00_xmldsig.py::TestSignedInfo::testAccessors": 0.0,
+   "tests/test_00_xmldsig.py::TestSignedInfo::testUsingTestData": 0.0,
+   "tests/test_00_xmldsig.py::TestSignatureValue::testAccessors": 0.0,
+   "tests/test_00_xmldsig.py::TestSignatureValue::testUsingTestData": 0.0,
+   "tests/test_00_xmldsig.py::TestSignature::testAccessors": 0.0,
+   "tests/test_00_xmldsig.py::TestSignature::testUsingTestData": 0.0,
+   "tests/test_01_xmlenc.py::test_1": 0.0,
+   "tests/test_01_xmlenc.py::test_2": 0.0,
+   "tests/test_01_xmlenc.py::test_3": 0.0,
+   "tests/test_01_xmlenc.py::test_4": 0.0,
+   "tests/test_01_xmlenc.py::test_5": 0.0,
+   "tests/test_01_xmlenc.py::test_6": 0.0,
+   "tests/test_02_saml.py::TestExtensionElement::test_loadd": 0.0,
+   "tests/test_02_saml.py::TestExtensionElement::test_find_children": 0.0,
+   "tests/test_02_saml.py::TestExtensionContainer::test_find_extensions": 0.0,
+   "tests/test_02_saml.py::TestExtensionContainer::test_add_extension_elements": 0.0,
+   "tests/test_02_saml.py::TestExtensionContainer::test_add_extension_attribute": 0.0,
+   "tests/test_02_saml.py::TestSAMLBase::test_make_vals_dict": 0.0,
+   "tests/test_02_saml.py::TestSAMLBase::test_make_vals_str": 0.0,
+   "tests/test_02_saml.py::TestSAMLBase::test_make_vals_multi_dict": 0.0,
+   "tests/test_02_saml.py::TestSAMLBase::test_to_string_nspair": 0.0,
+   "tests/test_02_saml.py::TestSAMLBase::test_set_text_empty": 0.0,
+   "tests/test_02_saml.py::TestSAMLBase::test_set_text_value": 0.0,
+   "tests/test_02_saml.py::TestSAMLBase::test_set_text_update_same_type": 0.0,
+   "tests/test_02_saml.py::TestSAMLBase::test_set_text_cannot_change_value_type": 0.0,
+   "tests/test_02_saml.py::TestSAMLBase::test_set_xs_type_anytype_unchanged_value": 0.0,
+   "tests/test_02_saml.py::TestSAMLBase::test_set_invalid_type_before_text": 0.0,
+   "tests/test_02_saml.py::TestSAMLBase::test_make_vals_div": 0.0,
+   "tests/test_02_saml.py::TestNameID::testEmptyExtensionsList": 0.0,
+   "tests/test_02_saml.py::TestNameID::testFormatAttribute": 0.0,
+   "tests/test_02_saml.py::TestNameID::testNameIDText": 0.0,
+   "tests/test_02_saml.py::TestNameID::testSPProvidedID": 0.0,
+   "tests/test_02_saml.py::TestNameID::testEmptyNameIDToAndFromStringMatch": 0.0,
+   "tests/test_02_saml.py::TestNameID::testNameIDToAndFromStringMatch": 0.0,
+   "tests/test_02_saml.py::TestNameID::testExtensionAttributes": 0.0,
+   "tests/test_02_saml.py::TestNameID::testname_id_from_string": 0.0,
+   "tests/test_02_saml.py::TestIssuer::testIssuerToAndFromString": 0.0,
+   "tests/test_02_saml.py::TestIssuer::testUsingTestData": 0.0,
+   "tests/test_02_saml.py::TestSubjectLocality::testAccessors": 0.0,
+   "tests/test_02_saml.py::TestSubjectLocality::testUsingTestData": 0.0,
+   "tests/test_02_saml.py::TestAuthnContextClassRef::testAccessors": 0.0,
+   "tests/test_02_saml.py::TestAuthnContextClassRef::testUsingTestData": 0.0,
+   "tests/test_02_saml.py::TestAuthnContextDeclRef::testAccessors": 0.0,
+   "tests/test_02_saml.py::TestAuthnContextDeclRef::testUsingTestData": 0.0,
+   "tests/test_02_saml.py::TestAuthnContextDecl::testAccessors": 0.0,
+   "tests/test_02_saml.py::TestAuthnContextDecl::testUsingTestData": 0.0,
+   "tests/test_02_saml.py::TestAuthenticatingAuthority::testAccessors": 0.0,
+   "tests/test_02_saml.py::TestAuthenticatingAuthority::testUsingTestData": 0.0,
+   "tests/test_02_saml.py::TestAuthnContext::testAccessors": 0.0,
+   "tests/test_02_saml.py::TestAuthnContext::testUsingTestData": 0.0,
+   "tests/test_02_saml.py::TestAuthnStatement::testAccessors": 0.0,
+   "tests/test_02_saml.py::TestAuthnStatement::testUsingTestData": 0.0,
+   "tests/test_02_saml.py::TestAttributeValue::testAccessors": 0.0,
+   "tests/test_02_saml.py::TestAttributeValue::testUsingTestData": 0.0,
+   "tests/test_02_saml.py::TestAttribute::testAccessors": 0.0,
+   "tests/test_02_saml.py::TestAttribute::testUsingTestData": 0.0,
+   "tests/test_02_saml.py::TestAttribute::test_basic_str": 0.0,
+   "tests/test_02_saml.py::TestAttribute::test_basic_int": 0.0,
+   "tests/test_02_saml.py::TestAttribute::test_basic_base64": 0.0,
+   "tests/test_02_saml.py::TestAttribute::test_basic_boolean_true": 0.0,
+   "tests/test_02_saml.py::TestAttribute::test_basic_boolean_false": 0.0,
+   "tests/test_02_saml.py::TestAttributeStatement::testAccessors": 0.0,
+   "tests/test_02_saml.py::TestAttributeStatement::testUsingTestData": 0.0,
+   "tests/test_02_saml.py::TestSubjectConfirmationData::testAccessors": 0.0,
+   "tests/test_02_saml.py::TestSubjectConfirmationData::testUsingTestData": 0.0,
+   "tests/test_02_saml.py::TestSubjectConfirmation::testAccessors": 0.0,
+   "tests/test_02_saml.py::TestSubjectConfirmation::testUsingTestData": 0.0,
+   "tests/test_02_saml.py::TestSubjectConfirmation::testVerify": 0.0,
+   "tests/test_02_saml.py::TestSubject::testAccessors": 0.0,
+   "tests/test_02_saml.py::TestSubject::testUsingTestData": 0.0,
+   "tests/test_02_saml.py::TestCondition::testAccessors": 0.0,
+   "tests/test_02_saml.py::TestCondition::testUsingTestData": 0.0,
+   "tests/test_02_saml.py::TestAudience::testAccessors": 0.0,
+   "tests/test_02_saml.py::TestAudience::testUsingTestData": 0.0,
+   "tests/test_02_saml.py::TestAudienceRestriction::testAccessors": 0.0,
+   "tests/test_02_saml.py::TestAudienceRestriction::testUsingTestData": 0.0,
+   "tests/test_02_saml.py::TestOneTimeUse::testAccessors": 0.0,
+   "tests/test_02_saml.py::TestOneTimeUse::testUsingTestData": 0.0,
+   "tests/test_02_saml.py::TestProxyRestriction::testAccessors": 0.0,
+   "tests/test_02_saml.py::TestProxyRestriction::testUsingTestData": 0.0,
+   "tests/test_02_saml.py::TestConditions::testAccessors": 0.0,
+   "tests/test_02_saml.py::TestConditions::testUsingTestData": 0.0,
+   "tests/test_02_saml.py::TestAssertionIDRef::testAccessors": 0.0,
+   "tests/test_02_saml.py::TestAssertionIDRef::testUsingTestData": 0.0,
+   "tests/test_02_saml.py::TestAssertionURIRef::testAccessors": 0.0,
+   "tests/test_02_saml.py::TestAssertionURIRef::testUsingTestData": 0.0,
+   "tests/test_02_saml.py::TestAction::testAccessors": 0.0,
+   "tests/test_02_saml.py::TestAction::testUsingTestData": 0.0,
+   "tests/test_02_saml.py::TestEvidence::testAccessors": 0.0,
+   "tests/test_02_saml.py::TestEvidence::testUsingTestData": 0.0,
+   "tests/test_02_saml.py::TestAuthzDecisionStatement::testAccessors": 0.0,
+   "tests/test_02_saml.py::TestAuthzDecisionStatement::testUsingTestData": 0.0,
+   "tests/test_02_saml.py::TestAdvice::testAccessors": 0.0,
+   "tests/test_02_saml.py::TestAdvice::testUsingTestData": 0.0,
+   "tests/test_02_saml.py::TestAssertion::testAccessors": 0.0,
+   "tests/test_02_saml.py::TestAssertion::testUsingTestData": 0.0,
+   "tests/test_03_saml2.py::test_create_class_from_xml_string_nameid": 0.0,
+   "tests/test_03_saml2.py::test_create_class_from_xml_string_issuer": 0.0,
+   "tests/test_03_saml2.py::test_create_class_from_xml_string_subject_locality": 0.0,
+   "tests/test_03_saml2.py::test_create_class_from_xml_string_subject_confirmation_data": 0.0,
+   "tests/test_03_saml2.py::test_create_class_from_xml_string_subject_confirmation": 0.0,
+   "tests/test_03_saml2.py::test_create_class_from_xml_string_wrong_class_spec": 0.0,
+   "tests/test_03_saml2.py::test_create_class_from_xml_string_xxe": 0.0,
+   "tests/test_03_saml2.py::test_ee_1": 0.0,
+   "tests/test_03_saml2.py::test_ee_2": 0.0,
+   "tests/test_03_saml2.py::test_ee_3": 0.0,
+   "tests/test_03_saml2.py::test_ee_4": 0.0,
+   "tests/test_03_saml2.py::test_ee_5": 0.0,
+   "tests/test_03_saml2.py::test_ee_6": 0.0,
+   "tests/test_03_saml2.py::test_nameid_with_extension": 0.0,
+   "tests/test_03_saml2.py::test_subject_confirmation_with_extension": 0.0,
+   "tests/test_03_saml2.py::test_to_fro_string_1": 0.0,
+   "tests/test_03_saml2.py::test_make_vals_str": 0.0,
+   "tests/test_03_saml2.py::test_make_vals_list_of_strs": 0.0,
+   "tests/test_03_saml2.py::test_attribute_element_to_extension_element": 0.0,
+   "tests/test_03_saml2.py::test_ee_7": 0.0,
+   "tests/test_03_saml2.py::test_ee_xxe": 0.0,
+   "tests/test_03_saml2.py::test_extension_element_loadd": 0.0,
+   "tests/test_03_saml2.py::test_extensions_loadd": 0.0,
+   "tests/test_04_samlp.py::TestStatusDetail::testAccessors": 0.0,
+   "tests/test_04_samlp.py::TestStatusMessage::testAccessors": 0.0,
+   "tests/test_04_samlp.py::TestStatusCode::testAccessors": 0.0,
+   "tests/test_04_samlp.py::TestStatusCode::testUsingTestData": 0.0,
+   "tests/test_04_samlp.py::TestStatus::testAccessors": 0.0,
+   "tests/test_04_samlp.py::TestStatus::testUsingTestData": 0.0,
+   "tests/test_04_samlp.py::TestResponse::testAccessors": 0.0,
+   "tests/test_04_samlp.py::TestResponse::testUsingTestData": 0.0,
+   "tests/test_04_samlp.py::TestNameIDPolicy::testAccessors": 0.0,
+   "tests/test_04_samlp.py::TestNameIDPolicy::testUsingTestData": 0.0,
+   "tests/test_04_samlp.py::TestIDPEntry::testAccessors": 0.0,
+   "tests/test_04_samlp.py::TestIDPEntry::testUsingTestData": 0.0,
+   "tests/test_04_samlp.py::TestIDPList::testAccessors": 0.0,
+   "tests/test_04_samlp.py::TestIDPList::testUsingTestData": 0.0,
+   "tests/test_04_samlp.py::TestScoping::testAccessors": 0.0,
+   "tests/test_04_samlp.py::TestScoping::testUsingTestData": 0.0,
+   "tests/test_04_samlp.py::TestRequestedAuthnContext::testAccessors": 0.0,
+   "tests/test_04_samlp.py::TestRequestedAuthnContext::testUsingTestData": 0.0,
+   "tests/test_04_samlp.py::TestAuthnRequest::testAccessors": 0.0,
+   "tests/test_04_samlp.py::TestAuthnRequest::testUsingTestData": 0.0,
+   "tests/test_04_samlp.py::TestLogoutRequest::testAccessors": 0.0,
+   "tests/test_04_samlp.py::TestLogoutRequest::testUsingTestData": 0.0,
+   "tests/test_04_samlp.py::TestLogoutResponse::testAccessors": 0.0,
+   "tests/test_04_samlp.py::TestLogoutResponse::testUsingTestData": 0.0,
+   "tests/test_05_md.py::TestEndpointType::testAccessors": 0.0,
+   "tests/test_05_md.py::TestEndpointType::testUsingTestData": 0.0,
+   "tests/test_05_md.py::TestIndexedEndpointType::testAccessors": 0.0,
+   "tests/test_05_md.py::TestIndexedEndpointType::testUsingTestData": 0.0,
+   "tests/test_05_md.py::TestExtensions::testAccessors": 0.0,
+   "tests/test_05_md.py::TestOrganizationName::testAccessors": 0.0,
+   "tests/test_05_md.py::TestOrganizationName::testUsingTestData": 0.0,
+   "tests/test_05_md.py::TestOrganizationDisplayName::testAccessors": 0.0,
+   "tests/test_05_md.py::TestOrganizationDisplayName::testUsingTestData": 0.0,
+   "tests/test_05_md.py::TestOrganizationURL::testAccessors": 0.0,
+   "tests/test_05_md.py::TestOrganizationURL::testUsingTestData": 0.0,
+   "tests/test_05_md.py::TestOrganization::testAccessors": 0.0,
+   "tests/test_05_md.py::TestOrganization::testUsingTestData": 0.0,
+   "tests/test_05_md.py::TestContactPerson::testAccessors": 0.0,
+   "tests/test_05_md.py::TestContactPerson::testUsingTestData": 0.0,
+   "tests/test_05_md.py::TestAdditionalMetadataLocation::testAccessors": 0.0,
+   "tests/test_05_md.py::TestAdditionalMetadataLocation::testUsingTestData": 0.0,
+   "tests/test_05_md.py::TestEncryptionMethod::testAccessors": 0.0,
+   "tests/test_05_md.py::TestEncryptionMethod::testUsingTestData": 0.0,
+   "tests/test_05_md.py::TestKeyDescriptor::testAccessors": 0.0,
+   "tests/test_05_md.py::TestKeyDescriptor::testUsingTestData": 0.0,
+   "tests/test_05_md.py::TestRoleDescriptor::testAccessors": 0.0,
+   "tests/test_05_md.py::TestRoleDescriptor::testUsingTestData": 0.0,
+   "tests/test_05_md.py::TestArtifactResolutionService::testAccessors": 0.0,
+   "tests/test_05_md.py::TestArtifactResolutionService::testUsingTestData": 0.0,
+   "tests/test_05_md.py::TestSingleLogout::testAccessors": 0.0,
+   "tests/test_05_md.py::TestSingleLogout::testUsingTestData": 0.0,
+   "tests/test_05_md.py::TestManageNameIDService::testAccessors": 0.0,
+   "tests/test_05_md.py::TestManageNameIDService::testUsingTestData": 0.0,
+   "tests/test_05_md.py::TestNameIDFormat::testAccessors": 0.0,
+   "tests/test_05_md.py::TestNameIDFormat::testUsingTestData": 0.0,
+   "tests/test_05_md.py::TestSingleSignOnService::testAccessors": 0.0,
+   "tests/test_05_md.py::TestSingleSignOnService::testUsingTestData": 0.0,
+   "tests/test_05_md.py::TestNameIDMappingService::testAccessors": 0.0,
+   "tests/test_05_md.py::TestNameIDMappingService::testUsingTestData": 0.0,
+   "tests/test_05_md.py::TestAssertionIDRequestService::testAccessors": 0.0,
+   "tests/test_05_md.py::TestAssertionIDRequestService::testUsingTestData": 0.0,
+   "tests/test_05_md.py::TestAttributeProfile::testAccessors": 0.0,
+   "tests/test_05_md.py::TestAttributeProfile::testUsingTestData": 0.0,
+   "tests/test_05_md.py::TestIDPSSODescriptor::testAccessors": 0.0,
+   "tests/test_05_md.py::TestIDPSSODescriptor::testUsingTestData": 0.0,
+   "tests/test_05_md.py::TestIDPSSODescriptor::testUsingScope": 0.0,
+   "tests/test_05_md.py::TestAssertionConsumerService::testAccessors": 0.0,
+   "tests/test_05_md.py::TestAssertionConsumerService::testUsingTestData": 0.0,
+   "tests/test_05_md.py::TestRequestedAttribute::testAccessors": 0.0,
+   "tests/test_05_md.py::TestRequestedAttribute::testUsingTestData": 0.0,
+   "tests/test_05_md.py::TestServiceName::testAccessors": 0.0,
+   "tests/test_05_md.py::TestServiceName::testUsingTestData": 0.0,
+   "tests/test_05_md.py::TestServiceDescription::testAccessors": 0.0,
+   "tests/test_05_md.py::TestServiceDescription::testUsingTestData": 0.0,
+   "tests/test_05_md.py::TestAttributeConsumingService::testAccessors": 0.0,
+   "tests/test_05_md.py::TestAttributeConsumingService::testUsingTestData": 0.0,
+   "tests/test_05_md.py::TestSPSSODescriptor::testAccessors": 0.0,
+   "tests/test_05_md.py::TestSPSSODescriptor::testUsingTestData": 0.0,
+   "tests/test_05_md.py::TestEntityDescriptor::testAccessors": 0.0,
+   "tests/test_05_md.py::TestEntityDescriptor::testUsingTestData": 0.0,
+   "tests/test_05_md.py::TestEntitiesDescriptor::testAccessors": 0.0,
+   "tests/test_05_md.py::TestEntitiesDescriptor::testUsingTestData": 0.0,
+   "tests/test_06_setarg.py::test_path": 0.0,
+   "tests/test_06_setarg.py::test_set_arg": 0.0,
+   "tests/test_06_setarg.py::test_multi": 0.0,
+   "tests/test_06_setarg.py::test_is_set": 0.0,
+   "tests/test_10_time_util.py::test_f_quotient": 0.0,
+   "tests/test_10_time_util.py::test_modulo": 0.0,
+   "tests/test_10_time_util.py::test_f_quotient_2": 0.0,
+   "tests/test_10_time_util.py::test_modulo_2": 0.0,
+   "tests/test_10_time_util.py::test_parse_duration": 0.0,
+   "tests/test_10_time_util.py::test_parse_duration2": 0.0,
+   "tests/test_10_time_util.py::test_parse_duration_n": 0.0,
+   "tests/test_10_time_util.py::test_add_duration_1": 0.0,
+   "tests/test_10_time_util.py::test_add_duration_2": 0.0,
+   "tests/test_10_time_util.py::test_str_to_time": 0.0,
+   "tests/test_10_time_util.py::test_instant": 0.0,
+   "tests/test_10_time_util.py::test_valid": 0.0,
+   "tests/test_10_time_util.py::test_timeout": 0.0,
+   "tests/test_10_time_util.py::test_before": 0.0,
+   "tests/test_10_time_util.py::test_after": 0.0,
+   "tests/test_10_time_util.py::test_not_before": 0.0,
+   "tests/test_10_time_util.py::test_not_on_or_after": 0.0,
+   "tests/test_12_s_utils.py::test_inflate_then_deflate": 0.0,
+   "tests/test_12_s_utils.py::test_status_success": 0.0,
+   "tests/test_12_s_utils.py::test_error_status": 0.0,
+   "tests/test_12_s_utils.py::test_status_from_exception": 0.0,
+   "tests/test_12_s_utils.py::test_status_from_tuple": 0.0,
+   "tests/test_12_s_utils.py::test_status_from_tuple_empty_message": 0.0,
+   "tests/test_12_s_utils.py::test_attribute_sn": 0.0,
+   "tests/test_12_s_utils.py::test_attribute_age": 0.0,
+   "tests/test_12_s_utils.py::test_attribute_onoff": 0.0,
+   "tests/test_12_s_utils.py::test_attribute_base64": 0.0,
+   "tests/test_12_s_utils.py::test_attribute_statement": 0.0,
+   "tests/test_12_s_utils.py::test_audience": 0.0,
+   "tests/test_12_s_utils.py::test_conditions": 0.0,
+   "tests/test_12_s_utils.py::test_value_1": 0.0,
+   "tests/test_12_s_utils.py::test_value_2": 0.0,
+   "tests/test_12_s_utils.py::test_value_3": 0.0,
+   "tests/test_12_s_utils.py::test_value_4": 0.0,
+   "tests/test_12_s_utils.py::test_do_attribute_statement_0": 0.0,
+   "tests/test_12_s_utils.py::test_do_attribute_statement": 0.0,
+   "tests/test_12_s_utils.py::test_do_attribute_statement_multi": 0.0,
+   "tests/test_12_s_utils.py::test_subject": 0.0,
+   "tests/test_12_s_utils.py::test_parse_attribute_map": 0.0,
+   "tests/test_12_s_utils.py::test_identity_attribute_0": 0.0,
+   "tests/test_12_s_utils.py::test_identity_attribute_1": 0.0,
+   "tests/test_12_s_utils.py::test_identity_attribute_2": 0.0,
+   "tests/test_12_s_utils.py::test_identity_attribute_3": 0.0,
+   "tests/test_12_s_utils.py::test_identity_attribute_4": 0.0,
+   "tests/test_12_s_utils.py::test_nameformat_email": 0.0,
+   "tests/test_12_s_utils.py::test_attribute": 0.0,
+   "tests/test_12_s_utils.py::test_attribute_statement_2": 0.0,
+   "tests/test_12_s_utils.py::test_subject_confirmation_data": 0.0,
+   "tests/test_12_s_utils.py::test_subject_confirmation": 0.0,
+   "tests/test_12_s_utils.py::test_authn_context_class_ref": 0.0,
+   "tests/test_12_s_utils.py::test_authn_context": 0.0,
+   "tests/test_12_s_utils.py::test_authn_statement": 0.0,
+   "tests/test_12_s_utils.py::test_signature": 0.0,
+   "tests/test_12_s_utils.py::test_complex_factory": 0.0,
+   "tests/test_13_validate.py::test_valid_anyuri": 0.0,
+   "tests/test_13_validate.py::test_valid_anytype": 0.0,
+   "tests/test_19_attribute_converter.py::test_default": 0.0,
+   "tests/test_19_attribute_converter.py::TestAC::test_setup": 0.0,
+   "tests/test_19_attribute_converter.py::TestAC::test_ava_fro_1": 0.0,
+   "tests/test_19_attribute_converter.py::TestAC::test_ava_fro_2": 0.0,
+   "tests/test_19_attribute_converter.py::TestAC::test_to_attrstat_1": 0.0,
+   "tests/test_19_attribute_converter.py::TestAC::test_to_attrstat_2": 0.0,
+   "tests/test_19_attribute_converter.py::TestAC::test_to_local_name": 0.0,
+   "tests/test_19_attribute_converter.py::TestAC::test_to_local_name_from_unspecified": 0.0,
+   "tests/test_19_attribute_converter.py::TestAC::test_to_local_name_from_basic": 0.0,
+   "tests/test_19_attribute_converter.py::TestAC::test_to_and_for": 0.0,
+   "tests/test_19_attribute_converter.py::TestAC::test_unspecified_name_format": 0.0,
+   "tests/test_19_attribute_converter.py::TestAC::test_mixed_attributes_1": 0.0,
+   "tests/test_19_attribute_converter.py::TestAC::test_adjust_with_only_from_defined": 0.0,
+   "tests/test_19_attribute_converter.py::TestAC::test_adjust_with_only_to_defined": 0.0,
+   "tests/test_19_attribute_converter.py::TestAC::test_adjust_with_no_mapping_defined": 0.0,
+   "tests/test_19_attribute_converter.py::TestAC::test_from_local_nest_eduPersonTargetedID_in_NameID": 0.0,
+   "tests/test_19_attribute_converter.py::test_noop_attribute_conversion": 0.0,
+   "tests/test_19_attribute_converter.py::TestSchac::test": 0.0,
+   "tests/test_19_attribute_converter.py::TestEIDAS::test": 0.0,
+   "tests/test_20_assertion.py::test_filter_on_attributes_0": 0.0,
+   "tests/test_20_assertion.py::test_filter_on_attributes_1": 0.0,
+   "tests/test_20_assertion.py::test_filter_on_attributes_2": 0.0,
+   "tests/test_20_assertion.py::test_filter_on_attributes_without_friendly_name": 0.0,
+   "tests/test_20_assertion.py::test_filter_on_attributes_with_missing_required_attribute": 0.0,
+   "tests/test_20_assertion.py::test_filter_on_attributes_with_missing_optional_attribute": 0.0,
+   "tests/test_20_assertion.py::test_filter_on_attributes_with_missing_name_format": 0.0,
+   "tests/test_20_assertion.py::test_lifetime_1": 0.0,
+   "tests/test_20_assertion.py::test_lifetime_2": 0.0,
+   "tests/test_20_assertion.py::test_ava_filter_1": 0.0,
+   "tests/test_20_assertion.py::test_ava_filter_2": 0.0,
+   "tests/test_20_assertion.py::test_ava_filter_dont_fail": 0.0,
+   "tests/test_20_assertion.py::test_filter_attribute_value_assertions_0": 0.0,
+   "tests/test_20_assertion.py::test_filter_attribute_value_assertions_1": 0.0,
+   "tests/test_20_assertion.py::test_filter_attribute_value_assertions_2": 0.0,
+   "tests/test_20_assertion.py::test_assertion_1": 0.0,
+   "tests/test_20_assertion.py::test_assertion_2": 0.0,
+   "tests/test_20_assertion.py::test_filter_values_req_2": 0.0,
+   "tests/test_20_assertion.py::test_filter_values_req_3": 0.0,
+   "tests/test_20_assertion.py::test_filter_values_req_4": 0.0,
+   "tests/test_20_assertion.py::test_filter_values_req_5": 0.0,
+   "tests/test_20_assertion.py::test_filter_values_req_6": 0.0,
+   "tests/test_20_assertion.py::test_filter_values_req_opt_0": 0.0,
+   "tests/test_20_assertion.py::test_filter_values_req_opt_1": 0.0,
+   "tests/test_20_assertion.py::test_filter_values_req_opt_4": 0.0,
+   "tests/test_20_assertion.py::test_filter_ava_0": 0.0,
+   "tests/test_20_assertion.py::test_filter_ava_1": 0.0,
+   "tests/test_20_assertion.py::test_filter_ava_2": 0.0,
+   "tests/test_20_assertion.py::test_filter_ava_3": 0.0,
+   "tests/test_20_assertion.py::test_filter_ava_4": 0.0,
+   "tests/test_20_assertion.py::test_req_opt": 0.0,
+   "tests/test_20_assertion.py::test_filter_on_wire_representation_1": 0.0,
+   "tests/test_20_assertion.py::test_filter_on_wire_representation_2": 0.0,
+   "tests/test_20_assertion.py::test_assertion_with_noop_attribute_conv": 0.0,
+   "tests/test_20_assertion.py::test_assertion_with_zero_attributes": 0.0,
+   "tests/test_20_assertion.py::test_assertion_with_authn_instant": 0.0,
+   "tests/test_22_mdie.py::test_construct_contact": 0.0,
+   "tests/test_30_mdstore.py::test_swami_1": 0.0,
+   "tests/test_30_mdstore.py::test_incommon_1": 0.0,
+   "tests/test_30_mdstore.py::test_ext_2": 0.0,
+   "tests/test_30_mdstore.py::test_example": 0.0,
+   "tests/test_30_mdstore.py::test_switch_1": 0.0,
+   "tests/test_30_mdstore.py::test_metadata_file": 0.0,
+   "tests/test_30_mdstore.py::test_mdx_service": 0.0,
+   "tests/test_30_mdstore.py::test_mdx_single_sign_on_service": 0.0,
+   "tests/test_30_mdstore.py::test_load_local_dir": 0.0,
+   "tests/test_30_mdstore.py::test_load_local": 0.0,
+   "tests/test_30_mdstore.py::test_load_string": 0.0,
+   "tests/test_30_mdstore.py::test_get_certs_from_metadata": 0.0,
+   "tests/test_30_mdstore.py::test_get_certs_from_metadata_without_keydescriptor": 0.0,
+   "tests/test_30_mdstore.py::test_metadata_extension_algsupport": 0.0,
+   "tests/test_30_mdstore.py::test_extension": 0.0,
+   "tests/test_30_mdstore_old.py::test_swami_1": 0.0,
+   "tests/test_30_mdstore_old.py::test_incommon_1": 0.0,
+   "tests/test_30_mdstore_old.py::test_ext_2": 0.0,
+   "tests/test_30_mdstore_old.py::test_example": 0.0,
+   "tests/test_30_mdstore_old.py::test_switch_1": 0.0,
+   "tests/test_30_mdstore_old.py::test_metadata_file": 0.0,
+   "tests/test_30_mdstore_old.py::test_load_local_dir": 0.0,
+   "tests/test_30_mdstore_old.py::test_load_string": 0.0,
+   "tests/test_31_config.py::test_2": 0.0,
+   "tests/test_31_config.py::test_minimum": 0.0,
+   "tests/test_31_config.py::test_idp_1": 0.0,
+   "tests/test_31_config.py::test_idp_2": 0.0,
+   "tests/test_31_config.py::test_ecp": 0.0,
+   "tests/test_31_config.py::test_crypto_backend": 0.0,
+   "tests/test_31_config.py::test_set_force_authn": 0.0,
+   "tests/test_32_cache.py::TestClass::test_set": 0.0,
+   "tests/test_32_cache.py::TestClass::test_add_ava_info": 0.0,
+   "tests/test_32_cache.py::TestClass::test_subjects": 0.0,
+   "tests/test_32_cache.py::TestClass::test_second_subject": 0.0,
+   "tests/test_32_cache.py::TestClass::test_timeout": 0.0,
+   "tests/test_33_identifier.py::TestIdentifier::test_persistent_2": 0.0,
+   "tests/test_33_identifier.py::TestIdentifier::test_transient_1": 0.0,
+   "tests/test_33_identifier.py::TestIdentifier::test_vo_1": 0.0,
+   "tests/test_33_identifier.py::TestIdentifier::test_vo_2": 0.0,
+   "tests/test_33_identifier.py::TestIdentifier::test_persistent_nameid": 0.0,
+   "tests/test_33_identifier.py::TestIdentifier::test_transient_nameid": 0.0,
+   "tests/test_34_population.py::TestPopulationMemoryBased::test_add_person": 0.0,
+   "tests/test_34_population.py::TestPopulationMemoryBased::test_extend_person": 0.0,
+   "tests/test_34_population.py::TestPopulationMemoryBased::test_add_another_person": 0.0,
+   "tests/test_37_entity_categories.py::test_filter_ava": 0.0,
+   "tests/test_37_entity_categories.py::test_filter_ava2": 0.0,
+   "tests/test_37_entity_categories.py::test_filter_ava3": 0.0,
+   "tests/test_37_entity_categories.py::test_filter_ava4": 0.0,
+   "tests/test_37_entity_categories.py::test_filter_ava5": 0.0,
+   "tests/test_38_metadata_filter.py::test_swamid_sp": 0.0,
+   "tests/test_38_metadata_filter.py::test_swamid_idp": 0.0,
+   "tests/test_39_metadata.py::test_requested_attribute_name_format": 0.0,
+   "tests/test_40_sigver.py::test_cert_from_instance_1": 0.0,
+   "tests/test_40_sigver.py::test_cert_from_instance_ssp": 0.0,
+   "tests/test_40_sigver.py::TestSecurity::test_non_verify_1": 0.0,
+   "tests/test_40_sigver.py::TestSecurityNonAsciiAva::test_non_verify_1": 0.0,
+   "tests/test_40_sigver.py::test_xmlsec_output_line_parsing": 0.0,
+   "tests/test_42_enc.py::test_pre_enc": 0.0,
+   "tests/test_43_soap.py::test_parse_soap_envelope": 0.0,
+   "tests/test_43_soap.py::test_make_soap_envelope": 0.0,
+   "tests/test_43_soap.py::test_parse_soap_enveloped_saml_thingy_xxe": 0.0,
+   "tests/test_43_soap.py::test_class_instances_from_soap_enveloped_saml_thingies_xxe": 0.0,
+   "tests/test_43_soap.py::test_open_soap_envelope_xxe": 0.0,
+   "tests/test_51_client.py::TestClient::test_create_attribute_query2": 0.0,
+   "tests/test_51_client.py::TestClient::test_create_attribute_query_3": 0.0,
+   "tests/test_51_client.py::TestClient::test_create_auth_request_0": 0.0,
+   "tests/test_51_client.py::TestClient::test_create_auth_request_unset_force_authn": 0.0,
+   "tests/test_51_client.py::TestClient::test_create_auth_request_set_force_authn": 0.0,
+   "tests/test_51_client.py::TestClient::test_create_auth_request_vo": 0.0,
+   "tests/test_51_client.py::TestClient::test_create_logout_request": 0.0,
+   "tests/test_51_client.py::TestClient::test_init_values": 0.0,
+   "tests/test_51_client.py::TestClientNonAsciiAva::test_create_attribute_query2": 0.0,
+   "tests/test_51_client.py::TestClientNonAsciiAva::test_create_attribute_query_3": 0.0,
+   "tests/test_51_client.py::TestClientNonAsciiAva::test_create_auth_request_0": 0.0,
+   "tests/test_51_client.py::TestClientNonAsciiAva::test_create_auth_request_unset_force_authn": 0.0,
+   "tests/test_51_client.py::TestClientNonAsciiAva::test_create_auth_request_set_force_authn": 0.0,
+   "tests/test_51_client.py::TestClientNonAsciiAva::test_create_auth_request_vo": 0.0,
+   "tests/test_51_client.py::TestClientNonAsciiAva::test_create_logout_request": 0.0,
+   "tests/test_51_client.py::TestClientNonAsciiAva::test_init_values": 0.0,
+   "tests/test_51_client.py::TestClientWithDummy::test_do_negotiated_authn": 0.0,
+   "tests/test_51_client.py::TestClientWithDummy::test_do_attribute_query": 0.0,
+   "tests/test_51_client.py::test_parse_soap_enveloped_saml_xxe": 0.0,
+   "tests/test_60_sp.py::TestSP::test_setup": 0.0,
+   "tests/test_60_sp.py::TestSP::test_identify": 0.0,
+   "tests/test_62_vo.py::TestVirtualOrg::test_unknown_subject": 0.0,
+   "tests/test_62_vo.py::TestVirtualOrg::test_id": 0.0,
+   "tests/test_62_vo.py::TestVirtualOrg::test_id_unknown": 0.0,
+   "tests/test_62_vo.py::TestVirtualOrg_2::test_unknown_subject": 0.0,
+   "tests/test_62_vo.py::TestVirtualOrg_2::test_id": 0.0,
+   "tests/test_62_vo.py::TestVirtualOrg_2::test_id_unknown": 0.0,
+   "tests/test_64_artifact.py::test_create_artifact": 0.0,
+   "tests/test_69_discovery.py::test_verify": 0.0,
+   "tests/test_72_eptid.py::test_eptid": 0.0,
+   "tests/test_77_authn_context.py::test_passwd": 0.0,
+   "tests/test_77_authn_context.py::test_factory": 0.0,
+   "tests/test_77_authn_context.py::test_authn_decl_in_authn_context": 0.0,
+   "tests/test_77_authn_context.py::test_authn_1": 0.0,
+   "tests/test_77_authn_context.py::test_authn_2": 0.0,
+   "tests/test_77_authn_context.py::test_authn_3": 0.0,
+   "tests/test_88_nsprefix.py::test_nsprefix": 0.0,
+   "tests/test_92_aes.py::TestAES::test_aes_defaults": 0.0,
+   "tests/test_92_aes.py::TestAES::test_aes_128_cbc": 0.0,
+   "tests/test_92_aes.py::TestAES::test_aes_128_cfb": 0.0,
+   "tests/test_92_aes.py::TestAES::test_aes_192_cbc": 0.0,
+   "tests/test_92_aes.py::TestAES::test_aes_192_cfb": 0.0,
+   "tests/test_92_aes.py::TestAES::test_aes_256_cbc": 0.0,
+   "tests/test_92_aes.py::TestAES::test_aes_256_cfb": 0.0
+  },
+  "sampled_only": {
+   "tests/test_31_config.py::test_1": "145 clock readings by native code",
+   "tests/test_31_config.py::test_wayf": "147 clock readings by native code",
+   "tests/test_31_config.py::test_conf_syslog": "144 clock readings by native code",
+   "tests/test_31_config.py::test_3": "143 clock readings by native code",
+   "tests/test_31_config.py::test_sp": "143 clock readings by native code",
+   "tests/test_31_config.py::test_dual": "144 clock readings by native code",
+   "tests/test_31_config.py::test_assertion_consumer_service": "143 clock readings by native code",
+   "tests/test_31_config.py::test_unset_force_authn": "145 clock readings by native code",
+   "tests/test_32_cache.py::TestClass::test_from_one_target_source": "relies on the tests before it",
+   "tests/test_32_cache.py::TestClass::test_remove_info": "relies on the tests before it",
+   "tests/test_32_cache.py::TestClass::test_active": "relies on the tests before it",
+   "tests/test_32_cache.py::TestClass::test_receivers": "relies on the tests before it",
+   "tests/test_33_identifier.py::TestIdentifier::test_persistent_1": "5 clock readings by native code",
+   "tests/test_34_population.py::TestPopulationMemoryBased::test_modify_person": "relies on the tests before it",
+   "tests/test_37_entity_categories.py::test_idp_policy_filter": "299 clock readings by native code",
+   "tests/test_40_sigver.py::TestSecurity::test_verify_1": "146 clock readings by native code",
+   "tests/test_40_sigver.py::TestSecurity::test_sign_assertion": "3 processes started",
+   "tests/test_40_sigver.py::TestSecurity::test_multiple_signatures_assertion": "4 processes started",
+   "tests/test_40_sigver.py::TestSecurity::test_multiple_signatures_response": "4 processes started",
+   "tests/test_40_sigver.py::TestSecurity::test_sign_response": "3 processes started",
+   "tests/test_40_sigver.py::TestSecurity::test_sign_response_2": "3 processes started",
+   "tests/test_40_sigver.py::TestSecurity::test_sign_verify": "3 processes started",
+   "tests/test_40_sigver.py::TestSecurity::test_sign_verify_with_cert_from_instance": "4 processes started",
+   "tests/test_40_sigver.py::TestSecurity::test_sign_verify_assertion_with_cert_from_instance": "3 processes started",
+   "tests/test_40_sigver.py::TestSecurity::test_exception_sign_verify_with_cert_from_instance": "2 processes started",
+   "tests/test_40_sigver.py::TestSecurityNonAsciiAva::test_verify_1": "146 clock readings by native code",
+   "tests/test_40_sigver.py::TestSecurityNonAsciiAva::test_sign_assertion": "3 processes started",
+   "tests/test_40_sigver.py::TestSecurityNonAsciiAva::test_multiple_signatures_assertion": "4 processes started",
+   "tests/test_40_sigver.py::TestSecurityNonAsciiAva::test_multiple_signatures_response": "4 processes started",
+   "tests/test_40_sigver.py::TestSecurityNonAsciiAva::test_sign_response": "3 processes started",
+   "tests/test_40_sigver.py::TestSecurityNonAsciiAva::test_sign_response_2": "3 processes started",
+   "tests/test_40_sigver.py::TestSecurityNonAsciiAva::test_sign_verify": "3 processes started",
+   "tests/test_40_sigver.py::TestSecurityNonAsciiAva::test_sign_verify_with_cert_from_instance": "4 processes started",
+   "tests/test_40_sigver.py::TestSecurityNonAsciiAva::test_sign_verify_assertion_with_cert_from_instance": "3 processes started",
+   "tests/test_40_sigver.py::TestSecurityNonAsciiAva::test_exception_sign_verify_with_cert_from_instance": "2 processes started",
+   "tests/test_40_sigver.py::test_xbox": "292 clock readings by native code; 4 processes started",
+   "tests/test_40_sigver.py::test_xbox_non_ascii_ava": "295 clock readings by native code; 4 processes started",
+   "tests/test_40_sigver.py::test_okta": "303 clock readings by native code; 1 processes started",
+   "tests/test_40_sigver.py::test_xmlsec_err": "294 clock readings by native code; 1 processes started",
+   "tests/test_40_sigver.py::test_xmlsec_err_non_ascii_ava": "293 clock readings by native code; 1 processes started",
+   "tests/test_40_sigver.py::test_sha256_signing": "285 clock readings by native code; 1 processes started",
+   "tests/test_40_sigver.py::test_sha256_signing_non_ascii_ava": "294 clock readings by native code; 1 processes started",
+   "tests/test_50_server.py::TestServer2::test_do_attribute_reponse": "289 clock readings by native code",
+   "tests/test_50_server.py::TestServerLogout::test_1": "576 clock readings by native code",
+   "tests/test_51_client.py::TestClient::test_create_attribute_query1": "573 clock readings by native code",
+   "tests/test_51_client.py::TestClient::test_create_auth_request_nameid_policy_allow_create": "288 clock readings by native code",
+   "tests/test_51_client.py::TestClient::test_sign_auth_request_0": "2 processes started",
+   "tests/test_51_client.py::TestClient::test_response_1": "4 processes started",
+   "tests/test_51_client.py::TestClient::test_response_no_name_id": "289 clock readings by native code",
+   "tests/test_51_client.py::TestClient::test_sign_then_encrypt_assertion": "4 processes started",
+   "tests/test_51_client.py::TestClient::test_sign_then_encrypt_assertion2": "5 processes started; 593 clock readings by native code",
+   "tests/test_51_client.py::TestClient::test_sign_then_encrypt_assertion_advice_1": "3 processes started",
+   "tests/test_51_client.py::TestClient::test_sign_then_encrypt_assertion_advice_2": "25 processes started; relies on the tests before it",
+   "tests/test_51_client.py::TestClient::test_signed_redirect": "2 clock readings by native code",
+   "tests/test_51_client.py::TestClient::test_do_logout_signed_redirect": "888 clock readings by native code",
+   "tests/test_51_client.py::TestClient::test_signature_wants": "32 processes started",
+   "tests/test_51_client.py::TestClientNonAsciiAva::test_create_attribute_query1": "582 clock readings by native code",
+   "tests/test_51_client.py::TestClientNonAsciiAva::test_create_auth_request_nameid_policy_allow_create": "288 clock readings by native code",
+   "tests/test_51_client.py::TestClientNonAsciiAva::test_sign_auth_request_0": "2 processes started",
+   "tests/test_51_client.py::TestClientNonAsciiAva::test_response_1": "4 processes started",
+   "tests/test_51_client.py::TestClientNonAsciiAva::test_response_no_name_id": "291 clock readings by native code",
+   "tests/test_51_client.py::TestClientNonAsciiAva::test_response_error_status": "284 clock readings by native code",
+   "tests/test_51_client.py::TestClientNonAsciiAva::test_response_error_status_non_standard_status_code": "289 clock readings by native code",
+   "tests/test_51_client.py::TestClientNonAsciiAva::test_sign_then_encrypt_assertion": "4 processes started",
+   "tests/test_51_client.py::TestClientNonAsciiAva::test_sign_then_encrypt_assertion2": "5 processes started",
+   "tests/test_51_client.py::TestClientNonAsciiAva::test_sign_then_encrypt_assertion_advice_1": "3 processes started",
+   "tests/test_51_client.py::TestClientNonAsciiAva::test_signed_redirect": "2 clock readings by native code",
+   "tests/test_51_client.py::TestClientNonAsciiAva::test_do_logout_signed_redirect": "885 clock readings by native code",
+   "tests/test_51_client.py::TestClientWithDummy::test_do_authn": "582 clock readings by native code",
+   "tests/test_51_client.py::TestClientWithDummy::test_logout_1": "593 clock readings by native code",
+   "tests/test_51_client.py::TestClientNoConfigContext::test_logout_1": "577 clock readings by native code",
+   "tests/test_62_vo.py::TestVirtualOrg::test_mta": "295 clock readings by native code",
+   "tests/test_62_vo.py::TestVirtualOrg_2::test_mta": "273 clock readings by native code",
+   "tests/test_63_ecp.py::test_complete_flow": "571 clock readings by native code",
+   "tests/test_64_artifact.py::test_create_artifact_resolve": "573 clock readings by native code",
+   "tests/test_64_artifact.py::test_artifact_flow": "593 clock readings by native code",
+   "tests/test_65_authn_query.py::test_basic": "575 clock readings by native code",
+   "tests/test_66_name_id_mapping.py::test_base_request": "573 clock readings by native code",
+   "tests/test_66_name_id_mapping.py::test_request_response": "578 clock readings by native code",
+   "tests/test_67_manage_name_id.py::test_basic": "591 clock readings by native code",
+   "tests/test_67_manage_name_id.py::test_flow": "573 clock readings by native code",
+   "tests/test_69_discovery.py::test_construct_0": "288 clock readings by native code",
+   "tests/test_69_discovery.py::test_construct_1": "279 clock readings by native code",
+   "tests/test_69_discovery.py::test_construct_deconstruct_request": "284 clock readings by native code",
+   "tests/test_69_discovery.py::test_construct_deconstruct_response": "290 clock readings by native code",
+   "tests/test_70_redirect_signing.py::test": "566 clock readings by native code",
+   "tests/test_72_eptid.py::test_eptid_shelve": "6 clock readings by native code",
+   "tests/test_81_certificates.py::TestGenerateCertificates::test_validate_cert_chains": "982 clock readings by native code",
+   "tests/test_81_certificates.py::TestGenerateCertificates::test_validate_expire": "3393 clock readings by native code",
+   "tests/test_81_certificates.py::TestGenerateCertificates::test_validate_passphrase": "394 clock readings by native code",
+   "tests/test_81_certificates.py::TestGenerateCertificates::test_validate_with_root_cert": "1833 clock readings by native code",
+   "tests/test_88_nsprefix.py::test_nsprefix2": "293 clock readings by native code"
+  },
+  "not_followable": {},
+  "unstable": [
+   "tests/test_51_client.py::TestClientNonAsciiAva::test_sign_then_encrypt_assertion_advice_2"
+  ],
+  "runs": {
+   "observe": 85,
+   "plain": 122
+  },
+  "seconds": 1676.2,
+  "suite_seconds": 27.8,
+  "log": [
+   {
+    "mode": "plain",
+    "launch": 1539511200000000,
+    "tests": null,
+    "seconds": 27.8
+   },
+   {
+    "mode": "observe",
+    "launch": 1539511200000000,
+    "tests": null,
+    "seconds": 59.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1546300802000000,
+    "tests": 24,
+    "seconds": 1.77
+   },
+   {
+    "mode": "plain",
+    "launch": 1582891200000000,
+    "tests": 557,
+    "seconds": 22.04
+   },
+   {
+    "mode": "plain",
+    "launch": 1539511200000000,
+    "tests": 2,
+    "seconds": 0.77
+   },
+   {
+    "mode": "plain",
+    "launch": 1582891200000000,
+    "tests": 2,
+    "seconds": 0.82
+   },
+   {
+    "mode": "plain",
+    "launch": 1582891200000000,
+    "tests": 2,
+    "seconds": 0.82
+   },
+   {
+    "mode": "plain",
+    "launch": 1540943942000000,
+    "tests": 20,
+    "seconds": 3.62
+   },
+   {
+    "mode": "plain",
+    "launch": 1583022600000000,
+    "tests": 555,
+    "seconds": 21.11
+   },
+   {
+    "mode": "plain",
+    "launch": 1541030402000000,
+    "tests": 20,
+    "seconds": 1.73
+   },
+   {
+    "mode": "plain",
+    "launch": 1582936200000000,
+    "tests": 555,
+    "seconds": 21.26
+   },
+   {
+    "mode": "observe",
+    "launch": 1582891200000000,
+    "tests": 2,
+    "seconds": 1.81
+   },
+   {
+    "mode": "observe",
+    "launch": 1546302600000000,
+    "tests": 557,
+    "seconds": 48.66
+   },
+   {
+    "mode": "observe",
+    "launch": 1539511260000000,
+    "tests": 557,
+    "seconds": 49.56
+   },
+   {
+    "mode": "observe",
+    "launch": 1577833200000000,
+    "tests": 557,
+    "seconds": 50.22
+   },
+   {
+    "mode": "observe",
+    "launch": 1559293200000000,
+    "tests": 557,
+    "seconds": 50.45
+   },
+   {
+    "mode": "observe",
+    "launch": 1854994320000000,
+    "tests": 557,
+    "seconds": 48.53
+   },
+   {
+    "mode": "observe",
+    "launch": 1559858400000000,
+    "tests": 557,
+    "seconds": 50.31
+   },
+   {
+    "mode": "observe",
+    "launch": 1614553200000000,
+    "tests": 557,
+    "seconds": 51.74
+   },
+   {
+    "mode": "observe",
+    "launch": 1689346800000000,
+    "tests": 557,
+    "seconds": 50.92
+   },
+   {
+    "mode": "plain",
+    "launch": 1539511200000000,
+    "tests": 1,
+    "seconds": 1.07
+   },
+   {
+    "mode": "observe",
+    "launch": 1582977600000000,
+    "tests": 557,
+    "seconds": 55.35
+   },
+   {
+    "mode": "observe",
+    "launch": 1546563601000000,
+    "tests": 536,
+    "seconds": 49.07
+   },
+   {
+    "mode": "plain",
+    "launch": 1539511200000000,
+    "tests": 4,
+    "seconds": 0.62
+   },
+   {
+    "mode": "plain",
+    "launch": 1539511200000000,
+    "tests": 10,
+    "seconds": 2.78
+   },
+   {
+    "mode": "observe",
+    "launch": 1546563601000000,
+    "tests": 10,
+    "seconds": 2.83
+   },
+   {
+    "mode": "observe",
+    "launch": 1855080001000000,
+    "tests": 33,
+    "seconds": 9.59
+   },
+   {
+    "mode": "observe",
+    "launch": 1575331201000000,
+    "tests": 27,
+    "seconds": 8.69
+   },
+   {
+    "mode": "observe",
+    "launch": 1575417601000000,
+    "tests": 25,
+    "seconds": 7.4
+   },
+   {
+    "mode": "observe",
+    "launch": 1577833344000000,
+    "tests": 26,
+    "seconds": 11.96
+   },
+   {
+    "mode": "observe",
+    "launch": 1580644801000000,
+    "tests": 14,
+    "seconds": 8.67
+   },
+   {
+    "mode": "observe",
+    "launch": 1596239999541662,
+    "tests": 16,
+    "seconds": 4.08
+   },
+   {
+    "mode": "observe",
+    "launch": 1581292801000000,
+    "tests": 14,
+    "seconds": 8.55
+   },
+   {
+    "mode": "observe",
+    "launch": 1582977748000000,
+    "tests": 11,
+    "seconds": 7.74
+   },
+   {
+    "mode": "observe",
+    "launch": 1577836801000000,
+    "tests": 2,
+    "seconds": 2.22
+   },
+   {
+    "mode": "observe",
+    "launch": 1580547601000000,
+    "tests": 2,
+    "seconds": 2.37
+   },
+   {
+    "mode": "observe",
+    "launch": 1539511214000000,
+    "tests": 2,
+    "seconds": 1.77
+   },
+   {
+    "mode": "observe",
+    "launch": 1575504001000000,
+    "tests": 22,
+    "seconds": 4.23
+   },
+   {
+    "mode": "observe",
+    "launch": 1582977852000000,
+    "tests": 3,
+    "seconds": 6.39
+   },
+   {
+    "mode": "observe",
+    "launch": 1580634001000000,
+    "tests": 2,
+    "seconds": 2.77
+   },
+   {
+    "mode": "observe",
+    "launch": 1546302614000000,
+    "tests": 2,
+    "seconds": 1.93
+   },
+   {
+    "mode": "observe",
+    "launch": 1855008001000000,
+    "tests": 16,
+    "seconds": 4.12
+   },
+   {
+    "mode": "observe",
+    "launch": 1546646401000000,
+    "tests": 14,
+    "seconds": 3.13
+   },
+   {
+    "mode": "observe",
+    "launch": 1582977955000000,
+    "tests": 3,
+    "seconds": 6.65
+   },
+   {
+    "mode": "observe",
+    "launch": 1580720401000000,
+    "tests": 2,
+    "seconds": 2.42
+   },
+   {
+    "mode": "observe",
+    "launch": 1539511274000000,
+    "tests": 2,
+    "seconds": 1.82
+   },
+   {
+    "mode": "plain",
+    "launch": 1539511305000000,
+    "tests": 558,
+    "seconds": 26.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1539511266000000,
+    "tests": 558,
+    "seconds": 25.03
+   },
+   {
+    "mode": "plain",
+    "launch": 1539511200000000,
+    "tests": 1,
+    "seconds": 1.53
+   },
+   {
+    "mode": "plain",
+    "launch": 1539511200000000,
+    "tests": 67,
+    "seconds": 7.66
+   },
+   {
+    "mode": "plain",
+    "launch": 1539511266000000,
+    "tests": 67,
+    "seconds": 6.34
+   },
+   {
+    "mode": "plain",
+    "launch": 1583022600000000,
+    "tests": 2,
+    "seconds": 1.22
+   },
+   {
+    "mode": "plain",
+    "launch": 1583022600000000,
+    "tests": 2,
+    "seconds": 1.27
+   },
+   {
+    "mode": "plain",
+    "launch": 1583022600000000,
+    "tests": 2,
+    "seconds": 0.87
+   },
+   {
+    "mode": "plain",
+    "launch": 1539511308000000,
+    "tests": 101,
+    "seconds": 0.82
+   },
+   {
+    "mode": "plain",
+    "launch": 1539511269000000,
+    "tests": 97,
+    "seconds": 1.12
+   },
+   {
+    "mode": "plain",
+    "launch": 1582932600000000,
+    "tests": 576,
+    "seconds": 26.65
+   },
+   {
+    "mode": "plain",
+    "launch": 1539511298000000,
+    "tests": 83,
+    "seconds": 8.56
+   },
+   {
+    "mode": "plain",
+    "launch": 1580472000000000,
+    "tests": 576,
+    "seconds": 27.07
+   },
+   {
+    "mode": "plain",
+    "launch": 1539511303000000,
+    "tests": 19,
+    "seconds": 1.22
+   },
+   {
+    "mode": "plain",
+    "launch": 1609416000000000,
+    "tests": 576,
+    "seconds": 27.06
+   },
+   {
+    "mode": "plain",
+    "launch": 1539511301000000,
+    "tests": 18,
+    "seconds": 2.12
+   },
+   {
+    "mode": "plain",
+    "launch": 1548936000000000,
+    "tests": 576,
+    "seconds": 26.19
+   },
+   {
+    "mode": "plain",
+    "launch": 1539511200000000,
+    "tests": 1,
+    "seconds": 1.02
+   },
+   {
+    "mode": "plain",
+    "launch": 1539511200000000,
+    "tests": 67,
+    "seconds": 5.83
+   },
+   {
+    "mode": "plain",
+    "launch": 1548936000000000,
+    "tests": 666,
+    "seconds": 30.05
+   },
+   {
+    "mode": "plain",
+    "launch": 1539511282000000,
+    "tests": 15,
+    "seconds": 3.02
+   },
+   {
+    "mode": "plain",
+    "launch": 1548849600000000,
+    "tests": 666,
+    "seconds": 29.99
+   },
+   {
+    "mode": "plain",
+    "launch": 1539511275000000,
+    "tests": 13,
+    "seconds": 0.82
+   },
+   {
+    "mode": "plain",
+    "launch": 1548763200000000,
+    "tests": 666,
+    "seconds": 32.41
+   },
+   {
+    "mode": "plain",
+    "launch": 1539511297000000,
+    "tests": 14,
+    "seconds": 1.82
+   },
+   {
+    "mode": "plain",
+    "launch": 1551355200000000,
+    "tests": 666,
+    "seconds": 34.39
+   },
+   {
+    "mode": "plain",
+    "launch": 1539511304000000,
+    "tests": 14,
+    "seconds": 0.87
+   },
+   {
+    "mode": "plain",
+    "launch": 1551400200000000,
+    "tests": 666,
+    "seconds": 31.39
+   },
+   {
+    "mode": "plain",
+    "launch": 1539511287000000,
+    "tests": 13,
+    "seconds": 2.78
+   },
+   {
+    "mode": "plain",
+    "launch": 1554033600000000,
+    "tests": 666,
+    "seconds": 30.11
+   },
+   {
+    "mode": "plain",
+    "launch": 1539511296000000,
+    "tests": 11,
+    "seconds": 1.22
+   },
+   {
+    "mode": "plain",
+    "launch": 1553947200000000,
+    "tests": 666,
+    "seconds": 32.43
+   },
+   {
+    "mode": "plain",
+    "launch": 1539511302000000,
+    "tests": 11,
+    "seconds": 5.24
+   },
+   {
+    "mode": "plain",
+    "launch": 1577793600000000,
+    "tests": 666,
+    "seconds": 34.74
+   },
+   {
+    "mode": "plain",
+    "launch": 1539511289000000,
+    "tests": 10,
+    "seconds": 0.8
+   },
+   {
+    "mode": "plain",
+    "launch": 1539511200000000,
+    "tests": 1,
+    "seconds": 0.82
+   },
+   {
+    "mode": "plain",
+    "launch": 1539511200000000,
+    "tests": 4,
+    "seconds": 0.77
+   },
+   {
+    "mode": "plain",
+    "launch": 1539511289000000,
+    "tests": 4,
+    "seconds": 0.58
+   },
+   {
+    "mode": "plain",
+    "launch": 1577707200000000,
+    "tests": 666,
+    "seconds": 30.12
+   },
+   {
+    "mode": "plain",
+    "launch": 1577707200000000,
+    "tests": 666,
+    "seconds": 28.95
+   },
+   {
+    "mode": "plain",
+    "launch": 1577707200000000,
+    "tests": 666,
+    "seconds": 31.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1539511309000000,
+    "tests": 10,
+    "seconds": 2.22
+   },
+   {
+    "mode": "plain",
+    "launch": 1546344000000000,
+    "tests": 576,
+    "seconds": 27.16
+   },
+   {
+    "mode": "observe",
+    "launch": 1583022600000000,
+    "tests": 2,
+    "seconds": 2.02
+   },
+   {
+    "mode": "observe",
+    "launch": 1581379202000000,
+    "tests": 2,
+    "seconds": 2.77
+   },
+   {
+    "mode": "observe",
+    "launch": 1689346788623330,
+    "tests": 1,
+    "seconds": 1.42
+   },
+   {
+    "mode": "observe",
+    "launch": 1581379170433538,
+    "tests": 1,
+    "seconds": 1.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1539511200000000,
+    "tests": 1,
+    "seconds": 0.67
+   },
+   {
+    "mode": "observe",
+    "launch": 1581379176796297,
+    "tests": 1,
+    "seconds": 1.62
+   },
+   {
+    "mode": "plain",
+    "launch": 1539511200000000,
+    "tests": 1,
+    "seconds": 0.72
+   },
+   {
+    "mode": "observe",
+    "launch": 1689346792000000,
+    "tests": 1,
+    "seconds": 1.47
+   },
+   {
+    "mode": "observe",
+    "launch": 1581379141490867,
+    "tests": 1,
+    "seconds": 1.53
+   },
+   {
+    "mode": "observe",
+    "launch": 1581379154245579,
+    "tests": 1,
+    "seconds": 1.77
+   },
+   {
+    "mode": "observe",
+    "launch": 1689346796000000,
+    "tests": 1,
+    "seconds": 1.47
+   },
+   {
+    "mode": "observe",
+    "launch": 1581379112596318,
+    "tests": 1,
+    "seconds": 1.92
+   },
+   {
+    "mode": "observe",
+    "launch": 1581379131813958,
+    "tests": 1,
+    "seconds": 2.12
+   },
+   {
+    "mode": "observe",
+    "launch": 1689346800000000,
+    "tests": 1,
+    "seconds": 1.57
+   },
+   {
+    "mode": "observe",
+    "launch": 1581379083817123,
+    "tests": 1,
+    "seconds": 1.82
+   },
+   {
+    "mode": "observe",
+    "launch": 1581379109593419,
+    "tests": 1,
+    "seconds": 1.42
+   },
+   {
+    "mode": "observe",
+    "launch": 1689346804000000,
+    "tests": 1,
+    "seconds": 2.08
+   },
+   {
+    "mode": "observe",
+    "launch": 1581336002000000,
+    "tests": 2,
+    "seconds": 2.93
+   },
+   {
+    "mode": "observe",
+    "launch": 1767225602000000,
+    "tests": 1,
+    "seconds": 1.82
+   },
+   {
+    "mode": "observe",
+    "launch": 1581314402000000,
+    "tests": 2,
+    "seconds": 2.87
+   },
+   {
+    "mode": "observe",
+    "launch": 1735689602000000,
+    "tests": 1,
+    "seconds": 1.57
+   },
+   {
+    "mode": "observe",
+    "launch": 1581325202000000,
+    "tests": 2,
+    "seconds": 2.58
+   },
+   {
+    "mode": "observe",
+    "launch": 1704067202000000,
+    "tests": 1,
+    "seconds": 1.47
+   },
+   {
+    "mode": "observe",
+    "launch": 1581332402000000,
+    "tests": 2,
+    "seconds": 2.03
+   },
+   {
+    "mode": "observe",
+    "launch": 1704067151244745,
+    "tests": 1,
+    "seconds": 1.42
+   },
+   {
+    "mode": "observe",
+    "launch": 1581328802000000,
+    "tests": 2,
+    "seconds": 2.17
+   },
+   {
+    "mode": "observe",
+    "launch": 1696118402000000,
+    "tests": 1,
+    "seconds": 1.42
+   },
+   {
+    "mode": "observe",
+    "launch": 1581328770285139,
+    "tests": 1,
+    "seconds": 1.37
+   },
+   {
+    "mode": "observe",
+    "launch": 1581328776796297,
+    "tests": 1,
+    "seconds": 1.37
+   },
+   {
+    "mode": "observe",
+    "launch": 1693526402000000,
+    "tests": 1,
+    "seconds": 1.57
+   },
+   {
+    "mode": "observe",
+    "launch": 1581326987421758,
+    "tests": 2,
+    "seconds": 2.68
+   },
+   {
+    "mode": "observe",
+    "launch": 1690848002000000,
+    "tests": 1,
+    "seconds": 2.12
+   },
+   {
+    "mode": "observe",
+    "launch": 1581327880447972,
+    "tests": 2,
+    "seconds": 2.92
+   },
+   {
+    "mode": "observe",
+    "launch": 1690847951244745,
+    "tests": 1,
+    "seconds": 1.92
+   },
+   {
+    "mode": "observe",
+    "launch": 1581328327019897,
+    "tests": 2,
+    "seconds": 2.52
+   },
+   {
+    "mode": "observe",
+    "launch": 1690070402000000,
+    "tests": 1,
+    "seconds": 1.37
+   },
+   {
+    "mode": "observe",
+    "launch": 1581328549862453,
+    "tests": 2,
+    "seconds": 3.53
+   },
+   {
+    "mode": "observe",
+    "launch": 1689724802000000,
+    "tests": 1,
+    "seconds": 1.53
+   },
+   {
+    "mode": "observe",
+    "launch": 1581328661596058,
+    "tests": 2,
+    "seconds": 2.22
+   },
+   {
+    "mode": "observe",
+    "launch": 1689552002000000,
+    "tests": 1,
+    "seconds": 1.62
+   },
+   {
+    "mode": "observe",
+    "launch": 1581328720264253,
+    "tests": 1,
+    "seconds": 2.02
+   },
+   {
+    "mode": "observe",
+    "launch": 1689465602000000,
+    "tests": 1,
+    "seconds": 1.92
+   },
+   {
+    "mode": "observe",
+    "launch": 1689379202000000,
+    "tests": 1,
+    "seconds": 1.62
+   },
+   {
+    "mode": "observe",
+    "launch": 1689379151222402,
+    "tests": 1,
+    "seconds": 1.42
+   },
+   {
+    "mode": "observe",
+    "launch": 1689364802000000,
+    "tests": 1,
+    "seconds": 2.13
+   },
+   {
+    "mode": "observe",
+    "launch": 1689357602000000,
+    "tests": 1,
+    "seconds": 1.97
+   },
+   {
+    "mode": "observe",
+    "launch": 1689354002000000,
+    "tests": 1,
+    "seconds": 1.37
+   },
+   {
+    "mode": "observe",
+    "launch": 1689350402000000,
+    "tests": 1,
+    "seconds": 1.52
+   },
+   {
+    "mode": "observe",
+    "launch": 1689350351222402,
+    "tests": 1,
+    "seconds": 1.97
+   },
+   {
+    "mode": "observe",
+    "launch": 1689348595320260,
+    "tests": 1,
+    "seconds": 1.62
+   },
+   {
+    "mode": "observe",
+    "launch": 1689347717151589,
+    "tests": 1,
+    "seconds": 2.02
+   },
+   {
+    "mode": "observe",
+    "launch": 1689347278284881,
+    "tests": 1,
+    "seconds": 1.38
+   },
+   {
+    "mode": "observe",
+    "launch": 1689347058589878,
+    "tests": 1,
+    "seconds": 1.52
+   },
+   {
+    "mode": "observe",
+    "launch": 1689346948735386,
+    "tests": 1,
+    "seconds": 1.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1581328630957570,
+    "tests": 1,
+    "seconds": 0.87
+   },
+   {
+    "mode": "plain",
+    "launch": 1581328772917209,
+    "tests": 1,
+    "seconds": 0.72
+   },
+   {
+    "mode": "plain",
+    "launch": 1581328772917209,
+    "tests": 1,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1581328772917209,
+    "tests": 1,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1581328694658908,
+    "tests": 1,
+    "seconds": 0.72
+   },
+   {
+    "mode": "plain",
+    "launch": 1581328779461201,
+    "tests": 1,
+    "seconds": 0.82
+   },
+   {
+    "mode": "plain",
+    "launch": 1581328779461201,
+    "tests": 1,
+    "seconds": 0.77
+   },
+   {
+    "mode": "plain",
+    "launch": 1581328779461201,
+    "tests": 1,
+    "seconds": 0.72
+   },
+   {
+    "mode": "plain",
+    "launch": 1689346754040534,
+    "tests": 1,
+    "seconds": 0.92
+   },
+   {
+    "mode": "plain",
+    "launch": 1689346839240698,
+    "tests": 1,
+    "seconds": 0.97
+   },
+   {
+    "mode": "plain",
+    "launch": 1546302600000000,
+    "tests": 666,
+    "seconds": 30.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1582977600000000,
+    "tests": 666,
+    "seconds": 35.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1689346800000000,
+    "tests": 666,
+    "seconds": 33.17
+   },
+   {
+    "mode": "plain",
+    "launch": 1854994320000000,
+    "tests": 666,
+    "seconds": 34.3
+   },
+   {
+    "mode": "plain",
+    "launch": 1689346839240698,
+    "tests": 1,
+    "seconds": 0.93
+   },
+   {
+    "mode": "plain",
+    "launch": 1689346839240698,
+    "tests": 1,
+    "seconds": 0.97
+   },
+   {
+    "mode": "plain",
+    "launch": 1689346839240698,
+    "tests": 1,
+    "seconds": 1.07
+   },
+   {
+    "mode": "plain",
+    "launch": 1689346839240698,
+    "tests": 1,
+    "seconds": 1.02
+   },
+   {
+    "mode": "plain",
+    "launch": 1689346839240698,
+    "tests": 1,
+    "seconds": 0.87
+   },
+   {
+    "mode": "plain",
+    "launch": 1689346839240698,
+    "tests": 1,
+    "seconds": 1.02
+   },
+   {
+    "mode": "plain",
+    "launch": 1689346839240698,
+    "tests": 1,
+    "seconds": 1.02
+   },
+   {
+    "mode": "plain",
+    "launch": 1689346839240698,
+    "tests": 1,
+    "seconds": 0.97
+   },
+   {
+    "mode": "plain",
+    "launch": 1689346839240698,
+    "tests": 1,
+    "seconds": 0.82
+   },
+   {
+    "mode": "plain",
+    "launch": 1689346839240698,
+    "tests": 1,
+    "seconds": 0.82
+   },
+   {
+    "mode": "plain",
+    "launch": 1689346839240698,
+    "tests": 1,
+    "seconds": 0.82
+   },
+   {
+    "mode": "plain",
+    "launch": 1689346839240698,
+    "tests": 1,
+    "seconds": 1.07
+   },
+   {
+    "mode": "plain",
+    "launch": 1689346839240698,
+    "tests": 1,
+    "seconds": 1.02
+   },
+   {
+    "mode": "plain",
+    "launch": 1689346839240698,
+    "tests": 1,
+    "seconds": 0.82
+   },
+   {
+    "mode": "plain",
+    "launch": 1689346839240698,
+    "tests": 1,
+    "seconds": 1.02
+   },
+   {
+    "mode": "plain",
+    "launch": 1689346839240698,
+    "tests": 1,
+    "seconds": 0.82
+   },
+   {
+    "mode": "plain",
+    "launch": 1689346839240698,
+    "tests": 1,
+    "seconds": 0.97
+   },
+   {
+    "mode": "plain",
+    "launch": 1689346839240698,
+    "tests": 1,
+    "seconds": 1.02
+   },
+   {
+    "mode": "plain",
+    "launch": 1689346839240698,
+    "tests": 1,
+    "seconds": 1.02
+   },
+   {
+    "mode": "plain",
+    "launch": 1689346839240698,
+    "tests": 1,
+    "seconds": 0.92
+   },
+   {
+    "mode": "plain",
+    "launch": 1581512400000000,
+    "tests": 2,
+    "seconds": 1.12
+   },
+   {
+    "mode": "plain",
+    "launch": 1854994320000000,
+    "tests": 2,
+    "seconds": 1.07
+   },
+   {
+    "mode": "plain",
+    "launch": 1539511235000000,
+    "tests": 256,
+    "seconds": 3.03
+   },
+   {
+    "mode": "plain",
+    "launch": 1539511238000000,
+    "tests": 97,
+    "seconds": 1.06
+   },
+   {
+    "mode": "plain",
+    "launch": 1539511290000000,
+    "tests": 57,
+    "seconds": 1.72
+   },
+   {
+    "mode": "plain",
+    "launch": 1539511290000000,
+    "tests": 57,
+    "seconds": 1.62
+   },
+   {
+    "mode": "plain",
+    "launch": 1539511290000000,
+    "tests": 57,
+    "seconds": 1.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1539511290000000,
+    "tests": 57,
+    "seconds": 1.62
+   },
+   {
+    "mode": "plain",
+    "launch": 1539511290000000,
+    "tests": 57,
+    "seconds": 2.22
+   },
+   {
+    "mode": "plain",
+    "launch": 1539511290000000,
+    "tests": 55,
+    "seconds": 1.92
+   },
+   {
+    "mode": "plain",
+    "launch": 1539511290000000,
+    "tests": 55,
+    "seconds": 2.27
+   },
+   {
+    "mode": "plain",
+    "launch": 1539511290000000,
+    "tests": 21,
+    "seconds": 2.17
+   },
+   {
+    "mode": "plain",
+    "launch": 1539511290000000,
+    "tests": 18,
+    "seconds": 1.02
+   },
+   {
+    "mode": "plain",
+    "launch": 1539511290000000,
+    "tests": 8,
+    "seconds": 1.07
+   },
+   {
+    "mode": "plain",
+    "launch": 1539511290000000,
+    "tests": 4,
+    "seconds": 1.02
+   },
+   {
+    "mode": "plain",
+    "launch": 1539511290000000,
+    "tests": 4,
+    "seconds": 0.99
+   },
+   {
+    "mode": "plain",
+    "launch": 1539511249000000,
+    "tests": 15,
+    "seconds": 1.85
+   },
+   {
+    "mode": "plain",
+    "launch": 1539511243000000,
+    "tests": 14,
+    "seconds": 2.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1539511243000000,
+    "tests": 2,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1539511243000000,
+    "tests": 2,
+    "seconds": 0.82
+   },
+   {
+    "mode": "plain",
+    "launch": 1539511243000000,
+    "tests": 2,
+    "seconds": 0.83
+   },
+   {
+    "mode": "plain",
+    "launch": 1539511243000000,
+    "tests": 2,
+    "seconds": 0.62
+   },
+   {
+    "mode": "plain",
+    "launch": 1539511243000000,
+    "tests": 2,
+    "seconds": 0.62
+   },
+   {
+    "mode": "plain",
+    "launch": 1539511243000000,
+    "tests": 2,
+    "seconds": 0.77
+   },
+   {
+    "mode": "plain",
+    "launch": 1539511245000000,
+    "tests": 10,
+    "seconds": 0.72
+   },
+   {
+    "mode": "plain",
+    "launch": 1539511247000000,
+    "tests": 6,
+    "seconds": 2.63
+   },
+   {
+    "mode": "plain",
+    "launch": 1539511237000000,
+    "tests": 3,
+    "seconds": 0.62
+   },
+   {
+    "mode": "plain",
+    "launch": 1539511234000000,
+    "tests": 2,
+    "seconds": 1.78
+   },
+   {
+    "mode": "plain",
+    "launch": 1539511239000000,
+    "tests": 1,
+    "seconds": 2.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1539511246000000,
+    "tests": 1,
+    "seconds": 0.67
+   }
+  ],
+  "wall": 1748.4
+ },
+ "text": "2 of 666 tests will change outcome before 2028-10-13:\n\ntests/test_30_mdstore_old.py::test_switch_1\n    passed now, FAILS some time after 2020-02-10 09:57:43 and before 2020-02-10 09:59:30 UTC\n    because of code that cannot be followed: found by trial\n    error   src/saml2/mdstore.py:538: saml2.mdstore.ToOld: Metadata not valid anymore, it's only valid until 2020-02-10T09:59:21Z\n    confirmed by untouched runs before and after\n\ntests/test_30_mdstore.py::test_switch_1\n    passed now, FAILS some time after 2020-02-10 09:58:41 and before 2020-02-10 09:59:37 UTC\n    because of code that cannot be followed: found by trial\n    error   src/saml2/mdstore.py:538: saml2.mdstore.ToOld: Metadata not valid anymore, it's only valid until 2020-02-10T09:59:21Z\n    confirmed by untouched runs before and after\n\n1 more changed under observation, but not in an untouched run (probably an error of this tool):\n  tests/test_51_client.py::TestClient::test_sign_then_encrypt_assertion2  (2023-07-14 15:00:37)\n\nWhat this rests on (666 tests):\n    464  look at the date, 0% of the period accounted for on average\n     92  give the time to code that cannot be followed: only sampled\n      1  pass or fail by chance at a same date; none was found to always fail some day\n    109  already failing today, left aside\nWhatever could not be computed was also run, untouched, at up to 36 other dates.\n85 observed and 122 untouched runs, 1676 s (one run of the suite: 28 s)",
+ "plus16": [
+  "tests/test_30_mdstore.py::test_switch_1",
+  "tests/test_30_mdstore_old.py::test_switch_1"
+ ],
+ "spaced": {
+  "2018-11-19T13:54:10.693069+00:00": [],
+  "2018-12-25T17:48:21.386138+00:00": [],
+  "2019-01-30T21:42:32.079207+00:00": [],
+  "2019-03-08T01:36:42.772277+00:00": [
+   "tests/test_51_client.py::TestClient::test_sign_then_encrypt_assertion_advice_2"
+  ],
+  "2019-04-13T05:30:53.465346+00:00": [
+   "tests/test_51_client.py::TestClient::test_sign_then_encrypt_assertion2",
+   "tests/test_51_client.py::TestClient::test_sign_then_encrypt_assertion_advice_2"
+  ],
+  "2019-05-19T09:25:04.158415+00:00": [],
+  "2019-06-24T13:19:14.851485+00:00": [],
+  "2019-07-30T17:13:25.544554+00:00": [],
+  "2019-09-04T21:07:36.237623+00:00": [
+   "tests/test_51_client.py::TestClient::test_sign_then_encrypt_assertion_advice_2"
+  ],
+  "2019-10-11T01:01:46.930693+00:00": [
+   "tests/test_51_client.py::TestClient::test_sign_then_encrypt_assertion_advice_2"
+  ],
+  "2019-11-16T04:55:57.623762+00:00": [],
+  "2019-12-22T08:50:08.316831+00:00": [],
+  "2020-01-27T12:44:19.009900+00:00": [],
+  "2020-03-03T16:38:29.702970+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1"
+  ],
+  "2020-04-08T20:32:40.396039+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1"
+  ],
+  "2020-05-15T00:26:51.089108+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1"
+  ],
+  "2020-06-20T04:21:01.782178+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1"
+  ],
+  "2020-07-26T08:15:12.475247+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1",
+   "tests/test_51_client.py::TestClient::test_sign_then_encrypt_assertion_advice_2"
+  ],
+  "2020-08-31T12:09:23.168316+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1"
+  ],
+  "2020-10-06T16:03:33.861386+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1"
+  ],
+  "2020-11-11T19:57:44.554455+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1"
+  ],
+  "2020-12-17T23:51:55.247524+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1",
+   "tests/test_51_client.py::TestClient::test_sign_then_encrypt_assertion2",
+   "tests/test_51_client.py::TestClientNonAsciiAva::test_sign_then_encrypt_assertion_advice_2"
+  ],
+  "2021-01-23T03:46:05.940594+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1"
+  ],
+  "2021-02-28T07:40:16.633663+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1"
+  ],
+  "2021-04-05T11:34:27.326732+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1"
+  ],
+  "2021-05-11T15:28:38.019801+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1"
+  ],
+  "2021-06-16T19:22:48.712871+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1",
+   "tests/test_51_client.py::TestClientNonAsciiAva::test_sign_then_encrypt_assertion_advice_2"
+  ],
+  "2021-07-22T23:16:59.405940+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1"
+  ],
+  "2021-08-28T03:11:10.099009+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1"
+  ],
+  "2021-10-03T07:05:20.792079+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1"
+  ],
+  "2021-11-08T10:59:31.485148+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1"
+  ],
+  "2021-12-14T14:53:42.178217+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1"
+  ],
+  "2022-01-19T18:47:52.871287+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1"
+  ],
+  "2022-02-24T22:42:03.564356+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1"
+  ],
+  "2022-04-02T02:36:14.257425+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1"
+  ],
+  "2022-05-08T06:30:24.950495+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1"
+  ],
+  "2022-06-13T10:24:35.643564+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1",
+   "tests/test_51_client.py::TestClientNonAsciiAva::test_sign_then_encrypt_assertion_advice_2"
+  ],
+  "2022-07-19T14:18:46.336633+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1"
+  ],
+  "2022-08-24T18:12:57.029702+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1"
+  ],
+  "2022-09-29T22:07:07.722772+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1"
+  ],
+  "2022-11-05T02:01:18.415841+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1"
+  ],
+  "2022-12-11T05:55:29.108910+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1"
+  ],
+  "2023-01-16T09:49:39.801980+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1"
+  ],
+  "2023-02-21T13:43:50.495049+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1"
+  ],
+  "2023-03-29T17:38:01.188118+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1"
+  ],
+  "2023-05-04T21:32:11.881188+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1"
+  ],
+  "2023-06-10T01:26:22.574257+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1"
+  ],
+  "2023-07-16T05:20:33.267326+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1"
+  ],
+  "2023-08-21T09:14:43.960396+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1"
+  ],
+  "2023-09-26T13:08:54.653465+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1"
+  ],
+  "2023-11-01T17:03:05.346534+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1"
+  ],
+  "2023-12-07T20:57:16.039603+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1"
+  ],
+  "2024-01-13T00:51:26.732673+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1"
+  ],
+  "2024-02-18T04:45:37.425742+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1"
+  ],
+  "2024-03-25T08:39:48.118811+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1"
+  ],
+  "2024-04-30T12:33:58.811881+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1"
+  ],
+  "2024-06-05T16:28:09.504950+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1",
+   "tests/test_51_client.py::TestClientNonAsciiAva::test_sign_then_encrypt_assertion2"
+  ],
+  "2024-07-11T20:22:20.198019+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1",
+   "tests/test_51_client.py::TestClientNonAsciiAva::test_sign_then_encrypt_assertion_advice_2"
+  ],
+  "2024-08-17T00:16:30.891089+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1"
+  ],
+  "2024-09-22T04:10:41.584158+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1"
+  ],
+  "2024-10-28T08:04:52.277227+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1"
+  ],
+  "2024-12-03T11:59:02.970297+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1"
+  ],
+  "2025-01-08T15:53:13.663366+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1"
+  ],
+  "2025-02-13T19:47:24.356435+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1"
+  ],
+  "2025-03-21T23:41:35.049504+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1"
+  ],
+  "2025-04-27T03:35:45.742574+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1"
+  ],
+  "2025-06-02T07:29:56.435643+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1"
+  ],
+  "2025-07-08T11:24:07.128712+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1"
+  ],
+  "2025-08-13T15:18:17.821782+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1"
+  ],
+  "2025-09-18T19:12:28.514851+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1",
+   "tests/test_51_client.py::TestClientNonAsciiAva::test_sign_then_encrypt_assertion_advice_2"
+  ],
+  "2025-10-24T23:06:39.207920+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1",
+   "tests/test_51_client.py::TestClient::test_sign_then_encrypt_assertion_advice_2"
+  ],
+  "2025-11-30T03:00:49.900990+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1"
+  ],
+  "2026-01-05T06:55:00.594059+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1",
+   "tests/test_51_client.py::TestClientNonAsciiAva::test_sign_then_encrypt_assertion_advice_2"
+  ],
+  "2026-02-10T10:49:11.287128+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1"
+  ],
+  "2026-03-18T14:43:21.980198+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1"
+  ],
+  "2026-04-23T18:37:32.673267+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1"
+  ],
+  "2026-05-29T22:31:43.366336+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1"
+  ],
+  "2026-07-05T02:25:54.059405+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1"
+  ],
+  "2026-08-10T06:20:04.752475+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1"
+  ],
+  "2026-09-15T10:14:15.445544+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1",
+   "tests/test_51_client.py::TestClientNonAsciiAva::test_sign_then_encrypt_assertion_advice_2"
+  ],
+  "2026-10-21T14:08:26.138613+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1",
+   "tests/test_51_client.py::TestClientNonAsciiAva::test_sign_then_encrypt_assertion2"
+  ],
+  "2026-11-26T18:02:36.831683+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1"
+  ],
+  "2027-01-01T21:56:47.524752+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1",
+   "tests/test_51_client.py::TestClient::test_sign_then_encrypt_assertion_advice_2"
+  ],
+  "2027-02-07T01:50:58.217821+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1"
+  ],
+  "2027-03-15T05:45:08.910891+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1"
+  ],
+  "2027-04-20T09:39:19.603960+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1"
+  ],
+  "2027-05-26T13:33:30.297029+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1"
+  ],
+  "2027-07-01T17:27:40.990099+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1"
+  ],
+  "2027-08-06T21:21:51.683168+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1"
+  ],
+  "2027-09-12T01:16:02.376237+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1",
+   "tests/test_51_client.py::TestClientNonAsciiAva::test_sign_then_encrypt_assertion2"
+  ],
+  "2027-10-18T05:10:13.069306+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1"
+  ],
+  "2027-11-23T09:04:23.762376+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1"
+  ],
+  "2027-12-29T12:58:34.455445+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1"
+  ],
+  "2028-02-03T16:52:45.148514+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1"
+  ],
+  "2028-03-10T20:46:55.841584+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1"
+  ],
+  "2028-04-16T00:41:06.534653+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1"
+  ],
+  "2028-05-22T04:35:17.227722+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1"
+  ],
+  "2028-06-27T08:29:27.920792+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1",
+   "tests/test_51_client.py::TestClient::test_sign_then_encrypt_assertion_advice_2"
+  ],
+  "2028-08-02T12:23:38.613861+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1"
+  ],
+  "2028-09-07T16:17:49.306930+00:00": [
+   "tests/test_30_mdstore.py::test_switch_1",
+   "tests/test_30_mdstore_old.py::test_switch_1",
+   "tests/test_51_client.py::TestClient::test_sign_then_encrypt_assertion_advice_2"
+  ]
+ }
+}

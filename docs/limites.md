@@ -84,7 +84,10 @@ au moins cinq secondes) n'est qu'essayé. Le rapport le dit.
 - Une fois passée par `until`, une fonction reste instrumentée : appelée
   directement, elle tourne environ deux fois plus lentement sur des boucles
   serrées (de 7 à 8 fois pendant l'observation elle-même).
-- @@SCANTIME@@
+- `scan` est long. Sur les 18 projets sains, il prend de 2 à 150 fois la durée d'une
+  exécution normale de la suite (une trentaine de fois pour un projet ordinaire) : de 3 secondes
+  pour `itsdangerous` à 64 minutes pour `babel`, avec quatre parcours à la fois sur quatre cœurs.
+  C'est un travail à lancer la nuit ou une fois par semaine, pas à chaque modification.
 - `timeline` est lent pour une fonction qui raisonne à la minute ou à la seconde
   sur des années : autant de comportements, autant d'exécutions. `max_runs` et
   `max_seconds` bornent le travail, et `complete=False` signale les trous.

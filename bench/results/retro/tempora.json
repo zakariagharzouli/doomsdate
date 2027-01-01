@@ -1,0 +1,728 @@
+{
+ "name": "tempora",
+ "repo": "jaraco/tempora",
+ "fix": "66540d227f",
+ "said": "Fix broken assumption for leap year",
+ "repaired": "2023-03-01T18:03:28+03:00",
+ "from": "2022-09-02T12:00:00+03:00",
+ "touched": [
+  "tempora/__init__.py"
+ ],
+ "scan": {
+  "from": "2022-09-02T09:00:00+00:00",
+  "to": "2032-09-01T19:12:00+00:00",
+  "tests": 42,
+  "failing_today": 0,
+  "changes": [
+   {
+    "test": "tempora/__init__.py::tempora.parse_timedelta",
+    "from": "2023-02-28T18:11:00+00:00",
+    "between": [
+     "2023-02-28T18:10:59.998256+00:00",
+     "2023-02-28T18:10:59.997316+00:00"
+    ],
+    "until": "2023-03-01T18:11:00+00:00",
+    "over_by": "2023-03-01T18:11:00+00:00",
+    "before": "passed",
+    "after": "failed",
+    "exact": true,
+    "confirmed": true,
+    "condition": "(now + 365 days, 5:49:00).replace(now.year)",
+    "file": "<doctest tempora.parse_timedelta[7]>",
+    "line": 1,
+    "function": "<module>",
+    "error": "379 \n380     >>> parse_timedelta('1 year, 1 month')\n381     datetime.timedelta(days=395, seconds=58685)\n382 \n383     Note that months and years strict intervals, not aligned\n384     to a calendar:\n385 \n386     >>> now = datetime.datetime.now()\n387     >>> later = now + parse_timedelta('1 year')\n388     >>> diff = later.replace(year=now.year) - now\nUNEXPECTED EXCEPTION: ValueError('day is out of range for month')\nTraceback (most recent call last):\n  File \"/usr/lib/python3.11/doctest.py\", line 1355, in __run\n    exec(compile(example.source, filename, \"single\",\n  File \"<doctest tempora.parse_time",
+    "failing_share": 0.000821,
+    "stretches": 3,
+    "all_known": true,
+    "by_chance_before": false
+   }
+  ],
+  "fail_when_an_instant_passes_during_the_test": [
+   {
+    "test": "tests/test_schedule.py::TestCommands::test_command_at_noon",
+    "seen_at": "2022-09-02T12:00:00+00:00",
+    "mean_period_seconds": 73799,
+    "width_seconds": 0.000448,
+    "since_loading": false,
+    "condition": "now.replace(<UTC>) + 2 days, 0:00:00 > 2022-09-04 12:00:00+00:00",
+    "file": "/tmp/claude-0/s/789592227797/scratchpad/retro/tempora/tests/test_schedule.py",
+    "line": 65,
+    "error": "/tmp/claude-0/s/789592227797/scratchpad/retro/tempora/tests/test_schedule.py:60: assert True is False\n +  where True = due()\n +    where due = PeriodicCommandFixedDelay(2022, 9, 2, 12, 0, tzinfo=<UTC>).due"
+   }
+  ],
+  "never_look_at_the_clock": 17,
+  "proved_over_whole_period": 10,
+  "partially_proved": {
+   "tempora/schedule.py::tempora.schedule": 0.0022,
+   "tempora/schedule.py::tempora.schedule.PeriodicCommandFixedDelay.daily_at": 0.0014,
+   "tests/test_schedule.py::TestCommands::test_command_at_noon": 0.0014
+  },
+  "sampled_only": {
+   "tempora/__init__.py::tempora.date_range": "now at <doctest tempora.date_range[6]>:1",
+   "tempora/__init__.py::tempora.get_nearest_year_for_day": "((now - 0:00:00).replace(None) + 0:00:00).microsecond at <doctest tempora.get_nearest_year_for_day[1]>:1",
+   "tempora/timing.py::tempora.timing.BackoffDelay": "depends on values drawn at random",
+   "tests/test_schedule.py::test_delayed_command_order": "passed to native code at schedule.py:51; depends on values drawn at random",
+   "tests/test_schedule.py::test_periodic_command_delay": "passed to native code at schedule.py:51",
+   "tests/test_schedule.py::test_periodic_command_fixed_delay": "passed to native code at schedule.py:51",
+   "tests/test_schedule.py::TestCommands::test_delayed_command_from_timestamp": "passed to native code at schedule.py:51",
+   "tests/test_schedule.py::TestTimezones::test_alternate_timezone_west": "passed to native code at schedule.py:51",
+   "tests/test_schedule.py::TestTimezones::test_alternate_timezone_east": "passed to native code at schedule.py:51",
+   "tests/test_schedule.py::TestScheduler::test_invoke_scheduler": "passed to native code at schedule.py:51",
+   "tests/test_schedule.py::TestScheduler::test_callback_scheduler": "passed to native code at schedule.py:51",
+   "tests/test_schedule.py::TestScheduler::test_periodic_command": "passed to native code at schedule.py:51"
+  },
+  "not_followable": {},
+  "unstable": [],
+  "runs": {
+   "observe": 14,
+   "plain": 77
+  },
+  "seconds": 60.0,
+  "suite_seconds": 1.7,
+  "log": [
+   {
+    "mode": "plain",
+    "launch": 1662109200000000,
+    "tests": null,
+    "seconds": 1.72
+   },
+   {
+    "mode": "observe",
+    "launch": 1662109200000000,
+    "tests": null,
+    "seconds": 3.68
+   },
+   {
+    "mode": "plain",
+    "launch": 1664614802000000,
+    "tests": 13,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1709121600000000,
+    "tests": 13,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1662109262000000,
+    "tests": 2,
+    "seconds": 0.57
+   },
+   {
+    "mode": "plain",
+    "launch": 1709253000000000,
+    "tests": 13,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1662120002000000,
+    "tests": 2,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1709166600000000,
+    "tests": 13,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1662163202000000,
+    "tests": 2,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1709163000000000,
+    "tests": 13,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1662109205000000,
+    "tests": 1,
+    "seconds": 0.37
+   },
+   {
+    "mode": "observe",
+    "launch": 1672533000000000,
+    "tests": 15,
+    "seconds": 1.82
+   },
+   {
+    "mode": "observe",
+    "launch": 1662206401000000,
+    "tests": 13,
+    "seconds": 1.87
+   },
+   {
+    "mode": "observe",
+    "launch": 1685523600000000,
+    "tests": 15,
+    "seconds": 1.98
+   },
+   {
+    "mode": "observe",
+    "launch": 1662120001000000,
+    "tests": 12,
+    "seconds": 1.07
+   },
+   {
+    "mode": "observe",
+    "launch": 1662120051000000,
+    "tests": 12,
+    "seconds": 0.87
+   },
+   {
+    "mode": "observe",
+    "launch": 1709208000000000,
+    "tests": 15,
+    "seconds": 1.98
+   },
+   {
+    "mode": "observe",
+    "launch": 1704063600000000,
+    "tests": 15,
+    "seconds": 1.97
+   },
+   {
+    "mode": "observe",
+    "launch": 1686088800000000,
+    "tests": 15,
+    "seconds": 1.87
+   },
+   {
+    "mode": "observe",
+    "launch": 1740783600000000,
+    "tests": 15,
+    "seconds": 2.12
+   },
+   {
+    "mode": "observe",
+    "launch": 1815577200000000,
+    "tests": 15,
+    "seconds": 1.87
+   },
+   {
+    "mode": "observe",
+    "launch": 1977592320000000,
+    "tests": 15,
+    "seconds": 1.87
+   },
+   {
+    "mode": "observe",
+    "launch": 1677607861000000,
+    "tests": 1,
+    "seconds": 0.62
+   },
+   {
+    "mode": "plain",
+    "launch": 1662109200000000,
+    "tests": 1,
+    "seconds": 0.37
+   },
+   {
+    "mode": "observe",
+    "launch": 1682931601000000,
+    "tests": 2,
+    "seconds": 0.87
+   },
+   {
+    "mode": "plain",
+    "launch": 1662112802000000,
+    "tests": 10,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1662156002000000,
+    "tests": 10,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1662163202000000,
+    "tests": 11,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1662120053000000,
+    "tests": 10,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1662292802000000,
+    "tests": 3,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1706702400000000,
+    "tests": 13,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1662109213000000,
+    "tests": 1,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1735646400000000,
+    "tests": 13,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1662155982000000,
+    "tests": 1,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1675166400000000,
+    "tests": 13,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1685491202000000,
+    "tests": 1,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1675080000000000,
+    "tests": 13,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1662159602000000,
+    "tests": 10,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1674993600000000,
+    "tests": 13,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1685534402000000,
+    "tests": 12,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1677585600000000,
+    "tests": 13,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1662249602000000,
+    "tests": 13,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1677630600000000,
+    "tests": 13,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1662120002000000,
+    "tests": 2,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1680264000000000,
+    "tests": 13,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1662112791000000,
+    "tests": 1,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1680177600000000,
+    "tests": 13,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1662120005000000,
+    "tests": 1,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1704024000000000,
+    "tests": 10,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1662163187000000,
+    "tests": 1,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1703937600000000,
+    "tests": 13,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1686009602000000,
+    "tests": 1,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1672574400000000,
+    "tests": 13,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1977652802000000,
+    "tests": 13,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1672660800000000,
+    "tests": 13,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1662206402000000,
+    "tests": 2,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1672747200000000,
+    "tests": 13,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1703980802000000,
+    "tests": 2,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1675207800000000,
+    "tests": 13,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1662155991000000,
+    "tests": 1,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1672533000000000,
+    "tests": 10,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1672488002000000,
+    "tests": 1,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1673784000000000,
+    "tests": 13,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1672531187000000,
+    "tests": 1,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1677627000000000,
+    "tests": 13,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1977609602000000,
+    "tests": 13,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1675211400000000,
+    "tests": 13,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1662145202000000,
+    "tests": 10,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1676462400000000,
+    "tests": 13,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1662120062000000,
+    "tests": 2,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1680305400000000,
+    "tests": 13,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1740700802000000,
+    "tests": 2,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1678881600000000,
+    "tests": 13,
+    "seconds": 0.62
+   },
+   {
+    "mode": "plain",
+    "launch": 1662155920000000,
+    "tests": 1,
+    "seconds": 0.4
+   },
+   {
+    "mode": "plain",
+    "launch": 1682897400000000,
+    "tests": 13,
+    "seconds": 0.57
+   },
+   {
+    "mode": "plain",
+    "launch": 1662159591000000,
+    "tests": 1,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1677607851692121,
+    "tests": 1,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1677607861997316,
+    "tests": 1,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1677607861997316,
+    "tests": 1,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1677607861997316,
+    "tests": 1,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1662163170000000,
+    "tests": 2,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1662119970000000,
+    "tests": 1,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1662119970000000,
+    "tests": 1,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1662119970000000,
+    "tests": 1,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1662119970000000,
+    "tests": 1,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1662119970000000,
+    "tests": 1,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1662119970000000,
+    "tests": 1,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1662109200000000,
+    "tests": 1,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1662119339500000,
+    "tests": 1,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1662120600500000,
+    "tests": 1,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1662119970000000,
+    "tests": 1,
+    "seconds": 0.42
+   }
+  ],
+  "wall": 61.9
+ },
+ "text": "1 of 42 tests will change outcome before 2032-09-01:\n\ntempora/__init__.py::tempora.parse_timedelta\n    passed now, FAILS from 2023-02-28 18:11:00 UTC until 2023-03-01 18:11:00 UTC, 3 such stretches\n    because (now + 365 days, 5:49:00).replace(now.year)  (<doctest tempora.parse_timedelta[7]>:1)\n    error   379 \n    confirmed by untouched runs before and after\n\n1 test fails if the clock turns at the wrong moment, which trying dates would not show:\n\ntests/test_schedule.py::TestCommands::test_command_at_noon\n    seen to fail, untouched, when 2022-09-02 12:00:00 UTC falls between two clock readings of the test\n    because now.replace(<UTC>) + 2 days, 0:00:00 > 2022-09-04 12:00:00+00:00  (tests/test_schedule.py:65)\n    error   /tmp/claude-0/s/789592227797/scratchpad/retro/tempora/tests/test_schedule.py:60: assert True is False\n    the two readings were 0.000448 s apart; such instants come every 20 hours on average: about one run in 160,000,000\n\nWhat this rests on (42 tests):\n     17  never look at the clock, or only to measure durations\n     10  look at the date, and every instant of the period is accounted for\n      3  look at the date, 0% of the period accounted for on average\n      2  depend on chance: what is computed only holds for the values drawn that day, so sampled as well\n     10  give the time to code that cannot be followed: only sampled\nWhatever could not be computed was also run, untouched, at up to 60 other dates.\n14 observed and 77 untouched runs, 60 s (one run of the suite: 2 s)",
+ "plus16": [],
+ "spaced": {
+  "2022-10-12T01:48:23.478260+00:00": [],
+  "2022-11-20T18:36:46.956521+00:00": [],
+  "2022-12-30T11:25:10.434782+00:00": [],
+  "2023-02-08T04:13:33.913043+00:00": [],
+  "2023-03-19T21:01:57.391304+00:00": [],
+  "2023-04-28T13:50:20.869565+00:00": [],
+  "2023-06-07T06:38:44.347826+00:00": [],
+  "2023-07-16T23:27:07.826086+00:00": [],
+  "2023-08-25T16:15:31.304347+00:00": [],
+  "2023-10-04T09:03:54.782608+00:00": [],
+  "2023-11-13T01:52:18.260869+00:00": [],
+  "2023-12-22T18:40:41.739130+00:00": [],
+  "2024-01-31T11:29:05.217391+00:00": [],
+  "2024-03-11T04:17:28.695652+00:00": [],
+  "2024-04-19T21:05:52.173913+00:00": [],
+  "2024-05-29T13:54:15.652173+00:00": [],
+  "2024-07-08T06:42:39.130434+00:00": [],
+  "2024-08-16T23:31:02.608695+00:00": [],
+  "2024-09-25T16:19:26.086956+00:00": [],
+  "2024-11-04T09:07:49.565217+00:00": [],
+  "2024-12-14T01:56:13.043478+00:00": [],
+  "2025-01-22T18:44:36.521739+00:00": [],
+  "2025-03-03T11:33:00+00:00": [],
+  "2025-04-12T04:21:23.478260+00:00": [],
+  "2025-05-21T21:09:46.956521+00:00": [],
+  "2025-06-30T13:58:10.434782+00:00": [],
+  "2025-08-09T06:46:33.913043+00:00": [],
+  "2025-09-17T23:34:57.391304+00:00": [],
+  "2025-10-27T16:23:20.869565+00:00": [],
+  "2025-12-06T09:11:44.347826+00:00": [],
+  "2026-01-15T02:00:07.826086+00:00": [],
+  "2026-02-23T18:48:31.304347+00:00": [],
+  "2026-04-04T11:36:54.782608+00:00": [],
+  "2026-05-14T04:25:18.260869+00:00": [],
+  "2026-06-22T21:13:41.739130+00:00": [],
+  "2026-08-01T14:02:05.217391+00:00": [],
+  "2026-09-10T06:50:28.695652+00:00": [],
+  "2026-10-19T23:38:52.173913+00:00": [],
+  "2026-11-28T16:27:15.652173+00:00": [],
+  "2027-01-07T09:15:39.130434+00:00": [],
+  "2027-02-16T02:04:02.608695+00:00": [],
+  "2027-03-27T18:52:26.086956+00:00": [],
+  "2027-05-06T11:40:49.565217+00:00": [],
+  "2027-06-15T04:29:13.043478+00:00": [],
+  "2027-07-24T21:17:36.521739+00:00": [],
+  "2027-09-02T14:06:00+00:00": [],
+  "2027-10-12T06:54:23.478260+00:00": [],
+  "2027-11-20T23:42:46.956521+00:00": [],
+  "2027-12-30T16:31:10.434782+00:00": [],
+  "2028-02-08T09:19:33.913043+00:00": [],
+  "2028-03-19T02:07:57.391304+00:00": [],
+  "2028-04-27T18:56:20.869565+00:00": [],
+  "2028-06-06T11:44:44.347826+00:00": [],
+  "2028-07-16T04:33:07.826086+00:00": [],
+  "2028-08-24T21:21:31.304347+00:00": [],
+  "2028-10-03T14:09:54.782608+00:00": [],
+  "2028-11-12T06:58:18.260869+00:00": [],
+  "2028-12-21T23:46:41.739130+00:00": [],
+  "2029-01-30T16:35:05.217391+00:00": [],
+  "2029-03-11T09:23:28.695652+00:00": [],
+  "2029-04-20T02:11:52.173913+00:00": [],
+  "2029-05-29T19:00:15.652173+00:00": [],
+  "2029-07-08T11:48:39.130434+00:00": [],
+  "2029-08-17T04:37:02.608695+00:00": [],
+  "2029-09-25T21:25:26.086956+00:00": [],
+  "2029-11-04T14:13:49.565217+00:00": [],
+  "2029-12-14T07:02:13.043478+00:00": [],
+  "2030-01-22T23:50:36.521739+00:00": [],
+  "2030-03-03T16:39:00+00:00": [],
+  "2030-04-12T09:27:23.478260+00:00": [],
+  "2030-05-22T02:15:46.956521+00:00": [],
+  "2030-06-30T19:04:10.434782+00:00": [],
+  "2030-08-09T11:52:33.913043+00:00": [],
+  "2030-09-18T04:40:57.391304+00:00": [],
+  "2030-10-27T21:29:20.869565+00:00": [],
+  "2030-12-06T14:17:44.347826+00:00": [],
+  "2031-01-15T07:06:07.826086+00:00": [],
+  "2031-02-23T23:54:31.304347+00:00": [],
+  "2031-04-04T16:42:54.782608+00:00": [],
+  "2031-05-14T09:31:18.260869+00:00": [],
+  "2031-06-23T02:19:41.739130+00:00": [],
+  "2031-08-01T19:08:05.217391+00:00": [],
+  "2031-09-10T11:56:28.695652+00:00": [],
+  "2031-10-20T04:44:52.173913+00:00": [],
+  "2031-11-28T21:33:15.652173+00:00": [],
+  "2032-01-07T14:21:39.130434+00:00": [],
+  "2032-02-16T07:10:02.608695+00:00": [],
+  "2032-03-26T23:58:26.086956+00:00": [],
+  "2032-05-05T16:46:49.565217+00:00": [],
+  "2032-06-14T09:35:13.043478+00:00": [],
+  "2032-07-24T02:23:36.521739+00:00": []
+ }
+}

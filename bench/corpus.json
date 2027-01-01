@@ -38,7 +38,8 @@
    "tests/test_holiday_base.py",
    "tests/test_docs.py",
    "tests/test_registry.py"
-  ]
+  ],
+  "build": "PYTHON scripts/l10n/generate_mo_files.py"
  },
  {
   "name": "croniter",
@@ -57,7 +58,8 @@
    "tzdata",
    "pytz",
    "backports.zoneinfo;python_version<'3.9'"
-  ]
+  ],
+  "build": "uv pip install -q --no-deps --python PYTHON --target ../babel.data Babel && cp -r ../babel.data/babel/locale-data ../babel.data/babel/global.dat babel/"
  },
  {
   "name": "pyjwt",

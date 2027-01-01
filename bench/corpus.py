@@ -76,6 +76,9 @@ def prepare(p: dict, work: str) -> tuple[str, str]:
             sh([*pip, "-r", f], os.path.dirname(f), check=False)
         sh([*pip, "pytest>=7", "setuptools<81", *p.get("extra", [])], src)
         open(os.path.join(env, "ready"), "w").close()
+    if p.get("build") and not os.path.exists(os.path.join(env, "built")):  # data its releases contain, not its sources
+        sh(["bash", "-ec", p["build"].replace("PYTHON", py)], src)
+        open(os.path.join(env, "built"), "w").close()
     return src, py
 
 

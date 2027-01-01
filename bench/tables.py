@@ -46,6 +46,17 @@ def contradictions(r: dict, bad: list[dict]) -> tuple[int, list[str]]:
     return n, wrong
 
 
+def crossings(rows: list[dict]) -> None:
+    """Tests that fail when midnight, or another instant, falls between two of their clock readings."""
+    found = [(r["name"], t) for r in rows if "scan" in r
+             for t in r["scan"]["fail_when_an_instant_passes_during_the_test"]]
+    print(f"\n{len(found)} tests échouent si un instant passe pendant qu'ils tournent :")
+    for name, t in found:
+        print(f"- {name} `{t['test']}` : {instant(t['seen_at'])}, `{t['condition'][:80]}`, "
+              f"{'depuis le chargement du fichier' if t['since_loading'] else 'entre deux lectures'}, "
+              f"écart {t['width_seconds']} s, un tel instant toutes les {t['mean_period_seconds'] / 3600:.0f} h")
+
+
 def retro(folder: str = "retro") -> None:
     print("| Projet | Écrit par l'auteur de la réparation | Annoncé 180 jours plus tôt | Tests | Cause désignée "
           "| +16 ans | Dates régulières | Exécutions |")
@@ -78,6 +89,7 @@ def retro(folder: str = "retro") -> None:
     print("\n".join(f"- {x}" for x in silent + chance) + "\n")
     for name, test in doubt:
         print(f"- mis à part, car démenti par les exécutions sans l'outil : {name}, `{test}`")
+    crossings(load(folder))
     for r in impossible:
         print(f"- {r['name']} : {r['impossible'].strip().splitlines()[-1][:200]}")
 
@@ -87,9 +99,9 @@ def corpus() -> None:
     good = [r for r in rows if "scan" in r]
     total = dict.fromkeys(("tests", "blind", "proved", "partial", "sampled", "unfollowed", "predicted", "wrong",
                            "opaque", "opaque_wrong", "observe", "plain"), 0)
-    print("| Projet | Tests | Hors date | Calculés | En partie | Essayés | Changements | Prévisions vérifiées | Fausses "
+    print("| Projet | Tests | Déjà en échec | Hors date | Calculés | En partie | Essayés | Changements | Prévisions vérifiées | Fausses "
           "| Suite (s) | Parcours (s) |")
-    print("|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
+    print("|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
     for r in good:
         s, c = r["scan"], r["checks"]
         n = {"tests": s["tests"], "blind": s["never_look_at_the_clock"], "proved": s["proved_over_whole_period"],
@@ -101,7 +113,7 @@ def corpus() -> None:
         for k, v in n.items():
             total[k] += v
         out += [(r["name"], x) for x in s["changes"]]
-        print(f"| {r['name']} | {n['tests']} | {n['blind']} | {n['proved']} | {n['partial']} "
+        print(f"| {r['name']} | {n['tests']} | {s['failing_today']} | {n['blind']} | {n['proved']} | {n['partial']} "
               f"| {n['sampled'] + n['unfollowed']} | {len(s['changes'])} | {n['predicted']} | {n['wrong']} "
               f"| {s['suite_seconds']:.0f} | {s['wall']:.0f} |")
     print(f"\n{len(good)} projets, {total}")
@@ -110,6 +122,7 @@ def corpus() -> None:
         print(f"- {instant(x['from'])} — {name} `{x['test']}` : {x['before']} → {x['after']}, "
               f"`{(x['condition'] or 'trouvé par essais')[:90]}`, "
               f"{'confirmé' if x['confirmed'] else 'NON confirmé' if x['confirmed'] is False else 'non vérifié'}")
+    crossings(good)
     for r in rows:
         if "scan" not in r:
             why = (r.get("crash") or r.get("skipped") or "").strip().splitlines()

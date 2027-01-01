@@ -7,6 +7,9 @@ One rule throughout: **the truth comes from runs without the tool**. Either a pr
 `doomsdate` and whose clock is set by `time-machine`, or the original test suite with the system clock
 shifted.
 
+Parts 1 and 2 were measured with commit `2712e2a`, the others with `b4ffe69` or later. What changed in between: the name,
+the wording of the report, and the two defects found on GitHub's machines (part 7).
+
 ## 1. Would it have foreseen failures that really happened?
 
 I searched the history of open-source projects for repairs whose author says that they fix tests broken by the
@@ -82,16 +85,18 @@ repair of `celery` turned out not to concern any test.
 time applies and its two tests already fail. `dulwich` starts 30 days before, because the key in question was
 created in between.
 
-### A failure found in a current project
+### Failures found in a current project
 
 Repository of `dateparser` as of 28 December 2026 (commit `cd349a2`), scanned as if on 17 December:
 
-`tests/test_search.py` builds a date with the current year, the month of April and **today's day**. On a 31st, that
-makes a 31 April, which Python refuses: the whole file no longer loads, and its 733 tests are lost. The tool
-announced 31 December 2026 as the first date, confirmed by runs without instrumentation. The defect was still
-there in that commit, and I have not reported it to the project.
+`tests/test_search.py` builds a date with the current year, the month of April and **today's day** (line 3949). On a
+31st, that makes a 31 April, which Python refuses: the whole file no longer loads, and its 733 tests are lost. The
+tool announces 31 December 2026 as the first date, confirmed by runs without instrumentation. It then finds a second
+defect of the same kind, line 678: on 29 February 2028, the file asks for a 29 February 2014.
 
-*Measured on a slightly earlier version of the code; being measured again.*
+Both defects are in that commit, and I have not reported them to the project. Three of the 733 tests, among those that
+the computation does not cover, are only announced from the second date, which is too late. The scan took 46 minutes
+([raw result](../bench/results/dateparser-cd349a2.json)).
 
 ## 2. Is it wrong on healthy projects?
 
@@ -161,9 +166,7 @@ almost all new to the tool.
 |---|---:|---:|---:|---:|---:|
 | 1. Known | 14 | 14 | 1755 | 0 | 0 |
 | 2. Unseen | 12 | 11 | 2601 | 0 | 4 |
-| 3. Unseen | 32 | 22 | 8370 | 0 | 0 |
-
-*Measured on a slightly earlier version of the code; being measured again.*
+| 3. Unseen | 31 | 22 | 8389 | 0 | 0 |
 
 "Table finished" means that the two years are covered in less than 10 seconds (60 for the first campaign). Otherwise
 the tool returns the beginning of the table and says that it is incomplete.
@@ -186,8 +189,6 @@ result: the number of **wrong answers** served, and the number of computations.
 | `arrow_in_paris` | 885 / 43 200 | 53 985 / 720 | 1 295 985 / 30 | 108 000 / 31 | 0 / 31 |
 | `humanize_natural_day` | 0 / 43 200 | 0 / 720 | 0 / 30 | 0 / 31 | 0 / 1 |
 
-*Measured on a slightly earlier version of the code; being measured again.*
-
 The table also shows where the tool brings nothing: when the answer only changes at midnight, server time, "everything
 expires at midnight" is as right and simpler. It is wrong, however, as soon as a time zone or an hour of the day is
 involved (`croniter`, `arrow_in_paris`).
@@ -196,14 +197,15 @@ involved (`croniter`, `arrow_in_paris`).
 
 | Function | Normal call (µs) | First followed call (µs) | Answer from the cache (µs) |
 |---|---:|---:|---:|
-| `holidays_working_day` | 7.5 | 447.6 | 1.12 |
-| `croniter_next_run` | 200.1 | 5533.2 | 1.12 |
-| `dateutil_renewal` | 1251.9 | 4551.9 | 1.16 |
-| `babel_date` | 27.8 | 565.8 | 1.16 |
-| `arrow_in_paris` | 32.7 | 795.2 | 1.11 |
-| `humanize_natural_day` | 16.3 | 968.3 | 1.17 |
+| `holidays_working_day` | 4.6 | 407.4 | 1.10 |
+| `croniter_next_run` | 109.2 | 33516.0 | 1.07 |
+| `dateutil_renewal` | 481.1 | 4376.4 | 1.12 |
+| `babel_date` | 21.4 | 653.1 | 1.07 |
+| `arrow_in_paris` | 19.1 | 836.2 | 1.07 |
+| `humanize_natural_day` | 6.6 | 1101.4 | 1.09 |
 
-*Measured on a slightly earlier version of the code; being measured again.*
+For `croniter`, which looks for the next date day after day, the first call takes 5 to 60 ms depending on the day of the
+request.
 
 On a tight computing loop, an observed function runs about 7 times as slowly, and 2.2 times as slowly when called
 directly afterwards.
@@ -216,9 +218,7 @@ interval between two requests.
 `bench/fuzz.py` makes programs that combine dates, time zones, strings, containers, loops, exceptions, classes. Each table
 announced is compared with the truth, in particular on both sides of each change.
 
-1,500 programs on the three versions of Python, 232,497 points compared: none wrong, no crash.
-
-*Measured on a slightly earlier version of the code; being measured again.*
+1,500 programs on the three versions of Python (seeds 800 to 802), 233,553 points compared: none wrong, no crash.
 
 ## 6. Random date bombs
 
@@ -227,22 +227,22 @@ when one, two or three circumstances drawn at random meet: a day of the week, a 
 week 53, a list of holidays… The truth does not come from the tool: the same circumstances are evaluated hour by hour
 over ten years, on ordinary dates.
 
-Twelve draws of 100 tests, of which 819 will fail one day and 381 never will:
+Ten draws of 100 tests (seeds 100 to 109), of which 720 will fail one day and 280 never will:
 
 | The test fails | Tests | `doomsdate` | One run 16 years later | Up to 100 evenly spaced dates |
 |---|---:|---:|---:|---:|
-| less than a day per year | 277 | 277 | 0 | 11 |
-| up to a month per year | 340 | 340 | 9 | 240 |
-| more often | 202 | 202 | 75 | 202 |
-| **Total** | **819** | **819** | **84** | **453** |
+| less than a day per year | 262 | 262 | 0 | 19 |
+| up to a month per year | 305 | 305 | 10 | 213 |
+| more often | 153 | 153 | 50 | 151 |
+| **Total** | **720** | **720** | **60** | **383** |
 
-All 819 are announced at the right hour, without false alarm.
+All 720 are announced at the right hour, without false alarm.
 
 **What this measure does not say.** I wrote the generator, and its circumstances are all Python that the tool can follow.
 It measures the search for dates, not the encounter with unknown code. The generator was also used for development: an
 earlier version found 141 failures out of 145 on the first draw, and the following draws showed five missed out of 756. The
-report had flagged all of them as possible. The table was measured after those fixes, but six of
-its twelve draws are the ones that had served to find the last defects, or their close neighbours. The other six were new.
+report had flagged all of them as possible. The table comes from ten draws
+made after those fixes, with seeds never used before.
 
 ## 7. What went wrong
 

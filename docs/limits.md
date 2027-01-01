@@ -72,7 +72,7 @@ five seconds) is only tried. The report says so.
 
 ## Cost
 
-- The first call costs 4 to 100 normal calls, 0.4 to 20 ms on the examples measured; each call
+- The first call costs 9 to 550 normal calls, 0.4 to 60 ms on the examples measured; each call
   served from the cache then takes less than 2 µs. A function whose answer changes faster than it is
   asked for has nothing to gain.
 - Once it has gone through `until`, a function stays instrumented: called directly, it runs about

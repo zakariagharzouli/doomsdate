@@ -77,7 +77,7 @@ au moins cinq secondes) n'est qu'essayé. Le rapport le dit.
 
 ## Coût
 
-- Le premier appel coûte de 4 à 100 fois un appel normal, de 0,4 à 20 ms sur les
+- Le premier appel coûte de 9 à 550 fois un appel normal, de 0,4 à 60 ms sur les
   exemples mesurés ; il faut ensuite moins de 2 µs par appel servi du cache. Une
   fonction dont la réponse change plus vite qu'elle n'est demandée n'a rien à y
   gagner.

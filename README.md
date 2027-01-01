@@ -104,8 +104,8 @@ the next change instead of polling. Try `python examples/shop.py`.
   project it has never seen.
 - **18 healthy projects, 29,200 tests**: 108,121 predictions checked without the tool, none wrong. Three quarters are
   easy ones, about tests that never look at the clock.
-- **819 random date bombs**: all found, at the right hour. One run sixteen years later finds 84, a hundred evenly
-  spaced dates 453. I wrote the generator, and it only makes code that the tool can follow.
+- **720 random date bombs**: all found, at the right hour, without false alarm. One run sixteen years later finds 60, a
+  hundred evenly spaced dates 383. I wrote the generator, and it only makes code that the tool can follow.
 - **Keep in mind**: one run sixteen years later already finds failing tests in most real projects, for much less. `scan`
   adds the instant, the cause, and the cases that such a run misses. Nobody but its author has used it yet.
 

@@ -1,0 +1,22 @@
+# The same circumstances evaluated hour by hour on ordinary dates are the truth.  Seeds 100 to 109, never used before.
+suite 100: 55 observed and 239 untouched runs, 101 s
+suite 101: 48 observed and 240 untouched runs, 101 s
+suite 102: 51 observed and 235 untouched runs, 100 s
+suite 103: 49 observed and 231 untouched runs, 100 s
+suite 104: 49 observed and 245 untouched runs, 102 s
+suite 105: 53 observed and 246 untouched runs, 106 s
+suite 106: 60 observed and 234 untouched runs, 105 s
+suite 107: 59 observed and 248 untouched runs, 107 s
+suite 108: 51 observed and 232 untouched runs, 95 s
+suite 109: 51 observed and 227 untouched runs, 97 s
+
+720 tests will fail within ten years, 280 will not
+  doomsdate      720 found, 720 with the right first hour, 0 false alarms
+                  0 not found, but reported as not fully accounted for; 0 wrongly said to be accounted for
+  16 years later    60 found (one run, no date)
+  evenly spaced    383 found (up to 100 runs, no date)
+
+the test fails              tests    doomsdate  16 years  spaced
+less than a day a year        262          262         0      19
+up to a month a year          305          305        10     213
+more                          153          153        50     151

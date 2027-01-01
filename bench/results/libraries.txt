@@ -1,16 +1,16 @@
 function                       periods  runs  seconds  checked  wrong  complete
-holidays_working_day               222     3     0.10      450      0  True
+holidays_working_day               222     3     0.14      450      0  True
 holidays_name_of_the_day            45    23     0.01      135      0  True
-croniter_next_run                    9    50     5.31       27      0  True
-humanize_natural_day                 5     4     0.08       15      0  True
-humanize_natural_date                7     5     0.00       21      0  True
+croniter_next_run                    9    50     4.05       27      0  True
+humanize_natural_day                 5     4     0.05       15      0  True
+humanize_natural_date                7     5     0.01       21      0  True
 humanize_age                         3     3     0.03        9      0  True
-arrow_humanize                            60     3.65      120      0  (calls of until; the answer changes at 39 of the 60 announced ends)
-arrow_floor                          9    17     0.43       27      0  True
-arrow_in_paris                     735   735     2.07      450      0  True
-babel_date                         731   732     1.06      450      0  True
-dateutil_age                         3    71     0.86        9      0  True
-dateutil_next_first_monday          25    25     0.10       75      0  True
-dateutil_renewal                    24    24     0.14       72      0  True
+arrow_humanize                            60     3.12      120      0  (calls of until; the answer changes at 39 of the 60 announced ends)
+arrow_floor                          9    17     0.53       27      0  True
+arrow_in_paris                     735   735     2.01      450      0  True
+babel_date                         731   732     1.53      450      0  True
+dateutil_age                         3    71     0.82        9      0  True
+dateutil_next_first_monday          25    25     0.09       75      0  True
+dateutil_renewal                    24    24     0.11       72      0  True
 jwt_state                            3     3     0.08        9      0  True
 jwt_almost_expired                   2     2     0.00        6      0  True

@@ -88,9 +88,9 @@ L'outil existe aussi comme action GitHub : voir l'exemple dans la
   au point ; ils ne disent pas ce qu'il vaudrait sur un projet jamais vu.
 - **18 projets sains, 29 200 tests** : 108 121 prévisions vérifiées sans l'outil, aucune fausse.
   Les trois quarts sont faciles, car elles portent sur des tests qui ne regardent pas l'heure.
-- **819 pannes tirées au hasard** : toutes trouvées, à la bonne heure. Une exécution seize ans
-  plus tard en trouve 84, cent dates régulières 453. Le générateur est de moi, et ne produit que
-  du code que l'outil sait suivre.
+- **720 pannes tirées au hasard** : toutes trouvées, à la bonne heure, sans fausse alerte. Une exécution seize
+  ans plus tard en trouve 60, cent dates régulières 383. Le générateur est de moi, et ne produit que du code que
+  l'outil sait suivre.
 - **À savoir** : une simple exécution seize ans plus tard trouve déjà des tests fautifs dans la
   plupart des vrais projets, pour bien moins cher. `scan` ajoute l'instant, la cause, et les cas
   qu'elle manque. Personne d'autre que son auteur ne l'a encore utilisé.

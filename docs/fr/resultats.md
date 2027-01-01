@@ -8,6 +8,9 @@ processus qui ne charge jamais `doomsdate` et dont l'horloge est réglée par
 `time-machine`, soit la suite de tests d'origine avec l'horloge du système
 décalée.
 
+Les parties 1 et 2 ont été mesurées avec le commit `2712e2a`, les autres avec `b4ffe69` ou un commit suivant. Ce qui a
+changé entre-temps : le nom, les mots du rapport, et les deux défauts trouvés sur les machines de GitHub (partie 7).
+
 ## 1. Aurait-il prévu des pannes qui ont vraiment eu lieu ?
 
 J'ai cherché, dans l'historique de projets libres, des réparations dont l'auteur
@@ -95,18 +98,19 @@ annoncés. L'outil avait signalé l'un comme échouant au hasard et un autre com
 180 jours avant, c'est l'heure d'été, et ses deux tests échouent déjà. `dulwich` part 30
 jours avant, car la clé en cause a été créée entre-temps.
 
-### Une panne qui n'a pas encore eu lieu
+### Des pannes trouvées dans un projet actuel
 
 Dépôt de `dateparser` dans son état du 28 décembre 2026 (commit `cd349a2`), parcours
 lancé comme si l'on était le 17 décembre :
 
-`tests/test_search.py` fabrique une date avec l'année en cours, le mois d'avril et **le
-jour d'aujourd'hui**. Le 31 du mois, cela donne un 31 avril, et Python refuse : le fichier
-entier ne se charge plus, soit 733 tests perdus. L'outil annonçait le 31 décembre 2026 comme
-première date, confirmée par des exécutions sans instrument. Le défaut était toujours présent
-dans ce commit, et je ne l'ai pas signalé au projet.
+`tests/test_search.py` fabrique une date avec l'année en cours, le mois d'avril et **le jour d'aujourd'hui** (ligne
+3949). Le 31 du mois, cela donne un 31 avril, et Python refuse : le fichier entier ne se charge plus, soit 733 tests
+perdus. L'outil annonce le 31 décembre 2026 comme première date, confirmée par des exécutions sans instrument. Il trouve
+ensuite un second défaut du même genre, ligne 678 : le 29 février 2028, le fichier demande un 29 février 2014.
 
-*Mesuré sur une version un peu antérieure du code ; à refaire sur la version finale.*
+Les deux défauts sont présents dans ce commit, et je ne les ai pas signalés au projet. Trois des 733 tests, parmi ceux que
+le calcul ne couvre pas, ne sont annoncés qu'à partir de la seconde date, ce qui est trop tard. Le parcours a pris
+46 minutes ([résultat brut](../../bench/results/dateparser-cd349a2.json)).
 
 ## 2. Se trompe-t-il sur des projets sains ?
 
@@ -184,9 +188,7 @@ dernières avec des bibliothèques presque toutes nouvelles pour l'outil.
 |---|---:|---:|---:|---:|---:|
 | 1. Connues | 14 | 14 | 1755 | 0 | 0 |
 | 2. Inédites | 12 | 11 | 2601 | 0 | 4 |
-| 3. Inédites | 32 | 22 | 8370 | 0 | 0 |
-
-*Mesuré sur une version un peu antérieure du code ; à refaire sur la version finale.*
+| 3. Inédites | 31 | 22 | 8389 | 0 | 0 |
 
 « Table finie » veut dire que les deux ans sont couverts en moins de 10 secondes
 (60 pour la première campagne). Sinon l'outil rend le début de la table et dit
@@ -212,8 +214,6 @@ nombre de **réponses fausses** servies, et le nombre de calculs.
 | `arrow_in_paris` | 885 / 43 200 | 53 985 / 720 | 1 295 985 / 30 | 108 000 / 31 | 0 / 31 |
 | `humanize_natural_day` | 0 / 43 200 | 0 / 720 | 0 / 30 | 0 / 31 | 0 / 1 |
 
-*Mesuré sur une version un peu antérieure du code ; à refaire sur la version finale.*
-
 Le tableau montre aussi où l'outil n'apporte rien : quand la réponse ne change
 qu'à minuit, heure du serveur, « tout expire à minuit » est aussi juste et plus
 simple. Il se trompe en revanche dès qu'un fuseau ou une heure de la journée
@@ -223,14 +223,15 @@ intervient (`croniter`, `arrow_in_paris`).
 
 | Fonction | Appel normal (µs) | Premier appel suivi (µs) | Réponse du cache (µs) |
 |---|---:|---:|---:|
-| `holidays_working_day` | 7.5 | 447.6 | 1.12 |
-| `croniter_next_run` | 200.1 | 5533.2 | 1.12 |
-| `dateutil_renewal` | 1251.9 | 4551.9 | 1.16 |
-| `babel_date` | 27.8 | 565.8 | 1.16 |
-| `arrow_in_paris` | 32.7 | 795.2 | 1.11 |
-| `humanize_natural_day` | 16.3 | 968.3 | 1.17 |
+| `holidays_working_day` | 4.6 | 407.4 | 1.10 |
+| `croniter_next_run` | 109.2 | 33516.0 | 1.07 |
+| `dateutil_renewal` | 481.1 | 4376.4 | 1.12 |
+| `babel_date` | 21.4 | 653.1 | 1.07 |
+| `arrow_in_paris` | 19.1 | 836.2 | 1.07 |
+| `humanize_natural_day` | 6.6 | 1101.4 | 1.09 |
 
-*Mesuré sur une version un peu antérieure du code ; à refaire sur la version finale.*
+Pour `croniter`, qui cherche la prochaine date jour après jour, le premier appel va de 5 à 60 ms selon le jour où
+l'on demande.
 
 Sur une boucle de calcul serrée, une fonction observée tourne environ 7 fois plus
 lentement, et 2,2 fois plus lentement quand elle est appelée directement ensuite.
@@ -245,10 +246,8 @@ demandes.
 conteneurs, boucles, exceptions, classes. Chaque table annoncée est comparée à la
 vérité, en particulier de part et d'autre de chaque changement.
 
-1 500 programmes sur les trois versions de Python, 232 497 points comparés : aucun faux,
-aucun plantage.
-
-*Mesuré sur une version un peu antérieure du code ; à refaire sur la version finale.*
+1 500 programmes sur les trois versions de Python (graines 800 à 802), 233 553 points comparés :
+aucun faux, aucun plantage.
 
 ## 6. Des pannes tirées au hasard
 
@@ -259,25 +258,24 @@ date butoir, une semaine 53, une liste de jours fériés… La vérité ne vient
 les mêmes circonstances sont évaluées heure par heure pendant dix ans, sur des dates
 ordinaires.
 
-Douze tirages de 100 tests, dont 819 échoueront un jour et 381 jamais :
+Dix tirages de 100 tests (graines 100 à 109), dont 720 échoueront un jour et 280 jamais :
 
 | Le test échoue | Tests | `doomsdate` | Une exécution 16 ans plus tard | Jusqu'à 100 dates régulières |
 |---|---:|---:|---:|---:|
-| moins d'un jour par an | 277 | 277 | 0 | 11 |
-| jusqu'à un mois par an | 340 | 340 | 9 | 240 |
-| plus souvent | 202 | 202 | 75 | 202 |
-| **Total** | **819** | **819** | **84** | **453** |
+| moins d'un jour par an | 262 | 262 | 0 | 19 |
+| jusqu'à un mois par an | 305 | 305 | 10 | 213 |
+| plus souvent | 153 | 153 | 50 | 151 |
+| **Total** | **720** | **720** | **60** | **383** |
 
-Les 819 sont annoncées à la bonne heure, sans fausse alerte.
+Les 720 sont annoncées à la bonne heure, sans fausse alerte.
 
 **Ce que cette mesure ne dit pas.** J'ai écrit le générateur, et ses circonstances sont
 toutes du Python que l'outil sait suivre. Elle mesure la recherche des dates, pas la
 rencontre avec du code inconnu. Et elle a servi, elle aussi, à la mise au
 point : la version précédente trouvait 141 pannes sur 145 au premier tirage, et les tirages
 suivants en ont montré cinq manquées sur 756. Le rapport les signalait toutes comme
-possibles. Le tableau a été mesuré après ces corrections,
-mais six de ses douze tirages sont ceux qui avaient servi à trouver les derniers défauts ou
-leurs voisins immédiats. Les six autres étaient neufs.
+possibles. Le tableau vient de dix tirages faits
+après ces corrections, avec des graines jamais utilisées.
 
 ## 7. Ce qui n'a pas marché
 

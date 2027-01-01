@@ -5,37 +5,37 @@ holidays_working_day         1 minute            266     43200
 holidays_working_day           1 hour          16196       720
 holidays_working_day            1 day         388796        30
 holidays_working_day         midnight              0        31
-holidays_working_day      doomsdate              0        12
+holidays_working_day        doomsdate              0        12
 croniter_next_run            1 minute             59     43200
 croniter_next_run              1 hour           3599       720
 croniter_next_run               1 day          86399        30
 croniter_next_run            midnight         126000        31
-croniter_next_run         doomsdate              0        13
+croniter_next_run           doomsdate              0        13
 dateutil_renewal             1 minute             30     43200
 dateutil_renewal               1 hour           1800       720
 dateutil_renewal                1 day          43200        30
 dateutil_renewal             midnight              0        31
-dateutil_renewal          doomsdate              0         2
+dateutil_renewal            doomsdate              0         2
 babel_date                   1 minute            885     43200
 babel_date                     1 hour          53985       720
 babel_date                      1 day        1295985        30
 babel_date                   midnight              0        31
-babel_date                doomsdate              0        31
+babel_date                  doomsdate              0        31
 arrow_in_paris               1 minute            885     43200
 arrow_in_paris                 1 hour          53985       720
 arrow_in_paris                  1 day        1295985        30
 arrow_in_paris               midnight         108000        31
-arrow_in_paris            doomsdate              0        31
+arrow_in_paris              doomsdate              0        31
 humanize_natural_day         1 minute              0     43200
 humanize_natural_day           1 hour              0       720
 humanize_natural_day            1 day              0        30
 humanize_natural_day         midnight              0        31
-humanize_natural_day      doomsdate              0         1
+humanize_natural_day        doomsdate              0         1
 
 function                  plain call  first until  cached hit   (µs)
-holidays_working_day             7.5        447.6        1.12
-croniter_next_run              200.1       5533.2        1.12
-dateutil_renewal              1251.9       4551.9        1.16
-babel_date                      27.8        565.8        1.16
-arrow_in_paris                  32.7        795.2        1.11
-humanize_natural_day            16.3        968.3        1.17
+holidays_working_day             4.6        407.4        1.10
+croniter_next_run              109.2      33516.0        1.07
+dateutil_renewal               481.1       4376.4        1.12
+babel_date                      21.4        653.1        1.07
+arrow_in_paris                  19.1        836.2        1.07
+humanize_natural_day             6.6       1101.4        1.09

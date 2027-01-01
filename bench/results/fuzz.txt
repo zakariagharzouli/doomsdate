@@ -1,0 +1,3 @@
+{"programs": 500, "volatile": 0, "periods": 961079, "points": 77000, "runs": 15563, "wrong_programs": 0, "wrong_points": 0, "complete": 281, "crashes": 0, "seconds": 289.5274144180021}
+{"programs": 500, "volatile": 0, "periods": 795444, "points": 76676, "runs": 14884, "wrong_programs": 0, "wrong_points": 0, "complete": 298, "crashes": 0, "seconds": 309.7108859369937}
+{"programs": 500, "volatile": 0, "periods": 3503991, "points": 79877, "runs": 14284, "wrong_programs": 0, "wrong_points": 0, "complete": 326, "crashes": 0, "seconds": 280.9067987119961}

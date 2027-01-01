@@ -373,7 +373,7 @@ def pytest_runtest_makereport(item, call):
     p = ephemerides("scan", "--from", "2026-07-01T10:00", "--json", "out.json", "-q", "--", sys.executable, "-m", "pytest", "-q", cwd=str(tmp_path))
     data = json.loads((tmp_path / "out.json").read_text())
     got = {c["test"].split("::")[-1]: c for c in data["changes"]}
-    assert got["test_light"]["from"].startswith("2030-01-01T00:00:00") and got["test_light"]["exact"], p.stdout
+    assert got["test_light"]["from"].startswith("2030-01-01T00:00:00") and got["test_light"]["exact"], p.stdout + str(data)
     assert got["test_heavy"]["from"].startswith("2031-01-01T00:0"), p.stdout
     assert "takes more than" in data["not_followable"]["test_a.py::test_heavy"]
 

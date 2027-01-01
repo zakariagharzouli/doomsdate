@@ -139,7 +139,7 @@ class Outcomes:
         os.replace(tmp, self.orders["out"])
 
 
-class TooSlow(BaseException):
+class TooSlow(pytest.fail.Exception):
     """Raised inside a test that would hold up all the others."""
 
 
@@ -287,7 +287,7 @@ class Observer(Outcomes):
                 signal.setitimer(signal.ITIMER_REAL, max(self.slow, 5.0))  # should the test go on, or its teardown last
                 why = f"not observed: it takes more than {self.slow:.0f} s when the clock is followed"
                 self.tests[name]["slow"] = why  # whatever becomes of the exception
-                raise TooSlow(why)
+                raise TooSlow(why, pytrace=False)  # it may have struck where there is no line to show
             signal.setitimer(signal.ITIMER_REAL, 0.5)
         signal.signal(signal.SIGALRM, stop)
         signal.setitimer(signal.ITIMER_REAL, self.slow)

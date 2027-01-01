@@ -34,7 +34,6 @@ import operator
 import os
 import re
 import sys
-import threading
 import time
 import types
 import weakref
@@ -1033,10 +1032,14 @@ def _cache_file(source: bytes | str, path: str, kind: str = "") -> str | None:
     return os.path.join(folder, hashlib.sha256(path.encode() + b"\0" + data).hexdigest()[:32] + kind)
 
 
+def _read(path: str) -> bytes:
+    """Like ``import`` does: programs that forbid reading files in an event loop let it through."""
+    return machinery.SourceFileLoader("", path).get_data(path)
+
+
 def _load(file: str | None) -> Any:
     try:
-        with open(file, "rb") as fh:  # type: ignore[arg-type]
-            return marshal.loads(fh.read())
+        return marshal.loads(_read(file))  # type: ignore[arg-type]
     except (OSError, ValueError, EOFError, TypeError):
         return None
 
@@ -1044,14 +1047,7 @@ def _load(file: str | None) -> Any:
 def _store(file: str | None, x: Any) -> None:
     if file is None:
         return
-    try:
-        os.makedirs(os.path.dirname(file), exist_ok=True)
-        tmp = f"{file}.{os.getpid()}.{threading.get_ident()}"
-        with open(tmp, "wb") as fh:
-            fh.write(marshal.dumps(x))
-        os.replace(tmp, file)
-    except OSError:
-        pass
+    machinery.SourceFileLoader("", file).set_data(file, marshal.dumps(x))  # all at once, or not at all
 
 
 _original_get_code = machinery.SourceFileLoader.get_code
@@ -1268,8 +1264,7 @@ def swap_code(f: Any, table: dict) -> bool:
 def _text(path: str, globals_: dict) -> bytes | str | None:
     if os.path.isfile(path):
         try:
-            with open(path, "rb") as fh:
-                return fh.read()
+            return _read(path)
         except OSError:
             return None
     return "".join(linecache.getlines(path, globals_)) or None  # typed in a notebook or at the prompt

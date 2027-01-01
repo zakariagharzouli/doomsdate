@@ -68,6 +68,10 @@ ne regarde jamais l'horloge. « Calculés » : couvert par le
 calcul sur les dix ans. « Essayés » : l'heure part vers du code qu'on ne suit pas,
 le test n'est essayé qu'à quelques dates.
 
+### Des tests exposés à un instant malheureux
+
+@@CROSSINGS@@
+
 Ces projets ont été choisis parce qu'ils manipulent des dates ; ils ne
 représentent pas l'ensemble des projets Python.
 

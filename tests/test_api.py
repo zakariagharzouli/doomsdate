@@ -842,3 +842,24 @@ def test_a_zone_that_no_longer_changes_did_change(monkeypatch):
     assert ex.value == 210
     assert region.at(lo) and region.at(at) and region.at(hi - day)
     assert region.at(lo + 200 * day) is None  # July 2021
+
+
+def test_a_module_imported_in_an_event_loop_where_files_may_not_be_read(tmp_path, monkeypatch):
+    """Guards such as blockbuster let imports read files, and nothing else."""
+    (tmp_path / "late_module.py").write_text("import datetime\ndef year(): return datetime.date.today().year\n")
+    monkeypatch.syspath_prepend(str(tmp_path))
+    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "cache"))
+
+    async def f():
+        import late_module
+        return late_module.year()
+
+    def forbidden(*a, **k):
+        raise RuntimeError("blocking call")
+    monkeypatch.setattr(builtins, "open", forbidden)
+    monkeypatch.setattr(io, "open", forbidden)
+    for _ in range(2):  # written to the cache, then read from there
+        r = ephemerides.until(lambda: asyncio.run(f()))
+        assert r.value == date.today().year and r.valid_until.astimezone().month == 1
+        sys.modules.pop("late_module")
+    assert list((tmp_path / "cache").rglob("*")), "nothing was cached"

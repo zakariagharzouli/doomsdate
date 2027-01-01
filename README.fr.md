@@ -68,7 +68,7 @@ lieu d'interroger en boucle.
 Python 3.11 à 3.13, aucune dépendance.
 
 ```console
-$ git clone https://github.com/@@OWNER@@/doomsdate && cd doomsdate
+$ git clone https://github.com/zakariagharzouli/doomsdate && cd doomsdate
 $ pip install . pytest
 $ python examples/shop.py
 $ doomsdate scan --from 2026-07-01 -- python -m pytest -q examples/test_bombs.py

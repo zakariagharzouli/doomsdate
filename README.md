@@ -24,7 +24,7 @@ trying dates.
 ## See it
 
 ```console
-$ git clone https://github.com/@@OWNER@@/doomsdate && cd doomsdate
+$ git clone https://github.com/zakariagharzouli/doomsdate && cd doomsdate
 $ pip install . pytest
 $ doomsdate scan --from 2026-07-01 -- python -m pytest -q examples/test_bombs.py
 ```
@@ -42,7 +42,7 @@ says what it rests on: which tests were computed over the whole period, and whic
 
 ## Use it on your project
 
-`pip install git+https://github.com/@@OWNER@@/doomsdate`, then put `doomsdate scan --` in front of the command
+`pip install git+https://github.com/zakariagharzouli/doomsdate`, then put `doomsdate scan --` in front of the command
 that runs your tests:
 
 ```console
@@ -68,7 +68,7 @@ jobs:
       - uses: actions/setup-python@v7
         with: {python-version: "3.13"}
       - run: pip install -e . pytest      # whatever your tests need
-      - uses: @@OWNER@@/doomsdate@v0.1.0
+      - uses: zakariagharzouli/doomsdate@v0.1.0
         with:
           command: python -m pytest
 ```
@@ -99,7 +99,15 @@ the next change instead of polling. Try `python examples/shop.py`.
 
 ## Does it work?
 
-@@RESULTS@@
+- **23 real failures of open-source projects**, replayed as if 180 days earlier: in 22 cases, the tool announces the
+  failure that the author later repaired. These cases were used to develop it; they do not tell how it would do on a
+  project it has never seen.
+- **18 healthy projects, 29,200 tests**: 108,121 predictions checked without the tool, none wrong. Three quarters are
+  easy ones, about tests that never look at the clock.
+- **819 random date bombs**: all found, at the right hour. One run sixteen years later finds 84, a hundred evenly
+  spaced dates 453. I wrote the generator, and it only makes code that the tool can follow.
+- **Keep in mind**: one run sixteen years later already finds failing tests in most real projects, for much less. `scan`
+  adds the instant, the cause, and the cases that such a run misses. Nobody but its author has used it yet.
 
 Details, method and failures: [docs/results.md](docs/results.md).
 

@@ -1,142 +1,132 @@
-# doomsdate
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/banner-dark.png">
+    <img src="docs/images/banner-light.png" width="860" alt="doomsdate. Computes the exact moment your Python tests will start to fail. Example: 6 tests pass on 1 July 2026, one will fail on 2028-02-29 at 00:00:00 UTC.">
+  </picture>
+</p>
 
-**Calcule à quel instant futur un programme Python changera de comportement, ou
-tombera en panne, à cause de la date.**
+<p align="center">
+  <a href="../../actions/workflows/tests.yml"><img src="../../actions/workflows/tests.yml/badge.svg" alt="tests"></a>
+  <img src="https://img.shields.io/badge/python-3.11%20%E2%80%93%203.13-14171c" alt="Python 3.11 to 3.13">
+  <img src="https://img.shields.io/badge/dependencies-none-14171c" alt="no dependency">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-14171c" alt="MIT licence"></a>
+</p>
 
-*([English version](README.en.md))*
+<p align="center"><b><a href="README.fr.md">Version française</a></b></p>
 
-Un programme ne connaît pas l'avenir de ses entrées, sauf d'une : l'horloge. On
-sait déjà ce qu'elle affichera dans trois ans. `doomsdate` suit l'heure à
-travers du code Python ordinaire et en déduit, par calcul et non par essais, les
-instants où ce code se comportera autrement. Il en tire deux outils.
+A test that passes today may fail in eight months: an expired certificate, a hard-coded year, 29 February.
+You usually find out on the day everything is blocked.
 
-## 1. Savoir quand vos tests vont casser
+`doomsdate` tells you now. The clock is the only input of a program whose future is known, so the tool follows
+the time through your ordinary Python code and **computes** when that code will behave differently, instead of
+trying dates.
 
-Un test qui passe aujourd'hui peut échouer dans huit mois : certificat périmé,
-année écrite en dur, 29 février. D'habitude, on le découvre le jour où tout se
-bloque.
+## See it
+
+```console
+$ git clone https://github.com/@@OWNER@@/doomsdate && cd doomsdate
+$ pip install . pytest
+$ doomsdate scan --from 2026-07-01 -- python -m pytest -q examples/test_bombs.py
+```
+
+<img src="docs/images/report.png" width="860" alt="Report of doomsdate on the example suite: three tests will fail, with the exact instant, the condition, the line and the error of each; a fourth one fails if midnight falls while it runs.">
+
+Every announcement gives the **instant**, the **condition** and the **line**. It is then confirmed by runs
+*without any instrumentation*, just before and just after, under a shifted system clock. The end of the report
+says what it rests on: which tests were computed over the whole period, and which were only tried at some dates.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/chart-dark.png">
+  <img src="docs/images/chart-light.png" width="860" alt="Ten years of the example suite. test_subscription fails on 29 February 2028, 2032 and 2036; test_youth_discount from 2028-11-03; test_token from 2030-03-17 17:46:40 UTC. None of 100 evenly spaced runs lands on a 29 February.">
+</picture>
+
+## Use it on your project
+
+`pip install git+https://github.com/@@OWNER@@/doomsdate`, then put `doomsdate scan --` in front of the command
+that runs your tests:
 
 ```console
 $ doomsdate scan -- pytest
+$ doomsdate scan --years 5 --json report.json -- python -m pytest tests/unit
 ```
 
-Extrait réel, sur [`examples/test_bombes.py`](examples/test_bombes.py), avec
-`--from 2026-07-01` pour faire comme si l'on était le 1ᵉʳ juillet 2026 :
+It exits with 1 if a test is going to fail. A scan takes about thirty times as long as your suite, sometimes much
+more: run it at night or once a week rather than on every change.
 
-```text
-3 of 6 tests will change outcome before 2036-06-30:
+### As a GitHub Action
 
-examples/test_bombes.py::test_abonnement
-    passed now, FAILS from 2028-02-29 00:00:00 UTC until 2028-03-01 00:00:00 UTC, 3 such stretches
-    because now.date().replace((now.date().year + 1))  (examples/test_bombes.py:14)
-    error   examples/test_bombes.py:14: ValueError: day is out of range for month
-    confirmed by untouched runs before and after
-
-examples/test_bombes.py::test_jeton
-    passed now, FAILS from 2030-03-17 17:46:40 UTC
-    because now < 1900000000  (examples/test_bombes.py:33)
-    …
-
-1 test fails if the clock turns at the wrong moment, which trying dates would not show:
-
-examples/test_bombes.py::test_recu
-    seen to fail, untouched, when 2026-07-02 00:00:00 UTC falls between two clock readings of the test
-    because now.date() == now.date()  (examples/test_bombes.py:52)
-    …
-    the two readings were 0.0102 s apart; such instants come every day on average: about one run in 8,500,000
+```yaml
+name: doomsdate
+on:
+  schedule: [{cron: "17 3 * * 1"}]   # every Monday night
+  workflow_dispatch:
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.13"}
+      - run: pip install -e . pytest      # whatever your tests need
+      - uses: @@OWNER@@/doomsdate@v0.1.0
+        with:
+          command: python -m pytest
 ```
 
-Le rapport donne l'instant, la condition et la ligne. Chaque annonce est
-**confirmée par des exécutions sans aucun instrument**, juste avant et juste
-après, avec l'horloge du système décalée. Le rapport dit aussi sur quoi il
-repose : quels tests ont été couverts par le calcul sur toute la période, et
-lesquels ont seulement été essayés à quelques dates.
+The report appears in the summary of the job. Options: `years`, `max-runs`, `working-directory`, and `fail: "false"`
+to be warned without breaking the build.
 
-Il trouve aussi les tests qui n'échouent que si **minuit tombe pendant qu'ils
-tournent**, entre deux lectures de l'heure. Essayer des dates ne montre pas ces
-pannes-là ; l'outil calcule l'instant, puis le provoque.
-
-## 2. Garder un résultat exactement aussi longtemps qu'il est vrai
+## The same idea, for caches
 
 ```python
 from doomsdate import cached, until, timeline
 
 @cached
-def etat_du_magasin():          # horaires, jours fériés, fuseau : aucune durée à choisir
+def shop_state():               # opening hours, holidays, time zone: no lifetime to choose
     ...
 
-r = until(etat_du_magasin)
-r.value          # "ouvert jusqu'à 19 h"
-r.valid_until    # 2026-12-31 19:00 à Paris
-r.cause          # now.hour < 19  (boutique.py:32, in etat)
+r = until(shop_state)
+r.value          # "open until 19:00"
+r.valid_until    # 2026-12-31 19:00 in Paris
+r.cause          # now.hour < 19  (shop.py:32, in state)
 
-t = timeline(etat_du_magasin, debut, fin)   # tous les résultats futurs, sans trou
+t = timeline(shop_state, start, end)   # every future result, without gaps
 ```
 
-On met d'habitude en cache avec une durée de vie devinée. Trop longue, elle sert
-des réponses fausses ; trop courte, elle recalcule pour rien. Ici la durée est
-**déduite du code**, bibliothèques tierces non modifiées comprises.
+The lifetime of a cache is usually guessed: too long, it serves wrong answers; too short, it recomputes for
+nothing. Here it is **derived from the code**, unmodified third-party libraries included. `changes(f)` sleeps until
+the next change instead of polling. Try `python examples/shop.py`.
 
-`changes(f)` fait de même pour attendre : il dort jusqu'au prochain changement au
-lieu d'interroger en boucle.
+## Does it work?
 
-## Installation
+@@RESULTS@@
 
-Python 3.11 à 3.13, aucune dépendance.
+Details, method and failures: [docs/results.md](docs/results.md).
+
+## When not to use it
+
+- The result also depends on something other than the time (database, network): `valid_until` knows nothing about it.
+- The result shows the time to the second or finer: there is nothing to keep.
+- "Everything expires at midnight" is enough for you: it is simpler, and just as right for a function that only
+  changes at midnight, server time.
+- You use `pendulum` or `whenever`: right answers, but no guaranteed lifetime.
+- A mistake would be costly and nothing else would catch it. The tool is young; several serious flaws were found
+  and fixed while it was being finished.
+
+Python 3.11 to 3.13. `scan` needs Linux and a C compiler: it builds, on first use, the small library that shifts the
+system clock. The rest was only tried on Linux. Not on PyPI yet.
+
+## Learn more
+
+- [How it works](docs/how-it-works.md)
+- [Measured results](docs/results.md), including what went wrong
+- [Limits](docs/limits.md)
+- [Prior art, and what is new](docs/prior-art.md): the principle dates from 2006, the capability seems new
 
 ```console
-$ git clone <ce dépôt> && cd doomsdate
-$ pip install .
-$ python examples/boutique.py
-$ doomsdate scan --from 2026-07-01 -- python -m pytest -q examples/test_bombes.py
+$ pip install -e '.[test]' && pytest        # about ten minutes
+$ python bench/fuzz.py --programs 200       # random programs against the truth
 ```
 
-`scan` demande Linux et un compilateur C (`gcc` ou `clang`) : il compile au
-premier lancement la petite bibliothèque qui décale l'horloge du système. Le
-paquet n'est pas publié sur PyPI.
-
-## Est-ce que ça marche ?
-
-- **23 vraies pannes de projets libres**, rejouées comme si l'on était 180 jours plus tôt :
-  dans 22 cas, l'outil annonce la panne que l'auteur a réparée. Ces cas ont servi à le mettre
-  au point ; ils ne disent pas ce qu'il vaudrait sur un projet jamais vu.
-- **18 projets sains, 29 200 tests** : 108 121 prévisions vérifiées sans l'outil, aucune fausse.
-  Les trois quarts sont faciles, car elles portent sur des tests qui ne regardent pas l'heure.
-- **819 pannes tirées au hasard** : toutes trouvées, à la bonne heure. Une exécution seize ans
-  plus tard en trouve 84, cent dates régulières 453. Le générateur est de moi, et ne produit que
-  du code que l'outil sait suivre.
-- **À savoir** : une simple exécution seize ans plus tard trouve déjà des tests fautifs dans la
-  plupart des vrais projets, pour bien moins cher. `scan` ajoute l'instant, la cause, et les cas
-  qu'elle manque. Personne d'autre que son auteur ne l'a encore utilisé.
-
-Détail, méthode et échecs : [docs/resultats.md](docs/resultats.md).
-
-## Quand ne pas s'en servir
-
-- Le résultat dépend aussi d'autre chose que l'heure (base de données, réseau) :
-  `valid_until` n'en sait rien.
-- Le résultat affiche l'heure à la seconde ou plus finement : il n'y a rien à
-  garder.
-- « Tout expire à minuit » suffit à votre cas : c'est plus simple, et aussi
-  juste pour une fonction qui ne change qu'à minuit, heure du serveur.
-- Vous utilisez `pendulum` ou `whenever` : réponses justes, mais aucune durée
-  garantie.
-- Une erreur coûterait cher et rien d'autre ne la rattraperait. L'outil est
-  jeune ; plusieurs failles sérieuses y ont été trouvées et corrigées pendant sa
-  mise au point ([récit](docs/mecanisme.md#le-point-délicat--les-frontières)).
-
-La liste complète est dans [docs/limites.md](docs/limites.md).
-
-## Pour aller plus loin
-
-- [Comment ça marche](docs/mecanisme.md)
-- [Résultats mesurés](docs/resultats.md)
-- [Limites](docs/limites.md)
-- [État de l'art, et ce qui est nouveau](docs/art-anterieur.md)
-
-```console
-$ pip install -e '.[test]' && pytest        # environ dix minutes
-$ python bench/fuzz.py --programs 200       # programmes aléatoires contre la vérité
-```
-
-Licence MIT.
+Found a wrong prediction? That is the most useful thing you can report: open an issue with the code, even a
+few lines of it. MIT licence. This project was written with an AI assistant, Claude.

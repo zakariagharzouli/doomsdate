@@ -1,7 +1,7 @@
 # Résultats mesurés
 
 Tout ce qui suit a été exécuté. Les programmes de mesure sont dans
-[`bench/`](../bench), leurs sorties brutes dans [`bench/results/`](../bench/results).
+[`bench/`](../../bench), leurs sorties brutes dans [`bench/results/`](../../bench/results).
 
 Une règle partout : **la vérité vient d'exécutions sans l'outil**. Soit un
 processus qui ne charge jamais `doomsdate` et dont l'horloge est réglée par
@@ -71,7 +71,7 @@ exécutions sont notées « observées + sans instrument ».
 sans l'outil : 32 813 comparaisons, 5 démenties. Les cinq viennent de trois tests de
 `pysaml2-2020` qui échouent de temps en temps au hasard, quelle que soit la date. Relancés
 40 fois sans l'outil à une même date, ils échouent de 1 à 3 fois
-([`by_chance.txt`](../bench/results/by_chance.txt)). À l'inverse, quatre tests de
+([`by_chance.txt`](../../bench/results/by_chance.txt)). À l'inverse, quatre tests de
 `pysaml2-2024`, de la même famille, ont échoué à certaines de ces dates sans avoir été
 annoncés. L'outil avait signalé l'un comme échouant au hasard et un autre comme douteux.
 

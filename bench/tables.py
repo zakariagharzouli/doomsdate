@@ -1,4 +1,4 @@
-"""Tables of ``docs/resultats.md`` from what the other programs recorded.
+"""Tables of ``docs/results.md`` from what the other programs recorded.
 
     python bench/tables.py retro | corpus | libraries | ttl | costs
 """
@@ -42,7 +42,7 @@ def contradictions(r: dict, bad: list[dict]) -> tuple[int, list[str]]:
                 continue  # nothing was said about that date
             n += 1
             if (c["test"] in failed) != expected:
-                wrong.append(f"{r['name']} `{c['test']}` {at:%Y-%m-%d} : {'échoue' if c['test'] in failed else 'passe'}")
+                wrong.append(f"{r['name']} `{c['test']}` {at:%Y-%m-%d} : {'fails' if c['test'] in failed else 'passes'}")
     return n, wrong
 
 
@@ -50,16 +50,16 @@ def crossings(rows: list[dict]) -> None:
     """Tests that fail when midnight, or another instant, falls between two of their clock readings."""
     found = [(r["name"], t) for r in rows if "scan" in r
              for t in r["scan"]["fail_when_an_instant_passes_during_the_test"]]
-    print(f"\n{len(found)} tests échouent si un instant passe pendant qu'ils tournent :")
+    print(f"\n{len(found)} tests fail if an instant passes while they run:")
     for name, t in found:
         print(f"- {name} `{t['test']}` : {instant(t['seen_at'])}, `{t['condition'][:80]}`, "
-              f"{'depuis le chargement du fichier' if t['since_loading'] else 'entre deux lectures'}, "
-              f"écart {t['width_seconds']} s, un tel instant toutes les {t['mean_period_seconds'] / 3600:.0f} h")
+              f"{'since the loading of the file' if t['since_loading'] else 'between two readings'}, "
+              f"gap {t['width_seconds']} s, such an instant every {t['mean_period_seconds'] / 3600:.0f} h")
 
 
 def retro(folder: str = "retro") -> None:
-    print("| Projet | Écrit par l'auteur de la réparation | Annoncé 180 jours plus tôt | Tests | Cause désignée "
-          "| +16 ans | Dates régulières | Exécutions |")
+    print("| Project | Written by the author of the repair | Announced 180 days earlier | Tests | Cause given "
+          "| +16 years | Evenly spaced | Runs |")
     print("|---|---|---|---:|---|---:|---:|---:|")
     impossible: list[dict] = []
     doubt: list[tuple[str, str]] = []
@@ -75,20 +75,20 @@ def retro(folder: str = "retro") -> None:
         found = {c["test"] for c in bad}
         spaced = {t for tests in r["spaced"].values() for t in tests}
         first = min(bad, key=lambda c: c["from"], default=None)
-        when = instant(first["from"]) if first else "rien"
-        why = f"`{first['condition'][:70]}`" if first and first["condition"] else "trouvé par essais" if first else ""
+        when = instant(first["from"]) if first else "nothing"
+        why = f"`{first['condition'][:70]}`" if first and first["condition"] else "*found by trial*" if first else ""
         print(f"| {r['name']} | {r['said']} | {when} | {len(found)} | {why.replace('|', '¦')} | {len(r['plus16'])} "
               f"| {len(spaced)} | {s['runs']['observe']}+{s['runs']['plain']} |")
         n, wrong = contradictions(r, bad)
         compared, against = compared + n, against + wrong
         for t in sorted((set(r["plus16"]) | spaced) - found):
             (chance if t in s["unstable"] else silent).append(f"{r['name']} `{t}`")
-    print(f"\n{compared} prévisions sur ces tests comparées aux exécutions à dates régulières, {len(against)} démenties :")
+    print(f"\n{compared} predictions on these tests compared with the evenly spaced runs, {len(against)} contradicted:")
     print("\n".join(f"- {x}" for x in against))
-    print(f"\n{len(silent)} tests en échec à ces dates et non annoncés ; {len(chance)} signalés comme échouant au hasard :")
+    print(f"\n{len(silent)} tests failed at those dates unannounced; {len(chance)} reported as failing by chance:")
     print("\n".join(f"- {x}" for x in silent + chance) + "\n")
     for name, test in doubt:
-        print(f"- mis à part, car démenti par les exécutions sans l'outil : {name}, `{test}`")
+        print(f"- set apart, because contradicted by the runs without the tool: {name}, `{test}`")
     crossings(load(folder))
     for r in impossible:
         print(f"- {r['name']} : {r['impossible'].strip().splitlines()[-1][:200]}")
@@ -99,8 +99,8 @@ def corpus() -> None:
     good = [r for r in rows if "scan" in r]
     total = dict.fromkeys(("tests", "blind", "proved", "partial", "sampled", "unfollowed", "predicted", "wrong",
                            "opaque", "opaque_wrong", "observe", "plain"), 0)
-    print("| Projet | Tests | Déjà en échec | Hors date | Calculés | En partie | Essayés | Changements | Prévisions vérifiées | Fausses "
-          "| Suite (s) | Parcours (s) |")
+    print("| Project | Tests | Already failing | No clock | Computed | In part | Tried | Changes | Predictions checked | Wrong "
+          "| Suite (s) | Scan (s) |")
     print("|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
     for r in good:
         s, c = r["scan"], r["checks"]
@@ -116,17 +116,17 @@ def corpus() -> None:
         print(f"| {r['name']} | {n['tests']} | {s['failing_today']} | {n['blind']} | {n['proved']} | {n['partial']} "
               f"| {n['sampled'] + n['unfollowed']} | {len(s['changes'])} | {n['predicted']} | {n['wrong']} "
               f"| {s['suite_seconds']:.0f} | {s['wall']:.0f} |")
-    print(f"\n{len(good)} projets, {total}")
-    print("\nChangements annoncés :\n")
+    print(f"\n{len(good)} projects, {total}")
+    print("\nChanges announced:\n")
     for name, x in sorted(out, key=lambda p: p[1]["from"]):
         print(f"- {instant(x['from'])} — {name} `{x['test']}` : {x['before']} → {x['after']}, "
-              f"`{(x['condition'] or 'trouvé par essais')[:90]}`, "
-              f"{'confirmé' if x['confirmed'] else 'NON confirmé' if x['confirmed'] is False else 'non vérifié'}")
+              f"`{(x['condition'] or 'found by trial')[:90]}`, "
+              f"{'confirmed' if x['confirmed'] else 'NOT confirmed' if x['confirmed'] is False else 'not checked'}")
     crossings(good)
     for r in rows:
         if "scan" not in r:
             why = (r.get("crash") or r.get("skipped") or "").strip().splitlines()
-            print(f"- écarté : {r['name']} ({'défaut de notre outil : ' if 'crash' in r else ''}"
+            print(f"- left out: {r['name']} ({'defect of our tool: ' if 'crash' in r else ''}"
                   f"{why[-1][:140] if why else '?'})")
 
 
@@ -136,9 +136,9 @@ def lines(name: str) -> list[list[str]]:
 
 
 def libraries() -> None:
-    print("| Campagne | Fonctions mises en table | Table finie | Points vérifiés | Faux | Refusées |")
+    print("| Campaign | Functions tabulated | Table finished | Points checked | Wrong | Refused |")
     print("|---|---:|---:|---:|---:|---:|")
-    for title, name in (("1. Connues", "libraries.txt"), ("2. Inédites", "unseen.txt"), ("3. Inédites", "third.txt")):
+    for title, name in (("1. Known", "libraries.txt"), ("2. Unseen", "unseen.txt"), ("3. Unseen", "third.txt")):
         rows = [w for w in lines(name) if len(w) == 7 and w[-1] in ("True", "False")]
         refused = sum("refused:" in w for w in lines(name))
         print(f"| {title} | {len(rows)} | {sum(w[-1] == 'True' for w in rows)} | {sum(int(w[4]) for w in rows)} "
@@ -154,7 +154,7 @@ def ttl() -> None:
         cache = " ".join(w[1:-2])
         if cache in CACHES:
             table.setdefault(w[0], {})[cache] = f"{int(w[-2]):_} / {int(w[-1]):_}".replace("_", " ")
-    print("| Fonction | 1 minute | 1 heure | 1 jour | Jusqu'à minuit | `doomsdate` |")
+    print("| Function | 1 minute | 1 hour | 1 day | Until midnight | `doomsdate` |")
     print("|---|---:|---:|---:|---:|---:|")
     for name, row in table.items():
         print(f"| `{name}` | " + " | ".join(row[c] for c in CACHES) + " |")
@@ -163,7 +163,7 @@ def ttl() -> None:
 def costs() -> None:
     rows = lines("ttl.txt")
     start = next(i for i, w in enumerate(rows) if w[-1:] == ["(µs)"])
-    print("| Fonction | Appel normal (µs) | Premier appel suivi (µs) | Réponse du cache (µs) |")
+    print("| Function | Normal call (µs) | First followed call (µs) | Answer from the cache (µs) |")
     print("|---|---:|---:|---:|")
     for w in rows[start + 1:]:
         if len(w) == 4:

@@ -1,0 +1,46 @@
+name: doomsdate
+description: Compute the exact dates at which your Python tests will start to fail, before they do.
+author: the doomsdate authors
+branding:
+  icon: clock
+  color: red
+
+inputs:
+  command:
+    description: The command that runs your tests with pytest.
+    default: python -m pytest
+  years:
+    description: How many years ahead to look.
+    default: "10"
+  max-runs:
+    description: How far to dig, as a number of observed runs of the whole suite.
+    default: "40"
+  fail:
+    description: Whether the job fails when a test is going to fail ("true" or "false").
+    default: "true"
+  working-directory:
+    description: Where to run the command.
+    default: "."
+
+outputs:
+  will-fail:
+    description: '"true" if at least one test is going to fail.'
+    value: ${{ steps.scan.outputs.will-fail }}
+  report:
+    description: Path of the report in JSON.
+    value: ${{ steps.scan.outputs.report }}
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: python -m pip install --quiet "$GITHUB_ACTION_PATH"
+    - id: scan
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        DOOMSDATE_ACTION_COMMAND: ${{ inputs.command }}
+        DOOMSDATE_ACTION_YEARS: ${{ inputs.years }}
+        DOOMSDATE_ACTION_MAX_RUNS: ${{ inputs.max-runs }}
+        DOOMSDATE_ACTION_FAIL: ${{ inputs.fail }}
+      run: bash "$GITHUB_ACTION_PATH/.github/scan.sh"

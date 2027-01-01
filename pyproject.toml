@@ -21,6 +21,10 @@ classifiers = [
   "Topic :: Software Development :: Testing",
 ]
 
+[project.urls]
+Homepage = "https://github.com/@@OWNER@@/doomsdate"
+Issues = "https://github.com/@@OWNER@@/doomsdate/issues"
+
 [project.scripts]
 doomsdate = "doomsdate.cli:main"
 

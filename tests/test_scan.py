@@ -262,6 +262,31 @@ def test_a_failure_by_chance_does_not_hide_a_certain_one(tmp_path):
     assert "test_both" not in str(out["unstable"])
 
 
+def test_values_drawn_at_random_prove_nothing_about_others(tmp_path):
+    (tmp_path / "test_a.py").write_text(
+        "import random\n"
+        "from datetime import date, timedelta\n"
+        "def later(): return date.today() + timedelta(days=random.randrange(1000))\n"
+        "def test_harmless():\n"
+        "    assert random.random() < date.today().year\n"
+        "def test_drawn():\n"
+        "    assert later() < date(2032, 1, 1)\n"
+        "def test_same():\n"
+        "    random.seed(3)\n"
+        "    assert later() < date(2032, 1, 1)\n")
+    p = ephemerides("scan", "--json", "out.json", "--from", "2026-07-12", "--max-runs", "16", "--",
+                    sys.executable, "-m", "pytest", "-q", cwd=str(tmp_path))
+    out = json.loads((tmp_path / "out.json").read_text())
+    assert p.returncode == 1, p.stderr
+    found = {c["test"].partition("::")[2]: c for c in out["changes"]}
+    assert set(found) == {"test_same", "test_drawn"} and all(c["confirmed"] for c in found.values()), p.stdout
+    assert found["test_same"]["from"].startswith("2031-05-03T00:00:00") and found["test_same"]["exact"]
+    assert "2029-04-06" < found["test_drawn"]["from"] < "2032-01-02", p.stdout  # from some day on, it always fails
+    assert {n.partition("::")[2] for n, why in out["sampled_only"].items() if "random" in why or "chance" in why} \
+        == {"test_harmless", "test_drawn"}, out
+    assert out["proved_over_whole_period"] == 1 and not out["unstable"], out
+
+
 SHARED = '''
 import datetime, time
 

@@ -11,6 +11,7 @@ import contextlib
 import json
 import os
 import pickle
+import random
 import re
 import signal
 import sys
@@ -21,6 +22,7 @@ from typing import Any
 import pytest
 
 _time_ns, _monotonic = time.time_ns, time.monotonic  # before anything is patched
+_getstate = random.getstate
 
 
 def __dir__() -> list[str]:  # freezegun replaces what it finds in this way
@@ -137,6 +139,26 @@ class Outcomes:
         with open(tmp, "wb") as f:
             pickle.dump(data, f, protocol=4)
         os.replace(tmp, self.orders["out"])
+
+
+def _dice() -> tuple:
+    """What the usual generators of random numbers have come to."""
+    states = [hash(_getstate())]
+    with contextlib.suppress(Exception):
+        states.append(hash(sys.modules["faker.generator"].random.getstate()))
+    with contextlib.suppress(Exception):
+        kind, keys, *rest = sys.modules["numpy.random"].get_state()
+        states.append(hash((kind, keys.tobytes(), *rest)))
+    return tuple(states)
+
+
+def _draws(item: Any) -> bool:
+    """Whether ``hypothesis`` chooses the values of this test, and not always the same."""
+    f = getattr(item, "obj", None)
+    if not getattr(f, "is_hypothesis_test", False):
+        return False
+    settings = getattr(f, "_hypothesis_internal_use_settings", None)
+    return not getattr(settings or sys.modules["hypothesis"].settings.default, "derandomize", False)
 
 
 class TooSlow(pytest.fail.Exception):
@@ -426,6 +448,36 @@ def pytest_cmdline_main(config: Any) -> Any:
         config.option.numprocesses = 0
         config.option.dist = "no"
     yield
+
+
+# A run only speaks for the values drawn at random in it.  Plain hooks of this very
+# module are called after those of pytest-randomly, which puts the generators back
+# to the same state before each step, and before the step itself.
+
+_rolled: list[tuple] = [()]
+
+
+def pytest_runtest_setup(item: Any) -> None:
+    _rolled[0] = _dice() if _given is not None else ()
+
+
+def pytest_runtest_call(item: Any) -> None:
+    pytest_runtest_setup(item)
+
+
+def pytest_runtest_teardown(item: Any) -> None:
+    pytest_runtest_setup(item)
+
+
+@pytest.hookimpl(tryfirst=True)
+def pytest_runtest_makereport(item: Any, call: Any) -> None:
+    t = _active.tests.get(item.nodeid) if _given is not None else None
+    if t is not None:
+        now = _dice()
+        if now != _rolled[0]:
+            t.setdefault("dice", []).append(now)  # the same in two runs if the test sets the seed
+        if call.when == "call" and _draws(item):
+            t.setdefault("dice", []).append(_time_ns())
 
 
 _active: Any = None

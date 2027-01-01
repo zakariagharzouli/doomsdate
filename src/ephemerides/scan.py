@@ -100,6 +100,7 @@ class Test:
     sooner: int = 0              # tries before the first known failure
     solved: bool = False         # at least one run has all its conditions solved
     torn: list[dict] = field(default_factory=list)  # conditions that an instant passing during the test would change
+    crossed: bool = False  # … and it was tried
     lured: bool = False          # its conditions follow the launch instead of telling when things change
 
     @property
@@ -1132,6 +1133,8 @@ class Scanner:
                     aims[t.name], turn[t.name] = x - int(share * length), k
                 if not aims or self.seconds > limit:
                     break
+                for k in turn.values():
+                    same[k][0].crossed = True
                 for n, got in self.run("plain", x - 30 * SECOND, aims, aims)["tests"].items():
                     if got["outcome"] not in GOOD:
                         failed[turn[n]] = got["error"]
@@ -1317,10 +1320,11 @@ class Report:
                 lines.append(f"  {n:5d}  {text}")
 
         row(len(self.blind), "never look at the clock, or only to measure durations")
-        torn = sum(bool(t.torn) for t in self.proved)
-        row(len(self.proved) - torn, "look at the date, and every instant of the period is accounted for")
-        row(torn, "look at the date, and every instant is accounted for except those that fall between two of their "
-                  "clock readings: these were only tried")
+        torn = [t for t in self.proved if t.torn]
+        row(len(self.proved) - len(torn), "look at the date, and every instant of the period is accounted for")
+        for crossed, fate in ((True, "one of these was tried"), (False, "none of these was tried")):
+            row(sum(t.crossed is crossed for t in torn), "look at the date, and every instant is accounted for except "
+                f"those that fall between two of their clock readings: {fate}")
         if self.partial:
             mean = sum(t.covered.measure() for t in self.partial) / len(self.partial) / width
             row(len(self.partial), f"look at the date, {mean:.0%} of the period accounted for on average")

@@ -111,7 +111,9 @@ l'appel ne promet rien.
 6. **confirme par des exécutions sans aucun instrument** : juste avant, juste
    après. L'horloge du système y est décalée par une petite bibliothèque
    préchargée (`LD_PRELOAD`), donc valable aussi pour le code C et les
-   sous-processus.
+   sous-processus ;
+7. fait tomber minuit, ou un autre instant sensible, **au milieu** des tests qui
+   regardent l'heure deux fois (voir plus bas).
 
 **Quelles dates essayer.** Un test qui lit les secondes ne peut pas être couvert
 entièrement : trop de comportements. Mais une panne ne peut commencer qu'à
@@ -139,7 +141,20 @@ gagner beaucoup de temps, mais certains ne passent qu'après un autre, dont ils
 utilisent le travail. Seuls, ils échouent à toutes les dates. Avant d'attribuer un
 échec au calendrier, l'outil vérifie donc que la même sélection, ou une plus petite,
 passe **aujourd'hui**. Sinon le test est toujours relancé avec ceux de son fichier,
-ou avec toute la suite, et il est compté comme seulement *essayé*.
+ou avec toute la suite, et il est compté comme seulement *essayé*. L'inverse existe
+aussi : un test qui échoue à une date quand tous tournent ensemble, et passe quand il
+tourne seul. Avant de conclure au hasard, l'outil alterne trois fois les deux
+situations, et annonce l'échec s'il suit la présence des autres.
+
+**Minuit au milieu d'un test.** `assert date_du_fichier() == date.today()` passe tous
+les jours, sauf si minuit tombe entre les deux lectures de l'horloge. Essayer des
+dates ne montre jamais cette panne : il faudrait tomber sur la bonne milliseconde. Ici,
+l'outil connaît toutes les lectures et la condition qu'elles forment. Il calcule donc
+les instants qui, glissés entre deux lectures, changeraient la réponse. Puis il règle
+l'horloge pour que l'un d'eux passe pendant une exécution **sans instrument**, et
+n'annonce que les échecs réellement obtenus. Le rapport les met à part, car ils ne
+dépendent pas d'une date mais d'une malchance. Il donne aussi l'écart entre les deux
+lectures et la fréquence de ces instants.
 
 **La première fois.** Trouver un échec ne dit pas que c'est le premier. L'outil
 revient donc essayer les moments encore inconnus qui précèdent, en commençant par le
@@ -204,7 +219,10 @@ Le parcours des suites de tests avait ses propres angles morts. Un fichier qui n
 se charge **plus du tout** à partir d'une date ne lance aucun test : l'outil
 n'apprenait rien et recommençait. Une heure lue par un autre programme
 **pendant le chargement** n'était pas comptée. Les deux ont été trouvés en
-rejouant de vraies pannes, et corrigés.
+rejouant de vraies pannes, et corrigés. Un troisième, le minuit entre deux lectures,
+a été trouvé en lisant la réparation d'un projet que je n'avais pas encore rejoué. Le
+rapport affirmait alors que « chaque instant est couvert », ce qui était faux dans ce
+cas précis.
 
 **Rien ne prouve que la liste est complète.** Chaque campagne sur des
 bibliothèques nouvelles a trouvé quelque chose ; la suivante le ferait peut-être

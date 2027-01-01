@@ -57,8 +57,19 @@ rapport donne toujours le nombre de tests dans chacune.
 
 Le calcul porte sur chaque test pris à part. Si un test réussit seulement parce
 qu'un autre, avant lui, a choisi tel chemin à cause de la date, ce choix n'est pas
-compté dans ses conditions. L'outil s'en aperçoit quand le test échoue une fois
-relancé sans l'autre, pas dans les autres cas.
+compté dans ses conditions. L'outil s'en aperçoit quand le résultat du test diffère
+selon qu'il tourne seul ou avec les autres, à une des dates essayées ; pas dans les
+autres cas.
+
+Les pannes qui demandent que minuit (ou un autre instant) tombe pendant un test sont
+calculées, puis essayées : un seul instant par test, le plus fréquent, et six instants
+différents au plus pour toute la suite, chacun en douze relances au plus. Le rapport dit
+combien de tests n'ont pas été essayés ainsi. Elles sont cherchées entre deux lectures
+de l'horloge d'un même test, ou entre le chargement du fichier et le test. Un instant
+qui passerait entre deux tests différents n'est pas examiné.
+
+Un test beaucoup trop lent quand il est suivi (plus de vingt fois sa durée normale, et
+au moins cinq secondes) n'est qu'essayé. Le rapport le dit.
 
 ## Coût
 
@@ -69,10 +80,7 @@ relancé sans l'autre, pas dans les autres cas.
 - Une fois passée par `until`, une fonction reste instrumentée : appelée
   directement, elle tourne environ deux fois plus lentement sur des boucles
   serrées (de 7 à 8 fois pendant l'observation elle-même).
-- `scan` dure de quelques secondes à une demi-heure selon le projet. Une suite
-  dont les tests lisent l'heure à la seconde est le cas défavorable : 12 minutes
-  pour celle de `parsedatetime`, qui prend 2,5 secondes. `--max-runs` borne ce
-  temps.
+- @@SCANTIME@@
 - `timeline` est lent pour une fonction qui raisonne à la minute ou à la seconde
   sur des années : autant de comportements, autant d'exécutions. `max_runs` et
   `max_seconds` bornent le travail, et `complete=False` signale les trous.

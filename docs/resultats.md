@@ -138,9 +138,10 @@ ordinaires.
 
 **Ce que cette mesure ne dit pas.** J'ai écrit le générateur, et ses circonstances sont
 toutes du Python que l'outil sait suivre. Elle mesure la recherche des dates, pas la
-rencontre avec du code inconnu. Et elle a servi elle aussi : sur les premiers tirages,
-l'outil trouvait 141 pannes sur 145. Les quatre autres ont conduit à deux des corrections
-ci-dessous. Les tirages du tableau sont différents.
+rencontre avec du code inconnu. Et elle a servi, elle aussi, à la mise au
+point : la version précédente trouvait 141 pannes sur 145 au premier tirage, et les tirages
+suivants en ont montré cinq manquées sur 756. Le rapport les signalait toutes comme
+possibles. Le tableau vient de tirages faits après ces corrections.
 
 ## 7. Ce qui n'a pas marché
 

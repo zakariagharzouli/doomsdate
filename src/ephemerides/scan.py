@@ -220,6 +220,8 @@ class Scanner:
         self.files: list[str] = []
         self.swept = 0
         self.trials: dict[str, dict[int, dict]] = defaultdict(dict)  # untouched runs at other dates
+        self.company: dict[str, set[str]] = {}  # tests that fail today without others, and those to run with them
+        self.alone: dict[str, list[set[str]]] = defaultdict(list)  # selections with which a test passes today
         self.runs = {"observe": 0, "plain": 0}
         self.effort = 0.0  # observed runs, those of a few tests counting for their share
         self.whole = 0.0   # seconds of an observed run of all tests
@@ -235,6 +237,53 @@ class Scanner:
     # -- running -----------------------------------------------------------------
 
     def run(self, mode: str, launch: int | None = None, only: Iterable[str] | None = None) -> dict:
+        """One execution of all tests, or of those asked for and whatever they rely on."""
+        if only is None:
+            return self._run(mode, launch, None)
+        only = set(only)
+        ran = only.union(*(self.company.get(n, ()) for n in only))
+        data = self._run(mode, launch, ran)
+        data["tests"] = {n: t for n, t in data["tests"].items() if n in only}
+        if mode == "plain":
+            lean = self._leaning(data, ran)
+            if lean:
+                data["tests"].update(self.run(mode, launch, lean)["tests"])
+        return data
+
+    def _leaning(self, data: dict, ran: set[str]) -> set[str]:
+        """Tests whose failure only says that the tests they rely on were left out.
+
+        Running a few tests instead of all of them is worth a lot of time, but some
+        only pass after others.  Before a failure is put down to the date, the same
+        selection, or a smaller one, must have passed today.
+        """
+        bad = {n for n, t in data["tests"].items() if t["outcome"] not in GOOD and self.today.get(n) in GOOD
+               and n not in self.company and not any(s <= ran for s in self.alone[n])}
+        if not bad:
+            return set()
+        now = self._run("plain", None, bad)["tests"]
+        lean = {n for n in bad if n not in now or now[n]["outcome"] not in GOOD}
+        for n in bad - lean:
+            self.alone[n].append(bad)
+        if not lean:
+            return lean
+        files = {n.partition("::")[0] for n in lean}
+        near = {n for n in self.today if n.partition("::")[0] in files}
+        now = self._run("plain", None, near)["tests"]
+        for n in lean:
+            enough = n in now and now[n]["outcome"] in GOOD
+            file = n.partition("::")[0]
+            self.company[n] = {m for m in near if m.partition("::")[0] == file} if enough else set(self.today)
+            if n in self.tests:  # what those others did with the clock was not put down to this one
+                test = self.tests[n]
+                test.opaque["others"] = "relies on the tests before it"
+                test.covered, test.conflicts = Spans(), 0
+                for s in test.seen:
+                    s.region = Spans([(s.at, s.at + 1)])
+                    test.covered = test.covered | s.region
+        return lean
+
+    def _run(self, mode: str, launch: int | None, only: Iterable[str] | None) -> dict:
         """One execution of the user's command, its clock starting at ``launch``."""
         n = sum(self.runs.values())
         self.runs[mode] += 1
@@ -309,24 +358,33 @@ class Scanner:
             for t in data["tests"].values():
                 t.update(region=Spans([(t["start"], t["start"] + 1)]).pack(), guards=[], leaks=[], native=0,
                          spawned=0, incomplete="cannot be observed at every date")
+        lean: set[str] = set()
+        if only is not None:
+            only = set(only)
+            lean = self._leaning(data, only)
+            only -= lean
         sets = [Spans.unpack(b) for b in data["sets"]]
         out: dict[str, Seen] = {}
         for name, t in data["tests"].items():
-            if name in self.today and self.today[name] not in GOOD:
+            if name in lean or name in self.today and self.today[name] not in GOOD:
                 continue
             test = self.tests.get(name)
             if test is None:
                 if only is not None:
                     continue
                 test = self.tests[name] = Test(name, self.today.get(name, t["outcome"]))
-            seen = Seen(t["start"], t["outcome"], t["error"], Spans.unpack(t["region"]),
-                        t["guards"] + data["imports"], sets)
+            region = Spans.unpack(t["region"])
+            if name in self.company:
+                region, test.opaque["others"] = Spans([(t["start"], t["start"] + 1)]), "relies on the tests before it"
+            seen = Seen(t["start"], t["outcome"], t["error"], region, t["guards"] + data["imports"], sets)
             out[name] = seen
             self._learn(test, seen, t, data)
         for name in only or ():
             if name not in out and name in self.tests:
                 self.unfollowed[name] = f"did not run on {when(data['launch']):%Y-%m-%d %H:%M:%S}"
                 del self.tests[name]
+        if lean:
+            out.update(self.observe(launch, lean))
         return out
 
     def _learn(self, test: Test, seen: Seen, t: dict, data: dict) -> None:
@@ -884,22 +942,23 @@ class Scanner:
         points = sorted(at for name, at in self._moods()
                         if name in ("new year", "29 february", "mid-term", "far", "after 2038"))
         last, first = dict.fromkeys(names, self.lo), dict.fromkeys(names, self.hi)
+        good: dict[str, set[int]] = {n: {self.lo} for n in names}
+
+        def note(n: str, x: int, t: dict) -> None:
+            if t["outcome"] in GOOD:
+                good[n].add(x)
+            elif x < first[n]:
+                first[n], bad[n] = x, t
+            last[n] = max(y for y in good[n] if y < first[n])
 
         def probe(x: int, only: list[str]) -> None:
             for n, t in self.untouched(x, only, times).items():
-                if t["outcome"] in GOOD:
-                    last[n] = max(last[n], x) if x < first[n] else last[n]
-                elif x < first[n]:
-                    first[n], bad[n] = x, t
+                note(n, x, t)
 
         for n in names:
-            known = [(x, t) for x, t in sorted(self.trials[n].items()) if times == 1 or t["outcome"] in GOOD]
-            for x, t in known:
-                if t["outcome"] in GOOD:
-                    last[n] = max(last[n], x) if x < first[n] else last[n]
-                elif x < first[n]:
-                    first[n], bad[n] = x, t
-                    last[n] = max([self.lo, *(y for y, u in known if u["outcome"] in GOOD and y < x)])
+            for x, t in self.trials[n].items():
+                if times == 1 or t["outcome"] in GOOD:
+                    note(n, x, t)
         limit = self.seconds + max(60.0, 20 * self.base_seconds)
         for x in points[:looks]:
             self.say(f"trying {len(names)} tests that cannot be observed on {when(x):%Y-%m-%d} …")
@@ -915,6 +974,16 @@ class Scanner:
         return [Change(n, first[n], None, self.today[n], t["outcome"], False, error=t["error"], confirmed=True,
                        start=first[n], last=last[n]) for n, t in bad.items()]
 
+    def _wavers(self, name: str, x: int, times: int = 20) -> bool:
+        """Whether a test both passes and fails, untouched, at a same date."""
+        seen: set[bool] = set()
+        limit = self.seconds + 60.0
+        for _ in range(times):
+            seen.add(self.run("plain", x, [name])["tests"].get(name, {}).get("outcome") in GOOD)
+            if len(seen) > 1 or self.seconds > limit:
+                break
+        return len(seen) > 1
+
     def by_chance(self, changes: list[Change]) -> list[Change]:
         """A test that passes or fails by chance may also, from some date on, always fail."""
         sure = {c.test: c for c in changes if c.confirmed is not False}
@@ -924,6 +993,10 @@ class Scanner:
             if self.untouched(c.at, [c.test], 10).get(c.test, {}).get("outcome") not in GOOD:
                 found.append(c)
                 sure[c.test] = c
+        # What was seen to fail and no longer does: our fault, or one of those tests?
+        for c in changes:
+            if c.test in doubt - set(sure) - self.unstable and self._wavers(c.test, c.start + AFTER):
+                self.unstable.add(c.test)
         for n in self.unstable & set(sure):
             sure[n].chance = True
         self.unstable -= set(sure)

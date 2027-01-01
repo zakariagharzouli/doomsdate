@@ -260,3 +260,41 @@ def test_a_failure_by_chance_does_not_hide_a_certain_one(tmp_path):
     assert found["test_both"]["between"][0] < "2028-05-05T00:00:30" and found["test_both"]["from"] >= "2028-05-05"
     assert datetime.fromisoformat(found["test_both"]["from"]) < datetime(2028, 5, 5, 0, 3, tzinfo=timezone.utc)
     assert "test_both" not in str(out["unstable"])
+
+
+SHARED = '''
+import datetime, time
+
+class TestBox:
+    box = {}
+    def test_put(self):
+        self.box["x"] = time.time()
+        assert self.box
+    def test_has(self):
+        assert self.box["x"] <= time.time(), str(datetime.datetime.now())
+        print(datetime.datetime.now())
+    def test_get(self):
+        assert "x" in self.box
+        assert datetime.date.today().year < 2031
+    def test_rare(self):
+        assert self.box
+        n = datetime.datetime.now()
+        assert (n.month, n.day) != (2, 29), n
+
+def test_by_itself():
+    assert datetime.date.today().year < 2033
+'''
+
+
+def test_tests_that_rely_on_others(tmp_path):
+    """Run without the ones before them they fail at any date: nothing to announce."""
+    (tmp_path / "test_shared.py").write_text(SHARED, encoding="utf-8")
+    p = ephemerides("scan", "--from", "2026-07-01T10:00", "--json", "out.json", "-q", "--",
+                    sys.executable, "-B", "-m", "pytest", "-q", cwd=str(tmp_path))
+    data = json.loads((tmp_path / "out.json").read_text())
+    got = {c["test"].split("::")[-1]: c for c in data["changes"]}
+    assert set(got) == {"test_get", "test_rare", "test_by_itself"}, p.stdout
+    assert {n: c["from"][:16] for n, c in got.items()} == {
+        "test_get": "2031-01-01T00:00", "test_rare": "2028-02-29T00:00", "test_by_itself": "2033-01-01T00:00"}, p.stdout
+    assert all(c["confirmed"] for c in got.values()), p.stdout
+    assert not data["unstable"]

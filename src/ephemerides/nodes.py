@@ -733,6 +733,17 @@ class Node:
         return describe(self)
 
 
+MANY = 1 << 24
+
+
+def between(s: int, rank: int) -> int:
+    """The "shift" at which the clock reaches ``s`` right before its reading number ``rank``.
+
+    A number of its own, since nodes remember their last value by shift.
+    """
+    return -(s * MANY + rank)
+
+
 class Clock(Node):
     """One reading of the wall clock, in µs since the epoch."""
 
@@ -740,6 +751,8 @@ class Clock(Node):
 
     #: When set, all readings return the same instant, given by the "shift".
     held = False
+    #: Then, the readings in order, when they have to be told apart (see ``between``).
+    ranks: dict[int, int] | None = None
 
     def __init__(self, base: int, trace: Any):
         super().__init__(None, (), LIN, (), 1, UP, "now")
@@ -747,7 +760,12 @@ class Clock(Node):
         self.trace, self.depth = trace, 0
 
     def ev(self, s: int) -> int:
-        return s if Clock.held else self.base + s
+        if Clock.held:
+            if s < 0 and Clock.ranks:  # see between()
+                s, rank = divmod(-s, MANY)
+                return s if Clock.ranks[self.base] >= rank else s - 1
+            return s
+        return self.base + s
 
 
 EVERY = Every()
@@ -764,7 +782,9 @@ def structural_key(x: Any, origin: int, table: dict, seen: dict | None = None) -
     out by ``table``, instead of being spelt out wherever it is used.
     """
     if isinstance(x, Clock):
-        return ("now", 0 if Clock.held else x.base - origin)
+        if Clock.held:
+            return ("now", Clock.ranks[x.base] if Clock.ranks else 0)
+        return ("now", x.base - origin)
     if not isinstance(x, Node):
         return _constant_key(x)
     if seen is None:

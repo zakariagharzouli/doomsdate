@@ -12,6 +12,7 @@ import json
 import os
 import pickle
 import re
+import signal
 import sys
 import time
 from typing import Any
@@ -78,7 +79,11 @@ class Outcomes:
     # -- outcomes ------------------------------------------------------------
 
     @pytest.hookimpl(hookwrapper=True, tryfirst=True)
-    def pytest_runtest_protocol(self, item: Any) -> Any:
+    def pytest_runtest_protocol(self, item: Any, nextitem: Any) -> Any:
+        aimed = (self.orders.get("aim") or {}).get(item.nodeid)
+        if aimed is not None:  # midnight, or some other instant, will pass during this test
+            from .shim import aim
+            aim(aimed)
         begin = _monotonic()
         self.tests[item.nodeid] = t = {"start": _now_us(), "outcome": "passed", "error": ""}
         self.before(item, t)
@@ -87,6 +92,10 @@ class Outcomes:
             t.update(outcome="failed", stopped=True, error=f"stopped the run: {result.excinfo[1]!r}"[:600])
         self.after(item, t)
         t["duration"] = int((_monotonic() - begin) * 1e6)
+        if aimed is not None:
+            aim(None)
+        if nextitem is None:
+            self.over()
 
     def pytest_runtest_logreport(self, report: Any) -> None:
         t = self.tests.get(report.nodeid)
@@ -113,6 +122,8 @@ class Outcomes:
 
     def after(self, item: Any, t: dict) -> None: ...
 
+    def over(self) -> None: ...
+
     def payload(self) -> dict:
         return {}
 
@@ -124,6 +135,10 @@ class Outcomes:
         with open(tmp, "wb") as f:
             pickle.dump(data, f, protocol=4)
         os.replace(tmp, self.orders["out"])
+
+
+class TooSlow(BaseException):
+    """Raised inside a test that would hold up all the others."""
 
 
 class Observer(Outcomes):
@@ -148,6 +163,7 @@ class Observer(Outcomes):
         if self.native:
             clock.native_reads = self.native
         self.spawned = 0
+        self.begun = _monotonic()
         # What native code and other programs may have read while files were loaded:
         # by one test file, or under "" by a module that several may share.
         self.loading: dict[str, list[int]] = {}
@@ -251,19 +267,49 @@ class Observer(Outcomes):
     def before(self, item: Any, t: dict) -> None:
         self.trace.bucket = self.buckets[item.nodeid] = self.Bucket()
         t["_n"], t["_s"] = self._foreign(), self.spawned
+        self._hurry(item.nodeid)
+
+    def _hurry(self, name: str) -> None:
+        """Following the clock slows tests down: those that take far too long are given up, not the others."""
+        if signal.getsignal(signal.SIGALRM) is not signal.SIG_DFL or any(signal.getitimer(signal.ITIMER_REAL)):
+            return  # the project has its own use for it
+        usual = self.orders.get("lengths", {}).get(name, 0) / 1e6
+        late = _monotonic() - self.begun > self.orders.get("patience", 1e9)
+        self.slow = max(1.0, 5 * usual) if late else max(5.0, 20 * usual)
+
+        def stop(*_: Any) -> None:
+            raise TooSlow(f"not observed: it takes more than {self.slow:.0f} s when the clock is followed")
+        signal.signal(signal.SIGALRM, stop)
+        signal.setitimer(signal.ITIMER_REAL, self.slow, 1.0)
 
     def after(self, item: Any, t: dict) -> None:
+        if getattr(signal.getsignal(signal.SIGALRM), "__qualname__", "").startswith("Observer._hurry"):
+            signal.setitimer(signal.ITIMER_REAL, 0)
+            signal.signal(signal.SIGALRM, signal.SIG_DFL)
         t["native"] = self._foreign() - t.pop("_n")
         t["spawned"] = self.spawned - t.pop("_s")
         defs = getattr(getattr(item, "_fixtureinfo", None), "name2fixturedefs", None) or {}
         self.shared[item.nodeid] = [d for ds in defs.values() for d in ds if d in self.fixtures]
         self.trace.bucket = self.imports
 
+    def over(self) -> None:
+        """What plugins do after the last test (a coverage report…) concerns none of them."""
+        self.trace.bucket = self.Bucket()
+
     @pytest.hookimpl(hookwrapper=True, tryfirst=True)
     def pytest_runtest_makereport(self, item: Any, call: Any) -> Any:
         self.trace.muted += 1
         yield
         self.trace.muted -= 1
+
+    @pytest.hookimpl(hookwrapper=True, tryfirst=True)
+    def pytest_runtest_logstart(self, nodeid: str) -> Any:
+        """What plugins and ``conftest.py`` decide between tests may matter to all the following ones."""
+        previous, self.trace.bucket = self.trace.bucket, self.imports
+        yield
+        self.trace.bucket = previous
+
+    pytest_runtest_logfinish = pytest_runtest_logstart
 
     @pytest.hookimpl(hookwrapper=True)
     def pytest_fixture_setup(self, fixturedef: Any, request: Any) -> Any:
@@ -275,14 +321,16 @@ class Observer(Outcomes):
         self.trace.bucket = previous
 
     def payload(self) -> dict:
-        from .record import Recorder, leaks
+        from .record import Recorder, leaks, torn
         self.rt.live -= 1
         self.rt.scan = None
         rec = Recorder(self.orders["lo"], self.orders["hi"], self.launch)
         base, seen = rec.solve(self.imports)
         common = {d: rec.solve(b) + (leaks(b),) for d, b in self.fixtures.items()}
+        budget = [30.0 if self.only is None else 0.0]  # once is enough
         for name, bucket in self.buckets.items():
             t = self.tests[name]
+            t["torn"] = torn(rec, bucket, t["start"], budget)
             region, guards = rec.solve(bucket)
             leaked = leaks(bucket)
             for d in self.shared.get(name, ()):
@@ -300,7 +348,7 @@ class Observer(Outcomes):
 def _timeless(command: Any) -> bool:
     """The programs that ``ctypes`` and ``platform`` start to find a library or name the system."""
     words = [command] if isinstance(command, (str, bytes)) else list(command or ())
-    return bool(words) and (os.path.basename(os.fsdecode(words[0])) in ("ldconfig", "uname", "ld", "objdump")
+    return bool(words) and (os.path.basename(os.fsdecode(words[0])) in ("ldconfig", "uname", "ld", "objdump", "file")
                             or "-Wl,-t" in words)
 
 
@@ -308,13 +356,23 @@ def _follow_test_modules(trace: Any) -> None:
     """Test files get pytest's assertion rewriting first, then ours."""
     from _pytest.assertion import rewrite as asserts
 
-    from .rewrite import transform
-    original = asserts.rewrite_asserts
+    from .rewrite import NEVER, transform
+    original, execute = asserts.rewrite_asserts, asserts.AssertionRewritingHook.exec_module
+    names = [""]
+
+    def exec_module(loader: Any, module: Any) -> None:
+        names.append(module.__name__)
+        try:
+            execute(loader, module)
+        finally:
+            names.pop()
 
     def rewrite_asserts(mod: Any, *args: Any, **kw: Any) -> None:
         original(mod, *args, **kw)
-        transform(mod)
+        if names[-1].partition(".")[0] not in NEVER:  # pytest handles its plugins like test files
+            transform(mod)
 
+    asserts.AssertionRewritingHook.exec_module = exec_module
     asserts.rewrite_asserts = rewrite_asserts
     asserts._read_pyc = lambda *a, **k: None  # these would lack the second pass
     asserts._write_pyc = lambda *a, **k: None

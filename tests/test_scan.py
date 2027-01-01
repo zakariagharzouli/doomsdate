@@ -162,7 +162,7 @@ def test_names_that_contain_the_date(tmp_path):
 @pytest.mark.parametrize("lent", [False, True])
 def test_a_clock_read_by_another_program_while_files_are_loaded(tmp_path, lent):
     (tmp_path / "test_a.py").write_text(
-        "import ctypes.util, subprocess\nctypes.util.find_library('c')\n"
+        "import ctypes.util, platform, subprocess\nctypes.util.find_library('c')\nplatform.architecture()\n"
         "YEAR = int(subprocess.check_output(['date', '+%Y']))\ndef test_a(): assert YEAR < 2030\n")
     (tmp_path / "test_b.py").write_text(("from test_a import YEAR\n" if lent else "YEAR = 0\n") +
                                         "def test_b(): assert YEAR < 2030\n")
@@ -318,3 +318,91 @@ def test_for_good():
     assert got["test_leap"]["over_by"] and got["test_leap"]["over_by"] < "2028-03-04", p.stdout
     assert "passed again on 2028-03-0" in p.stdout
     assert got["test_for_good"]["from"].startswith("2029-01-01") and got["test_for_good"]["over_by"] is None
+
+
+def test_what_follows_the_last_test_does_not_count(tmp_path):
+    """A plugin that stamps its report (pytest-cov does) says nothing about the tests."""
+    (tmp_path / "conftest.py").write_text('''
+import datetime, sqlite3
+def pytest_sessionfinish(session):
+    sqlite3.connect(":memory:").execute("select ?", (str(datetime.datetime.now()),))
+def pytest_unconfigure(config):
+    sqlite3.connect(":memory:").execute("select ?", (str(datetime.datetime.now()),))
+''')
+    (tmp_path / "test_a.py").write_text("import datetime\ndef test_a(): assert datetime.date.today().year < 2030\n")
+    ephemerides("scan", "--from", "2026-07-01T10:00", "--json", "out.json", "-q", "--", sys.executable, "-m", "pytest", "-q", cwd=str(tmp_path))
+    data = json.loads((tmp_path / "out.json").read_text())
+    assert data["proved_over_whole_period"] == 1 and data["changes"][0]["from"].startswith("2030-01-01T00:00:00")
+
+
+def test_what_a_plugin_decides_between_tests_counts(tmp_path):
+    (tmp_path / "conftest.py").write_text('''
+import datetime, pytest
+LATE = []
+def pytest_runtest_logfinish(nodeid): LATE.append(datetime.date.today().year >= 2031)
+@pytest.fixture
+def late(): return any(LATE)
+''')
+    (tmp_path / "test_a.py").write_text("def test_a(): pass\ndef test_b(late): assert not late\n")
+    ephemerides("scan", "--from", "2026-07-01T10:00", "--json", "out.json", "-q", "--", sys.executable, "-m", "pytest", "-q", cwd=str(tmp_path))
+    data = json.loads((tmp_path / "out.json").read_text())
+    assert [(c["test"], c["from"][:19]) for c in data["changes"]] == [("test_a.py::test_b", "2031-01-01T00:00:00")]
+
+
+def test_a_test_too_slow_to_observe_does_not_stop_the_others(tmp_path):
+    (tmp_path / "test_a.py").write_text('''
+import datetime
+def test_heavy():
+    n = 0
+    for i in range(400_000):
+        n += f"{i}".count("7") > 0 and len([i]) * (i % 3 or 1)
+    d = datetime.datetime.now()
+    for i in range(200_000):
+        d += datetime.timedelta(days=i % 2)
+        n += d.year > 9000
+    assert n and datetime.date.today().year < 2031
+def test_light(): assert datetime.date.today().year < 2030
+''')
+    p = ephemerides("scan", "--from", "2026-07-01T10:00", "--json", "out.json", "-q", "--", sys.executable, "-m", "pytest", "-q", cwd=str(tmp_path))
+    data = json.loads((tmp_path / "out.json").read_text())
+    got = {c["test"].split("::")[-1]: c for c in data["changes"]}
+    assert got["test_light"]["from"].startswith("2030-01-01T00:00:00") and got["test_light"]["exact"], p.stdout
+    assert got["test_heavy"]["from"].startswith("2031-01-01T00:0"), p.stdout
+    assert "takes more than" in data["not_followable"]["test_a.py::test_heavy"]
+
+
+def test_midnight_during_a_test(tmp_path):
+    """No date shows these: the clock must turn between two of its readings."""
+    (tmp_path / "test_race.py").write_text('''
+import datetime, time
+LOADED = datetime.date.today()
+def now():
+    time.sleep(0.02)
+    return datetime.datetime.now()
+def test_same_day():
+    assert now().day == now().day
+def test_since_loading():
+    assert datetime.date.today() == LOADED
+def test_same_year():
+    assert now().year == now().year
+def test_apart():
+    morning = now().hour < 12
+    assert (now().hour < 12) == morning
+def test_harmless():
+    assert now().date() <= now().date()
+def test_text():
+    assert now().strftime("%B") in now().strftime("%d %B")
+def test_plain():
+    assert now().year < 2200
+''', encoding="utf-8")
+    p = ephemerides("scan", "--from", "2026-07-01T10:00", "--json", "out.json", "-q", "--",
+                    sys.executable, "-B", "-m", "pytest", "-q", cwd=str(tmp_path), EPHEMERIDES_STRICT="1")
+    data = json.loads((tmp_path / "out.json").read_text())
+    assert not data["changes"] and p.returncode == 0, p.stdout
+    got = {t["test"].split("::")[-1]: t for t in data["fail_when_an_instant_passes_during_the_test"]}
+    assert {n: t["seen_at"][:16] for n, t in got.items()} == {
+        "test_same_day": "2026-07-02T00:00", "test_since_loading": "2026-07-02T00:00",
+        "test_same_year": "2027-01-01T00:00", "test_apart": "2026-07-01T12:00", "test_text": "2026-08-01T00:00"}, p.stdout
+    assert [n for n, t in got.items() if t["since_loading"]] == ["test_since_loading"]
+    assert all(t["line"] and "assert" in t["error"] for t in got.values()), p.stdout
+    assert 86000 < got["test_same_day"]["mean_period_seconds"] < 87000

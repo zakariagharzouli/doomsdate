@@ -31,7 +31,8 @@
     static __typeof__(&name) next; \
     if (!next) next = (__typeof__(&name))dlsym(RTLD_NEXT, #name)
 
-static long long shift_ns, start_ns;
+static volatile long long shift_ns;
+static long long start_ns;
 static atomic_int ready, counting;
 static _Atomic unsigned long long reads, apart_reads;
 
@@ -57,6 +58,8 @@ EXPORT unsigned long long ephemerides_reads(void) {
 /* Those of the OpenSSL inside the "cryptography" package, not in the above. */
 EXPORT unsigned long long ephemerides_reads_apart(void) { return atomic_load(&apart_reads); }
 EXPORT long long ephemerides_shift_us(void) { setup(); return shift_ns / 1000; }
+/* To let midnight pass in the middle of a test. */
+EXPORT void ephemerides_set_shift_us(long long us) { setup(); shift_ns = us * 1000; }
 
 static int real_gettime(clockid_t id, struct timespec *ts) {
     NEXT(clock_gettime);

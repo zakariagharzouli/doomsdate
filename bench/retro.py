@@ -104,6 +104,7 @@ def main() -> None:
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument("--work", required=True)
     a.add_argument("--jobs", type=int, default=3)
+    a.add_argument("--cases", default=os.path.join(HERE, "retro.json"))
     a.add_argument("--only")
     a.add_argument("--prepare", action="store_true", help="only clone and install")
     a.add_argument("--redo", action="store_true")
@@ -111,7 +112,7 @@ def main() -> None:
     o = a.parse_args()
     os.makedirs(o.work, exist_ok=True)
     os.makedirs(o.results, exist_ok=True)
-    with open(os.path.join(HERE, "retro.json"), encoding="utf-8") as f:
+    with open(o.cases, encoding="utf-8") as f:
         cases = json.load(f)
     if o.only:
         cases = [c for c in cases if c["name"] in o.only.split(",")]

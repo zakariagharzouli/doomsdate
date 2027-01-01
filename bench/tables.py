@@ -46,14 +46,14 @@ def contradictions(r: dict, bad: list[dict]) -> tuple[int, list[str]]:
     return n, wrong
 
 
-def retro() -> None:
+def retro(folder: str = "retro") -> None:
     print("| Projet | Écrit par l'auteur de la réparation | Annoncé 180 jours plus tôt | Tests | Cause désignée "
           "| +16 ans | Dates régulières | Exécutions |")
     print("|---|---|---|---:|---|---:|---:|---:|")
     impossible: list[dict] = []
     doubt: list[tuple[str, str]] = []
     compared, against, silent, chance = 0, [], [], []
-    for r in load("retro"):
+    for r in load(folder):
         if "impossible" in r:
             impossible.append(r)
             continue
@@ -158,4 +158,4 @@ def costs() -> None:
 
 
 if __name__ == "__main__":
-    {f.__name__: f for f in (retro, corpus, libraries, ttl, costs)}[sys.argv[1]]()
+    {f.__name__: f for f in (retro, corpus, libraries, ttl, costs)}[sys.argv[1]](*sys.argv[2:])

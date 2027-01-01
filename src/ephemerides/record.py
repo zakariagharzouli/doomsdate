@@ -110,6 +110,24 @@ class Recorder:
         return region, [d for _, d in sorted(out, key=lambda p: p[0])]
 
 
+def torn(rec: Recorder, bucket: Bucket, start: int, budget: list[float]) -> list[dict]:
+    """Conditions that change if the date does while the test runs (or since its file was loaded)."""
+    out = []
+    for g in bucket.guards:
+        if budget[0] <= 0:
+            break
+        if isinstance(g, Folded):
+            continue
+        begin = perf_counter()
+        tears, length = rec.memo.torn(g)
+        budget[0] -= perf_counter() - begin
+        out += [{"at": at[0], "count": len(at), "length": length, "before": a - start, "after": b - start,
+                 "expr": g.expression()[:300], "frames": g.site.frames if g.site else ()} for a, b, at in tears]
+    Local.use(Local.zone)
+    out.sort(key=lambda d: (d["before"] - d["after"]) * d["count"] / d["length"])
+    return out[:3]
+
+
 def leaks(bucket: Bucket) -> list[dict]:
     """Places where the time went, at full resolution, into opaque code."""
     return [{"frames": site.frames, "what": what[:200], "count": n}

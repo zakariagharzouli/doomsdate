@@ -124,9 +124,16 @@
    "tornado",
    "pytest-asyncio<0.23",
    "anyio",
-   "twisted"
+   "twisted",
+   "pytest<8"
   ],
-  "ref": "3.x"
+  "ref": "3.x",
+  "args": [
+   "tests/triggers",
+   "tests/test_util.py",
+   "tests/test_job.py",
+   "tests/test_expressions.py"
+  ]
  },
  {
   "name": "dateparser",
@@ -144,7 +151,6 @@
   "args": [
    "tests/test_freshness_date_parser.py",
    "tests/test_date.py",
-   "tests/test_dateparser.py",
    "tests/test_date_parser.py",
    "tests/test_parser.py",
    "tests/test_timezone_parser.py"

@@ -16,7 +16,7 @@ import warnings
 from typing import Any, Callable
 
 from .nodes import (
-    DAY, EVERY, FAR, HOUR, LIN, STEP, Clock, Local, Node, Raised, Unkeyed, _constant_key, add_mono, beside, common_period, describe,
+    DAY, EVERY, FAR, HOUR, LIN, STEP, Clock, Local, Node, Raised, Unkeyed, _constant_key, add_mono, beside, between, common_period, describe,
     mono_of, neg, num, rdate, rdelta, rtime, structural_key, union,
 )
 from .pace import frame, peel, quiet
@@ -387,6 +387,23 @@ class Guard:
         return f"<Guard {self.expression()} → {self.outcome!r} at {self.site}>"
 
 
+def _readings(g: Guard) -> list[int]:
+    """Instants of the clock readings behind an observation, in order."""
+    todo, seen, out = [x for x in (g.a, g.b) if isinstance(x, Node)], set(), set()
+    if min(x.first for x in todo) == max(x.last for x in todo):
+        return []
+    while todo:
+        x = todo.pop()
+        if id(x) in seen:
+            continue
+        seen.add(id(x))
+        if isinstance(x, Clock):
+            out.add(x.base)
+        else:
+            todo += [a for a in x.args if isinstance(a, Node)]
+    return sorted(out)
+
+
 class Memo:
     """Solutions shared by runs whose clock is held still.
 
@@ -401,6 +418,7 @@ class Memo:
         self.solved: dict[Any, tuple[Spans, bool]] = {}
         self.tables: dict[Any, dict[Any, Spans] | None] = {}
         self.parts: dict[Any, int] = {}
+        self.tears: dict[Any, tuple[dict[int, list[int]], int]] = {}
 
     def truth(self, g: Guard, launch: int, wanted: Spans | None = None) -> tuple[Spans, bool]:
         """Like ``g.truth`` over the window, but on the absolute time axis.
@@ -485,6 +503,43 @@ class Memo:
             return g.truth(self.lo, self.hi, last)
         finally:
             Clock.held = False
+
+    def torn(self, g: Guard, most: int = 800) -> tuple[list[tuple[int, int, list[int]]], int]:
+        """Instants that change the outcome when they fall between two readings of the clock.
+
+        Solutions take the readings behind ``g`` for a single one.  Here are the
+        exceptions: ``(reading before, reading after, instants)`` and the length
+        of time looked at, from the start of the window.
+        """
+        bases = _readings(g)
+        if len(bases) < 2 or not g.src or EVERY in g.src:
+            return [], 0
+        Local.use(g.zone)
+        Clock.held, Clock.ranks = True, {b: i for i, b in enumerate(bases)}
+        try:
+            key = (g.zone, g.op, structural_key(g.a, 0, self.parts), structural_key(g.b, 0, self.parts),
+                   _constant_key(g.outcome))
+            hit = self.tears.get(key)
+            if hit is None:
+                found: dict[int, list[int]] = {}
+                cuts = range(1, len(bases), max(1, len(bases) // 8))
+                p = self.lo
+                for _ in range(most):
+                    q = _after(g.src, p)
+                    if q >= self.hi:
+                        p = self.hi
+                        break
+                    if g.holds(q - 1) and g.holds(q):
+                        for i in cuts:
+                            if not g.holds(between(q, i)):
+                                found.setdefault(i, []).append(q)
+                    p = q
+                hit = self.tears[key] = (found, p - self.lo)
+            return [(bases[i - 1], bases[i], at) for i, at in hit[0].items()], hit[1]
+        except (Unkeyed, TypeError):
+            return [], 0
+        finally:
+            Clock.held, Clock.ranks = False, None
 
     def _table(self, *what: Any) -> dict[Any, Spans] | None:
         try:

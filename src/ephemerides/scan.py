@@ -7,6 +7,8 @@
     refine    close in on the exact instant where a test starts to fail
     confirm   run the failing tests just before and just after, untouched, under
               a shifted system clock
+    straddle  start tests so that midnight, or any other instant that matters,
+              falls between two of their clock readings
 
 Exploration is driven by the program's own conditions ("this branch would flip
 on 1 June 2031"), not by a list of dates to try.
@@ -97,6 +99,7 @@ class Test:
     widths: list[int] = field(default_factory=list)        # of the doubtful stretch, while refining
     sooner: int = 0              # tries before the first known failure
     solved: bool = False         # at least one run has all its conditions solved
+    torn: list[dict] = field(default_factory=list)  # conditions that an instant passing during the test would change
     lured: bool = False          # its conditions follow the launch instead of telling when things change
 
     @property
@@ -162,6 +165,26 @@ def _key(g: dict) -> tuple:
 
 
 @dataclass
+class Torn:
+    """A test that fails when some instant passes while it runs, or since its file was loaded."""
+
+    test: str
+    at: int                      # such an instant, at which it was seen to fail
+    every: int                   # mean time between two of them
+    width: int                   # between the two readings of the clock, when observed
+    loading: bool                # the first one was made before the test
+    condition: str
+    file: str
+    line: int
+    error: str
+
+    def as_json(self) -> dict:
+        return {"test": self.test, "seen_at": when(self.at).isoformat(), "mean_period_seconds": self.every // SECOND,
+                "width_seconds": round(self.width / SECOND, 6), "since_loading": self.loading,
+                "condition": self.condition, "file": self.file, "line": self.line, "error": self.error}
+
+
+@dataclass
 class Change:
     """A test whose outcome changes at a computed instant."""
 
@@ -217,11 +240,14 @@ class Scanner:
         self.today: dict[str, str] = {}
         self.unfollowed: dict[str, str] = {}
         self.unstable: set[str] = set()
+        self.torn: list[Torn] = []
+        self.lengths: dict[str, int] = {}  # of the tests, untouched
         self.files: list[str] = []
         self.swept = 0
         self.trials: dict[str, dict[int, dict]] = defaultdict(dict)  # untouched runs at other dates
         self.company: dict[str, set[str]] = {}  # tests that fail today without others, and those to run with them
         self.alone: dict[str, list[set[str]]] = defaultdict(list)  # selections with which a test passes today
+        self.swayings = 0
         self.runs = {"observe": 0, "plain": 0}
         self.effort = 0.0  # observed runs, those of a few tests counting for their share
         self.whole = 0.0   # seconds of an observed run of all tests
@@ -236,18 +262,22 @@ class Scanner:
 
     # -- running -----------------------------------------------------------------
 
-    def run(self, mode: str, launch: int | None = None, only: Iterable[str] | None = None) -> dict:
-        """One execution of all tests, or of those asked for and whatever they rely on."""
+    def run(self, mode: str, launch: int | None = None, only: Iterable[str] | None = None,
+            aim: dict[str, int] | None = None) -> dict:
+        """One execution of all tests, or of those asked for and whatever they rely on.
+
+        ``aim``: what the clock must read when these tests start.
+        """
         if only is None:
             return self._run(mode, launch, None)
         only = set(only)
         ran = only.union(*(self.company.get(n, ()) for n in only))
-        data = self._run(mode, launch, ran)
+        data = self._run(mode, launch, ran, aim)
         data["tests"] = {n: t for n, t in data["tests"].items() if n in only}
         if mode == "plain":
             lean = self._leaning(data, ran)
             if lean:
-                data["tests"].update(self.run(mode, launch, lean)["tests"])
+                data["tests"].update(self.run(mode, launch, lean, aim)["tests"])
         return data
 
     def _leaning(self, data: dict, ran: set[str]) -> set[str]:
@@ -267,11 +297,31 @@ class Scanner:
             self.alone[n].append(bad)
         if not lean:
             return lean
-        files = {n.partition("::")[0] for n in lean}
+        self._accompany(lean, None, True)
+        return lean
+
+    def _swayed(self, names: set[str], x: int) -> set[str]:
+        """The converse: tests that pass with few others on a date when all tests together make them fail."""
+        names = {n for n in names if n not in self.company}
+        if not names or len(names) == len(self.today) or self.swayings > 3:
+            return set()
+        self.swayings += 1
+        for _ in range(3):  # a test that fails by chance would hardly alternate so well
+            for only, good in ((None, False), (names, True)):
+                got = self._run("plain", x, only)["tests"]
+                names = {n for n in names if n in got and (got[n]["outcome"] in GOOD) is good}
+                if not names:
+                    return names
+        self._accompany(names, x, False)
+        return names
+
+    def _accompany(self, names: set[str], x: int | None, good: bool) -> None:
+        """From now on, run these tests with the others of their file, if that is enough, or with all."""
+        files = {n.partition("::")[0] for n in names}
         near = {n for n in self.today if n.partition("::")[0] in files}
-        now = self._run("plain", None, near)["tests"]
-        for n in lean:
-            enough = n in now and now[n]["outcome"] in GOOD
+        got = self._run("plain", x, near)["tests"]
+        for n in names:
+            enough = n in got and (got[n]["outcome"] in GOOD) is good
             file = n.partition("::")[0]
             self.company[n] = {m for m in near if m.partition("::")[0] == file} if enough else set(self.today)
             if n in self.tests:  # what those others did with the clock was not put down to this one
@@ -281,15 +331,16 @@ class Scanner:
                 for s in test.seen:
                     s.region = Spans([(s.at, s.at + 1)])
                     test.covered = test.covered | s.region
-        return lean
 
-    def _run(self, mode: str, launch: int | None, only: Iterable[str] | None) -> dict:
+    def _run(self, mode: str, launch: int | None, only: Iterable[str] | None,
+             aim: dict[str, int] | None = None) -> dict:
         """One execution of the user's command, its clock starting at ``launch``."""
         n = sum(self.runs.values())
         self.runs[mode] += 1
         out = os.path.join(self.dir, f"{n:03d}.pickle")
         only = None if only is None else sorted(only)
-        orders = {"mode": mode, "out": out, "only": only, "files": self.files,
+        orders = {"mode": mode, "out": out, "only": only, "files": self.files, "aim": aim,
+                  "lengths": self.lengths if mode == "observe" else {}, "patience": 60 + 10 * self.base_seconds,
                   "lo": self.lo, "hi": self.hi}
         path = os.path.join(self.dir, f"{n:03d}.json")
         with open(path, "w", encoding="utf-8") as f:
@@ -309,12 +360,14 @@ class Scanner:
         env["PYTHONPATH"] = os.pathsep.join(p for p in (self._path, env.get("PYTHONPATH")) if p)
         log = os.path.join(self.dir, f"{n:03d}.log")
         limit = self.timeout or (max(120.0, 15 * self.base_seconds) if self.base_seconds else 3600.0)
+        killed = False
         with open(log, "wb") as f:
             p = subprocess.Popen(self.command, cwd=self.cwd, env=env, stdout=f, stderr=subprocess.STDOUT,
                                  stdin=subprocess.DEVNULL, start_new_session=True)
             try:
                 p.wait(limit)
             except subprocess.TimeoutExpired:
+                killed = True
                 os.killpg(p.pid, signal.SIGKILL)
                 p.wait()
         took = time.monotonic() - begin
@@ -322,7 +375,7 @@ class Scanner:
         self.log.append({"mode": mode, "launch": launch, "tests": None if only is None else len(only),
                          "seconds": round(took, 2)})
         if not os.path.exists(out):
-            if n < 2:
+            if n == 0 or n == 1 and not killed:
                 raise ScanError(f"the command did not run pytest to completion ({mode} run):\n{_tail(log)}")
             data = {"launch": launch, "tests": {}, "errors": [], "exit": -1}  # killed
         else:
@@ -390,6 +443,7 @@ class Scanner:
     def _learn(self, test: Test, seen: Seen, t: dict, data: dict) -> None:
         test.offset = max(test.offset, t["start"] - data["launch"])
         test.duration = max(test.duration, t["duration"])
+        test.torn += t.get("torn") or []
         if t["leaks"]:
             k = t["leaks"][0]
             f = _where(k["frames"])
@@ -426,6 +480,7 @@ class Scanner:
         plain = self.run("plain")
         self.base_seconds = self.seconds
         self.today = {n: t["outcome"] for n, t in plain["tests"].items()}
+        self.lengths = {n: t["duration"] for n, t in plain["tests"].items()}
         self.files = sorted({n.partition("::")[0] for n in self.today})
         if not self.today:
             raise ScanError("no test was run" + "".join(f"\n{n}: {e[-1500:]}" for n, e in plain["errors"][:3]))
@@ -667,6 +722,7 @@ class Scanner:
     def untouched(self, x: int, names: Iterable[str], times: int = 3) -> dict[str, dict]:
         """Outcomes of an untouched run.  A failure counts only if it happens every time."""
         got = self.run("plain", x, names)["tests"]
+        first, passed = dict(got), set()
         for _ in range(times - 1):
             bad = [n for n, t in got.items() if t["outcome"] not in GOOD]
             if not bad:
@@ -674,7 +730,10 @@ class Scanner:
             for n, t in self.run("plain", x, bad)["tests"].items():
                 if n in bad and t["outcome"] in GOOD:
                     got[n] = t
-                    self.unstable.add(n)
+                    passed.add(n)
+        swayed = self._swayed(passed, x)
+        got.update({n: first[n] for n in swayed})
+        self.unstable |= passed - swayed
         return got
 
     def sweep(self, seconds: float) -> None:
@@ -1020,6 +1079,75 @@ class Scanner:
                 if got.get(c.test, {}).get("outcome") in GOOD:
                     c.until = got[c.test]["start"]
 
+    # -- step 6: instants that pass while a test runs ----------------------------------
+
+    def _slits(self, t: Test) -> list[dict]:
+        """The same, where each reading has its own condition: a slit in what is accounted for."""
+        if t.opaque or t.conflicts:
+            return []
+        slits = [(a, b) for a, b in t.covered.complement(self.lo, self.hi).pairs[:4000]
+                 if self.lo + t.span < a and b < self.hi - t.span and b - a < t.span]
+        for a, b in slits[:3]:
+            at = -(-b // SECOND) * SECOND  # the instant in question is a round one, after the last start before it
+            before = next((p for p in t.pieces() if p[1] == a), None)
+            after = next((p for p in t.pieces() if p[0] == b), None)
+            if at - a > t.span or before is None or after is None:
+                continue
+            g, _ = self._blame(t, before, after)
+            return [{"at": at, "count": len(slits), "length": self.hi - self.lo, "before": at - b, "after": at - a,
+                     "expr": g["expr"] if g else "", "frames": g["frames"] if g else ()}]
+        return []
+
+    def straddle(self, changes: list[Change], tries: int = 12) -> None:
+        """No date shows these failures: the clock has to turn between two readings of a same test."""
+        known = {c.test for c in changes} | self.unstable
+        groups: dict[int, list[tuple[Test, dict]]] = defaultdict(list)
+        for t in self.tests.values():
+            if t.name in known:
+                continue
+            t.torn += self._slits(t)
+            if t.torn:
+                tear = t.torn[0]
+                groups[tear["at"]].append((t, tear))
+        limit = self.seconds + max(30.0, 15 * self.base_seconds)
+        for x, same in sorted(groups.items(), key=lambda kv: -len(kv[1]))[:6]:
+            self.say(f"letting {when(x):%Y-%m-%d %H:%M:%S} pass during {len(same)} tests, untouched …")
+            todo = dict(enumerate(same))
+            failed: dict[int, str] = {}
+            for i in range(tries):
+                aims, turn = {}, {}
+                for k, (t, tear) in todo.items():
+                    length, seen = self.lengths.get(t.name, t.duration), max(t.duration, 1)
+                    # Observed tests take longer: where the instant must fall is only known roughly.
+                    share = min(max((tear["before"] + tear["after"]) / 2 / seen, 0.0), 1.0)
+                    if i:
+                        f, j = 0.5, i
+                        share = 0.0
+                        while j:
+                            share, j, f = share + f * (j & 1), j >> 1, f / 2
+                    if tear["before"] < 0:  # read while loading: the instant may pass just before the test
+                        share = -1000 / max(length, 1)
+                    elif i >= 1 and length < 1:
+                        continue
+                    aims[t.name], turn[t.name] = x - int(share * length), k
+                if not aims or self.seconds > limit:
+                    break
+                for n, got in self.run("plain", x - 30 * SECOND, aims, aims)["tests"].items():
+                    if got["outcome"] not in GOOD:
+                        failed[turn[n]] = got["error"]
+                        del todo[turn[n]]
+            if not failed:
+                continue
+            names = [same[k][0].name for k in failed]
+            sound = [self.untouched(y, names, 1) for y in (x + MINUTE, x - 10 * MINUTE)]
+            for k, error in failed.items():
+                t, tear = same[k]
+                if all(s.get(t.name, {}).get("outcome") in GOOD for s in sound):
+                    f = _where(tear["frames"])
+                    self.torn.append(Torn(t.name, x, tear["length"] // tear["count"], tear["after"] - tear["before"],
+                                          tear["before"] < 0, tear["expr"], f[0], f[1], error))
+        self.torn.sort(key=lambda t: (-t.width / t.every, t.test))
+
     # -- everything ------------------------------------------------------------------
 
     def scan(self) -> "Report":
@@ -1035,10 +1163,19 @@ class Scanner:
             changes += self.sample(list(self.unfollowed), 5, 20)
             changes = self.by_chance(changes)
             self.aftermath(changes)
+            self.straddle(changes)
             return Report(self, changes)
         finally:
             if not self.keep:
                 shutil.rmtree(self.dir, ignore_errors=True)
+
+
+def _length(us: int) -> str:
+    for name, unit in (("year", 365 * DAY), ("day", DAY), ("hour", HOUR), ("minute", MINUTE)):
+        if us >= 0.9 * unit:
+            n = round(us / unit)
+            return f"{n} {name}{'s' * (n > 1)}" if n > 1 else name
+    return f"{us / SECOND:.0f} s"
 
 
 def _starts(unit: str, a: int, b: int) -> list[int]:
@@ -1136,6 +1273,7 @@ class Report:
             "from": when(s.lo).isoformat(), "to": when(s.hi).isoformat(),
             "tests": len(s.today), "failing_today": self.failing,
             "changes": [c.as_json() for c in self.changes],
+            "fail_when_an_instant_passes_during_the_test": [t.as_json() for t in s.torn],
             "never_look_at_the_clock": len(self.blind),
             "proved_over_whole_period": len(self.proved),
             "partially_proved": {t.name: round(t.covered.measure() / width, 4) for t in self.partial},
@@ -1162,6 +1300,15 @@ class Report:
             lines += ["", f"{len(doubt)} more changed under observation, but not in an untouched run "
                           "(probably an error of this tool):"]
             lines += [f"  {c.test}  ({when(c.at):%Y-%m-%d %H:%M:%S})" for c in doubt]
+        if s.torn:
+            lines += ["", f"{len(s.torn)} tests fail if the clock turns at the wrong moment, which trying dates would not show:"]
+            for t in s.torn:
+                since = "the loading of the file and the test" if t.loading else "two clock readings of the test"
+                lines += ["", t.test, f"    seen to fail, untouched, when {when(t.at):%Y-%m-%d %H:%M:%S %Z} falls between {since}",
+                          f"    because {t.condition}  ({os.path.relpath(t.file, s.cwd or os.getcwd())}:{t.line})",
+                          f"    error   {t.error.splitlines()[0][:200] if t.error else ''}",
+                          f"    the two readings were {t.width / SECOND:.3g} s apart; "
+                          f"such instants come every {_length(t.every)} on average"]
         lines += ["", f"What this rests on ({len(s.today)} tests):"]
         width = s.hi - s.lo
 
@@ -1170,7 +1317,10 @@ class Report:
                 lines.append(f"  {n:5d}  {text}")
 
         row(len(self.blind), "never look at the clock, or only to measure durations")
-        row(len(self.proved), "look at the date, and every instant of the period is accounted for")
+        torn = sum(bool(t.torn) for t in self.proved)
+        row(len(self.proved) - torn, "look at the date, and every instant of the period is accounted for")
+        row(torn, "look at the date, and every instant is accounted for except those that fall between two of their "
+                  "clock readings: these were only tried")
         if self.partial:
             mean = sum(t.covered.measure() for t in self.partial) / len(self.partial) / width
             row(len(self.partial), f"look at the date, {mean:.0%} of the period accounted for on average")

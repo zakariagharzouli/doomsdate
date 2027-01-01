@@ -8,6 +8,7 @@ import os
 import shutil
 import subprocess
 import sys
+import time
 
 SOURCE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "shim.c")
 
@@ -50,6 +51,18 @@ def environment(env: dict[str, str], shift_us: int, start_ns: int, path: str) ->
     others = [p for p in env.get("LD_PRELOAD", "").split(":") if p and not p.endswith(os.path.basename(path))]
     return {**env, "LD_PRELOAD": ":".join([path, *others]),
             "EPHEMERIDES_SHIFT_US": str(shift_us), "EPHEMERIDES_START_NS": str(start_ns)}
+
+
+def aim(instant_us: int | None, home: list[int] = []) -> None:  # noqa: B006 - remembers where it was
+    """Make the clock of this process read ``instant_us`` now, or come back to what it was."""
+    lib = ctypes.CDLL(None)
+    get, put = lib.ephemerides_shift_us, lib.ephemerides_set_shift_us
+    get.restype, get.argtypes, put.restype, put.argtypes = ctypes.c_longlong, (), None, (ctypes.c_longlong,)
+    if instant_us is not None:
+        home.append(get())
+        put(home[-1] + instant_us - time.time_ns() // 1000)
+    elif home:
+        put(home.pop())
 
 
 def native_counter():

@@ -216,7 +216,7 @@ class Gen:
         r = self.r
         return self.pick(d, [lambda: "date.today().isoformat()",
                              lambda: "datetime.now().strftime('%Y-%m-%d')"], [
-            lambda: f"{self.ndt(d - 1)}.strftime({r.choice(['%Y%m%d', '%d/%m/%Y', '%a %b %d', '%H h', '%Y-W%U', '%y%j', '%B %Y'])!r})",
+            lambda: f"{self.ndt(d - 1)}.strftime({r.choice(['%Y%m%d', '%d/%m/%Y', '%a %b %d', '%H h', '%Y-W%U', '%y%j', '%B %Y', '%-d/%-m', '%e %^b', '%k h %-M', '%-Y.%d'])!r})",
             lambda: f"{self.ndt(d - 1)}.isoformat()[:{r.choice([4, 7, 10, 13])}]",
             lambda: f"str({self.date(d - 1)})",
             lambda: f"f'{{{self.coarse(d - 1)}:03d}}|{{{self.coarse(d - 1)}}}'",

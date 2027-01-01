@@ -863,3 +863,21 @@ def test_a_module_imported_in_an_event_loop_where_files_may_not_be_read(tmp_path
         assert r.value == date.today().year and r.valid_until.astimezone().month == 1
         sys.modules.pop("late_module")
     assert list((tmp_path / "cache").rglob("*")), "nothing was cached"
+
+
+@pytest.mark.parametrize("fmt, unit", [("%-d", "day"), ("%_d/%-m", "day"), ("%e %^b", "day"), ("%-j", "day"), ("%k", "hour"),
+                                       ("%-I h", "hour"), ("%-Y", "year"), ("%C%-y", "year"), ("%-d %H", "hour")])
+def test_formats_of_the_c_library(fmt, unit):
+    """``%-d``, ``%e``… say no more than ``%d``."""
+    def f():
+        return datetime.now(timezone.utc).strftime(fmt)
+
+    def said():
+        return bool(datetime.now(timezone.utc).strftime(fmt))
+    at = datetime(2027, 3, 4, 5, 6, 7, tzinfo=timezone.utc)
+    r = ephemerides.until(f, _at=at)
+    assert r.value == at.strftime(fmt)
+    assert r.valid_until == {"day": datetime(2027, 3, 5, tzinfo=timezone.utc), "year": datetime(2028, 1, 1, tzinfo=timezone.utc),
+                             "hour": datetime(2027, 3, 4, 6, tzinfo=timezone.utc)}[unit]
+    q = ephemerides.until(said, _at=at)
+    assert q.value is True and (q.valid_until is None or q.valid_until.year > 2030)

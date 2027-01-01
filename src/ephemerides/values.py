@@ -1220,7 +1220,7 @@ def _fold(self: Any) -> int:
 
 _DIRECTIVE = {
     **dict.fromkeys("YyC", "year"), **dict.fromkeys("mbBh", "month"),
-    **dict.fromkeys("djaAwuUWVxDFeG", "day"), "g": "day", **dict.fromkeys("HIpP", "hour"),
+    **dict.fromkeys("djaAwuUWVxDFeG", "day"), "g": "day", **dict.fromkeys("HIpPkl", "hour"),
     **dict.fromkeys("MR", "minute"), **dict.fromkeys("ScXTrs", "second"), "f": "microsecond",
     **dict.fromkeys("zZ", "hour"), **dict.fromkeys("%nt", None),
 }
@@ -1228,9 +1228,9 @@ _WIDTH = {"Y": 4, "m": 2, "d": 2, "H": 2, "M": 2, "S": 2, "f": 6, "y": 2, "j": 3
 _ORDER = "YmdHMSf"
 
 
-def _scan_format(fmt: str) -> tuple[str | None, list | None, str | None]:
-    """Finest unit used, fixed-width layout, and whether output sorts by time."""
-    finest, layout, pos, order, i = -1, [], 0, "", 0
+def _scan_format(fmt: str) -> tuple[str | None, list | None, str | None, bool]:
+    """Finest unit used, fixed-width layout, whether output sorts by time, whether it needs the zone."""
+    finest, layout, pos, order, i, zone = -1, [], 0, "", 0, False
     while i < len(fmt):
         c = fmt[i]
         if c != "%" or i + 1 >= len(fmt):
@@ -1239,11 +1239,15 @@ def _scan_format(fmt: str) -> tuple[str | None, list | None, str | None]:
             pos, i = pos + 1, i + 1
             continue
         d, i = fmt[i + 1], i + 2
-        if d in "-_0^#:EO":  # modifiers: treat conservatively
-            return "microsecond", None, None
-        if d not in _DIRECTIVE:
-            return "microsecond", None, None
+        flagged = d in "-_0^#123456789"  # how the C library pads, and in which case
+        while d in "-_0^#123456789" and i < len(fmt):
+            d, i = fmt[i], i + 1
+        if flagged:
+            layout, order = None, order + "?"
+        if d not in _DIRECTIVE or flagged and d in "fzZ":  # %E, %O (eras may change any day), %:z…
+            return "microsecond", None, None, True
         unit = _DIRECTIVE[d]
+        zone = zone or d in "zZsc"
         if unit:
             finest = max(finest, _UNITS.index(unit))
         order += d if d != "%" else ""
@@ -1256,7 +1260,7 @@ def _scan_format(fmt: str) -> tuple[str | None, list | None, str | None]:
     # within the unit just above its first field.
     first = _ORDER.find(order) if order else -1
     sorts = None if first < 0 else ("", "year", "month", "day", "hour", "minute", "second")[first]
-    return (_UNITS[finest] if finest >= 0 else None), layout, sorts
+    return (_UNITS[finest] if finest >= 0 else None), layout, sorts, zone
 
 
 def _sourced(layout: list | None, w: Node) -> list | None:
@@ -1294,10 +1298,9 @@ def _strftime(self: Any, fmt: Any) -> Any:
     fmt = pin(fmt)
     if node_of(self) is None:
         return self._v.strftime(fmt)
-    unit, layout, sorts = _scan_format(fmt)
+    unit, layout, sorts, need_tz = _scan_format(fmt)
     if unit is None:
         return plain(self).strftime(fmt)
-    need_tz = "%z" in fmt or "%Z" in fmt or "%s" in fmt or "%c" in fmt
     return _formatted(self, self._base.strftime, (fmt,), unit, ".strftime", layout, sorts, need_tz)
 
 

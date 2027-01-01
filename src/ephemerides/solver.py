@@ -19,7 +19,7 @@ from .nodes import (
     DAY, EVERY, FAR, HOUR, LIN, STEP, Clock, Local, Node, Raised, Unkeyed, _constant_key, add_mono, beside, between, common_period, describe,
     mono_of, neg, num, rdate, rdelta, rtime, structural_key, union,
 )
-from .pace import frame, peel, quiet
+from .pace import frame, lean, peel, quiet
 from .spans import Spans
 
 LT = {"<": operator.lt, "<=": operator.le, ">": operator.gt, ">=": operator.ge}
@@ -252,22 +252,22 @@ class Guard:
             self._frames = []
             for g in plan[0]:
                 try:
-                    a, b = peel(g.op, g.a, g.b)
-                    f = frame(a, b) if g.op in LT else None
+                    a, b, op = peel(g.op, g.a, g.b) if g.op in LT else (g.a, g.b, g.op)
+                    f = frame(a, b) if g.op in CMP else None  # where the order is certain, so is the difference
                 except Exception:  # noqa: BLE001 - outside the range of dates
                     f = None
                 if f is None:
                     self._frames = []
                     break
-                self._frames.append((a, b, f))
+                self._frames.append((a, b, lean(op, a, b), f))
         if not self._frames:
             return s
         try:
-            far = min([quiet(a, b, f, s, limit) for a, b, f in self._frames])
+            far = min([quiet(a, b, e, f, s, limit) for a, b, e, f in self._frames])
             if far - s < DAY and min([q.grain for q in plan[2]], default=FAR) < HOUR:  # a closer look
-                near = [(a, b, frame(a, b, s)) for a, b, _ in self._frames]
-                if all([f for _, _, f in near]):
-                    far = max(far, min([quiet(a, b, f, s, limit) for a, b, f in near]))
+                near = [(a, b, e, frame(a, b, s)) for a, b, e, _ in self._frames]
+                if all([f for *_, f in near]):
+                    far = max(far, min([quiet(a, b, e, f, s, limit, s) for a, b, e, f in near]))
             return far
         except Exception:  # noqa: BLE001
             return s

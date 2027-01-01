@@ -326,6 +326,14 @@ def mktime(t: Any) -> float:
     return real["mktime"](t)
 
 
+def timegm(f: Any) -> Any:
+    """``calendar.timegm`` counts the seconds of a date, field by field: the same number, seen as a whole."""
+    def call(t: Any) -> Any:
+        d = _as_wall(t)
+        return f(t) if d is None or node_of(d) is None else (d - EPOCH) // rdelta(seconds=1)
+    return call
+
+
 @_asked
 def asctime(t: Any = None) -> str:
     if t is None:

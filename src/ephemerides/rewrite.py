@@ -17,6 +17,7 @@ import __future__
 import ast
 import atexit
 import builtins
+import calendar
 import collections
 import contextlib
 import contextvars
@@ -41,7 +42,7 @@ import zlib
 from datetime import tzinfo
 from typing import Any, Callable, Iterator
 
-from .clock import holders, ours, unseen
+from .clock import holders, ours, timegm, unseen
 from .nodes import EVERY, LIN
 from .trace import PACKAGE_DIR, current, rt
 from .values import (
@@ -443,7 +444,7 @@ def call_target(f: Any) -> Any:
         if name == "__main__" or isinstance(name, str) and wanted(name):
             instrument_function(f0)
         known = _function_kind[id(f0.__code__)] = (
-            _is_pinned(name) or (str(name).partition(".")[0] in _PATIENT
+            f0 is calendar.timegm and timegm or _is_pinned(name) or (str(name).partition(".")[0] in _PATIENT
                                  and not str(name).startswith("_pytest.assertion") and _bare), f0.__code__)
     pinned = known[0]
     return f if pinned is False else _opaque(f) if pinned is True else pinned(f)

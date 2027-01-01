@@ -2,15 +2,19 @@
 
 from __future__ import annotations
 
+import calendar
+import importlib
 import inspect
 import linecache
 import os
 import random
 import time
+import warnings
 import subprocess
 import sys
 import textwrap
 from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 
 import oracle
 import pytest
@@ -134,3 +138,110 @@ def test_leaps_over_uneventful_years_land_exactly():
             t = at + (end - at) * (1 - rng.random() ** 4)
             assert t >= end or holds(t) == r.value, (form, op, limit, at, end, t)
     assert time.monotonic() - began < 60
+
+
+def _recent(r: random.Random) -> str:
+    """A condition such as programs write to know whether something is recent: two readings, often rounded."""
+    sec = lambda: r.choice([  # noqa: E731
+        "int(time.time())", "time.time()", "time.time_ns() // 10**9", "calendar.timegm(time.gmtime())", "round(time.time())",
+        "calendar.timegm(time.localtime())", "calendar.timegm(datetime.now(UTC).utctimetuple())", "math.ceil(time.time())",
+        "int(datetime.now().timestamp())", "(datetime.now(UTC) - BORN_UTC) // timedelta(seconds=1)",
+        "int(time.time() * 1000) // 1000", "-int(-time.time())", "int(time.time() - LATER)", "-math.floor(-time.time())",
+        "(datetime.now() - BORN).days * 86400 + (datetime.now() - BORN).seconds", "int((datetime.now() - BORN).total_seconds())"])
+    day = lambda: r.choice([  # noqa: E731
+        "datetime.now()", "datetime.now().replace(microsecond=0)", "datetime.now().replace(second=0, microsecond=0)",
+        "datetime.now().replace(minute=0, second=0, microsecond=0)", "datetime.utcnow().replace(microsecond=0)",
+        "datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)", "datetime.fromtimestamp(int(time.time()))",
+        "datetime.now().replace(second=30, microsecond=0)", "datetime.now(PARIS).replace(tzinfo=None, microsecond=0)"])
+    aware = lambda: r.choice([  # noqa: E731
+        "datetime.now(UTC)", "datetime.now(UTC).replace(microsecond=0)", "datetime.now(PARIS).replace(microsecond=0)",
+        "datetime.now(PARIS).replace(hour=0, minute=0, second=0, microsecond=0)", "datetime.now(INDIA).replace(minute=0, second=0, microsecond=0)",
+        "datetime.now(INDIA).replace(hour=0, minute=0, second=0, microsecond=0)", "datetime.fromtimestamp(int(time.time()), UTC)"])
+    op = r.choice(["<", "<=", ">", ">=", "==", "!="])
+    c = r.choice([0, 0.5, 0.7, 1, 1, 1.3, 1.5, 2, 2.5, 5, 60, 1800, 3599, 3600, 3601, 5400, 7200, 86399, 86400, 86401, 90000])
+    c, two = r.choice([c, -c]), r.choice([day, aware])
+    return r.choice([
+        lambda: f"abs({sec()} - {sec()}) {op} {abs(c)}", lambda: f"{sec()} - {sec()} {op} {c}", lambda: f"{sec()} + {c} {op} {sec()}",
+        lambda: f"{two()} - {two()} {op} timedelta(seconds={c})", lambda: f"abs({two()} - {two()}) {op} timedelta(seconds={abs(c)})",
+        lambda: f"abs(({two()} - {two()}).total_seconds()) {op} {abs(c)}", lambda: f"({two()} - {two()}).days {op} {c // 40000}",
+        lambda: f"{two()} + timedelta(seconds={c}) {op} {two()}", lambda: f"int(({two()} - {two()}).total_seconds()) {op} {c}",
+        lambda: f"({two()}.date() - {two()}.date()).days {op} {c // 40000}", lambda: f"abs({sec()} - {sec()}) * 3 {op} {abs(c)}",
+        lambda: f"({two()} - {two()}) / timedelta(hours=1) {op} {c / 3600}", lambda: f"{sec()} % 60 - {sec()} % 60 {op} {c}"])()
+
+
+def _module(folder, monkeypatch, name: str, texts: list[str]):
+    """Each text becomes the body of a function, in a file: what is typed on the fly is not followed."""
+    (folder / f"{name}.py").write_text(
+        "import calendar, math, time\nfrom datetime import datetime, timedelta, timezone\nfrom zoneinfo import ZoneInfo\n"
+        "UTC, PARIS, INDIA = timezone.utc, ZoneInfo('Europe/Paris'), ZoneInfo('Asia/Kolkata')\n"
+        f"BORN, BORN_UTC, LATER = datetime(1970, 1, 1), datetime(1970, 1, 1, tzinfo=UTC), {time.time() + 4e6}\n"
+        + "".join(f"def f{i}():\n    return {t}\n" for i, t in enumerate(texts)))
+    monkeypatch.syspath_prepend(str(folder))
+    sys.modules.pop(name, None)
+    return importlib.import_module(name)
+
+
+@pytest.mark.parametrize("zone", ["UTC", "Europe/Paris", "Asia/Kolkata", "Australia/Lord_Howe"])
+def test_conditions_on_two_readings(tmp_path, monkeypatch, local_zone, zone):
+    """``int(time()) - int(time()) < 5``: whatever is promised was checked nowhere else, and must hold."""
+    local_zone(zone)
+    r = random.Random(f"{zone} {os.environ.get('SEED', 1)}")
+    texts = [_recent(r) for _ in range(int(os.environ.get("CONDITIONS", 120)))]
+    recent = _module(tmp_path, monkeypatch, "recent", texts)
+    from ephemerides.api import execute
+    from ephemerides.nodes import TzTransitions
+    day = 86_400_000_000
+    solved = 0
+    turns = [TzTransitions.of(z).after(now) for z in (None, ZoneInfo("Europe/Paris"))
+             for now in (int((time.time() + d * 86400) * 1e6) for d in (-290, -150, 0, 150, 300))]
+    turns = [t for t in turns if t < (time.time() + 499 * 86400) * 1e6] * 6
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        for i, text in enumerate(texts):
+            ex = execute(getattr(recent, f"f{i}"), lo=-300 * day, hi=500 * day)
+            for g in ex.trace.bucket.guards:
+                spans, exact = g.truth(-300 * day, 500 * day)
+                solved += exact
+                if os.environ.get("SHOW") and not exact:
+                    print("UNSOLVED", text, "|", ex.value, spans.measure() / 3.6e9)
+                now = ex.launch
+                near = [(now + r.randrange(-300 * day, 500 * day)) // u * u - now + half + r.randrange(-3, 60)
+                        for u in (1, 1_000_000, 60_000_000, 3_600_000_000, day) for half in (0, 500_000) for _ in range(9)]
+                near += [t - now + r.randrange(-2, 30) * 3_600_000_000 * r.choice([0, 1]) + r.randrange(-60, 60) for t in turns]
+                edges = [x + d for a, b in r.sample(spans.pairs, min(20, len(spans.pairs))) for x in (a, b) for d in (-1, 0, 1)]
+                for s in [0, *near, *edges]:
+                    if -300 * day <= s < 500 * day and (spans.at(s) is not None) != g.holds(s):
+                        assert not exact and spans.at(s) is None, (text, repr(g), s)
+    assert solved > len(texts) * 0.5
+
+
+@pytest.mark.parametrize("text", [
+    "abs(int(time.time()) - int(time.time())) < 5", "abs(int(time.time()) - int(time.time())) <= 1",
+    "int(time.time()) + 3600 > int(time.time())", "calendar.timegm(time.gmtime()) + 300 > time.time()",
+    "datetime.now() - datetime.now().replace(microsecond=0) < timedelta(seconds=1)",
+    "abs(datetime.now(UTC).replace(microsecond=0) - datetime.now(UTC).replace(microsecond=0)) < timedelta(seconds=2)",
+    "datetime.now().replace(microsecond=0) + timedelta(hours=1) > datetime.now()",
+    "datetime.fromtimestamp(int(time.time()) + 60, UTC) > datetime.now(UTC)",
+    "datetime.fromtimestamp(int(time.time())) - datetime.now() < timedelta(seconds=2)",
+    "abs((datetime.now(PARIS).replace(microsecond=0) - datetime.now(UTC)).total_seconds()) < 2",
+    "calendar.timegm(time.localtime()) - calendar.timegm(time.gmtime()) < 60",  # tzlocal
+    "int(datetime.now().timestamp()) == calendar.timegm(datetime.now(UTC).utctimetuple()) + 3600"])
+def test_recent_things_stay_recent(text, tmp_path, monkeypatch, local_zone):
+    local_zone("Africa/Algiers" if "3600" in text and "timestamp" in text else "UTC")
+    f = _module(tmp_path, monkeypatch, "recent_one", [text]).f0
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        r = until(f)
+    assert r.value is f() and r.valid_until is None, (r.valid_until, r.cause)
+
+
+def test_timegm_as_a_whole(local_zone):
+    local_zone("Africa/Algiers")
+    rng = random.Random(5)
+    for i in range(300):
+        at = datetime(1970, 1, 1, tzinfo=UTC) + timedelta(microseconds=rng.randrange(-10**16, 10**16))
+        f, t = [(lambda: calendar.timegm(time.gmtime()), at), (lambda: calendar.timegm(datetime.now(UTC).utctimetuple()), at),
+                (lambda: calendar.timegm(datetime.now().timetuple()), at.astimezone())][i % 3]
+        r = until(f, _at=at)
+        assert r.value == calendar.timegm(t.timetuple()) and type(r.value) is int
+        assert r.valid_until == at.replace(microsecond=0) + timedelta(seconds=1)

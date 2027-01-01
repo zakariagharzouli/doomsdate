@@ -1455,6 +1455,9 @@ def _replace(self: Any, *args: Any, **kw: Any) -> Any:
             node = Node(f, (me, *ops), STEP, tuple(src), op=".replace", mono=mono)
             if not extra and changed == list(fields[len(kept):]):
                 node.tail = min(DAY, GRAIN[kept[-1]])
+                if type(self) is TDateTime and set(kw) == set(changed) and not any(kw.values()) \
+                        and kept[-1] in ("day", "hour", "minute", "second"):
+                    node.cut = GRAIN[kept[-1]]
         else:
             if changed:
                 # A new year moves 29 February: the result only follows the clock
@@ -1790,7 +1793,7 @@ def _from_timestamp(cls: type, t: Any, tz: Any = None, utc: bool = False) -> Any
     if not isinstance(n, Node):
         return v
     if n.kind == STEP:
-        return wrap(v, lifted(f, (n,), "fromtimestamp"))
+        return wrap(v, lifted(f, (n,), "utcfromtimestamp" if utc else "fromtimestamp"))
     slope = None if n.slope is None else round(n.slope * 1e6, 9)
     src, mono = n.src, mono_of(n)
     if tz is None and not utc:

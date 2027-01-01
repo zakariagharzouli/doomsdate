@@ -1,0 +1,171 @@
+name: Disposable validation cohort
+on:
+  push:
+    branches: [validation/pilot-2027-01-01]
+    paths: ['.github/workflows/validation-cohort.yml']
+permissions: {}
+concurrency:
+  group: doomsdate-validation-cohort
+  cancel-in-progress: false
+
+jobs:
+  validation:
+    name: ${{ matrix.slug }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include: [{"slug":"pendulum","repo":"python-pendulum/pendulum","sha":"74e7b19cba01de22b8cc44612143243aff4d0813","scope":""},{"slug":"authlib","repo":"authlib/authlib","sha":"8e578c97b46d5d6dc0acdc3d26a41468d01bbe82","scope":""},{"slug":"pydantic","repo":"pydantic/pydantic","sha":"d256529ea16f1bc3baf881d61d1838e50be341cb","scope":""},{"slug":"telegram","repo":"python-telegram-bot/python-telegram-bot","sha":"f18620c6bf891df0da4c7b01b65abdc023ef0599","scope":"-m no_req"},{"slug":"caldav","repo":"python-caldav/caldav","sha":"5e163c10ca1dee7ea51d8d52e80b1807313d6230","scope":""},{"slug":"httpx","repo":"encode/httpx","sha":"e347fb5e93b91f7cf63a575f595f33db8d90fe20","scope":"-m 'not network'"},{"slug":"cryptography","repo":"pyca/cryptography","sha":"cb4066f8ddae15b0207cde56827f8eba50c32852","scope":"tests/x509 tests/test_fernet.py"},{"slug":"whenever","repo":"ariebovenberg/whenever","sha":"a7146d84405d0a39c74e9174874ab89cc8bc5213","scope":""},{"slug":"pandas","repo":"pandas-dev/pandas","sha":"4a2227a09d492ebaded2fdefd9508c38a1041558","scope":"pandas/tests/tslibs pandas/tests/tseries pandas/tests/scalar/timestamp"},{"slug":"check-jsonschema-control","repo":"python-jsonschema/check-jsonschema","sha":"3f03cf6f9dbdde672eb43b2e2af6bfcb3bd884de","scope":""}]
+    env:
+      PROJECT_SLUG: ${{ matrix.slug }}
+      TARGET_REPO: ${{ matrix.repo }}
+      TARGET_SHA: ${{ matrix.sha }}
+      TEST_SCOPE: ${{ matrix.scope }}
+    steps:
+      - name: Build and execute public source in a disposable, offline test container
+        shell: bash
+        run: |
+          set -euo pipefail
+          builddir="$(mktemp -d)"
+          export DOCKER_CONFIG="$(mktemp -d)"
+          trap 'docker rm -f doomsdate-cohort >/dev/null 2>&1 || true; docker image rm doomsdate-cohort:local >/dev/null 2>&1 || true' EXIT
+          marker="$(openssl rand -hex 24)"
+          echo "::stop-commands::$marker"
+          cat >"$builddir/validation.py" <<'PYTHON'
+          import datetime as dt, json, os, pathlib, shlex, subprocess, sys, time
+          from pathlib import Path
+          slug=os.environ["SLUG"]
+          scope=shlex.split(os.environ.get("TEST_SCOPE",""))
+          base=[sys.executable,"-m","pytest","-q",*scope]
+          start=time.monotonic()
+          deadline=start+1600
+          def run(label,argv,limit,env=None):
+              f=Path("/tmp")/(label+".log")
+              limit=min(limit,max(1,int(deadline-time.monotonic())))
+              with f.open("wb") as out:
+                  try:
+                      p=subprocess.run(argv,stdout=out,stderr=subprocess.STDOUT,env=env,timeout=limit)
+                      rc=p.returncode
+                  except subprocess.TimeoutExpired:
+                      rc=124
+              print(label,"EXIT",rc,"LOG_BYTES",f.stat().st_size,flush=True)
+              with f.open("rb") as stream:
+                  stream.seek(max(0,f.stat().st_size-16000))
+                  print(stream.read().decode("utf-8","replace"),flush=True)
+              return rc
+          print("PROJECT",slug,"SCOPE",scope,"PYTHON",sys.version,flush=True)
+          subprocess.run(["git","rev-parse","HEAD"],check=True)
+          subprocess.run([sys.executable,"-m","pip","freeze"],check=True)
+          subprocess.run(["date","-u"],check=True)
+          t=time.monotonic()
+          baseline=run("BASELINE",base,360)
+          print("BASELINE_SECONDS",round(time.monotonic()-t,2),flush=True)
+          if baseline != 0:
+              print("SCAN_SKIPPED baseline not green",flush=True); sys.exit(0)
+          report=Path("/tmp/report.json")
+          if slug!="check-jsonschema-control":
+              t=time.monotonic()
+              scan=run("SCAN",["doomsdate","scan","--from","2027-01-01","--json",str(report),"--",*base],900)
+              print("SCAN_SECONDS",round(time.monotonic()-t,2),flush=True)
+              if report.is_file():
+                  try:
+                      r=json.loads(report.read_text())
+                      keys=["from","to","tests","failing_today","changes","fail_when_an_instant_passes_during_the_test","never_look_at_the_clock","proved_over_whole_period","partially_proved","sampled_only","not_followable","unstable","runs","seconds","suite_seconds"]
+                      summary={k:(len(r[k]) if isinstance(r[k],(list,dict)) and k not in ("runs","changes","fail_when_an_instant_passes_during_the_test") else r[k]) for k in keys if k in r}
+                      print("SUMMARY_JSON",json.dumps(summary,ensure_ascii=True),flush=True)
+                      print("RAW_REPORT_BYTES",report.stat().st_size,flush=True)
+                      if report.stat().st_size<=400000:
+                          print("REPORT_JSON_START",report.read_text(),"REPORT_JSON_END",sep="\n",flush=True)
+                      else:
+                          print("RAW_REPORT_OMITTED size exceeds budget",flush=True)
+                  except Exception as e:
+                      print("REPORT_ERROR",repr(e),flush=True);r={}
+              else:
+                  r={}
+          else:
+              r={}
+          # Control and prediction checks: separate uninstrumented pytest processes under libfaketime.
+          lib=next(Path("/usr/lib").glob("*/faketime/libfaketime.so.1"),None)
+          if not lib:
+              print("INDEPENDENT_CLOCK_UNAVAILABLE",flush=True);sys.exit(0)
+          def clock_run(label,at,argv,limit=60):
+              env=os.environ.copy()
+              for key in ("LD_PRELOAD","FAKETIME","FAKETIME_TIMESTAMP_FILE","FAKETIME_NO_CACHE"):
+                  env.pop(key,None)
+              env.update(LD_PRELOAD=str(lib),FAKETIME="@"+at.strftime("%Y-%m-%d %H:%M:%S"),FAKETIME_DONT_FAKE_MONOTONIC="1",TZ="UTC")
+              probe=subprocess.run([sys.executable,"-c","import datetime; print(datetime.datetime.now(datetime.timezone.utc).isoformat())"],env=env,capture_output=True,text=True,timeout=10)
+              print("CLOCK_CHECK",label,at.isoformat(),probe.returncode,probe.stdout.strip(),flush=True)
+              if probe.returncode!=0 or not probe.stdout.startswith(at.strftime("%Y-%m-%dT%H:%M:%S")):
+                  print("CLOCK_CHECK_FAILED",label,flush=True);return 125
+              return run(label,argv,limit,env)
+          groups={}
+          for change in r.get("changes",[]):
+              if isinstance(change,dict) and isinstance(change.get("from"),str) and isinstance(change.get("test"),str):
+                  groups.setdefault(change["from"],[]).append(change["test"])
+              else:
+                  print("UNRECOGNIZED_CHANGE",json.dumps(change),flush=True)
+          for i,(date,nodes) in enumerate(groups.items()):
+              if deadline-time.monotonic()<30:
+                  print("PREDICTION_CHECK_INCOMPLETE",date,len(nodes),flush=True);continue
+              try: at=dt.datetime.fromisoformat(date)
+              except ValueError:
+                  print("PREDICTION_CHECK_INVALID_DATE",date,flush=True);continue
+              if at.tzinfo: at=at.astimezone(dt.timezone.utc)
+              print("PREDICTION_GROUP",date,len(nodes),json.dumps(nodes),flush=True)
+              # A full-scope re-run retains collection errors and inter-test dependencies.
+              # Node-targeted before/after checks supplement it when feasible.
+              for offset,phase in ((-1,"before"),(0,"boundary"),(1,"after")):
+                  if deadline-time.monotonic()<15:
+                      print("PREDICTION_PHASE_UNTESTED",date,phase,flush=True);continue
+                  clock_run(f"PREDICTION_{i}_{phase}",at+dt.timedelta(seconds=offset),base,90)
+          for i,date in enumerate(("2027-01-31","2028-02-29","2030-01-01","2032-02-29","2036-12-31")):
+              if deadline-time.monotonic()<15:
+                  print("CONTROL_UNTESTED",date,flush=True);continue
+              at=dt.datetime.fromisoformat(date+"T12:00:00+00:00")
+              clock_run(f"CONTROL_{i}",at,base,75)
+          print("COMPLETE_WITHIN_BUDGET",round(time.monotonic()-start,2),flush=True)
+          
+          PYTHON
+          cat >"$builddir/Dockerfile" <<'DOCKERFILE'
+          FROM python:3.13-slim
+          RUN apt-get update && apt-get install -y --no-install-recommends git gcc g++ libc6-dev libfaketime ca-certificates make pkg-config libssl-dev libffi-dev cargo rustc tzdata && rm -rf /var/lib/apt/lists/*
+          RUN useradd -m -u 10001 bench && mkdir -p /bench && chown bench:bench /bench
+          COPY --chown=bench:bench validation.py /bench/validation.py
+          USER bench
+          WORKDIR /bench
+          ENV PATH=/bench/venv/bin:$PATH TZ=UTC GIT_TERMINAL_PROMPT=0 PYTHONUNBUFFERED=1
+          RUN python -m venv /bench/venv && pip install --no-cache-dir --upgrade pip
+          RUN git init doomsdate && cd doomsdate && git -c credential.helper= fetch --depth=1 https://github.com/zakariagharzouli/doomsdate.git fb0a29cadcad11f1aa6f070508165c95853c642c && git checkout --detach FETCH_HEAD && pip install --no-cache-dir .
+          ARG TARGET_REPO
+          ARG TARGET_SHA
+          ARG TARGET_SLUG
+          RUN git init target && cd target && git -c credential.helper= fetch --depth=1 "https://github.com/$TARGET_REPO.git" "$TARGET_SHA" && git checkout --detach FETCH_HEAD
+          WORKDIR /bench/target
+          RUN case "$TARGET_SLUG" in \
+            pendulum) pip install --no-cache-dir -e '.[test]' 'pytest>=9.0.3,<10' 'pytest-benchmark>=4,<5' pytest-codspeed babel ;; \
+            authlib) pip install --no-cache-dir -e . --group dev --group clients --group jose ;; \
+            pydantic) pip install --no-cache-dir -e '.[email,timezone]' --group dev --group testing-extra ;; \
+            telegram) pip install --no-cache-dir -e '.[all]' --group tests ;; \
+            caldav) pip install --no-cache-dir -e '.[test]' ;; \
+            httpx) pip install --no-cache-dir -r requirements.txt ;; \
+            cryptography) pip install --no-cache-dir -e vectors && pip install --no-cache-dir -e . --group test ;; \
+            whenever) pip install --no-cache-dir -e . --group test --group integrations ;; \
+            pandas) pip install --no-cache-dir 'meson-python>=0.19,<1' 'meson>=1.7,<2' 'Cython>=3.2.4,<4' 'numpy>=2.0,!=2.5.0' versioneer ninja && pip install --no-cache-dir --no-build-isolation -e '.[test,timezone]' hypothesis ;; \
+            check-jsonschema-control) pip install --no-cache-dir -e . --group dev ;; \
+            *) exit 2 ;; esac
+          DOCKERFILE
+          set +e
+          docker build --pull --no-cache --build-arg TARGET_REPO="$TARGET_REPO" --build-arg TARGET_SHA="$TARGET_SHA" --build-arg TARGET_SLUG="$PROJECT_SLUG" -t doomsdate-cohort:local "$builddir"
+          build_status=$?
+          if [ "$build_status" -ne 0 ]; then
+            echo "BUILD_STATUS=$build_status (not executed)"
+            echo "::$marker::"
+            exit "$build_status"
+          fi
+          docker run --name doomsdate-cohort --network none --cap-drop ALL --security-opt no-new-privileges --pids-limit 512 --memory 6g --cpus 2 --tmpfs /tmp:rw,nosuid,nodev,size=1g -e SLUG="$PROJECT_SLUG" -e TEST_SCOPE="$TEST_SCOPE" doomsdate-cohort:local python /bench/validation.py
+          run_status=$?
+          echo "::$marker::"
+          echo "CONTAINER_EXIT=$run_status"
+          exit "$run_status"

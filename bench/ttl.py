@@ -21,7 +21,7 @@ sys.path[:0] = [os.path.join(HERE, "..", "src"), HERE]
 
 import library_functions as lib  # noqa: E402
 
-from ephemerides import cached, timeline, until  # noqa: E402
+from doomsdate import cached, timeline, until  # noqa: E402
 
 START = datetime(2026, 12, 20, 0, 0, 7, tzinfo=timezone.utc)
 DAYS = 30
@@ -65,7 +65,7 @@ def main() -> None:
             period = t.at(at)
             assert period.value == value and (end <= period.end or end >= stop), (name, at, end, period)
             at = START - (START - end) // SECOND * SECOND  # the next request
-        print(f"{name:24} {'ephemerides':>12} {0:14} {runs:9}")
+        print(f"{name:24} {'doomsdate':>12} {0:14} {runs:9}")
 
     print(f"\n{'function':24} {'plain call':>11} {'first until':>12} {'cached hit':>11}   (µs)")
     for name in NAMES:

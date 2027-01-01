@@ -16,9 +16,9 @@
     "width_seconds": 0.000213,
     "since_loading": false,
     "condition": "abs((now.replace(zoneinfo.ZoneInfo(key='US/Pacific'), now.fold) - now.replace(tzutc()).astimezone(zoneinfo.ZoneInfo(key='US/Pacific'))).total_seconds()) < 10",
-    "file": "/tmp/claude-0/s/789592227797/scratchpad/corpus/arrow/tests/utils.py",
+    "file": "corpus/arrow/tests/utils.py",
     "line": 21,
-    "error": "/tmp/claude-0/s/789592227797/scratchpad/corpus/arrow/tests/utils.py:21: AssertionError"
+    "error": "corpus/arrow/tests/utils.py:21: AssertionError"
    },
    {
     "test": "tests/test_factory.py::TestGet::test_kwarg_tzinfo",
@@ -27,9 +27,9 @@
     "width_seconds": 0.000212,
     "since_loading": false,
     "condition": "abs((now.replace(zoneinfo.ZoneInfo(key='US/Pacific'), now.fold) - now.replace(tzutc()).astimezone(zoneinfo.ZoneInfo(key='US/Pacific'))).total_seconds()) < 10",
-    "file": "/tmp/claude-0/s/789592227797/scratchpad/corpus/arrow/tests/utils.py",
+    "file": "corpus/arrow/tests/utils.py",
     "line": 21,
-    "error": "/tmp/claude-0/s/789592227797/scratchpad/corpus/arrow/tests/utils.py:21: AssertionError"
+    "error": "corpus/arrow/tests/utils.py:21: AssertionError"
    },
    {
     "test": "tests/test_factory.py::TestGet::test_one_arg_tzinfo",
@@ -38,9 +38,9 @@
     "width_seconds": 0.000198,
     "since_loading": false,
     "condition": "abs((now.replace(zoneinfo.ZoneInfo(key='US/Pacific'), now.fold) - now.replace(tzutc()).astimezone(zoneinfo.ZoneInfo(key='US/Pacific'))).total_seconds()) < 10",
-    "file": "/tmp/claude-0/s/789592227797/scratchpad/corpus/arrow/tests/utils.py",
+    "file": "corpus/arrow/tests/utils.py",
     "line": 21,
-    "error": "/tmp/claude-0/s/789592227797/scratchpad/corpus/arrow/tests/utils.py:21: AssertionError"
+    "error": "corpus/arrow/tests/utils.py:21: AssertionError"
    }
   ],
   "never_look_at_the_clock": 1845,
@@ -84,7 +84,7 @@
    "tests/test_parser.py::TestDateTimeParserISO::test_isoformat": "number of pieces at parser.py:314"
   },
   "not_followable": {
-   "tests/test_factory.py::TestGet::test_struct_time": "/tmp/claude-0/s/789592227797/scratchpad/corpus/arrow/arrow/factory.py:260: TypeError: Cannot parse single argument of type <class 'ephemerides.values.TStruct'>."
+   "tests/test_factory.py::TestGet::test_struct_time": "corpus/arrow/arrow/factory.py:260: TypeError: Cannot parse single argument of type <class 'ephemerides.values.TStruct'>."
   },
   "unstable": [],
   "runs": {
@@ -1375,7 +1375,7 @@
   ],
   "wall": 584.2
  },
- "text": "No test was found to change outcome before 2037-01-01.\n\n3 tests fail if the clock turns at the wrong moment, which trying dates would not show:\n\ntests/test_factory.py::TestGet::test_kwarg_tzinfo_string\n    seen to fail, untouched, when 2027-03-14 10:00:00 UTC falls between two clock readings of the test\n    because abs((now.replace(zoneinfo.ZoneInfo(key='US/Pacific'), now.fold) - now.replace(tzutc()).astimezone(zoneinfo.ZoneInfo(key='US/Pacific'))).total_seconds()) < 10  (tests/utils.py:21)\n    error   /tmp/claude-0/s/789592227797/scratchpad/corpus/arrow/tests/utils.py:21: AssertionError\n    the two readings were 0.000213 s apart; such instants come every 183 days on average: about one run in 74,000,000,000\n\ntests/test_factory.py::TestGet::test_kwarg_tzinfo\n    seen to fail, untouched, when 2027-03-14 10:00:00 UTC falls between two clock readings of the test\n    because abs((now.replace(zoneinfo.ZoneInfo(key='US/Pacific'), now.fold) - now.replace(tzutc()).astimezone(zoneinfo.ZoneInfo(key='US/Pacific'))).total_seconds()) < 10  (tests/utils.py:21)\n    error   /tmp/claude-0/s/789592227797/scratchpad/corpus/arrow/tests/utils.py:21: AssertionError\n    the two readings were 0.000212 s apart; such instants come every 183 days on average: about one run in 74,000,000,000\n\ntests/test_factory.py::TestGet::test_one_arg_tzinfo\n    seen to fail, untouched, when 2027-03-14 10:00:00 UTC falls between two clock readings of the test\n    because abs((now.replace(zoneinfo.ZoneInfo(key='US/Pacific'), now.fold) - now.replace(tzutc()).astimezone(zoneinfo.ZoneInfo(key='US/Pacific'))).total_seconds()) < 10  (tests/utils.py:21)\n    error   /tmp/claude-0/s/789592227797/scratchpad/corpus/arrow/tests/utils.py:21: AssertionError\n    the two readings were 0.000198 s apart; such instants come every 183 days on average: about one run in 80,000,000,000\n\nWhat this rests on (1904 tests):\n   1845  never look at the clock, or only to measure durations\n     20  look at the date, and every instant of the period is accounted for\n      3  look at the date, and every instant is accounted for except those that fall between two of their clock readings: one of these was tried\n      1  look at the date, and every instant is accounted for except those that fall between two of their clock readings: none of these was tried\n     27  look at the date, 7% of the period accounted for on average\n      7  give the time to code that cannot be followed: only sampled\n      1  behave differently when observed, or do not run at every date: only sampled\nWhatever could not be computed was also run, untouched, at up to 140 other dates.\n21 observed and 188 untouched runs, 579 s (one run of the suite: 19 s)",
+ "text": "No test was found to change outcome before 2037-01-01.\n\n3 tests fail if the clock turns at the wrong moment, which trying dates would not show:\n\ntests/test_factory.py::TestGet::test_kwarg_tzinfo_string\n    seen to fail, untouched, when 2027-03-14 10:00:00 UTC falls between two clock readings of the test\n    because abs((now.replace(zoneinfo.ZoneInfo(key='US/Pacific'), now.fold) - now.replace(tzutc()).astimezone(zoneinfo.ZoneInfo(key='US/Pacific'))).total_seconds()) < 10  (tests/utils.py:21)\n    error   corpus/arrow/tests/utils.py:21: AssertionError\n    the two readings were 0.000213 s apart; such instants come every 183 days on average: about one run in 74,000,000,000\n\ntests/test_factory.py::TestGet::test_kwarg_tzinfo\n    seen to fail, untouched, when 2027-03-14 10:00:00 UTC falls between two clock readings of the test\n    because abs((now.replace(zoneinfo.ZoneInfo(key='US/Pacific'), now.fold) - now.replace(tzutc()).astimezone(zoneinfo.ZoneInfo(key='US/Pacific'))).total_seconds()) < 10  (tests/utils.py:21)\n    error   corpus/arrow/tests/utils.py:21: AssertionError\n    the two readings were 0.000212 s apart; such instants come every 183 days on average: about one run in 74,000,000,000\n\ntests/test_factory.py::TestGet::test_one_arg_tzinfo\n    seen to fail, untouched, when 2027-03-14 10:00:00 UTC falls between two clock readings of the test\n    because abs((now.replace(zoneinfo.ZoneInfo(key='US/Pacific'), now.fold) - now.replace(tzutc()).astimezone(zoneinfo.ZoneInfo(key='US/Pacific'))).total_seconds()) < 10  (tests/utils.py:21)\n    error   corpus/arrow/tests/utils.py:21: AssertionError\n    the two readings were 0.000198 s apart; such instants come every 183 days on average: about one run in 80,000,000,000\n\nWhat this rests on (1904 tests):\n   1845  never look at the clock, or only to measure durations\n     20  look at the date, and every instant of the period is accounted for\n      3  look at the date, and every instant is accounted for except those that fall between two of their clock readings: one of these was tried\n      1  look at the date, and every instant is accounted for except those that fall between two of their clock readings: none of these was tried\n     27  look at the date, 7% of the period accounted for on average\n      7  give the time to code that cannot be followed: only sampled\n      1  behave differently when observed, or do not run at every date: only sampled\nWhatever could not be computed was also run, untouched, at up to 140 other dates.\n21 observed and 188 untouched runs, 579 s (one run of the suite: 19 s)",
  "checks": [
   {
    "date": "2028-05-13T22:28:33.963195+00:00",

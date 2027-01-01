@@ -1,4 +1,4 @@
-# ephemerides
+# doomsdate
 
 **Computes the future instants at which a Python program will change behaviour,
 or break, because of the date.**
@@ -6,7 +6,7 @@ or break, because of the date.**
 *([Version française](README.md), with the full documentation)*
 
 A program cannot know the future of its inputs, except for one: the clock. We
-already know what it will read in three years. `ephemerides` follows the time
+already know what it will read in three years. `doomsdate` follows the time
 through ordinary Python code and derives, by computation rather than by trying
 dates, when that code will behave differently. Two tools come out of it.
 
@@ -17,7 +17,7 @@ hard-coded year, 29 February. It is usually discovered on the day everything is
 blocked.
 
 ```console
-$ ephemerides scan -- pytest
+$ doomsdate scan -- pytest
 ```
 
 Real output for [`examples/test_bombes.py`](examples/test_bombes.py), with
@@ -54,7 +54,7 @@ computes the instant, then makes it happen.
 ## 2. Keep a result exactly as long as it is true
 
 ```python
-from ephemerides import cached, until, timeline
+from doomsdate import cached, until, timeline
 
 @cached
 def shop_state():               # opening hours, holidays, time zone: no lifetime to choose
@@ -78,9 +78,9 @@ change instead of polling.
 Python 3.11 to 3.13, no dependency. Not on PyPI.
 
 ```console
-$ git clone <this repository> && cd ephemerides
+$ git clone <this repository> && cd doomsdate
 $ pip install .
-$ ephemerides scan --from 2026-07-01 -- python -m pytest -q examples/test_bombes.py
+$ doomsdate scan --from 2026-07-01 -- python -m pytest -q examples/test_bombes.py
 ```
 
 `scan` needs Linux and a C compiler: it builds, on first use, the small library

@@ -30,10 +30,10 @@
     "exact": true,
     "confirmed": true,
     "condition": "now < 2016-03-13 07:00:00",
-    "file": "/tmp/claude-0/s/789592227797/scratchpad/retro/khal/khal/khalendar/event.py",
+    "file": "retro/khal/khal/khalendar/event.py",
     "line": 650,
     "function": "create_timezone",
-    "error": "/tmp/claude-0/s/789592227797/scratchpad/retro/khal/tests/event_test.py:139: AssertionError: assert ('VCALENDAR',...enset())}))})) == ('VCALENDAR',...enset())}))}))\n  \n  At index 2 diff: frozenset({('VTIMEZONE', b'BEGIN:VTIMEZONE\\r\\nTZID:America/New_York\\r\\nEND:VTIMEZONE\\r\\n', frozenset({('DAYLIGHT', b'BEGIN:DAYLIGHT\\r\\nDTSTART;VALUE=DATE-TIME:20140309T030000\\r\\nRDATE:20150308T030000,20160313T030000\\r\\nTZNAME:EDT\\r\\nTZOFFSETFROM:-0500\\r\\nTZOFFSETTO:-0400\\r\\nEND:DAYLIGHT\\r\\n', frozenset()), ('STANDARD', b'BEGIN:STANDARD\\r\\nDTSTART;VALUE=DATE-TIME:20141102T010000\\r\\nRDATE:20151101T010000\\r\\nTZNAM",
+    "error": "retro/khal/tests/event_test.py:139: AssertionError: assert ('VCALENDAR',...enset())}))})) == ('VCALENDAR',...enset())}))}))\n  \n  At index 2 diff: frozenset({('VTIMEZONE', b'BEGIN:VTIMEZONE\\r\\nTZID:America/New_York\\r\\nEND:VTIMEZONE\\r\\n', frozenset({('DAYLIGHT', b'BEGIN:DAYLIGHT\\r\\nDTSTART;VALUE=DATE-TIME:20140309T030000\\r\\nRDATE:20150308T030000,20160313T030000\\r\\nTZNAME:EDT\\r\\nTZOFFSETFROM:-0500\\r\\nTZOFFSETTO:-0400\\r\\nEND:DAYLIGHT\\r\\n', frozenset()), ('STANDARD', b'BEGIN:STANDARD\\r\\nDTSTART;VALUE=DATE-TIME:20141102T010000\\r\\nRDATE:20151101T010000\\r\\nTZNAM",
     "failing_share": 0.00211,
     "stretches": 1,
     "all_known": false,
@@ -53,10 +53,10 @@
     "exact": true,
     "confirmed": true,
     "condition": "now < 2016-03-27 01:00:00",
-    "file": "/tmp/claude-0/s/789592227797/scratchpad/retro/khal/khal/khalendar/event.py",
+    "file": "retro/khal/khal/khalendar/event.py",
     "line": 650,
     "function": "create_timezone",
-    "error": "/tmp/claude-0/s/789592227797/scratchpad/retro/khal/tests/event_test.py:50: AssertionError: assert ('VCALENDAR',...enset())}))})) == ('VCALENDAR',...enset())}))}))\n  \n  At index 2 diff: frozenset({('VEVENT', b'BEGIN:VEVENT\\r\\nSUMMARY:An Event\\r\\nDTSTART;TZID=Europe/Berlin;VALUE=DATE-TIME:20140409T093000\\r\\nDTEND;TZID=Europe/Berlin;VALUE=DATE-TIME:20140409T103000\\r\\nDTSTAMP;VALUE=DATE-TIME:20140401T234817Z\\r\\nUID:V042MJ8B3SJNFXQOJL6P53OFMHJE8Z3VZWOU\\r\\nEND:VEVENT\\r\\n', frozenset()), ('VTIMEZONE', b'BEGIN:VTIMEZONE\\r\\nTZID:Europe/Berlin\\r\\nEND:VTIMEZONE\\r\\n', frozenset({('DAYLIGHT', b'BEGIN:DAYLI",
+    "error": "retro/khal/tests/event_test.py:50: AssertionError: assert ('VCALENDAR',...enset())}))})) == ('VCALENDAR',...enset())}))}))\n  \n  At index 2 diff: frozenset({('VEVENT', b'BEGIN:VEVENT\\r\\nSUMMARY:An Event\\r\\nDTSTART;TZID=Europe/Berlin;VALUE=DATE-TIME:20140409T093000\\r\\nDTEND;TZID=Europe/Berlin;VALUE=DATE-TIME:20140409T103000\\r\\nDTSTAMP;VALUE=DATE-TIME:20140401T234817Z\\r\\nUID:V042MJ8B3SJNFXQOJL6P53OFMHJE8Z3VZWOU\\r\\nEND:VEVENT\\r\\n', frozenset()), ('VTIMEZONE', b'BEGIN:VTIMEZONE\\r\\nTZID:Europe/Berlin\\r\\nEND:VTIMEZONE\\r\\n', frozenset({('DAYLIGHT', b'BEGIN:DAYLI",
     "failing_share": 0.002179,
     "stretches": 1,
     "all_known": false,
@@ -71,9 +71,9 @@
     "width_seconds": 0.163494,
     "since_loading": true,
     "condition": "now.date() == now.date()",
-    "file": "/tmp/claude-0/s/789592227797/scratchpad/retro/khal/tests/aux_test.py",
+    "file": "retro/khal/tests/aux_test.py",
     "line": 71,
-    "error": "/tmp/claude-0/s/789592227797/scratchpad/retro/khal/tests/aux_test.py:71: assert datetime.date(2015, 12, 1) == datetime.date(2015, 12, 2)\n +  where datetime.date(2015, 12, 2) = <built-in method date of datetime.datetime object at 0x7f1a1b5ed620>()\n +    where <built-in method date of datetime.datetime object at 0x7f1a1b5ed620> = datetime.datetime(2015, 12, 2, 0, 0, 0, 2616).date"
+    "error": "retro/khal/tests/aux_test.py:71: assert datetime.date(2015, 12, 1) == datetime.date(2015, 12, 2)\n +  where datetime.date(2015, 12, 2) = <built-in method date of datetime.datetime object at 0x7f1a1b5ed620>()\n +    where <built-in method date of datetime.datetime object at 0x7f1a1b5ed620> = datetime.datetime(2015, 12, 2, 0, 0, 0, 2616).date"
    },
    {
     "test": "tests/aux_test.py::test_construct_event_format_us",
@@ -82,9 +82,9 @@
     "width_seconds": 4.6e-05,
     "since_loading": false,
     "condition": "combine(now.date().replace(12, 18), 00:00:00).year != now.year",
-    "file": "/tmp/claude-0/s/789592227797/scratchpad/retro/khal/khal/aux.py",
+    "file": "retro/khal/khal/aux.py",
     "line": 294,
-    "error": "/tmp/claude-0/s/789592227797/scratchpad/retro/khal/tests/aux_test.py:224: AssertionError: assert b'BEGIN:VEVEN...ND:VEVENT\\r\\n' == b'BEGIN:VEVEN...ND:VEVENT\\r\\n'\n  \n  At index 61 diff: b'6' != b'5'\n  Use -v to get more diff"
+    "error": "retro/khal/tests/aux_test.py:224: AssertionError: assert b'BEGIN:VEVEN...ND:VEVENT\\r\\n' == b'BEGIN:VEVEN...ND:VEVENT\\r\\n'\n  \n  At index 61 diff: b'6' != b'5'\n  Use -v to get more diff"
    },
    {
     "test": "tests/aux_test.py::test_description",
@@ -93,9 +93,9 @@
     "width_seconds": 4.4e-05,
     "since_loading": false,
     "condition": "combine(now.date().replace(6, 15), 00:00:00).year != now.year",
-    "file": "/tmp/claude-0/s/789592227797/scratchpad/retro/khal/khal/aux.py",
+    "file": "retro/khal/khal/aux.py",
     "line": 294,
-    "error": "/tmp/claude-0/s/789592227797/scratchpad/retro/khal/tests/aux_test.py:327: AssertionError: assert b'BEGIN:VEVEN...ND:VEVENT\\r\\n' == b'BEGIN:VEVEN...ND:VEVENT\\r\\n'\n  \n  At index 61 diff: b'6' != b'5'\n  Use -v to get more diff"
+    "error": "retro/khal/tests/aux_test.py:327: AssertionError: assert b'BEGIN:VEVEN...ND:VEVENT\\r\\n' == b'BEGIN:VEVEN...ND:VEVENT\\r\\n'\n  \n  At index 61 diff: b'6' != b'5'\n  Use -v to get more diff"
    },
    {
     "test": "tests/aux_test.py::test_construct_event_format_de_complexer",
@@ -104,9 +104,9 @@
     "width_seconds": 4.3e-05,
     "since_loading": false,
     "condition": "combine(now.date().replace(6, 15), 00:00:00).year != now.year",
-    "file": "/tmp/claude-0/s/789592227797/scratchpad/retro/khal/khal/aux.py",
+    "file": "retro/khal/khal/aux.py",
     "line": 294,
-    "error": "/tmp/claude-0/s/789592227797/scratchpad/retro/khal/tests/aux_test.py:263: AssertionError: assert b'BEGIN:VEVEN...ND:VEVENT\\r\\n' == b'BEGIN:VEVEN...ND:VEVENT\\r\\n'\n  \n  At index 61 diff: b'6' != b'5'\n  Use -v to get more diff"
+    "error": "retro/khal/tests/aux_test.py:263: AssertionError: assert b'BEGIN:VEVEN...ND:VEVENT\\r\\n' == b'BEGIN:VEVEN...ND:VEVENT\\r\\n'\n  \n  At index 61 diff: b'6' != b'5'\n  Use -v to get more diff"
    }
   ],
   "never_look_at_the_clock": 0,
@@ -870,7 +870,7 @@
   ],
   "wall": 75.3
  },
- "text": "2 of 43 tests will change outcome before 2025-11-30:\n\ntests/event_test.py::test_dt_two_tz\n    passed now, FAILS from 2016-03-13 06:59:59 UTC\n    because now < 2016-03-13 07:00:00  (khal/khalendar/event.py:650)\n    error   tests/event_test.py:139: AssertionError: assert ('VCALENDAR',...enset())}))})) == ('VCALENDAR',...enset())}))}))\n    confirmed by untouched runs before and after\n\ntests/event_test.py::test_raw_dt\n    passed now, FAILS from 2016-03-27 01:00:00 UTC\n    because now < 2016-03-27 01:00:00  (khal/khalendar/event.py:650)\n    error   tests/event_test.py:50: AssertionError: assert ('VCALENDAR',...enset())}))})) == ('VCALENDAR',...enset())}))}))\n    confirmed by untouched runs before and after\n\n4 tests fail if the clock turns at the wrong moment, which trying dates would not show:\n\ntests/aux_test.py::TestGuessDatetimefstr::test_today\n    seen to fail, untouched, when 2015-12-02 00:00:00 UTC falls between the loading of the file and the test\n    because now.date() == now.date()  (tests/aux_test.py:71)\n    error   /tmp/claude-0/s/789592227797/scratchpad/retro/khal/tests/aux_test.py:71: assert datetime.date(2015, 12, 1) == datetime.date(2015, 12, 2)\n    the two readings were 0.163 s apart; such instants come every day on average: about one run in 530,000\n\ntests/aux_test.py::test_construct_event_format_us\n    seen to fail, untouched, when 2016-01-01 00:00:00 UTC falls between two clock readings of the test\n    because combine(now.date().replace(12, 18), 00:00:00).year != now.year  (khal/aux.py:294)\n    error   /tmp/claude-0/s/789592227797/scratchpad/retro/khal/tests/aux_test.py:224: AssertionError: assert b'BEGIN:VEVEN...ND:VEVENT\\r\\n' == b'BEGIN:VEVEN...ND:VEVENT\\r\\n'\n    the two readings were 4.6e-05 s apart; such instants come every 267 days on average: about one run in 500,000,000,000\n\ntests/aux_test.py::test_description\n    seen to fail, untouched, when 2016-01-01 00:00:00 UTC falls between two clock readings of the test\n    because combine(now.date().replace(6, 15), 00:00:00).year != now.year  (khal/aux.py:294)\n    error   /tmp/claude-0/s/789592227797/scratchpad/retro/khal/tests/aux_test.py:327: AssertionError: assert b'BEGIN:VEVEN...ND:VEVENT\\r\\n' == b'BEGIN:VEVEN...ND:VEVENT\\r\\n'\n    the two readings were 4.4e-05 s apart; such instants come every 267 days on average: about one run in 520,000,000,000\n\ntests/aux_test.py::test_construct_event_format_de_complexer\n    seen to fail, untouched, when 2016-01-01 00:00:00 UTC falls between two clock readings of the test\n    because combine(now.date().replace(6, 15), 00:00:00).year != now.year  (khal/aux.py:294)\n    error   /tmp/claude-0/s/789592227797/scratchpad/retro/khal/tests/aux_test.py:263: AssertionError: assert b'BEGIN:VEVEN...ND:VEVENT\\r\\n' == b'BEGIN:VEVEN...ND:VEVENT\\r\\n'\n    the two readings were 4.3e-05 s apart; such instants come every 267 days on average: about one run in 540,000,000,000\n\nWhat this rests on (43 tests):\n     33  look at the date, 0% of the period accounted for on average\n      8  depend on chance: what is computed only holds for the values drawn that day, so sampled as well\n      2  already failing today, left aside\nWhatever could not be computed was also run, untouched, at up to 54 other dates.\n22 observed and 95 untouched runs, 74 s (one run of the suite: 0 s)",
+ "text": "2 of 43 tests will change outcome before 2025-11-30:\n\ntests/event_test.py::test_dt_two_tz\n    passed now, FAILS from 2016-03-13 06:59:59 UTC\n    because now < 2016-03-13 07:00:00  (khal/khalendar/event.py:650)\n    error   tests/event_test.py:139: AssertionError: assert ('VCALENDAR',...enset())}))})) == ('VCALENDAR',...enset())}))}))\n    confirmed by untouched runs before and after\n\ntests/event_test.py::test_raw_dt\n    passed now, FAILS from 2016-03-27 01:00:00 UTC\n    because now < 2016-03-27 01:00:00  (khal/khalendar/event.py:650)\n    error   tests/event_test.py:50: AssertionError: assert ('VCALENDAR',...enset())}))})) == ('VCALENDAR',...enset())}))}))\n    confirmed by untouched runs before and after\n\n4 tests fail if the clock turns at the wrong moment, which trying dates would not show:\n\ntests/aux_test.py::TestGuessDatetimefstr::test_today\n    seen to fail, untouched, when 2015-12-02 00:00:00 UTC falls between the loading of the file and the test\n    because now.date() == now.date()  (tests/aux_test.py:71)\n    error   retro/khal/tests/aux_test.py:71: assert datetime.date(2015, 12, 1) == datetime.date(2015, 12, 2)\n    the two readings were 0.163 s apart; such instants come every day on average: about one run in 530,000\n\ntests/aux_test.py::test_construct_event_format_us\n    seen to fail, untouched, when 2016-01-01 00:00:00 UTC falls between two clock readings of the test\n    because combine(now.date().replace(12, 18), 00:00:00).year != now.year  (khal/aux.py:294)\n    error   retro/khal/tests/aux_test.py:224: AssertionError: assert b'BEGIN:VEVEN...ND:VEVENT\\r\\n' == b'BEGIN:VEVEN...ND:VEVENT\\r\\n'\n    the two readings were 4.6e-05 s apart; such instants come every 267 days on average: about one run in 500,000,000,000\n\ntests/aux_test.py::test_description\n    seen to fail, untouched, when 2016-01-01 00:00:00 UTC falls between two clock readings of the test\n    because combine(now.date().replace(6, 15), 00:00:00).year != now.year  (khal/aux.py:294)\n    error   retro/khal/tests/aux_test.py:327: AssertionError: assert b'BEGIN:VEVEN...ND:VEVENT\\r\\n' == b'BEGIN:VEVEN...ND:VEVENT\\r\\n'\n    the two readings were 4.4e-05 s apart; such instants come every 267 days on average: about one run in 520,000,000,000\n\ntests/aux_test.py::test_construct_event_format_de_complexer\n    seen to fail, untouched, when 2016-01-01 00:00:00 UTC falls between two clock readings of the test\n    because combine(now.date().replace(6, 15), 00:00:00).year != now.year  (khal/aux.py:294)\n    error   retro/khal/tests/aux_test.py:263: AssertionError: assert b'BEGIN:VEVEN...ND:VEVENT\\r\\n' == b'BEGIN:VEVEN...ND:VEVENT\\r\\n'\n    the two readings were 4.3e-05 s apart; such instants come every 267 days on average: about one run in 540,000,000,000\n\nWhat this rests on (43 tests):\n     33  look at the date, 0% of the period accounted for on average\n      8  depend on chance: what is computed only holds for the values drawn that day, so sampled as well\n      2  already failing today, left aside\nWhatever could not be computed was also run, untouched, at up to 54 other dates.\n22 observed and 95 untouched runs, 74 s (one run of the suite: 0 s)",
  "plus16": [
   "tests/event_test.py::test_dt_two_tz",
   "tests/event_test.py::test_raw_dt"

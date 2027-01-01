@@ -1,4 +1,4 @@
-# ephemerides
+# doomsdate
 
 **Calcule à quel instant futur un programme Python changera de comportement, ou
 tombera en panne, à cause de la date.**
@@ -6,7 +6,7 @@ tombera en panne, à cause de la date.**
 *([English version](README.en.md))*
 
 Un programme ne connaît pas l'avenir de ses entrées, sauf d'une : l'horloge. On
-sait déjà ce qu'elle affichera dans trois ans. `ephemerides` suit l'heure à
+sait déjà ce qu'elle affichera dans trois ans. `doomsdate` suit l'heure à
 travers du code Python ordinaire et en déduit, par calcul et non par essais, les
 instants où ce code se comportera autrement. Il en tire deux outils.
 
@@ -17,7 +17,7 @@ année écrite en dur, 29 février. D'habitude, on le découvre le jour où tout
 bloque.
 
 ```console
-$ ephemerides scan -- pytest
+$ doomsdate scan -- pytest
 ```
 
 Extrait réel, sur [`examples/test_bombes.py`](examples/test_bombes.py), avec
@@ -59,7 +59,7 @@ pannes-là ; l'outil calcule l'instant, puis le provoque.
 ## 2. Garder un résultat exactement aussi longtemps qu'il est vrai
 
 ```python
-from ephemerides import cached, until, timeline
+from doomsdate import cached, until, timeline
 
 @cached
 def etat_du_magasin():          # horaires, jours fériés, fuseau : aucune durée à choisir
@@ -85,10 +85,10 @@ lieu d'interroger en boucle.
 Python 3.11 à 3.13, aucune dépendance.
 
 ```console
-$ git clone <ce dépôt> && cd ephemerides
+$ git clone <ce dépôt> && cd doomsdate
 $ pip install .
 $ python examples/boutique.py
-$ ephemerides scan --from 2026-07-01 -- python -m pytest -q examples/test_bombes.py
+$ doomsdate scan --from 2026-07-01 -- python -m pytest -q examples/test_bombes.py
 ```
 
 `scan` demande Linux et un compilateur C (`gcc` ou `clang`) : il compile au

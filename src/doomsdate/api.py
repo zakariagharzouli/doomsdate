@@ -289,7 +289,7 @@ def execute(fn: Callable, args: tuple = (), kwargs: dict | None = None, *, at: i
                 value, again = None, e
         if type(again) is not type(exc):
             ex.value, ex.exception, ex.fault = value, again, exc
-            ex.trace.bucket.incomplete = f"ephemerides failed to follow this call: {exc!r}"
+            ex.trace.bucket.incomplete = f"doomsdate failed to follow this call: {exc!r}"
             ex.trace.first_read = ex.trace.first_read or launch
     return ex
 

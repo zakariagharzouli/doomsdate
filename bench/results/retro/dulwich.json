@@ -31,7 +31,7 @@
     "file": "",
     "line": 0,
     "function": "",
-    "error": "/tmp/claude-0/s/789592227797/scratchpad/retro/dulwich.venv/lib/python3.11/site-packages/gpg/core.py:506: gpg.errors.InvalidSigners: None: No secret key",
+    "error": "retro/dulwich.venv/lib/python3.11/site-packages/gpg/core.py:506: gpg.errors.InvalidSigners: None: No secret key",
     "failing_share": 0.0,
     "stretches": 1,
     "all_known": false,
@@ -54,7 +54,7 @@
     "file": "",
     "line": 0,
     "function": "",
-    "error": "/tmp/claude-0/s/789592227797/scratchpad/retro/dulwich.venv/lib/python3.11/site-packages/gpg/core.py:506: gpg.errors.InvalidSigners: B936212EDB4E14C0: No secret key",
+    "error": "retro/dulwich.venv/lib/python3.11/site-packages/gpg/core.py:506: gpg.errors.InvalidSigners: B936212EDB4E14C0: No secret key",
     "failing_share": 0.0,
     "stretches": 1,
     "all_known": false,
@@ -733,7 +733,7 @@
   ],
   "wall": 102.9
  },
- "text": "2 of 118 tests will change outcome before 2031-06-02:\n\ndulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key\n    passed now, FAILS some time after 2023-03-30 13:09:25 and before 2023-03-30 13:10:22 UTC\n    because of code that cannot be followed: found by trial (1 processes started)\n    error   /tmp/claude-0/s/789592227797/scratchpad/retro/dulwich.venv/lib/python3.11/site-packages/gpg/core.py:506: gpg.errors.InvalidSigners: None: No secret key\n    confirmed by untouched runs before and after\n\ndulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key\n    passed now, FAILS some time after 2023-03-30 13:10:22 and before 2023-03-30 13:11:17 UTC\n    because of code that cannot be followed: found by trial (1 processes started)\n    error   /tmp/claude-0/s/789592227797/scratchpad/retro/dulwich.venv/lib/python3.11/site-packages/gpg/core.py:506: gpg.errors.InvalidSigners: B936212EDB4E14C0: No secret \n    confirmed by untouched runs before and after\n\nWhat this rests on (118 tests):\n     65  never look at the clock, or only to measure durations\n     12  look at the date, 0% of the period accounted for on average\n     41  give the time to code that cannot be followed: only sampled\nWhatever could not be computed was also run, untouched, at up to 31 other dates.\n42 observed and 58 untouched runs, 103 s (one run of the suite: 1 s)",
+ "text": "2 of 118 tests will change outcome before 2031-06-02:\n\ndulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key\n    passed now, FAILS some time after 2023-03-30 13:09:25 and before 2023-03-30 13:10:22 UTC\n    because of code that cannot be followed: found by trial (1 processes started)\n    error   retro/dulwich.venv/lib/python3.11/site-packages/gpg/core.py:506: gpg.errors.InvalidSigners: None: No secret key\n    confirmed by untouched runs before and after\n\ndulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key\n    passed now, FAILS some time after 2023-03-30 13:10:22 and before 2023-03-30 13:11:17 UTC\n    because of code that cannot be followed: found by trial (1 processes started)\n    error   retro/dulwich.venv/lib/python3.11/site-packages/gpg/core.py:506: gpg.errors.InvalidSigners: B936212EDB4E14C0: No secret \n    confirmed by untouched runs before and after\n\nWhat this rests on (118 tests):\n     65  never look at the clock, or only to measure durations\n     12  look at the date, 0% of the period accounted for on average\n     41  give the time to code that cannot be followed: only sampled\nWhatever could not be computed was also run, untouched, at up to 31 other dates.\n42 observed and 58 untouched runs, 103 s (one run of the suite: 1 s)",
  "plus16": [
   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"

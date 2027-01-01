@@ -1,8 +1,8 @@
 """Differential fuzzing against an independent clock simulator.
 
-A random program is generated; ``ephemerides.timeline`` computes its whole
+A random program is generated; ``doomsdate.timeline`` computes its whole
 future over a random window.  A *separate process that never imports
-ephemerides* then replays the untouched program under ``time-machine`` (which
+doomsdate* then replays the untouched program under ``time-machine`` (which
 patches CPython's clock in C) one microsecond before and at every boundary, in
 the middle of periods, and at random instants.  Any difference is a bug.
 
@@ -298,9 +298,9 @@ def load(path: str):
 
 
 def compute(paths: list[str]) -> None:
-    """Role 1: predict (imports ephemerides)."""
+    """Role 1: predict (imports doomsdate)."""
     sys.path.insert(0, SRC)
-    import ephemerides
+    import doomsdate
     from datetime import datetime, timedelta, timezone
     out = {}
     for path in paths:
@@ -310,7 +310,7 @@ def compute(paths: list[str]) -> None:
         t0 = time.perf_counter()
         rec: dict = {}
         try:
-            tl = ephemerides.timeline(load(path).f, a, b, max_runs=60, max_seconds=5)
+            tl = doomsdate.timeline(load(path).f, a, b, max_runs=60, max_seconds=5)
             epoch = datetime(1970, 1, 1, tzinfo=timezone.utc)
             us = lambda t: (t - epoch) // timedelta(microseconds=1)  # noqa: E731
             rec = {"runs": tl.runs, "complete": tl.complete, "exact": all(p.exact for p in tl),
@@ -328,10 +328,10 @@ def compute(paths: list[str]) -> None:
 
 
 def as_scan(f, lo: int, hi: int, path: str) -> list:
-    """What ``ephemerides scan`` would conclude from a run at a few dates: ``[from, to, result]``."""
-    from ephemerides import solver
-    from ephemerides.api import execute
-    from ephemerides.record import Recorder
+    """What ``doomsdate scan`` would conclude from a run at a few dates: ``[from, to, result]``."""
+    from doomsdate import solver
+    from doomsdate.api import execute
+    from doomsdate.record import Recorder
     rng, out = random.Random(path), []
     before, solver.LOCAL_BUDGET = solver.LOCAL_BUDGET, 100
     for _ in range(4):
@@ -348,7 +348,7 @@ def as_scan(f, lo: int, hi: int, path: str) -> list:
 
 
 def verify(paths: list[str]) -> None:
-    """Role 2: replay the untouched program (never imports ephemerides)."""
+    """Role 2: replay the untouched program (never imports doomsdate)."""
     import types
 
     import time_machine
@@ -417,8 +417,8 @@ def batch(seed: int, n: int, folder: str) -> dict:
         start = int((year - 1970) * 365.25 * 86400) + rng.randrange(0, 300 * 86400)
         json.dump({"start": start, "days": rng.choice([3, 30, 400, 1500])}, open(path + ".json", "w"))
         paths.append(path)
-    env = {**os.environ, "TZ": local, "PYTHONWARNINGS": "ignore", "EPHEMERIDES_NO_CACHE": "1",
-           "EPHEMERIDES_STRICT": "1"}
+    env = {**os.environ, "TZ": local, "PYTHONWARNINGS": "ignore", "DOOMSDATE_NO_CACHE": "1",
+           "DOOMSDATE_STRICT": "1"}
     for role in ("compute", "verify"):
         p = subprocess.run([sys.executable, __file__, "--role", role, *paths], env=env,
                            capture_output=True, text=True, timeout=900)

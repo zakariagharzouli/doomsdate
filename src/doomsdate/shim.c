@@ -1,9 +1,9 @@
 /* Clock shim, preloaded into the scanned program and all its children.
  *
- * Moves CLOCK_REALTIME by EPHEMERIDES_SHIFT_US microseconds for every library
+ * Moves CLOCK_REALTIME by DOOMSDATE_SHIFT_US microseconds for every library
  * of the process (Python, OpenSSL, SQLite, ...), and counts the readings, which
  * lets the scanner notice native code that looks at the clock by itself.
- * Monotonic clocks are left alone.  Files touched since EPHEMERIDES_START_NS
+ * Monotonic clocks are left alone.  Files touched since DOOMSDATE_START_NS
  * (the start of the scan) show a shifted timestamp, so that a program comparing
  * "now" with the age of a file it has just written sees a consistent world.
  */
@@ -38,7 +38,7 @@ static _Atomic unsigned long long reads, apart_reads;
 
 static void setup(void) {
     if (atomic_load_explicit(&ready, memory_order_acquire)) return;
-    const char *s = getenv("EPHEMERIDES_SHIFT_US"), *t = getenv("EPHEMERIDES_START_NS");
+    const char *s = getenv("DOOMSDATE_SHIFT_US"), *t = getenv("DOOMSDATE_START_NS");
     shift_ns = s ? atoll(s) * 1000 : 0;
     start_ns = t ? atoll(t) : 0;
     atomic_store_explicit(&ready, 1, memory_order_release);
@@ -47,7 +47,7 @@ static void setup(void) {
 __attribute__((constructor)) static void init(void) { setup(); }
 
 /* Number of wall-clock readings made in this process so far. */
-EXPORT unsigned long long ephemerides_reads(void) {
+EXPORT unsigned long long doomsdate_reads(void) {
     if (!atomic_load(&counting)) {
         void *f[2];
         backtrace(f, 2);  /* the first call loads a library: now rather than in the middle of anything */
@@ -56,20 +56,20 @@ EXPORT unsigned long long ephemerides_reads(void) {
     return atomic_load(&reads);
 }
 /* Those of the OpenSSL inside the "cryptography" package, not in the above. */
-EXPORT unsigned long long ephemerides_reads_apart(void) { return atomic_load(&apart_reads); }
-EXPORT long long ephemerides_shift_us(void) { setup(); return shift_ns / 1000; }
-EXPORT void ephemerides_set_shift_us(long long us) { setup(); shift_ns = us * 1000; }
+EXPORT unsigned long long doomsdate_reads_apart(void) { return atomic_load(&apart_reads); }
+EXPORT long long doomsdate_shift_us(void) { setup(); return shift_ns / 1000; }
+EXPORT void doomsdate_set_shift_us(long long us) { setup(); shift_ns = us * 1000; }
 
 /* To let midnight pass in the middle of a test: the clock does not reach the
  * instant before its reading number "left", and has reached it then, as if the
  * program had been held up just long enough. */
 static volatile long long turn_ns;
 static atomic_int turn_left;
-EXPORT void ephemerides_turn(long long us, int left) {
+EXPORT void doomsdate_turn(long long us, int left) {
     atomic_store(&turn_left, left);
     turn_ns = us * 1000;
 }
-EXPORT int ephemerides_turn_left(void) { return atomic_load(&turn_left); }
+EXPORT int doomsdate_turn_left(void) { return atomic_load(&turn_left); }
 
 static long long turn(long long t, int counts) {
     int left = counts ? atomic_fetch_sub(&turn_left, 1) : atomic_load(&turn_left) + 1;
@@ -154,7 +154,7 @@ static int asker(void *from) {
  * visible name. */
 static _Atomic(void *) places[16];
 static atomic_int learning;
-EXPORT void ephemerides_learn(int on) { atomic_store(&learning, on); }
+EXPORT void doomsdate_learn(int on) { atomic_store(&learning, on); }
 
 static int for_random(void *from) {
     static __thread int busy;

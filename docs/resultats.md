@@ -4,7 +4,7 @@ Tout ce qui suit a été exécuté. Les programmes de mesure sont dans
 [`bench/`](../bench), leurs sorties brutes dans [`bench/results/`](../bench/results).
 
 Une règle partout : **la vérité vient d'exécutions sans l'outil**. Soit un
-processus qui ne charge jamais `ephemerides` et dont l'horloge est réglée par
+processus qui ne charge jamais `doomsdate` et dont l'horloge est réglée par
 `time-machine`, soit la suite de tests d'origine avec l'horloge du système
 décalée.
 
@@ -13,7 +13,7 @@ décalée.
 J'ai cherché, dans l'historique de projets libres, des réparations dont l'auteur
 dit qu'elles corrigent des tests devenus faux à cause de la date. Pour chacune, on
 reprend le projet **juste avant la réparation**, on fait comme si l'on était
-**180 jours plus tôt**, on lance `ephemerides scan`, et l'on compare avec ce que
+**180 jours plus tôt**, on lance `doomsdate scan`, et l'on compare avec ce que
 l'auteur a écrit.
 
 Deux autres méthodes passent sur les mêmes projets :
@@ -203,7 +203,7 @@ Une requête par seconde pendant 30 jours, à partir du 20 décembre 2026, soit
 2 592 000 requêtes par fonction. Pour chaque façon de garder le résultat : le
 nombre de **réponses fausses** servies, et le nombre de calculs.
 
-| Fonction | 1 minute | 1 heure | 1 jour | Jusqu'à minuit | `ephemerides` |
+| Fonction | 1 minute | 1 heure | 1 jour | Jusqu'à minuit | `doomsdate` |
 |---|---:|---:|---:|---:|---:|
 | `holidays_working_day` | 266 / 43 200 | 16 196 / 720 | 388 796 / 30 | 0 / 31 | 0 / 12 |
 | `croniter_next_run` | 59 / 43 200 | 3 599 / 720 | 86 399 / 30 | 126 000 / 31 | 0 / 13 |
@@ -261,7 +261,7 @@ ordinaires.
 
 Douze tirages de 100 tests, dont 819 échoueront un jour et 381 jamais :
 
-| Le test échoue | Tests | `ephemerides` | Une exécution 16 ans plus tard | Jusqu'à 100 dates régulières |
+| Le test échoue | Tests | `doomsdate` | Une exécution 16 ans plus tard | Jusqu'à 100 dates régulières |
 |---|---:|---:|---:|---:|
 | moins d'un jour par an | 277 | 277 | 0 | 11 |
 | jusqu'à un mois par an | 340 | 340 | 9 | 240 |

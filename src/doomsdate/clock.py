@@ -44,7 +44,7 @@ EXEMPT = {
     "multiprocessing", "random", "tempfile", "_pytest", "pytest", "pluggy", "xdist", "coverage",
     "hypothesis", "faulthandler", "cProfile", "timeit", "pdb", "pytest_timeout", "pytest_asyncio",
     "anyio", "trio", "importlib", "py_compile", "compileall", "secrets", "uuid", "pytest_cov",
-    "pytest_rerunfailures", "pytest_benchmark", "execnet", "ephemerides",
+    "pytest_rerunfailures", "pytest_benchmark", "execnet", "doomsdate",
 }
 
 
@@ -565,7 +565,7 @@ def _install() -> None:
     _adopt_freezegun(swap)
     skip = {"datetime", "_datetime", "_pydatetime", "time", "builtins", "sys", "zoneinfo._zoneinfo"}
     for name, mod in list(sys.modules.items()):
-        if mod is None or name in skip or name.startswith("ephemerides"):
+        if mod is None or name in skip or name.startswith("doomsdate"):
             continue
         d = getattr(mod, "__dict__", None)
         if not isinstance(d, dict):

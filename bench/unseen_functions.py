@@ -1,4 +1,4 @@
-"""Functions on packages that were never used while ephemerides was written."""
+"""Functions on packages that were never used while doomsdate was written."""
 
 import http.cookiejar
 from datetime import date, datetime, timezone

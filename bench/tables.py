@@ -145,7 +145,7 @@ def libraries() -> None:
               f"| {sum(int(w[5]) for w in rows)} | {refused} |")
 
 
-CACHES = ["1 minute", "1 hour", "1 day", "midnight", "ephemerides"]
+CACHES = ["1 minute", "1 hour", "1 day", "midnight", "doomsdate"]
 
 
 def ttl() -> None:
@@ -154,7 +154,7 @@ def ttl() -> None:
         cache = " ".join(w[1:-2])
         if cache in CACHES:
             table.setdefault(w[0], {})[cache] = f"{int(w[-2]):_} / {int(w[-1]):_}".replace("_", " ")
-    print("| Fonction | 1 minute | 1 heure | 1 jour | Jusqu'à minuit | `ephemerides` |")
+    print("| Fonction | 1 minute | 1 heure | 1 jour | Jusqu'à minuit | `doomsdate` |")
     print("|---|---:|---:|---:|---:|---:|")
     for name, row in table.items():
         print(f"| `{name}` | " + " | ".join(row[c] for c in CACHES) + " |")

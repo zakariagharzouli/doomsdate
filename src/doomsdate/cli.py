@@ -1,4 +1,4 @@
-"""Command line: ``ephemerides scan [options] -- pytest …``"""
+"""Command line: ``doomsdate scan [options] -- pytest …``"""
 
 from __future__ import annotations
 
@@ -16,11 +16,11 @@ def _date(text: str) -> datetime:
 
 def main(argv: list[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
-    p = argparse.ArgumentParser(prog="ephemerides", description="Compute when a program will change behaviour.")
-    p.add_argument("--version", action="version", version=f"ephemerides {__version__}")
+    p = argparse.ArgumentParser(prog="doomsdate", description="Compute when a program will change behaviour.")
+    p.add_argument("--version", action="version", version=f"doomsdate {__version__}")
     sub = p.add_subparsers(dest="what", required=True)
     s = sub.add_parser("scan", help="find the dates at which a pytest suite will start to fail",
-                       usage="ephemerides scan [options] [--] pytest [pytest options]",
+                       usage="doomsdate scan [options] [--] pytest [pytest options]",
                        description="Exit status: 0 nothing found, 1 a test will fail, 2 the scan could not run.")
     s.add_argument("--years", type=float, default=10, help="how far to look (default: 10)")
     s.add_argument("--from", type=_date, metavar="DATE", dest="start",
@@ -37,7 +37,7 @@ def main(argv: list[str] | None = None) -> int:
         s.error("--years must be between 0 and 50")
     command = a.command[1:] if a.command[:1] == ["--"] else a.command
     if not command:
-        s.error("give the command that runs your tests, e.g.: ephemerides scan -- pytest")
+        s.error("give the command that runs your tests, e.g.: doomsdate scan -- pytest")
 
     from .scan import ScanError, scan
     from .shim import ShimError
@@ -49,7 +49,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         report = scan(command, years=a.years, max_runs=a.max_runs, say=say, keep=a.keep, start=a.start)
     except (ScanError, ShimError, FileNotFoundError) as e:
-        print(f"ephemerides: {e}", file=sys.stderr)
+        print(f"doomsdate: {e}", file=sys.stderr)
         return 2
     if a.json:
         text = json.dumps(report.as_json(), indent=1, ensure_ascii=False)

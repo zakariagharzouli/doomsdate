@@ -9,7 +9,7 @@ import time
 
 import pytest
 
-from ephemerides import shim
+from doomsdate import shim
 
 pytestmark = pytest.mark.skipif(not sys.platform.startswith("linux"), reason="needs LD_PRELOAD")
 YEAR = 365 * 86400
@@ -60,7 +60,7 @@ def test_monotonic_clock_is_left_alone(tmp_path):
 def test_only_readings_that_may_matter_are_counted(tmp_path):
     out = under(0, """if 1:
         import ssl, os, sqlite3, time
-        from ephemerides.shim import native_counter
+        from doomsdate.shim import native_counter
         count, seen = native_counter(), []
         def step(f):
             a = count(); f(); seen.append(count() - a)
@@ -75,7 +75,7 @@ def test_only_readings_that_may_matter_are_counted(tmp_path):
 def test_an_instant_that_passes_at_a_chosen_reading(tmp_path):
     out = under(YEAR, """if 1:
         import time
-        from ephemerides.shim import Turn
+        from doomsdate.shim import Turn
         before = time.time()
         at = 1_900_000_000
         t = Turn(at * 1_000_000, 4, 500)

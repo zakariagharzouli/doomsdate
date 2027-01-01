@@ -28,7 +28,7 @@
     "exact": false,
     "confirmed": true,
     "condition": "now > 2024-11-25 00:59:42+00:00",
-    "file": "/tmp/claude-0/s/789592227797/scratchpad/retro/PyGithub/github/Auth.py",
+    "file": "retro/PyGithub/github/Auth.py",
     "line": 360,
     "function": "_is_expired",
     "error": "/usr/lib/python3.12/unittest/case.py:721: AssertionError: True is not false",

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import random
 
-from ephemerides.spans import Spans
+from doomsdate.spans import Spans
 
 N = 40
 

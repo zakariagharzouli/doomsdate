@@ -8,7 +8,7 @@ seulement aperçue dans des résultats de recherche.
 
 ## Ce qui existait déjà, et dont l'idée générale est proche
 
-| Travail | Ce qu'il fait | Ce qui le sépare d'`ephemerides` | Consulté |
+| Travail | Ce qu'il fait | Ce qui le sépare d'`doomsdate` | Consulté |
 |---|---|---|---|
 | **Temporal Search**, Crandall, Wassermann, de Oliveira, Su, Wu, Chong, ASPLOS 2006 | Établit le « calendrier » d'un ver informatique. Repère les compteurs de temps dans une machine virtuelle, puis **formalise le principe même employé ici** : calculer par précondition la plage d'instants où un même chemin est suivi (exemple : du 20 au 28 février 2006 pour Code Red), reprendre juste après, recommencer. **L'ancêtre direct.** | L'article dit faire ces étapes « à la main », sur six vers, au niveau machine, sans savoir encore suivre une condition sur le mois ou l'année. Il date des *chemins*, pas des *valeurs rendues* ; ni cache, ni tests, ni bibliothèques ordinaires. | Introduction et partie formelle lues |
 | **Résultats de requête valides au fil du temps**, Mülle et Böhlen, ICDE 2020, arXiv 2001.05722 | Des requêtes SQL contenant `now` rendent des résultats qui restent vrais quand le temps passe. | Même principe, mais pour une algèbre relationnelle : chaque opérateur est redéfini à la main. Pas de programme quelconque. | Lu |

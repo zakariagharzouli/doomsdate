@@ -8,7 +8,7 @@ import pytest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "src"))
-os.environ["EPHEMERIDES_STRICT"] = "1"
+os.environ["DOOMSDATE_STRICT"] = "1"
 
 
 @pytest.fixture

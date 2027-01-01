@@ -20,9 +20,9 @@ import oracle
 import pytest
 import subjects
 
-from ephemerides import timeline, until
-from ephemerides.api import _us
-from ephemerides.solver import CMP
+from doomsdate import timeline, until
+from doomsdate.api import _us
+from doomsdate.solver import CMP
 
 UTC = timezone.utc
 START = datetime(2026, 12, 31, 7, 30, tzinfo=UTC)
@@ -188,8 +188,8 @@ def test_conditions_on_two_readings(tmp_path, monkeypatch, local_zone, zone):
     r = random.Random(f"{zone} {os.environ.get('SEED', 1)}")
     texts = [_recent(r) for _ in range(int(os.environ.get("CONDITIONS", 120)))]
     recent = _module(tmp_path, monkeypatch, "recent", texts)
-    from ephemerides.api import execute
-    from ephemerides.nodes import TzTransitions
+    from doomsdate.api import execute
+    from doomsdate.nodes import TzTransitions
     day = 86_400_000_000
     solved = 0
     turns = [TzTransitions.of(z).after(now) for z in (None, ZoneInfo("Europe/Paris"))

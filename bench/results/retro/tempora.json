@@ -46,9 +46,9 @@
     "width_seconds": 0.000448,
     "since_loading": false,
     "condition": "now.replace(<UTC>) + 2 days, 0:00:00 > 2022-09-04 12:00:00+00:00",
-    "file": "/tmp/claude-0/s/789592227797/scratchpad/retro/tempora/tests/test_schedule.py",
+    "file": "retro/tempora/tests/test_schedule.py",
     "line": 65,
-    "error": "/tmp/claude-0/s/789592227797/scratchpad/retro/tempora/tests/test_schedule.py:60: assert True is False\n +  where True = due()\n +    where due = PeriodicCommandFixedDelay(2022, 9, 2, 12, 0, tzinfo=<UTC>).due"
+    "error": "retro/tempora/tests/test_schedule.py:60: assert True is False\n +  where True = due()\n +    where due = PeriodicCommandFixedDelay(2022, 9, 2, 12, 0, tzinfo=<UTC>).due"
    }
   ],
   "never_look_at_the_clock": 17,
@@ -630,7 +630,7 @@
   ],
   "wall": 61.9
  },
- "text": "1 of 42 tests will change outcome before 2032-09-01:\n\ntempora/__init__.py::tempora.parse_timedelta\n    passed now, FAILS from 2023-02-28 18:11:00 UTC until 2023-03-01 18:11:00 UTC, 3 such stretches\n    because (now + 365 days, 5:49:00).replace(now.year)  (<doctest tempora.parse_timedelta[7]>:1)\n    error   379 \n    confirmed by untouched runs before and after\n\n1 test fails if the clock turns at the wrong moment, which trying dates would not show:\n\ntests/test_schedule.py::TestCommands::test_command_at_noon\n    seen to fail, untouched, when 2022-09-02 12:00:00 UTC falls between two clock readings of the test\n    because now.replace(<UTC>) + 2 days, 0:00:00 > 2022-09-04 12:00:00+00:00  (tests/test_schedule.py:65)\n    error   /tmp/claude-0/s/789592227797/scratchpad/retro/tempora/tests/test_schedule.py:60: assert True is False\n    the two readings were 0.000448 s apart; such instants come every 20 hours on average: about one run in 160,000,000\n\nWhat this rests on (42 tests):\n     17  never look at the clock, or only to measure durations\n     10  look at the date, and every instant of the period is accounted for\n      3  look at the date, 0% of the period accounted for on average\n      2  depend on chance: what is computed only holds for the values drawn that day, so sampled as well\n     10  give the time to code that cannot be followed: only sampled\nWhatever could not be computed was also run, untouched, at up to 60 other dates.\n14 observed and 77 untouched runs, 60 s (one run of the suite: 2 s)",
+ "text": "1 of 42 tests will change outcome before 2032-09-01:\n\ntempora/__init__.py::tempora.parse_timedelta\n    passed now, FAILS from 2023-02-28 18:11:00 UTC until 2023-03-01 18:11:00 UTC, 3 such stretches\n    because (now + 365 days, 5:49:00).replace(now.year)  (<doctest tempora.parse_timedelta[7]>:1)\n    error   379 \n    confirmed by untouched runs before and after\n\n1 test fails if the clock turns at the wrong moment, which trying dates would not show:\n\ntests/test_schedule.py::TestCommands::test_command_at_noon\n    seen to fail, untouched, when 2022-09-02 12:00:00 UTC falls between two clock readings of the test\n    because now.replace(<UTC>) + 2 days, 0:00:00 > 2022-09-04 12:00:00+00:00  (tests/test_schedule.py:65)\n    error   retro/tempora/tests/test_schedule.py:60: assert True is False\n    the two readings were 0.000448 s apart; such instants come every 20 hours on average: about one run in 160,000,000\n\nWhat this rests on (42 tests):\n     17  never look at the clock, or only to measure durations\n     10  look at the date, and every instant of the period is accounted for\n      3  look at the date, 0% of the period accounted for on average\n      2  depend on chance: what is computed only holds for the values drawn that day, so sampled as well\n     10  give the time to code that cannot be followed: only sampled\nWhatever could not be computed was also run, untouched, at up to 60 other dates.\n14 observed and 77 untouched runs, 60 s (one run of the suite: 2 s)",
  "plus16": [],
  "spaced": {
   "2022-10-12T01:48:23.478260+00:00": [],

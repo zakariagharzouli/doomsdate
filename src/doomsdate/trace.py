@@ -221,7 +221,7 @@ class Runtime:
 
 
 rt = Runtime()
-_ctx: ContextVar[Trace | None] = ContextVar("ephemerides_trace", default=None)
+_ctx: ContextVar[Trace | None] = ContextVar("doomsdate_trace", default=None)
 
 
 def current() -> Trace | None:
@@ -247,10 +247,10 @@ def _work(init: Any, run: Any) -> tuple:
     """Likewise for a piece of work given to a pool, whichever thread does it."""
     def __init__(self: Any, *args: Any, **kwargs: Any) -> None:
         init(self, *args, **kwargs)
-        self._ephemerides = _ctx.get()
+        self._doomsdate = _ctx.get()
 
     def do(self: Any, *args: Any) -> Any:
-        token = _ctx.set(self.__dict__.get("_ephemerides", _ctx.get()))
+        token = _ctx.set(self.__dict__.get("_doomsdate", _ctx.get()))
         try:
             return run(self, *args)
         finally:
@@ -268,8 +268,8 @@ def follow_threads() -> None:
 def follow_pools() -> None:
     """Called before each traced call: the module may have been imported since."""
     item = getattr(sys.modules.get("concurrent.futures.thread"), "_WorkItem", None)
-    if item is not None and "_ephemerides" not in item.__dict__:
-        item._ephemerides = None
+    if item is not None and "_doomsdate" not in item.__dict__:
+        item._doomsdate = None
         item.__init__, item.run = _work(item.__init__, item.run)
 
 

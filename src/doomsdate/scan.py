@@ -235,7 +235,7 @@ class Scanner:
         self.lo = self.start_ns // 1000 if self.origin is None else self.origin
         self.hi = self.lo + int(years * 365.2425 * DAY)
         self.lib = shim.build()
-        self.dir = keep or tempfile.mkdtemp(prefix="ephemerides-")
+        self.dir = keep or tempfile.mkdtemp(prefix="doomsdate-")
         self.keep = keep is not None
         os.makedirs(self.dir, exist_ok=True)
         self.tests: dict[str, Test] = {}
@@ -261,7 +261,7 @@ class Scanner:
         self.log: list[dict] = []
         self._path = os.path.join(self.dir, "path")
         os.makedirs(self._path, exist_ok=True)
-        link = os.path.join(self._path, "ephemerides")
+        link = os.path.join(self._path, "doomsdate")
         if not os.path.lexists(link):
             os.symlink(os.path.dirname(os.path.abspath(__file__)), link)
 
@@ -355,11 +355,11 @@ class Scanner:
         launch = self.origin if launch is None else launch
         shift = 0 if launch is None else launch - time.time_ns() // 1000
         env = shim.environment(env, shift, self.start_ns, self.lib)
-        env["EPHEMERIDES_SCAN"] = path
+        env["DOOMSDATE_SCAN"] = path
         old = env.get("PYTEST_ADDOPTS")
         if old is not None:
-            env["EPHEMERIDES_PYTEST_ADDOPTS"] = old
-        env["PYTEST_ADDOPTS"] = " ".join([old or "", "-p ephemerides.plugin --maxfail=0",
+            env["DOOMSDATE_PYTEST_ADDOPTS"] = old
+        env["PYTEST_ADDOPTS"] = " ".join([old or "", "-p doomsdate.plugin --maxfail=0",
                                           "--continue-on-collection-errors -o",
                                           shlex.quote("cache_dir=" + os.path.join(self.dir, "cache"))])
         env["PYTHONPATH"] = os.pathsep.join(p for p in (self._path, env.get("PYTHONPATH")) if p)
@@ -1407,6 +1407,7 @@ class Report:
         sure = [c for c in self.changes if c.confirmed is not False]
         doubt = [c for c in self.changes if c.confirmed is False]
         horizon = f"{when(s.hi):%Y-%m-%d}"
+        root = (s.cwd or os.getcwd()).rstrip("/") + "/"
         if sure:
             lines.append(f"{len(sure)} of {len(s.today)} tests will change outcome before {horizon}:")
         else:
@@ -1423,7 +1424,7 @@ class Report:
                 since = "the loading of the file and the test" if t.loading else "two clock readings of the test"
                 lines += ["", t.test, f"    seen to fail, untouched, when {when(t.at):%Y-%m-%d %H:%M:%S %Z} falls between {since}",
                           f"    because {t.condition}  ({os.path.relpath(t.file, s.cwd or os.getcwd())}:{t.line})",
-                          f"    error   {t.error.splitlines()[0][:200] if t.error else ''}",
+                          f"    error   {t.error.strip().splitlines()[0].removeprefix(root)[:160] if t.error else ''}",
                           f"    the two readings were {t.width / SECOND:.3g} s apart; such instants come every "
                           f"{_length(t.every)} on average: about one run in {_odds(t.every / max(t.width, 1))}"]
         lines += ["", f"What this rests on ({len(s.today)} tests):"]

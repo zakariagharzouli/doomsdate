@@ -1,7 +1,7 @@
 """The computed future of functions that use third-party packages, checked.
 
 Each function of ``library_functions.py`` is tabulated over two years, then
-executed for real, in a process that never loads ephemerides, at both ends of
+executed for real, in a process that never loads doomsdate, at both ends of
 every period and at random instants.
 
     pip install arrow babel croniter holidays humanize pyjwt python-dateutil time-machine
@@ -31,12 +31,12 @@ from datetime import datetime, timedelta, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, "..", "src"), os.path.join(HERE, "..", "tests"), HERE]
-os.environ["EPHEMERIDES_STRICT"] = "1"
+os.environ["DOOMSDATE_STRICT"] = "1"
 
 import oracle  # noqa: E402
 
-from ephemerides import timeline, until  # noqa: E402
-from ephemerides.api import _us  # noqa: E402
+from doomsdate import timeline, until  # noqa: E402
+from doomsdate.api import _us  # noqa: E402
 
 UNSEEN = "--unseen" in sys.argv
 THIRD = "--third" in sys.argv

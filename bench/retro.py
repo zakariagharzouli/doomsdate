@@ -29,7 +29,7 @@ sys.path.insert(0, HERE)
 
 from corpus import RESULTS, sh  # noqa: E402
 
-from ephemerides.scan import DAY, GOOD, Scanner, when  # noqa: E402
+from doomsdate.scan import DAY, GOOD, Scanner, when  # noqa: E402
 
 
 def prepare(p: dict, work: str) -> tuple[str, str]:

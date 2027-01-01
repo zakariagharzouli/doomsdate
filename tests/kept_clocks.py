@@ -1,4 +1,4 @@
-"""Run by ``test_api.py``: clocks taken before ``ephemerides`` arrives, or asked behind its back.
+"""Run by ``test_api.py``: clocks taken before ``doomsdate`` arrives, or asked behind its back.
 
 Prints, for each function, whether its result is announced to hold until the
 next midnight, for now only, or for ever (which is always wrong here).
@@ -105,7 +105,7 @@ if numpy:
         lambda: str(numpy.datetime64("now", "D")),
     ]
 
-from ephemerides import until  # noqa: E402  the subject: everything above came first
+from doomsdate import until  # noqa: E402  the subject: everything above came first
 
 warnings.simplefilter("ignore")
 midnight = datetime.combine(date.today() + timedelta(days=1), datetime.min.time(), timezone.utc)

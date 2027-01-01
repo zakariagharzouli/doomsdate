@@ -1,7 +1,7 @@
-"""pytest plugin loaded in the scanned process by ``ephemerides scan``.
+"""pytest plugin loaded in the scanned process by ``doomsdate scan``.
 
 It never talks to the user: it reads its orders from the file named by
-``EPHEMERIDES_SCAN`` and writes what it saw for the scanner.  In ``plain`` mode
+``DOOMSDATE_SCAN`` and writes what it saw for the scanner.  In ``plain`` mode
 it only records outcomes, and nothing of the program is instrumented.
 """
 
@@ -35,10 +35,10 @@ def _now_us() -> int:
 
 def _orders() -> dict | None:
     """Read once, then hidden from the processes started by the tests."""
-    path = os.environ.pop("EPHEMERIDES_SCAN", None)
+    path = os.environ.pop("DOOMSDATE_SCAN", None)
     if path is None:
         return None
-    original = os.environ.pop("EPHEMERIDES_PYTEST_ADDOPTS", None)
+    original = os.environ.pop("DOOMSDATE_PYTEST_ADDOPTS", None)
     if original is None:
         os.environ.pop("PYTEST_ADDOPTS", None)
     else:
@@ -439,7 +439,7 @@ _given = _orders()
 
 def pytest_configure(config: Any) -> None:
     if _given is not None:
-        config.pluginmanager.register(_active, "ephemerides-scan")
+        config.pluginmanager.register(_active, "doomsdate-scan")
 
 
 @pytest.hookimpl(hookwrapper=True)

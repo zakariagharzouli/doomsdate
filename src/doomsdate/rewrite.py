@@ -124,7 +124,7 @@ _CARRIER_TYPES = {
 _CARRIERS = {
     "collections", "_collections_abc", "functools", "contextlib", "dataclasses", "enum", "types", "typing", "abc",
     "copy", "operator", "weakref", "heapq", "bisect", "asyncio", "concurrent", "threading", "queue", "inspect",
-    "numbers", "importlib", "attr", "attrs", "typing_extensions", "pluggy", "greenlet", "gevent", "ephemerides",
+    "numbers", "importlib", "attr", "attrs", "typing_extensions", "pluggy", "greenlet", "gevent", "doomsdate",
     "builtins", "contextvars", "datetime", "time", "__main__", "_pytest", "pytest",
 }
 
@@ -991,7 +991,7 @@ _STDLIB_REWRITTEN = {
     "textwrap", "configparser", "mailbox", "ftplib", "smtplib", "shelve", "netrc", "cgi", "logging",
 }
 NEVER = {
-    "ephemerides", "_pytest", "pytest", "pluggy", "py", "coverage", "xdist", "execnet", "numpy", "scipy",
+    "doomsdate", "_pytest", "pytest", "pluggy", "py", "coverage", "xdist", "execnet", "numpy", "scipy",
     "pandas", "matplotlib", "sympy", "cffi", "pycparser", "setuptools", "pkg_resources", "pip",
     "_distutils_hack", "hypothesis", "iniconfig", "packaging", "pytest_timeout", "pytest_cov",
     "pytest_asyncio", "typing_extensions", "attr", "freezegun", "time_machine", "pytest_freezer", "greenlet", "gevent", "torch", "jax", "numba",
@@ -1006,10 +1006,10 @@ def wanted(fullname: str) -> bool:
 
 
 def cache_dir() -> str | None:
-    if os.environ.get("EPHEMERIDES_NO_CACHE"):
+    if os.environ.get("DOOMSDATE_NO_CACHE"):
         return None
     base = os.environ.get("XDG_CACHE_HOME") or os.path.join(os.path.expanduser("~"), ".cache")
-    return os.path.join(base, "ephemerides", f"{sys.implementation.cache_tag}-{VERSION}")
+    return os.path.join(base, "doomsdate", f"{sys.implementation.cache_tag}-{VERSION}")
 
 
 def compile_rewritten(source: bytes | str, path: str) -> types.CodeType:

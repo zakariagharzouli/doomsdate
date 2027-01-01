@@ -29,10 +29,10 @@
     "exact": true,
     "confirmed": true,
     "condition": "now >= 2039-01-01 12:00:00+00:00",
-    "file": "/tmp/claude-0/s/789592227797/scratchpad/retro/aiohttp-2023/aiohttp/cookiejar.py",
+    "file": "retro/aiohttp-2023/aiohttp/cookiejar.py",
     "line": 119,
     "function": "clear",
-    "error": "/tmp/claude-0/s/789592227797/scratchpad/retro/aiohttp-2023/tests/test_cookiejar.py:177: AssertionError: assert <SimpleCookie...okie='fourth'> == <SimpleCookie...okie='fourth'>\n  \n  Omitting 15 identical items, use -vv to show\n  Right contains 1 more item:\n  {'expires-cookie': <Morsel: expires-cookie=thirteenth; Domain=expirestest.com; expires=Tue, 1 Jan 2039 12:00:00 GMT; Path=/>}\n  Use -v to get more diff",
+    "error": "retro/aiohttp-2023/tests/test_cookiejar.py:177: AssertionError: assert <SimpleCookie...okie='fourth'> == <SimpleCookie...okie='fourth'>\n  \n  Omitting 15 identical items, use -vv to show\n  Right contains 1 more item:\n  {'expires-cookie': <Morsel: expires-cookie=thirteenth; Domain=expirestest.com; expires=Tue, 1 Jan 2039 12:00:00 GMT; Path=/>}\n  Use -v to get more diff",
     "failing_share": 0.036418,
     "stretches": 1,
     "all_known": true,
@@ -45,7 +45,7 @@
   "partially_proved": {},
   "sampled_only": {},
   "not_followable": {
-   "tests/test_cookiejar.py::TestCookieJarSafe::test_max_age": "/tmp/claude-0/s/789592227797/scratchpad/retro/aiohttp-2023.venv/lib/python3.11/site-packages/freezegun/api.py:404: TypeError: fromutc: argument must be a datetime"
+   "tests/test_cookiejar.py::TestCookieJarSafe::test_max_age": "retro/aiohttp-2023.venv/lib/python3.11/site-packages/freezegun/api.py:404: TypeError: fromutc: argument must be a datetime"
   },
   "unstable": [],
   "runs": {

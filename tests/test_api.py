@@ -31,8 +31,8 @@ import freezegun
 import pytest
 import time_machine
 
-import ephemerides
-from ephemerides import cached, changes, rewrite, solver, timeline, until
+import doomsdate
+from doomsdate import cached, changes, rewrite, solver, timeline, until
 
 UTC = timezone.utc
 FAR_DAY = datetime(2126, 6, 1, 12, tzinfo=UTC)
@@ -212,7 +212,7 @@ def test_threads_have_their_own_trace():
 
 
 def test_freezegun_still_works_after_install():
-    ephemerides.install()
+    doomsdate.install()
     with freezegun.freeze_time("2020-02-29 13:00") as frozen:
         assert date.today() == date(2020, 2, 29) and datetime.now().hour == 13
         assert int(time.time()) == 1582981200
@@ -224,7 +224,7 @@ def test_freezegun_still_works_after_install():
 
 
 def test_time_machine_still_works_after_install():
-    ephemerides.install()
+    doomsdate.install()
     with time_machine.travel(datetime(2020, 2, 29, tzinfo=UTC), tick=False):
         assert datetime.now(UTC) == datetime(2020, 2, 29, tzinfo=UTC)
         assert time.gmtime().tm_yday == 60
@@ -232,7 +232,7 @@ def test_time_machine_still_works_after_install():
 
 
 def test_patched_types_behave_like_the_genuine_ones():
-    ephemerides.install()
+    doomsdate.install()
     now = datetime.now()
     assert isinstance(now, datetime) and isinstance(now, date) and not isinstance(date.today(), datetime)
     assert issubclass(datetime, date)
@@ -256,14 +256,14 @@ def test_import_hook(tmp_path):
                 return datetime.now(timezone.utc) < self.closing
     """))
     (tmp_path / "main.py").write_text(textwrap.dedent("""
-        import ephemerides
-        ephemerides.install_import_hook()
+        import doomsdate
+        doomsdate.install_import_hook()
         import shop
-        f = ephemerides.until(lambda: shop.Shop().is_open)
+        f = doomsdate.until(lambda: shop.Shop().is_open)
         print(f.valid_until.isoformat(), f.cause.line)
     """))
     p = subprocess.run([sys.executable, "main.py"], cwd=tmp_path, capture_output=True, text=True,
-                       env={"PYTHONPATH": ephemerides.__path__[0] + "/..", "PATH": ""})
+                       env={"PYTHONPATH": doomsdate.__path__[0] + "/..", "PATH": ""})
     assert p.stdout.split() == ["2101-05-01T00:00:00+00:00", "7"], p.stderr
 
 
@@ -432,7 +432,7 @@ def test_followed_functions_may_use_this_package_themselves():
 def test_a_function_without_source_promises_nothing():
     text = "import datetime, re\ndef f():\n    return re.sub('x', lambda m: str(datetime.date.today()), 'x')\n"
     known, unknown = {}, {}
-    exec(compile(text, "<ephemerides test 1>", "exec"), unknown)
+    exec(compile(text, "<doomsdate test 1>", "exec"), unknown)
     r = until(unknown["f"])
     assert r.value == str(date.today()) and r.valid_until == r.computed_at
 
@@ -468,8 +468,8 @@ def test_genuine_dates_can_still_be_pickled(tmp_path):
         import pickle, copy, datetime as dt
         d = dt.datetime(2030, 1, 2, 3, 4, tzinfo=dt.timezone.utc)
         kept = [d, d.date(), d.timetz(), dt.timedelta(1, 2, 3), dt.timezone.utc, {d: [d]}]
-        import ephemerides
-        ephemerides.until(lambda: dt.datetime.now().year)
+        import doomsdate
+        doomsdate.until(lambda: dt.datetime.now().year)
         for protocol in range(pickle.HIGHEST_PROTOCOL + 1):
             assert pickle.loads(pickle.dumps(kept, protocol)) == kept
         assert copy.deepcopy(kept) == kept
@@ -478,7 +478,7 @@ def test_genuine_dates_can_still_be_pickled(tmp_path):
     file = tmp_path / "dates.py"
     file.write_text(code)
     p = subprocess.run([sys.executable, str(file)], capture_output=True, text=True,
-                       env={"PYTHONPATH": ephemerides.__path__[0] + "/..", "PATH": ""})
+                       env={"PYTHONPATH": doomsdate.__path__[0] + "/..", "PATH": ""})
     assert p.returncode == 0, p.stderr
     read = "import pickle; print(pickle.loads(bytes.fromhex(input()))[0])"  # where nothing is patched
     q = subprocess.run([sys.executable, "-I", "-c", read], input=p.stdout, capture_output=True, text=True)
@@ -486,7 +486,7 @@ def test_genuine_dates_can_still_be_pickled(tmp_path):
 
 
 def test_a_bug_of_this_package_never_breaks_the_program(monkeypatch):
-    from ephemerides import values
+    from doomsdate import values
 
     def f():
         return datetime.now().strftime("%Y-%m-%d").split("-")[0] >= "2020"
@@ -540,7 +540,7 @@ def test_several_threads_at_once(tmp_path):
         from concurrent.futures import ThreadPoolExecutor
         from datetime import datetime, timedelta, timezone
         from zoneinfo import ZoneInfo
-        from ephemerides import until
+        from doomsdate import until
         zones = [ZoneInfo(z) for z in ("Europe/Paris", "Asia/Kolkata", "UTC", "America/New_York")]
         def one(i):
             z, at = zones[i % 4], datetime(2027, 1, 4, tzinfo=timezone.utc) + timedelta(hours=i * 7)
@@ -691,7 +691,7 @@ def test_what_the_program_keeps_from_a_followed_call_is_genuine():
 def test_objects_destroyed_with_the_interpreter_and_loops_that_must_not_block(tmp_path):
     (tmp_path / "eph_end.py").write_text(textwrap.dedent("""
         import asyncio, builtins, datetime, os, sys
-        from ephemerides import until
+        from doomsdate import until
 
         class Last:
             def __del__(self, write=os.write):
@@ -801,11 +801,11 @@ def test_lazy_objects_of_a_module_are_left_asleep(tmp_path):
     """))
     (tmp_path / "main.py").write_text(textwrap.dedent("""
         import lazy_shop
-        from ephemerides import until
+        from doomsdate import until
         print(until(lazy_shop.price).valid_until)
     """))
     p = subprocess.run([sys.executable, "main.py"], cwd=tmp_path, capture_output=True, text=True,
-                       env={"PYTHONPATH": ephemerides.__path__[0] + "/..", "PATH": "", "TZ": "UTC"})
+                       env={"PYTHONPATH": doomsdate.__path__[0] + "/..", "PATH": "", "TZ": "UTC"})
     assert p.stdout.startswith("2101-03-01 00:00:00"), p.stderr
 
 
@@ -823,8 +823,8 @@ def test_the_condition_named_is_the_one_that_turns():
 
 def test_a_zone_that_no_longer_changes_did_change(monkeypatch):
     """Iran gave up daylight saving time in 2022: a run made later must not speak for the summers before."""
-    from ephemerides.api import execute
-    from ephemerides.record import Recorder
+    from doomsdate.api import execute
+    from doomsdate.record import Recorder
 
     def ahead():
         return (datetime.now() - datetime.utcnow()).seconds // 60
@@ -859,7 +859,7 @@ def test_a_module_imported_in_an_event_loop_where_files_may_not_be_read(tmp_path
     monkeypatch.setattr(builtins, "open", forbidden)
     monkeypatch.setattr(io, "open", forbidden)
     for _ in range(2):  # written to the cache, then read from there
-        r = ephemerides.until(lambda: asyncio.run(f()))
+        r = doomsdate.until(lambda: asyncio.run(f()))
         assert r.value == date.today().year and r.valid_until.astimezone().month == 1
         sys.modules.pop("late_module")
     assert list((tmp_path / "cache").rglob("*")), "nothing was cached"
@@ -875,9 +875,9 @@ def test_formats_of_the_c_library(fmt, unit):
     def said():
         return bool(datetime.now(timezone.utc).strftime(fmt))
     at = datetime(2027, 3, 4, 5, 6, 7, tzinfo=timezone.utc)
-    r = ephemerides.until(f, _at=at)
+    r = doomsdate.until(f, _at=at)
     assert r.value == at.strftime(fmt)
     assert r.valid_until == {"day": datetime(2027, 3, 5, tzinfo=timezone.utc), "year": datetime(2028, 1, 1, tzinfo=timezone.utc),
                              "hour": datetime(2027, 3, 4, 6, tzinfo=timezone.utc)}[unit]
-    q = ephemerides.until(said, _at=at)
+    q = doomsdate.until(said, _at=at)
     assert q.value is True and (q.valid_until is None or q.valid_until.year > 2030)

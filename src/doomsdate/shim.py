@@ -19,7 +19,7 @@ class ShimError(RuntimeError):
 
 def home() -> str:
     base = os.environ.get("XDG_CACHE_HOME") or os.path.join(os.path.expanduser("~"), ".cache")
-    return os.path.join(base, "ephemerides")
+    return os.path.join(base, "doomsdate")
 
 
 def build() -> str:
@@ -50,7 +50,7 @@ def environment(env: dict[str, str], shift_us: int, start_ns: int, path: str) ->
     """``env`` for a process whose clock is ``shift_us`` ahead."""
     others = [p for p in env.get("LD_PRELOAD", "").split(":") if p and not p.endswith(os.path.basename(path))]
     return {**env, "LD_PRELOAD": ":".join([path, *others]),
-            "EPHEMERIDES_SHIFT_US": str(shift_us), "EPHEMERIDES_START_NS": str(start_ns)}
+            "DOOMSDATE_SHIFT_US": str(shift_us), "DOOMSDATE_START_NS": str(start_ns)}
 
 
 class Turn:
@@ -61,18 +61,18 @@ class Turn:
 
     def __init__(self, instant_us: int, reading: int, lead_us: int):
         lib = self.lib = ctypes.CDLL(None)
-        lib.ephemerides_shift_us.restype, lib.ephemerides_shift_us.argtypes = ctypes.c_longlong, ()
-        lib.ephemerides_set_shift_us.restype, lib.ephemerides_set_shift_us.argtypes = None, (ctypes.c_longlong,)
-        lib.ephemerides_turn.restype, lib.ephemerides_turn.argtypes = None, (ctypes.c_longlong, ctypes.c_int)
-        self.home, self.reading = lib.ephemerides_shift_us(), reading
-        lib.ephemerides_set_shift_us(self.home + instant_us - lead_us - time.time_ns() // 1000)
-        lib.ephemerides_turn(instant_us, reading)
+        lib.doomsdate_shift_us.restype, lib.doomsdate_shift_us.argtypes = ctypes.c_longlong, ()
+        lib.doomsdate_set_shift_us.restype, lib.doomsdate_set_shift_us.argtypes = None, (ctypes.c_longlong,)
+        lib.doomsdate_turn.restype, lib.doomsdate_turn.argtypes = None, (ctypes.c_longlong, ctypes.c_int)
+        self.home, self.reading = lib.doomsdate_shift_us(), reading
+        lib.doomsdate_set_shift_us(self.home + instant_us - lead_us - time.time_ns() // 1000)
+        lib.doomsdate_turn(instant_us, reading)
 
     def over(self) -> int:
         """Back to the usual clock.  How many times it was read."""
-        read = self.reading - self.lib.ephemerides_turn_left()
-        self.lib.ephemerides_turn(0, 0)
-        self.lib.ephemerides_set_shift_us(self.home)
+        read = self.reading - self.lib.doomsdate_turn_left()
+        self.lib.doomsdate_turn(0, 0)
+        self.lib.doomsdate_set_shift_us(self.home)
         return read
 
 
@@ -80,7 +80,7 @@ def native_counter():
     """Function counting every wall-clock reading of this process, if preloaded."""
     try:
         lib = ctypes.CDLL(None)
-        reads, apart = lib.ephemerides_reads, lib.ephemerides_reads_apart
+        reads, apart = lib.doomsdate_reads, lib.doomsdate_reads_apart
     except (AttributeError, OSError):
         return None
     for f in (reads, apart):
@@ -92,11 +92,11 @@ def native_counter():
     except ImportError:
         pass
     else:  # see for_random() in shim.c
-        lib.ephemerides_learn(1)
+        lib.doomsdate_learn(1)
         for _ in range(2):
             _ssl.RAND_bytes(1)
             _ssl.RAND_add(b"", 0.0)
-        lib.ephemerides_learn(0)
+        lib.doomsdate_learn(0)
 
     def count() -> int:
         # pyOpenSSL judges certificates with the OpenSSL of ``cryptography``.

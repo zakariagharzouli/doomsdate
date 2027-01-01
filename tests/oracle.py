@@ -1,4 +1,4 @@
-"""Ground truth from a process that never loads ephemerides.
+"""Ground truth from a process that never loads doomsdate.
 
 The function's module is imported untouched, its clock is moved by time-machine
 (which edits CPython's C functions), and the results are sent back.
@@ -43,7 +43,7 @@ def _main() -> None:
                 out.append(repr(f(*order["args"])))
             except Exception as e:  # noqa: BLE001
                 out.append("raises " + type(e).__name__)
-    assert "ephemerides" not in sys.modules
+    assert "doomsdate" not in sys.modules
     assert time.time() > 1e9
     json.dump(out, sys.stdout)
 

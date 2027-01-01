@@ -67,7 +67,7 @@ if sys.version_info >= (3, 12):
 
     def _ready() -> bool:
         if _mon.get_tool(_tool) is None:
-            _mon.use_tool_id(_tool, "ephemerides")
+            _mon.use_tool_id(_tool, "doomsdate")
             _mon.register_callback(_tool, _mon.events.PY_START, _event)
         return True
 

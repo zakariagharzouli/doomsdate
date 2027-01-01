@@ -49,7 +49,7 @@
   },
   "sampled_only": {},
   "not_followable": {
-   "tests/test_basic.py::test_session_secret_key_fallbacks": "/tmp/claude-0/s/789592227797/scratchpad/corpus/flask.scan/path/ephemerides/rewrite.py:282: ValueError: dictionary update sequence element #0 has length 1; 2 is required"
+   "tests/test_basic.py::test_session_secret_key_fallbacks": "corpus/flask.scan/path/ephemerides/rewrite.py:282: ValueError: dictionary update sequence element #0 has length 1; 2 is required"
   },
   "unstable": [],
   "runs": {

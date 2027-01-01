@@ -16,7 +16,7 @@
     "width_seconds": 4.9e-05,
     "since_loading": false,
     "condition": "now + -1 day, 23:59:00 < now",
-    "file": "/tmp/claude-0/s/789592227797/scratchpad/corpus/schedule/schedule/__init__.py",
+    "file": "corpus/schedule/schedule/__init__.py",
     "line": 638,
     "error": "/usr/lib/python3.12/unittest/case.py:200: AssertionError: ScheduleValueError not raised by until"
    }

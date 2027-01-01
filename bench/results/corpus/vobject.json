@@ -140,7 +140,7 @@
    "tests/test_vtimezone_rules.py::test_long_count_matches_dateutil[00010101T000000-FREQ=YEARLY;INTERVAL=3;COUNT=3000;UNTIL=80000101T000000]": "the clock is observed too many times"
   },
   "not_followable": {
-   "tests/test_vobject_parsing.py::test_parsing_quopri_many_folded_lines_is_linear": "/tmp/claude-0/s/789592227797/scratchpad/corpus/vobject/tests/test_vobject_parsing.py:329: assert 2.506049671996152 < 2.0"
+   "tests/test_vobject_parsing.py::test_parsing_quopri_many_folded_lines_is_linear": "corpus/vobject/tests/test_vobject_parsing.py:329: assert 2.506049671996152 < 2.0"
   },
   "unstable": [],
   "runs": {

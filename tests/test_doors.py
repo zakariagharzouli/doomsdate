@@ -1,7 +1,7 @@
 """Every way we could think of for a value to reach native code, or to leave.
 
 ``doors.py`` holds one small function per way.  Each is announced over several
-days, then executed for real in a process that never loads ephemerides.
+days, then executed for real in a process that never loads doomsdate.
 """
 
 from __future__ import annotations
@@ -15,8 +15,8 @@ import doors
 import oracle
 import pytest
 
-from ephemerides import timeline
-from ephemerides.api import _us
+from doomsdate import timeline
+from doomsdate.api import _us
 
 START = datetime(2026, 12, 31, 7, 30, tzinfo=timezone.utc)
 NAMES = [n for n, f in vars(doors).items()

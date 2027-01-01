@@ -1,4 +1,4 @@
-"""Ephemerides: compute the future of a program with respect to the clock.
+"""Doomsdate: compute the future of a program with respect to the clock.
 
 The clock is the only input of a program whose whole future is known.  This
 package follows it through ordinary Python code and derives, instead of

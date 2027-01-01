@@ -54,7 +54,7 @@ def _zero(a: Any, here: int) -> Any:
     return None
 
 
-STRICT = bool(os.environ.get("EPHEMERIDES_STRICT"))  # our own tests must see our own errors
+STRICT = bool(os.environ.get("DOOMSDATE_STRICT"))  # our own tests must see our own errors
 
 
 def _one_still(a: Any, b: Any) -> Any:
@@ -78,7 +78,7 @@ def _or_nothing(solve: Callable) -> Callable:
         except Exception as e:  # noqa: BLE001
             if STRICT:
                 raise
-            warnings.warn(f"ephemerides could not solve a condition and promises nothing ({type(e).__name__}: {e}); "
+            warnings.warn(f"doomsdate could not solve a condition and promises nothing ({type(e).__name__}: {e}); "
                           "please report it", RuntimeWarning, stacklevel=2)
             if solve.__name__ == "next_flip":
                 return 0, False

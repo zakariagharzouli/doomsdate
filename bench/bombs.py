@@ -1,4 +1,4 @@
-"""Random date bombs: how many does ``ephemerides scan`` find, and when does it say they go off?
+"""Random date bombs: how many does ``doomsdate scan`` find, and when does it say they go off?
 
 Each test of a random suite fails when one to three random circumstances meet
 ("it is a Friday", "it is the 13th", "it is June").  The truth does not come
@@ -94,7 +94,7 @@ def main() -> None:
     a.add_argument("--max-runs", type=int, default=40)
     a.add_argument("--show", action="store_true")
     args = a.parse_args()
-    from ephemerides.scan import Scanner, when as instant
+    from doomsdate.scan import Scanner, when as instant
     os.environ["TZ"] = "UTC"
     hours = [START + timedelta(hours=h, seconds=30) for h in range(HOURS)]
     total = dict.fromkeys(("bombs", "duds", "found", "dated", "false alarms", "broken promises", "16 years", "regular",
@@ -141,14 +141,14 @@ def main() -> None:
         print(f"suite {seed}: {s.runs['observe']} observed and {s.runs['plain']} untouched runs, {s.seconds:.0f} s", flush=True)
     print()
     print(f"{total['bombs']} tests will fail within ten years, {total['duds']} will not")
-    print(f"  ephemerides     {total['found']:4d} found, {total['dated']} with the right first hour, "
+    print(f"  doomsdate     {total['found']:4d} found, {total['dated']} with the right first hour, "
           f"{total['false alarms']} false alarms")
     print(f"                  {total['announced as possible']} not found, but reported as not fully accounted for; "
           f"{total['broken promises']} wrongly said to be accounted for")
     print(f"  16 years later  {total['16 years']:4d} found (one run, no date)")
     print(f"  evenly spaced   {total['regular']:4d} found (up to 100 runs, no date)")
     print()
-    print(f"{'the test fails':26s}{'tests':>7s}{'ephemerides':>13s}{'16 years':>10s}{'spaced':>8s}")
+    print(f"{'the test fails':26s}{'tests':>7s}{'doomsdate':>13s}{'16 years':>10s}{'spaced':>8s}")
     for name, (n, mine, later, regular) in rare.items():
         print(f"{name:26s}{n:7d}{mine:13d}{later:10d}{regular:8d}")
 

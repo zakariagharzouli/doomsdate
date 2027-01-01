@@ -15,9 +15,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 pytestmark = pytest.mark.skipif(not sys.platform.startswith("linux"), reason="needs LD_PRELOAD")
 
 
-def ephemerides(*args: str, cwd: str, **env: str) -> subprocess.CompletedProcess:
+def doomsdate(*args: str, cwd: str, **env: str) -> subprocess.CompletedProcess:
     path = os.pathsep.join([os.path.join(HERE, "..", "src"), os.environ.get("PYTHONPATH", "")])
-    return subprocess.run([sys.executable, "-m", "ephemerides", *args], cwd=cwd, capture_output=True, text=True,
+    return subprocess.run([sys.executable, "-m", "doomsdate", *args], cwd=cwd, capture_output=True, text=True,
                           env={**os.environ, "PYTHONPATH": path, "TZ": "UTC", **env}, timeout=300)
 
 
@@ -26,7 +26,7 @@ def report(tmp_path_factory):
     folder = tmp_path_factory.mktemp("demo")
     shutil.copy(os.path.join(HERE, "suite_demo.py"), folder / "test_demo.py")
     before = sorted(os.listdir(folder))
-    p = ephemerides("scan", "--from", "2026-07-01T10:00", "--years", "10", "--json", "out.json", "-q", "--",
+    p = doomsdate("scan", "--from", "2026-07-01T10:00", "--years", "10", "--json", "out.json", "-q", "--",
                     sys.executable, "-B", "-m", "pytest", "-q", cwd=str(folder))
     assert p.returncode == 1, p.stderr
     assert sorted(set(os.listdir(folder)) - {"out.json", "__pycache__"}) == before, "left something behind"
@@ -95,15 +95,15 @@ def test_text_report(report):
 
 def test_exit_status_when_nothing_changes(tmp_path):
     (tmp_path / "test_ok.py").write_text("import time\ndef test_a(): assert time.time() > 0\n")
-    p = ephemerides("scan", "-q", "--years", "2", "--", sys.executable, "-m", "pytest", cwd=str(tmp_path))
+    p = doomsdate("scan", "-q", "--years", "2", "--", sys.executable, "-m", "pytest", cwd=str(tmp_path))
     assert p.returncode == 0, p.stdout + p.stderr
     assert "No test was found" in p.stdout
 
 
 def test_exit_status_when_it_cannot_run(tmp_path):
-    p = ephemerides("scan", "-q", "--", sys.executable, "-c", "print('not pytest')", cwd=str(tmp_path))
+    p = doomsdate("scan", "-q", "--", sys.executable, "-c", "print('not pytest')", cwd=str(tmp_path))
     assert p.returncode == 2 and "not pytest" in p.stderr
-    p = ephemerides("scan", "-q", "--", "/does/not/exist", cwd=str(tmp_path))
+    p = doomsdate("scan", "-q", "--", "/does/not/exist", cwd=str(tmp_path))
     assert p.returncode == 2
 
 
@@ -113,7 +113,7 @@ def test_projects_own_options_are_kept(tmp_path):
         "from datetime import date\n"
         "def test_chosen(): assert date.today().year < 2029\n"
         "def test_other(): assert False\n")
-    p = ephemerides("scan", "-q", "--from", "2026-07-01", "--json", "-", "--", sys.executable, "-m", "pytest",
+    p = doomsdate("scan", "-q", "--from", "2026-07-01", "--json", "-", "--", sys.executable, "-m", "pytest",
                     cwd=str(tmp_path), PYTEST_ADDOPTS="-x")
     data = json.loads(p.stdout)
     assert data["tests"] == 1
@@ -142,7 +142,7 @@ def test_a_suite_that_does_not_even_start(tmp_path, case):
     for name, text in files.items():
         (tmp_path / name).parent.mkdir(exist_ok=True)
         (tmp_path / name).write_text(text)
-    p = ephemerides("scan", "--from", "2026-07-01", "--json", "out.json", "-q", "--", sys.executable, "-m", "pytest",
+    p = doomsdate("scan", "--from", "2026-07-01", "--json", "out.json", "-q", "--", sys.executable, "-m", "pytest",
                     "-q", cwd=str(tmp_path))
     assert p.returncode == 1, p.stderr
     changes = json.loads((tmp_path / "out.json").read_text())["changes"]
@@ -155,7 +155,7 @@ def test_names_that_contain_the_date(tmp_path):
     (tmp_path / "test_a.py").write_text(
         "import datetime, pytest\n@pytest.mark.parametrize('d', [datetime.date.today().isoformat()])\n"
         "def test_a(d): pass\ndef test_b(): pass\n")
-    p = ephemerides("scan", "-q", "--", sys.executable, "-m", "pytest", "-q", cwd=str(tmp_path))
+    p = doomsdate("scan", "-q", "--", sys.executable, "-m", "pytest", "-q", cwd=str(tmp_path))
     assert p.returncode == 0 and "1  behave differently when observed, or do not run at every date" in p.stdout
 
 
@@ -166,7 +166,7 @@ def test_a_clock_read_by_another_program_while_files_are_loaded(tmp_path, lent):
         "YEAR = int(subprocess.check_output(['date', '+%Y']))\ndef test_a(): assert YEAR < 2030\n")
     (tmp_path / "test_b.py").write_text(("from test_a import YEAR\n" if lent else "YEAR = 0\n") +
                                         "def test_b(): assert YEAR < 2030\n")
-    p = ephemerides("scan", "--json", "out.json", "-q", "--", sys.executable, "-m", "pytest", "-q", cwd=str(tmp_path))
+    p = doomsdate("scan", "--json", "out.json", "-q", "--", sys.executable, "-m", "pytest", "-q", cwd=str(tmp_path))
     out = json.loads((tmp_path / "out.json").read_text())
     assert p.returncode == 1 and out["never_look_at_the_clock"] == (0 if lent else 1)
     assert len(out["changes"]) == (2 if lent else 1)
@@ -181,7 +181,7 @@ def test_code_that_cannot_be_followed_is_tried_at_round_instants_first(tmp_path)
         "TODAY = datetime.date.today()\nSAME_DAY = datetime.date(2014, TODAY.month, TODAY.day)\n"
         "@pytest.mark.parametrize('i', range(4))\ndef test_leap(i): time.sleep(0.4)\n"
         "def test_year(): assert YEAR < 2027\n")
-    p = ephemerides("scan", "--json", "out.json", "-q", "--from", "2025-07-12", "--", sys.executable, "-m", "pytest",
+    p = doomsdate("scan", "--json", "out.json", "-q", "--from", "2025-07-12", "--", sys.executable, "-m", "pytest",
                     "-q", cwd=str(tmp_path))
     out = json.loads((tmp_path / "out.json").read_text())
     assert p.returncode == 1 and out["runs"]["observe"] < 25
@@ -203,7 +203,7 @@ def test_a_failure_that_takes_several_circumstances_at_once(tmp_path):
         "    now = datetime.datetime.now()\n"
         "    seen = [now.weekday() == 1, now.day == 13, now.hour < 6, now.month > 1]\n"
         "    assert sum(seen) < 4\n")
-    p = ephemerides("scan", "--json", "out.json", "-q", "--from", "2026-07-12", "--max-runs", "12", "--",
+    p = doomsdate("scan", "--json", "out.json", "-q", "--from", "2026-07-12", "--max-runs", "12", "--",
                     sys.executable, "-m", "pytest", "-q", cwd=str(tmp_path))
     out = json.loads((tmp_path / "out.json").read_text())
     assert p.returncode == 1
@@ -225,7 +225,7 @@ def test_the_first_night_and_its_end(tmp_path):
         "    day = datetime(*then.date().timetuple()[:3], tzinfo=now.tzinfo)\n"
         "    for limit in (10, 45, 90, 2700, 5400, 79200, 86400):\n"
         "        assert ago(now, day) >= limit\n")
-    p = ephemerides("scan", "--json", "out.json", "-q", "--from", "2026-07-12T12:00", "--max-runs", "16", "--",
+    p = doomsdate("scan", "--json", "out.json", "-q", "--from", "2026-07-12T12:00", "--max-runs", "16", "--",
                     sys.executable, "-m", "pytest", "-q", cwd=str(tmp_path))
     out = json.loads((tmp_path / "out.json").read_text())
     assert p.returncode == 1, p.stderr
@@ -249,7 +249,7 @@ def test_a_failure_by_chance_does_not_hide_a_certain_one(tmp_path):
         "    by_chance('chance')\n"
         "def test_date():\n"
         "    assert datetime.date.today() < datetime.date(2028, 5, 6)\n")
-    p = ephemerides("scan", "--json", "out.json", "-q", "--from", "2026-07-12", "--max-runs", "16", "--",
+    p = doomsdate("scan", "--json", "out.json", "-q", "--from", "2026-07-12", "--max-runs", "16", "--",
                     sys.executable, "-m", "pytest", "-q", cwd=str(tmp_path))
     out = json.loads((tmp_path / "out.json").read_text())
     assert p.returncode == 1, p.stderr
@@ -274,7 +274,7 @@ def test_values_drawn_at_random_prove_nothing_about_others(tmp_path):
         "def test_same():\n"
         "    random.seed(3)\n"
         "    assert later() < date(2032, 1, 1)\n")
-    p = ephemerides("scan", "--json", "out.json", "--from", "2026-07-12", "--max-runs", "16", "--",
+    p = doomsdate("scan", "--json", "out.json", "--from", "2026-07-12", "--max-runs", "16", "--",
                     sys.executable, "-m", "pytest", "-q", cwd=str(tmp_path))
     out = json.loads((tmp_path / "out.json").read_text())
     assert p.returncode == 1, p.stderr
@@ -305,7 +305,7 @@ def test_circumstances_that_must_meet(tmp_path):
         "def test_never():\n"
         "    n = datetime.datetime.now()\n"
         "    assert not (n.month == 2 and n.day == 30)\n")
-    p = ephemerides("scan", "--json", "out.json", "--from", "2026-07-01T10:00", "--",
+    p = doomsdate("scan", "--json", "out.json", "--from", "2026-07-01T10:00", "--",
                     sys.executable, "-m", "pytest", "-q", cwd=str(tmp_path))
     out = json.loads((tmp_path / "out.json").read_text())
     found = {c["test"].partition("::")[2]: (c["from"][:16], c["until"][:16], c["exact"], c["confirmed"]) for c in out["changes"]}
@@ -341,7 +341,7 @@ def test_by_itself():
 def test_tests_that_rely_on_others(tmp_path):
     """Run without the ones before them they fail at any date: nothing to announce."""
     (tmp_path / "test_shared.py").write_text(SHARED, encoding="utf-8")
-    p = ephemerides("scan", "--from", "2026-07-01T10:00", "--json", "out.json", "-q", "--",
+    p = doomsdate("scan", "--from", "2026-07-01T10:00", "--json", "out.json", "-q", "--",
                     sys.executable, "-B", "-m", "pytest", "-q", cwd=str(tmp_path))
     data = json.loads((tmp_path / "out.json").read_text())
     got = {c["test"].split("::")[-1]: c for c in data["changes"]}
@@ -363,7 +363,7 @@ def test_for_good():
     d = sqlite3.connect(":memory:").execute("select strftime('%Y', 'now')").fetchone()[0]
     assert int(d) < 2029
 ''', encoding="utf-8")
-    p = ephemerides("scan", "--from", "2026-07-01T10:00", "--json", "out.json", "-q", "--",
+    p = doomsdate("scan", "--from", "2026-07-01T10:00", "--json", "out.json", "-q", "--",
                     sys.executable, "-B", "-m", "pytest", "-q", cwd=str(tmp_path))
     got = {c["test"].split("::")[-1]: c for c in json.loads((tmp_path / "out.json").read_text())["changes"]}
     assert got["test_leap"]["from"].startswith("2028-02-29T00:00") and got["test_leap"]["until"] is None, p.stdout
@@ -382,7 +382,7 @@ def pytest_unconfigure(config):
     sqlite3.connect(":memory:").execute("select ?", (str(datetime.datetime.now()),))
 ''')
     (tmp_path / "test_a.py").write_text("import datetime\ndef test_a(): assert datetime.date.today().year < 2030\n")
-    ephemerides("scan", "--from", "2026-07-01T10:00", "--json", "out.json", "-q", "--", sys.executable, "-m", "pytest", "-q", cwd=str(tmp_path))
+    doomsdate("scan", "--from", "2026-07-01T10:00", "--json", "out.json", "-q", "--", sys.executable, "-m", "pytest", "-q", cwd=str(tmp_path))
     data = json.loads((tmp_path / "out.json").read_text())
     assert data["proved_over_whole_period"] == 1 and data["changes"][0]["from"].startswith("2030-01-01T00:00:00")
 
@@ -396,7 +396,7 @@ def pytest_runtest_logfinish(nodeid): LATE.append(datetime.date.today().year >= 
 def late(): return any(LATE)
 ''')
     (tmp_path / "test_a.py").write_text("def test_a(): pass\ndef test_b(late): assert not late\n")
-    ephemerides("scan", "--from", "2026-07-01T10:00", "--json", "out.json", "-q", "--", sys.executable, "-m", "pytest", "-q", cwd=str(tmp_path))
+    doomsdate("scan", "--from", "2026-07-01T10:00", "--json", "out.json", "-q", "--", sys.executable, "-m", "pytest", "-q", cwd=str(tmp_path))
     data = json.loads((tmp_path / "out.json").read_text())
     assert [(c["test"], c["from"][:19]) for c in data["changes"]] == [("test_a.py::test_b", "2031-01-01T00:00:00")]
 
@@ -422,7 +422,7 @@ def pytest_runtest_makereport(item, call):
     if call.excinfo: time.sleep(1.5)  # a report may take long to write
     yield
 ''')
-    p = ephemerides("scan", "--from", "2026-07-01T10:00", "--json", "out.json", "-q", "--", sys.executable, "-m", "pytest", "-q", cwd=str(tmp_path))
+    p = doomsdate("scan", "--from", "2026-07-01T10:00", "--json", "out.json", "-q", "--", sys.executable, "-m", "pytest", "-q", cwd=str(tmp_path))
     data = json.loads((tmp_path / "out.json").read_text())
     got = {c["test"].split("::")[-1]: c for c in data["changes"]}
     assert got["test_light"]["from"].startswith("2030-01-01T00:00:00") and got["test_light"]["exact"], p.stdout + str(data)
@@ -453,7 +453,7 @@ def test_caught_in_2028():
     except BaseException:
         pass
 ''', encoding="utf-8")
-    p = ephemerides("scan", "--from", "2026-07-01T10:00", "--json", "out.json", "-q", "--", sys.executable, "-m", "pytest", "-q", cwd=str(tmp_path))
+    p = doomsdate("scan", "--from", "2026-07-01T10:00", "--json", "out.json", "-q", "--", sys.executable, "-m", "pytest", "-q", cwd=str(tmp_path))
     data = json.loads((tmp_path / "out.json").read_text())
     assert [(c["test"].split("::")[-1], c["from"][:16]) for c in data["changes"]] == [("test_heavy_in_2028", "2029-05-01T00:00")], p.stdout
     assert "takes more than" in data["sampled_only"]["test_a.py::test_caught_in_2028"], p.stdout
@@ -490,8 +490,8 @@ def test_pause():  # the clock stops before midnight, then jumps: no harm by its
 def test_plain():
     assert now().year < 2200
 ''', encoding="utf-8")
-    p = ephemerides("scan", "--from", "2026-07-01T10:00", "--json", "out.json", "-q", "--",
-                    sys.executable, "-B", "-m", "pytest", "-q", cwd=str(tmp_path), EPHEMERIDES_STRICT="1")
+    p = doomsdate("scan", "--from", "2026-07-01T10:00", "--json", "out.json", "-q", "--",
+                    sys.executable, "-B", "-m", "pytest", "-q", cwd=str(tmp_path), DOOMSDATE_STRICT="1")
     data = json.loads((tmp_path / "out.json").read_text())
     assert not data["changes"] and p.returncode == 0, p.stdout
     got = {t["test"].split("::")[-1]: t for t in data["fail_when_an_instant_passes_during_the_test"]}
@@ -514,7 +514,7 @@ def test_bytes():
     time.sleep(0.01)
     assert str(datetime.date.today()).encode() == TODAY
 ''', encoding="utf-8")
-    p = ephemerides("scan", "--from", "2026-07-01T10:00", "--json", "out.json", "-q", "--",
+    p = doomsdate("scan", "--from", "2026-07-01T10:00", "--json", "out.json", "-q", "--",
                     sys.executable, "-B", "-m", "pytest", "-q", cwd=str(tmp_path))
     data = json.loads((tmp_path / "out.json").read_text())
     got = data["fail_when_an_instant_passes_during_the_test"]

@@ -1,4 +1,4 @@
-"""Does an ordinary program notice that ephemerides is there?
+"""Does an ordinary program notice that doomsdate is there?
 
 The same work, full of native code that looks at types, before the first
 followed call, after it, and followed itself.
@@ -24,7 +24,7 @@ import sqlalchemy as sa
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src"))
-from ephemerides import until  # noqa: E402
+from doomsdate import until  # noqa: E402
 
 
 class Model(pydantic.BaseModel):

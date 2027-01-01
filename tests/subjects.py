@@ -1,4 +1,4 @@
-"""Ordinary code, written without any thought for ephemerides.
+"""Ordinary code, written without any thought for doomsdate.
 
 Every function takes no argument, or only simple ones; ``test_timeline.py``
 computes its whole future and compares it with real executions.

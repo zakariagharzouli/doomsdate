@@ -16,7 +16,7 @@
     "width_seconds": 0.002135,
     "since_loading": false,
     "condition": "now.date() - 2 days, 0:00:00 == (now + -2 days, 0:00:00).replace(None).date()",
-    "file": "/tmp/claude-0/s/789592227797/scratchpad/corpus/dateparser/tests/test_date.py",
+    "file": "corpus/dateparser/tests/test_date.py",
     "line": 1686,
     "error": "/usr/lib/python3.12/unittest/case.py:878: AssertionError: datetime.date(2026, 12, 31) != datetime.date(2026, 12, 30)"
    },
@@ -27,7 +27,7 @@
     "width_seconds": 0.00144,
     "since_loading": false,
     "condition": "now.date() - 0:00:00 == (now + 0:00:00).replace(None).date()",
-    "file": "/tmp/claude-0/s/789592227797/scratchpad/corpus/dateparser/tests/test_date.py",
+    "file": "corpus/dateparser/tests/test_date.py",
     "line": 1686,
     "error": "/usr/lib/python3.12/unittest/case.py:878: AssertionError: datetime.date(2027, 1, 2) != datetime.date(2027, 1, 1)"
    },
@@ -38,7 +38,7 @@
     "width_seconds": 0.001175,
     "since_loading": false,
     "condition": "now.date() - 1 day, 0:00:00 == (now + -1 day, 0:00:00).replace(None).date()",
-    "file": "/tmp/claude-0/s/789592227797/scratchpad/corpus/dateparser/tests/test_date.py",
+    "file": "corpus/dateparser/tests/test_date.py",
     "line": 1686,
     "error": "/usr/lib/python3.12/unittest/case.py:878: AssertionError: datetime.date(2027, 1, 1) != datetime.date(2026, 12, 31)"
    },
@@ -49,7 +49,7 @@
     "width_seconds": 0.001134,
     "since_loading": false,
     "condition": "now.date() - 1 day, 0:00:00 == (now + -1 day, 0:00:00).replace(None).date()",
-    "file": "/tmp/claude-0/s/789592227797/scratchpad/corpus/dateparser/tests/test_date.py",
+    "file": "corpus/dateparser/tests/test_date.py",
     "line": 1686,
     "error": "/usr/lib/python3.12/unittest/case.py:878: AssertionError: datetime.date(2027, 1, 1) != datetime.date(2026, 12, 31)"
    },
@@ -60,7 +60,7 @@
     "width_seconds": 0.001113,
     "since_loading": false,
     "condition": "now.date() - 0:00:00 == (now + 0:00:00).replace(None).date()",
-    "file": "/tmp/claude-0/s/789592227797/scratchpad/corpus/dateparser/tests/test_date.py",
+    "file": "corpus/dateparser/tests/test_date.py",
     "line": 1686,
     "error": "/usr/lib/python3.12/unittest/case.py:878: AssertionError: datetime.date(2027, 1, 2) != datetime.date(2027, 1, 1)"
    },
@@ -71,7 +71,7 @@
     "width_seconds": 0.001073,
     "since_loading": false,
     "condition": "now.date() - 1 day, 0:00:00 == (now + -1 day, 0:00:00).replace(None).date()",
-    "file": "/tmp/claude-0/s/789592227797/scratchpad/corpus/dateparser/tests/test_date.py",
+    "file": "corpus/dateparser/tests/test_date.py",
     "line": 1686,
     "error": "/usr/lib/python3.12/unittest/case.py:878: AssertionError: datetime.date(2027, 1, 1) != datetime.date(2026, 12, 31)"
    },
@@ -82,7 +82,7 @@
     "width_seconds": 0.001054,
     "since_loading": false,
     "condition": "now.date() - 2 days, 0:00:00 == (now + -2 days, 0:00:00).replace(None).date()",
-    "file": "/tmp/claude-0/s/789592227797/scratchpad/corpus/dateparser/tests/test_date.py",
+    "file": "corpus/dateparser/tests/test_date.py",
     "line": 1686,
     "error": "/usr/lib/python3.12/unittest/case.py:878: AssertionError: datetime.date(2026, 12, 31) != datetime.date(2026, 12, 30)"
    },
@@ -93,7 +93,7 @@
     "width_seconds": 0.001049,
     "since_loading": false,
     "condition": "now.date() - 1 day, 0:00:00 == (now + -1 day, 0:00:00).replace(None).date()",
-    "file": "/tmp/claude-0/s/789592227797/scratchpad/corpus/dateparser/tests/test_date.py",
+    "file": "corpus/dateparser/tests/test_date.py",
     "line": 1686,
     "error": "/usr/lib/python3.12/unittest/case.py:878: AssertionError: datetime.date(2027, 1, 1) != datetime.date(2026, 12, 31)"
    },
@@ -104,7 +104,7 @@
     "width_seconds": 0.001043,
     "since_loading": false,
     "condition": "now.date() - 2 days, 0:00:00 == (now + -2 days, 0:00:00).replace(None).date()",
-    "file": "/tmp/claude-0/s/789592227797/scratchpad/corpus/dateparser/tests/test_date.py",
+    "file": "corpus/dateparser/tests/test_date.py",
     "line": 1686,
     "error": "/usr/lib/python3.12/unittest/case.py:878: AssertionError: datetime.date(2026, 12, 31) != datetime.date(2026, 12, 30)"
    },
@@ -115,7 +115,7 @@
     "width_seconds": 0.00104,
     "since_loading": false,
     "condition": "now.date() - 2 days, 0:00:00 == (now + -2 days, 0:00:00).replace(None).date()",
-    "file": "/tmp/claude-0/s/789592227797/scratchpad/corpus/dateparser/tests/test_date.py",
+    "file": "corpus/dateparser/tests/test_date.py",
     "line": 1686,
     "error": "/usr/lib/python3.12/unittest/case.py:878: AssertionError: datetime.date(2026, 12, 31) != datetime.date(2026, 12, 30)"
    },
@@ -126,7 +126,7 @@
     "width_seconds": 0.001038,
     "since_loading": false,
     "condition": "now.date() - 0:00:00 == (now + 0:00:00).replace(None).date()",
-    "file": "/tmp/claude-0/s/789592227797/scratchpad/corpus/dateparser/tests/test_date.py",
+    "file": "corpus/dateparser/tests/test_date.py",
     "line": 1686,
     "error": "/usr/lib/python3.12/unittest/case.py:878: AssertionError: datetime.date(2027, 1, 2) != datetime.date(2027, 1, 1)"
    },
@@ -137,7 +137,7 @@
     "width_seconds": 0.001036,
     "since_loading": false,
     "condition": "now.date() - 0:00:00 == (now + 0:00:00).replace(None).date()",
-    "file": "/tmp/claude-0/s/789592227797/scratchpad/corpus/dateparser/tests/test_date.py",
+    "file": "corpus/dateparser/tests/test_date.py",
     "line": 1686,
     "error": "/usr/lib/python3.12/unittest/case.py:878: AssertionError: datetime.date(2027, 1, 2) != datetime.date(2027, 1, 1)"
    },
@@ -148,7 +148,7 @@
     "width_seconds": 0.00103,
     "since_loading": false,
     "condition": "now.date() - 0:00:00 == (now + 0:00:00).replace(None).date()",
-    "file": "/tmp/claude-0/s/789592227797/scratchpad/corpus/dateparser/tests/test_date.py",
+    "file": "corpus/dateparser/tests/test_date.py",
     "line": 1686,
     "error": "/usr/lib/python3.12/unittest/case.py:878: AssertionError: datetime.date(2027, 1, 2) != datetime.date(2027, 1, 1)"
    },
@@ -159,7 +159,7 @@
     "width_seconds": 0.00103,
     "since_loading": false,
     "condition": "now.date() - 1 day, 0:00:00 == (now + -1 day, 0:00:00).replace(None).date()",
-    "file": "/tmp/claude-0/s/789592227797/scratchpad/corpus/dateparser/tests/test_date.py",
+    "file": "corpus/dateparser/tests/test_date.py",
     "line": 1686,
     "error": "/usr/lib/python3.12/unittest/case.py:878: AssertionError: datetime.date(2027, 1, 1) != datetime.date(2026, 12, 31)"
    },
@@ -170,7 +170,7 @@
     "width_seconds": 0.001029,
     "since_loading": false,
     "condition": "now.date() - 0:00:00 == (now + 0:00:00).replace(None).date()",
-    "file": "/tmp/claude-0/s/789592227797/scratchpad/corpus/dateparser/tests/test_date.py",
+    "file": "corpus/dateparser/tests/test_date.py",
     "line": 1686,
     "error": "/usr/lib/python3.12/unittest/case.py:878: AssertionError: datetime.date(2027, 1, 2) != datetime.date(2027, 1, 1)"
    },
@@ -181,7 +181,7 @@
     "width_seconds": 0.001022,
     "since_loading": false,
     "condition": "now.date() - 1 day, 0:00:00 == (now + -1 day, 0:00:00).replace(None).date()",
-    "file": "/tmp/claude-0/s/789592227797/scratchpad/corpus/dateparser/tests/test_date.py",
+    "file": "corpus/dateparser/tests/test_date.py",
     "line": 1686,
     "error": "/usr/lib/python3.12/unittest/case.py:878: AssertionError: datetime.date(2027, 1, 1) != datetime.date(2026, 12, 31)"
    },
@@ -192,7 +192,7 @@
     "width_seconds": 0.001009,
     "since_loading": false,
     "condition": "now.date() - 1 day, 0:00:00 == (now + -1 day, 0:00:00).replace(None).date()",
-    "file": "/tmp/claude-0/s/789592227797/scratchpad/corpus/dateparser/tests/test_date.py",
+    "file": "corpus/dateparser/tests/test_date.py",
     "line": 1686,
     "error": "/usr/lib/python3.12/unittest/case.py:878: AssertionError: datetime.date(2027, 1, 1) != datetime.date(2026, 12, 31)"
    },
@@ -203,7 +203,7 @@
     "width_seconds": 0.000986,
     "since_loading": false,
     "condition": "now.date() - 1 day, 0:00:00 == (now + -1 day, 0:00:00).replace(None).date()",
-    "file": "/tmp/claude-0/s/789592227797/scratchpad/corpus/dateparser/tests/test_date.py",
+    "file": "corpus/dateparser/tests/test_date.py",
     "line": 1686,
     "error": "/usr/lib/python3.12/unittest/case.py:878: AssertionError: datetime.date(2027, 1, 1) != datetime.date(2026, 12, 31)"
    }

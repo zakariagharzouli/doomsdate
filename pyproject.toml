@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "ephemerides"
+name = "doomsdate"
 version = "0.1.0"
 description = "Computes the exact future instants at which a Python program will change its behaviour, or break, because of the clock."
 readme = "README.md"
@@ -22,7 +22,7 @@ classifiers = [
 ]
 
 [project.scripts]
-ephemerides = "ephemerides.cli:main"
+doomsdate = "doomsdate.cli:main"
 
 [project.optional-dependencies]
 test = ["pytest>=7", "time-machine>=2.15", "freezegun>=1.4", "tzdata"]
@@ -31,7 +31,7 @@ test = ["pytest>=7", "time-machine>=2.15", "freezegun>=1.4", "tzdata"]
 where = ["src"]
 
 [tool.setuptools.package-data]
-ephemerides = ["shim.c", "py.typed"]
+doomsdate = ["shim.c", "py.typed"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

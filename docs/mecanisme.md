@@ -102,7 +102,7 @@ l'appel ne promet rien.
 
 ## Le parcours d'une suite de tests
 
-`ephemerides scan -- pytest` :
+`doomsdate scan -- pytest` :
 
 1. lance la suite telle quelle : les tests déjà en échec sont mis de côté ;
 2. la relance en l'observant, et résout les questions de chaque test ;

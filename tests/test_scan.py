@@ -287,6 +287,19 @@ def test_values_drawn_at_random_prove_nothing_about_others(tmp_path):
     assert out["proved_over_whole_period"] == 1 and not out["unstable"], out
 
 
+def test_generators_compare_between_processes():
+    """The hash of a text, or of None before Python 3.12, is not the same from one process to the next."""
+    code = ("import random, sys, types\n"
+            "sys.modules['numpy.random'] = types.SimpleNamespace(\n"
+            "    get_state=lambda: ('MT19937', memoryview(b'1234'), 3, 0, 0.0))\n"
+            "from doomsdate.plugin import _dice\n"
+            "random.seed(3); print(_dice()); random.random(); print(_dice())\n")
+    said = [subprocess.run([sys.executable, "-c", code], env=dict(os.environ, PYTHONHASHSEED=seed), check=True,
+                           capture_output=True, text=True).stdout.splitlines() for seed in "12"]
+    assert said[0] == said[1] and len(eval(said[0][0])) == 2
+    assert said[0][0] != said[0][1]  # and a draw shows
+
+
 def test_circumstances_that_must_meet(tmp_path):
     (tmp_path / "test_a.py").write_text(
         "import datetime\n"

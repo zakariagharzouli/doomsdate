@@ -17,6 +17,7 @@ import signal
 import sys
 import threading
 import time
+from binascii import crc32
 from typing import Any
 
 import pytest
@@ -141,14 +142,19 @@ class Outcomes:
         os.replace(tmp, self.orders["out"])
 
 
+def _mark(*state: Any) -> int:
+    """A number that stands for a state, and is the same in every process: ``hash`` is not."""
+    return crc32(repr(state).encode())
+
+
 def _dice() -> tuple:
     """What the usual generators of random numbers have come to."""
-    states = [hash(_getstate())]
+    states = [_mark(_getstate())]
     with contextlib.suppress(Exception):
-        states.append(hash(sys.modules["faker.generator"].random.getstate()))
+        states.append(_mark(sys.modules["faker.generator"].random.getstate()))
     with contextlib.suppress(Exception):
         kind, keys, *rest = sys.modules["numpy.random"].get_state()
-        states.append(hash((kind, keys.tobytes(), *rest)))
+        states.append(_mark(kind, keys.tobytes(), *rest))
     return tuple(states)
 
 

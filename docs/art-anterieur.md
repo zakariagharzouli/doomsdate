@@ -28,7 +28,10 @@ seulement aperçue dans des résultats de recherche.
 | Scripts qui essaient quelques dates, comme l'outil « date bombs » décrit sur dev.to (lu) : 1, 2, 3, 4, 5, 9, 30 et 100 jours plus tard | Même remarque, avec plus de dates. On sait *qu'*un test cassera, pas quand ni à cause de quelle condition. |
 | **ChaosAPI**, Yuan, Lin, Shi, OOPSLA 2026 (résumé et passages sur l'heure lus) | Dérange l'horloge et d'autres fonctions de Java pour révéler des tests instables. Essaie des valeurs choisies d'avance, l'an 3000 par exemple. Même remarque. |
 | Horloges factices que l'on avance entre deux lectures : [Quartz](https://coder.com/blog/introducing-quartz) de Coder pour Go, `AutoAdvanceAmount` de `FakeTimeProvider` pour .NET (aperçus dans des résultats de recherche) | Permettent d'**écrire** un test où minuit tombe entre deux lectures, à condition d'y avoir pensé et d'avoir conçu le programme pour recevoir cette horloge. Ne disent pas quels tests existants sont exposés, ni à quel instant. |
-| `cachetools.TLRUCache`, `expcache`, en-têtes HTTP `max-age` | La durée de vie est **déclarée** par le programmeur ; le but ici est de la déduire. |
+| Chercheurs de tests instables : [FlakeRake](https://people.cs.gmu.edu/~winglam/publications/2024/RahmanETAL24FlakeRake.pdf) (2024) insère des pauses, [Shaker](https://cin.ufpe.br/~damorim/publications/Silva_ETAL_ICSME20.pdf) (2020) charge la machine (aperçus dans des résultats de recherche) | Changent la **durée** entre deux lectures, pas l'heure qu'il est : une pause de plus ne montre l'effet de minuit que si l'on est près de minuit. |
+| [Script de thoughtbot](https://thoughtbot.com/blog/your-flaky-tests-might-be-time-dependent) qui lance la suite à chaque heure de la journée (aperçu) | Vingt-quatre essais, pour trouver les tests qui dépendent de l'heure. Même remarque que pour les dates. |
+| Simulation déterministe (FoundationDB, Antithesis ; de mémoire) | Peut faire sauter l'horloge au hasard pendant une exécution. Il faut tomber sur le bon instant entre les deux bonnes lectures. |
+| `cachetools.TLRUCache`, [`temporal-cache`](https://temporal-cache.readthedocs.io/), `expcache`, en-têtes HTTP `max-age` | La durée de vie est **déclarée** par le programmeur ; le but ici est de la déduire. |
 
 ## Ce qui paraît nouveau
 
@@ -50,7 +53,7 @@ l'apport revendiqué :
    instrument, et le décompte de ce qui est calculé ou seulement essayé. S'y ajoutent
    les tests qui n'échouent que si un instant calculé (minuit, le plus souvent) tombe
    entre deux de leurs lectures de l'heure. Je n'ai pas trouvé d'outil qui les cherche
-   de lui-même, mais ce point n'a fait l'objet que de deux recherches ; les articles sur
+   de lui-même, mais ce point n'a fait l'objet que de cinq recherches ; les articles sur
    les tests instables citent l'heure parmi les causes.
 
 Deux choix techniques rendent cela possible, et je ne les ai pas trouvés ailleurs pour l'horloge :

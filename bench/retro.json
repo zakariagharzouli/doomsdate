@@ -1,0 +1,525 @@
+[
+ {
+  "name": "aiohttp-2026",
+  "repo": "aio-libs/aiohttp",
+  "fix": "11cb58a",
+  "said": "Make tests pass after year 2027",
+  "args": [
+   "tests/test_cookiejar.py",
+   "tests/test_client_functional.py"
+  ],
+  "extra": [
+   "freezegun",
+   "pytest-mock",
+   "pytest-cov",
+   "pytest-xdist",
+   "re-assert",
+   "trustme",
+   "proxy.py",
+   "python-on-whales",
+   "uvloop",
+   "brotli",
+   "isal",
+   "zlib_ng",
+   "blockbuster",
+   "pytest_codspeed",
+   "aiodns",
+   "backports.zstd"
+  ],
+  "env": {
+   "AIOHTTP_NO_EXTENSIONS": "1"
+  }
+ },
+ {
+  "name": "aiohttp-2023",
+  "repo": "aio-libs/aiohttp",
+  "fix": "82c944c",
+  "said": "Make tests pass after year 2039",
+  "years": 17,
+  "args": [
+   "tests/test_cookiejar.py"
+  ],
+  "python": "3.11",
+  "extra": [
+   "freezegun",
+   "pytest-mock",
+   "pytest-cov",
+   "re-assert",
+   "yarl==1.8.2",
+   "multidict",
+   "async-timeout",
+   "trustme",
+   "python-on-whales",
+   "uvloop",
+   "proxy.py",
+   "brotli",
+   "typing_extensions"
+  ],
+  "env": {
+   "AIOHTTP_NO_EXTENSIONS": "1"
+  }
+ },
+ {
+  "name": "PyGithub",
+  "repo": "PyGithub/PyGithub",
+  "fix": "352c55aa98",
+  "said": "Without this patch, tests fail after 2024-11-25",
+  "args": [
+   "tests/Authentication.py"
+  ],
+  "newer": "2024-12-01",
+  "extra": [
+   "httpretty",
+   "responses",
+   "pytest-subtests",
+   "cryptography"
+  ]
+ },
+ {
+  "name": "dulwich",
+  "repo": "jelmer/dulwich",
+  "fix": "4d7e5850f4",
+  "said": "Make tests pass after 2023-03-30",
+  "args": [
+   "dulwich/tests/test_porcelain.py"
+  ],
+  "python": "3.11",
+  "extra": [
+   "gpg",
+   "urllib3",
+   "certifi"
+  ],
+  "note": "needs the gpg module (built by hand against the system's gpgme); started 30 days before the repair because the key was created in between",
+  "before": 30
+ },
+ {
+  "name": "trustme",
+  "repo": "python-trio/trustme",
+  "fix": "044d554",
+  "said": "broke tests […] when running after 2038-01-01",
+  "years": 17,
+  "python": "3.11",
+  "newer": "2023-09-01",
+  "extra": [
+   "pyopenssl",
+   "service-identity",
+   "cryptography"
+  ]
+ },
+ {
+  "name": "mitmproxy",
+  "repo": "mitmproxy/mitmproxy",
+  "fix": "d06afcc",
+  "said": "Fix tests after 2037",
+  "years": 17,
+  "python": "3.11",
+  "newer": "2023-02-01",
+  "args": [
+   "test/mitmproxy/net/http/test_cookies.py",
+   "-o",
+   "addopts="
+  ],
+  "extra": [
+   "pytest-asyncio",
+   "pytest-cov",
+   "pytest-timeout",
+   "hypothesis"
+  ]
+ },
+ {
+  "name": "holidays-2019",
+  "repo": "vacanza/holidays",
+  "fix": "e768cd2",
+  "said": "Fix tests in 2020",
+  "args": [
+   "tests.py"
+  ],
+  "python": "3.11",
+  "editable": false,
+  "extra": [
+   "python-dateutil",
+   "six",
+   "convertdate==2.2.0",
+   "ephem",
+   "korean_lunar_calendar"
+  ],
+  "impossible": "the project only ran on Python 2 at that commit (literals such as 06)"
+ },
+ {
+  "name": "keystoneauth",
+  "repo": "openstack/keystoneauth",
+  "fix": "4461358",
+  "said": "Make tests pass in 2020",
+  "python": "3.11",
+  "newer": "2023-06-01",
+  "args": [
+   "keystoneauth1/tests/unit/identity"
+  ],
+  "extra": [
+   "betamax",
+   "fixtures",
+   "mock",
+   "oslo.config",
+   "oslo.utils",
+   "oslotest",
+   "requests-mock",
+   "testresources",
+   "testtools",
+   "pyyaml",
+   "lxml",
+   "oauthlib",
+   "requests-kerberos"
+  ]
+ },
+ {
+  "name": "keystonemiddleware",
+  "repo": "openstack/keystonemiddleware",
+  "fix": "4a4c96c",
+  "said": "Make tests pass in 2022",
+  "python": "3.11",
+  "newer": "2023-06-01",
+  "args": [
+   "keystonemiddleware/tests/unit/auth_token"
+  ],
+  "extra": [
+   "fixtures",
+   "mock",
+   "oslotest",
+   "oslo.messaging",
+   "requests-mock",
+   "testresources",
+   "testtools",
+   "python-memcached",
+   "webtest",
+   "cryptography",
+   "pyyaml",
+   "stevedore"
+  ]
+ },
+ {
+  "name": "python-keystoneclient",
+  "repo": "openstack/python-keystoneclient",
+  "fix": "acc21ff",
+  "said": "Without this patch, build failed after 2019-12-31",
+  "python": "3.11",
+  "newer": "2023-06-01",
+  "args": [
+   "keystoneclient/tests/unit"
+  ],
+  "extra": [
+   "fixtures",
+   "mock",
+   "oauthlib",
+   "oslotest",
+   "requests-mock",
+   "testresources",
+   "testtools",
+   "lxml",
+   "keyring",
+   "tempest",
+   "openstacksdk",
+   "testscenarios"
+  ]
+ },
+ {
+  "name": "pysaml2-2024",
+  "repo": "IdentityPython/pysaml2",
+  "fix": "7e75d95",
+  "said": "Make tests pass after 2024",
+  "python": "3.11",
+  "newer": "2022-12-01",
+  "args": [
+   "tests",
+   "--ignore=tests/test_36_mdbcache.py",
+   "--ignore=tests/test_75_mongodb.py",
+   "--ignore=tests/test_76_metadata_in_mdb.py"
+  ],
+  "extra": [
+   "mock",
+   "pymongo<4",
+   "responses",
+   "pyasn1",
+   "importlib-metadata",
+   "setuptools<58",
+   "py"
+  ],
+  "compat": true
+ },
+ {
+  "name": "pysaml2-2020",
+  "repo": "IdentityPython/pysaml2",
+  "fix": "32fc3c0",
+  "said": "Allow tests to pass after 2020",
+  "python": "3.11",
+  "newer": "2022-12-01",
+  "args": [
+   "tests",
+   "--ignore=tests/test_36_mdbcache.py",
+   "--ignore=tests/test_75_mongodb.py",
+   "--ignore=tests/test_76_metadata_in_mdb.py"
+  ],
+  "extra": [
+   "mock",
+   "pymongo<4",
+   "responses",
+   "pyasn1",
+   "importlib-metadata",
+   "setuptools<58",
+   "py"
+  ],
+  "compat": true
+ },
+ {
+  "name": "python3-saml-may",
+  "repo": "SAML-Toolkits/python3-saml",
+  "fix": "527f4fe",
+  "said": "Make tests pass in 2020",
+  "python": "3.11",
+  "args": [
+   "tests/src"
+  ],
+  "extra": [
+   "xmlsec",
+   "lxml",
+   "isodate",
+   "freezegun",
+   "defusedxml"
+  ]
+ },
+ {
+  "name": "python3-saml-august",
+  "repo": "SAML-Toolkits/python3-saml",
+  "fix": "c77f75f",
+  "said": "tests: make tests pass in 2020",
+  "python": "3.11",
+  "args": [
+   "tests/src"
+  ],
+  "extra": [
+   "xmlsec",
+   "lxml",
+   "isodate",
+   "freezegun",
+   "defusedxml"
+  ]
+ },
+ {
+  "name": "botocore",
+  "repo": "boto/botocore",
+  "fix": "fb9b3c50dd",
+  "said": "Without this patch, at least 2 tests failed in 2020",
+  "python": "3.11",
+  "args": [
+   "tests/unit/test_credentials.py"
+  ],
+  "extra": [
+   "mock",
+   "nose",
+   "jsonschema"
+  ],
+  "compat": true
+ },
+ {
+  "name": "aiosmtplib",
+  "repo": "cole/aiosmtplib",
+  "fix": "5a3cdfb",
+  "said": "Extend test cert validity […] to make tests pass after 2028",
+  "python": "3.11",
+  "newer": "2023-06-01",
+  "extra": [
+   "aiosmtpd",
+   "hypothesis",
+   "pytest-asyncio==0.18.3",
+   "attrs"
+  ],
+  "editable": false,
+  "path": "src",
+  "impossible": "its tests need asyncio locks with a loop argument, removed in Python 3.10"
+ },
+ {
+  "name": "dateparser-january",
+  "repo": "scrapinghub/dateparser",
+  "fix": "6b23348",
+  "said": "use current year in test_search_dates_with_prepositions",
+  "args": [
+   "tests/test_search.py"
+  ],
+  "extra": [
+   "parameterized",
+   "git+https://github.com/scrapinghub/hijri-converter",
+   "convertdate",
+   "hijridate",
+   "fasttext-wheel",
+   "langdetect",
+   "gitpython",
+   "ruamel.yaml"
+  ]
+ },
+ {
+  "name": "dateparser-november",
+  "repo": "scrapinghub/dateparser",
+  "fix": "95a8470",
+  "said": "the test fails from 2027-01-01",
+  "args": [
+   "tests/test_long_digit_runs.py",
+   "tests/test_search.py"
+  ],
+  "extra": [
+   "parameterized",
+   "convertdate",
+   "hijridate",
+   "langdetect"
+  ]
+ },
+ {
+  "name": "parsedatetime",
+  "repo": "bear/parsedatetime",
+  "fix": "cec5444",
+  "said": "failed on June 30th after noon and […] on February 28th of a leap year"
+ },
+ {
+  "name": "tempora",
+  "repo": "jaraco/tempora",
+  "fix": "66540d227f",
+  "said": "Fix broken assumption for leap year",
+  "python": "3.11",
+  "args": [
+   "-o",
+   "addopts=--doctest-modules"
+  ],
+  "extra": [
+   "pytest-freezegun",
+   "pytest-freezer",
+   "types-freezegun"
+  ]
+ },
+ {
+  "name": "tuf-2026",
+  "repo": "theupdateframework/python-tuf",
+  "fix": "c699ffbe37",
+  "said": "re-sign repository_data with an expiry in 2050",
+  "args": [
+   "tests"
+  ],
+  "extra": [
+   "cryptography",
+   "freezegun",
+   "securesystemslib[crypto]"
+  ]
+ },
+ {
+  "name": "celery",
+  "repo": "celery/celery",
+  "fix": "681ce0043",
+  "said": "Fix certificate expiration during verification",
+  "args": [
+   "t/unit/security"
+  ],
+  "extra": [
+   "pytest-celery",
+   "pytest-subtests",
+   "pytest-timeout",
+   "pytest-click",
+   "cryptography",
+   "pytest-order",
+   "boto3",
+   "moto"
+  ],
+  "impossible": "chosen by mistake: the commit repairs the program, no test of the project fails at another date"
+ },
+ {
+  "name": "faker",
+  "repo": "joke2k/faker",
+  "fix": "f874509ad8",
+  "said": "ISSUE-1123 handle leap day year shifts",
+  "python": "3.11",
+  "args": [
+   "tests/providers/test_date_time.py"
+  ],
+  "extra": [
+   "freezegun",
+   "validators",
+   "ukpostcodeparser",
+   "mock",
+   "random2",
+   "more-itertools",
+   "text-unidecode",
+   "python-dateutil"
+  ]
+ },
+ {
+  "name": "khal",
+  "repo": "pimutils/khal",
+  "fix": "e4fbb56732",
+  "said": "Make tests independent of current date",
+  "python": "3.11",
+  "args": [
+   "tests/aux_test.py",
+   "tests/event_test.py"
+  ],
+  "extra": [
+   "icalendar<5",
+   "pytz",
+   "tzlocal<3",
+   "click<8",
+   "urwid",
+   "pyxdg",
+   "configobj",
+   "vdirsyncer",
+   "freezegun",
+   "atomicwrites"
+  ],
+  "before": 104,
+  "why_before": "180 days before is summer time, when the two tests already fail"
+ },
+ {
+  "name": "arrow",
+  "repo": "arrow-py/arrow",
+  "fix": "86f2cf3",
+  "said": "Allow test failures on humanize month tests",
+  "python": "3.11",
+  "args": [
+   "tests/test_arrow.py",
+   "-o",
+   "addopts="
+  ],
+  "extra": [
+   "chai",
+   "dateparser==1.0.0",
+   "pytest-mock",
+   "pytz==2020.5",
+   "simplejson",
+   "python-dateutil",
+   "regex<2022.3.15"
+  ]
+ },
+ {
+  "name": "urllib3",
+  "repo": "urllib3/urllib3",
+  "fix": "4bff1e93d2",
+  "said": "expects the current date to be no more than two years in the future of RECENT_DATE",
+  "python": "3.11",
+  "args": [
+   "test/test_connection.py",
+   "test/test_retry.py",
+   "test/test_util.py",
+   "test/test_response.py"
+  ],
+  "extra": [
+   "mock",
+   "pysocks",
+   "tornado<6",
+   "psutil",
+   "nose",
+   "pytest-timeout",
+   "six",
+   "idna",
+   "certifi",
+   "cryptography",
+   "pyopenssl"
+  ],
+  "editable": false,
+  "compat": true,
+  "why_args": "the others wait for a network"
+ }
+]

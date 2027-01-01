@@ -1,0 +1,164 @@
+{
+ "name": "urllib3",
+ "repo": "urllib3/urllib3",
+ "fix": "4bff1e93d2",
+ "said": "expects the current date to be no more than two years in the future of RECENT_DATE",
+ "repaired": "2017-12-31T20:42:19+01:00",
+ "from": "2017-07-04T12:00:00+01:00",
+ "touched": [
+  "CONTRIBUTORS.txt",
+  "urllib3/connection.py"
+ ],
+ "scan": {
+  "from": "2017-07-04T11:00:00+00:00",
+  "to": "2027-07-04T21:12:00+00:00",
+  "tests": 245,
+  "failing_today": 1,
+  "changes": [
+   {
+    "test": "test/test_connection.py::TestConnection::test_recent_date",
+    "from": "2017-12-31T00:00:00+00:00",
+    "between": [
+     "2017-12-30T23:59:59.999290+00:00",
+     "2017-12-30T23:59:59.998981+00:00"
+    ],
+    "until": null,
+    "over_by": null,
+    "before": "passed",
+    "after": "failed",
+    "exact": true,
+    "confirmed": true,
+    "condition": "(now - 730 days, 0:00:00).date() < 2016-01-01",
+    "file": "retro/urllib3/test/test_connection.py",
+    "line": 55,
+    "function": "test_recent_date",
+    "error": "retro/urllib3/test/test_connection.py:55: AssertionError: assert datetime.date(2016, 1, 1) > datetime.date(2016, 1, 1)\n +  where datetime.date(2016, 1, 1) = <built-in method date of datetime.datetime object at 0x7fa9816c8c60>()\n +    where <built-in method date of datetime.datetime object at 0x7fa9816c8c60> = (datetime.datetime(2017, 12, 31, 0, 0, 2, 265268) - datetime.timedelta(days=730)).date\n +      where datetime.datetime(2017, 12, 31, 0, 0, 2, 265268) = <built-in method today of type object at 0xa204e0>()\n +        where <built-in method today of ty",
+    "failing_share": 0.950843,
+    "stretches": 1,
+    "all_known": true,
+    "by_chance_before": false
+   }
+  ],
+  "fail_when_an_instant_passes_during_the_test": [],
+  "never_look_at_the_clock": 243,
+  "proved_over_whole_period": 1,
+  "partially_proved": {},
+  "sampled_only": {},
+  "not_followable": {},
+  "unstable": [],
+  "runs": {
+   "observe": 2,
+   "plain": 9
+  },
+  "seconds": 5.6,
+  "suite_seconds": 0.6,
+  "log": [
+   {
+    "mode": "plain",
+    "launch": 1499166000000000,
+    "tests": null,
+    "seconds": 0.57
+   },
+   {
+    "mode": "observe",
+    "launch": 1499166000000000,
+    "tests": null,
+    "seconds": 1.08
+   },
+   {
+    "mode": "plain",
+    "launch": 1514678402000000,
+    "tests": 1,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1499166000000000,
+    "tests": 1,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1514678402000000,
+    "tests": 1,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1514678402000000,
+    "tests": 1,
+    "seconds": 0.37
+   },
+   {
+    "mode": "observe",
+    "launch": 1514678402000000,
+    "tests": 1,
+    "seconds": 0.62
+   },
+   {
+    "mode": "plain",
+    "launch": 1514678391441826,
+    "tests": 1,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1514678401998981,
+    "tests": 1,
+    "seconds": 0.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1514678401998981,
+    "tests": 1,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1514678401998981,
+    "tests": 1,
+    "seconds": 0.47
+   }
+  ],
+  "wall": 5.6
+ },
+ "text": "1 of 245 tests will change outcome before 2027-07-04:\n\ntest/test_connection.py::TestConnection::test_recent_date\n    passed now, FAILS from 2017-12-31 00:00:00 UTC\n    because (now - 730 days, 0:00:00).date() < 2016-01-01  (test/test_connection.py:55)\n    error   test/test_connection.py:55: AssertionError: assert datetime.date(2016, 1, 1) > datetime.date(2016, 1, 1)\n    confirmed by untouched runs before and after\n\nWhat this rests on (245 tests):\n    243  never look at the clock, or only to measure durations\n      1  look at the date, and every instant of the period is accounted for\n      1  already failing today, left aside\nWhatever could not be computed was also run, untouched, at up to 1 other dates.\n2 observed and 9 untouched runs, 6 s (one run of the suite: 1 s)",
+ "plus16": [
+  "test/test_connection.py::TestConnection::test_recent_date"
+ ],
+ "spaced": {
+  "2018-05-04T19:51:00+00:00": [
+   "test/test_connection.py::TestConnection::test_recent_date"
+  ],
+  "2019-03-05T04:42:00+00:00": [
+   "test/test_connection.py::TestConnection::test_recent_date"
+  ],
+  "2020-01-03T13:33:00+00:00": [
+   "test/test_connection.py::TestConnection::test_recent_date"
+  ],
+  "2020-11-02T22:24:00+00:00": [
+   "test/test_connection.py::TestConnection::test_recent_date"
+  ],
+  "2021-09-03T07:15:00+00:00": [
+   "test/test_connection.py::TestConnection::test_recent_date"
+  ],
+  "2022-07-04T16:06:00+00:00": [
+   "test/test_connection.py::TestConnection::test_recent_date"
+  ],
+  "2023-05-05T00:57:00+00:00": [
+   "test/test_connection.py::TestConnection::test_recent_date"
+  ],
+  "2024-03-04T09:48:00+00:00": [
+   "test/test_connection.py::TestConnection::test_recent_date"
+  ],
+  "2025-01-02T18:39:00+00:00": [
+   "test/test_connection.py::TestConnection::test_recent_date"
+  ],
+  "2025-11-03T03:30:00+00:00": [
+   "test/test_connection.py::TestConnection::test_recent_date"
+  ],
+  "2026-09-03T12:21:00+00:00": [
+   "test/test_connection.py::TestConnection::test_recent_date"
+  ]
+ }
+}

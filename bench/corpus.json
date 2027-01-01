@@ -1,0 +1,1486 @@
+[
+ {
+  "name": "humanize",
+  "repo": "python-humanize/humanize",
+  "extra": [
+   "freezegun"
+  ]
+ },
+ {
+  "name": "arrow",
+  "repo": "arrow-py/arrow",
+  "extra": [
+   "pytz",
+   "simplejson",
+   "pytest-mock",
+   "dateparser",
+   "pytest-cov"
+  ]
+ },
+ {
+  "name": "itsdangerous",
+  "repo": "pallets/itsdangerous",
+  "extra": [
+   "freezegun"
+  ]
+ },
+ {
+  "name": "vobject",
+  "repo": "py-vobject/vobject"
+ },
+ {
+  "name": "holidays",
+  "repo": "vacanza/holidays",
+  "args": [
+   "tests/countries/test_france.py",
+   "tests/countries/test_united_states.py",
+   "tests/financial",
+   "tests/test_holiday_base.py",
+   "tests/test_docs.py",
+   "tests/test_registry.py"
+  ],
+  "build": "PYTHON scripts/l10n/generate_mo_files.py"
+ },
+ {
+  "name": "croniter",
+  "repo": "pallets-eco/croniter",
+  "extra": [
+   "pytz",
+   "tzlocal",
+   "python-dateutil"
+  ]
+ },
+ {
+  "name": "babel",
+  "repo": "python-babel/babel",
+  "extra": [
+   "freezegun",
+   "tzdata",
+   "pytz",
+   "backports.zoneinfo;python_version<'3.9'"
+  ],
+  "build": "uv pip install -q --no-deps --python PYTHON --target ../babel.data Babel && cp -r ../babel.data/babel/locale-data ../babel.data/babel/global.dat babel/"
+ },
+ {
+  "name": "pyjwt",
+  "repo": "jpadilla/pyjwt",
+  "extra": [
+   "cryptography"
+  ]
+ },
+ {
+  "name": "werkzeug",
+  "repo": "pallets/werkzeug",
+  "extra": [
+   "ephemeral-port-reserve",
+   "pytest-timeout",
+   "pytest-xprocess",
+   "cryptography",
+   "watchdog"
+  ]
+ },
+ {
+  "name": "flask",
+  "repo": "pallets/flask",
+  "extra": [
+   "asgiref",
+   "blinker",
+   "python-dotenv"
+  ]
+ },
+ {
+  "name": "jinja",
+  "repo": "pallets/jinja",
+  "extra": [
+   "trio"
+  ]
+ },
+ {
+  "name": "dateutil",
+  "repo": "dateutil/dateutil",
+  "extra": [
+   "freezegun",
+   "hypothesis",
+   "six",
+   "pytest-cov"
+  ]
+ },
+ {
+  "name": "cachetools",
+  "repo": "tkem/cachetools"
+ },
+ {
+  "name": "schedule",
+  "repo": "dbader/schedule",
+  "extra": [
+   "pytz"
+  ]
+ },
+ {
+  "name": "apscheduler3",
+  "repo": "agronholm/apscheduler",
+  "extra": [
+   "pytz",
+   "tzlocal",
+   "SQLAlchemy",
+   "tornado",
+   "pytest-asyncio<0.23",
+   "anyio",
+   "twisted",
+   "pytest<8"
+  ],
+  "ref": "3.x",
+  "args": [
+   "tests/triggers",
+   "tests/test_util.py",
+   "tests/test_job.py",
+   "tests/test_expressions.py"
+  ]
+ },
+ {
+  "name": "dateparser",
+  "repo": "scrapinghub/dateparser",
+  "extra": [
+   "parameterized",
+   "fasttext-langdetect",
+   "convertdate",
+   "hijridate",
+   "ruamel.yaml",
+   "langdetect",
+   "GitPython",
+   "requests"
+  ],
+  "args": [
+   "tests/test_freshness_date_parser.py",
+   "tests/test_date.py",
+   "tests/test_date_parser.py",
+   "tests/test_parser.py",
+   "tests/test_timezone_parser.py"
+  ]
+ },
+ {
+  "name": "parsedatetime",
+  "repo": "bear/parsedatetime",
+  "extra": [
+   "PyICU;python_version<'3'"
+  ]
+ },
+ {
+  "name": "python-jose",
+  "repo": "mpdavis/python-jose",
+  "extra": [
+   "cryptography",
+   "pycryptodome",
+   "ecdsa"
+  ]
+ },
+ {
+  "name": "authlib",
+  "repo": "lepture/authlib",
+  "extra": [
+   "cryptography",
+   "requests",
+   "httpx",
+   "starlette",
+   "flask",
+   "django",
+   "werkzeug",
+   "pytest-asyncio",
+   "sqlalchemy",
+   "flask-sqlalchemy",
+   "anyio",
+   "trio",
+   "pycryptodomex",
+   "joserfc",
+   "cachelib"
+  ],
+  "args": [
+   "tests/core",
+   "tests/jose"
+  ]
+ },
+ {
+  "name": "joserfc",
+  "repo": "authlib/joserfc",
+  "extra": [
+   "cryptography",
+   "pycryptodome"
+  ]
+ },
+ {
+  "name": "oauthlib",
+  "repo": "oauthlib/oauthlib",
+  "extra": [
+   "cryptography",
+   "blinker",
+   "pyjwt",
+   "mock"
+  ]
+ },
+ {
+  "name": "pyotp",
+  "repo": "pyauth/pyotp"
+ },
+ {
+  "name": "feedparser",
+  "repo": "kurtmckee/feedparser"
+ },
+ {
+  "name": "icalendar",
+  "repo": "collective/icalendar",
+  "extra": [
+   "pytz",
+   "tzdata",
+   "hypothesis"
+  ]
+ },
+ {
+  "name": "freezegun",
+  "repo": "spulec/freezegun",
+  "extra": [
+   "sqlalchemy",
+   "maya"
+  ]
+ },
+ {
+  "name": "time-machine",
+  "repo": "adamchainz/time-machine",
+  "extra": [
+   "python-dateutil",
+   "tokenize-rt"
+  ]
+ },
+ {
+  "name": "tablib",
+  "repo": "jazzband/tablib",
+  "extra": [
+   "openpyxl",
+   "xlrd",
+   "xlwt",
+   "pandas",
+   "odfpy",
+   "MarkupPy",
+   "pyyaml",
+   "tabulate"
+  ]
+ },
+ {
+  "name": "httpx",
+  "repo": "encode/httpx",
+  "extra": [
+   "trio",
+   "uvicorn",
+   "trustme",
+   "cryptography",
+   "chardet",
+   "zstandard",
+   "brotli",
+   "h2",
+   "socksio",
+   "rich",
+   "click",
+   "pygments"
+  ]
+ },
+ {
+  "name": "starlette",
+  "repo": "encode/starlette",
+  "extra": [
+   "anyio",
+   "trio",
+   "httpx",
+   "itsdangerous",
+   "jinja2",
+   "python-multipart",
+   "pyyaml"
+  ]
+ },
+ {
+  "name": "trustme",
+  "repo": "python-trio/trustme",
+  "extra": [
+   "cryptography",
+   "pyopenssl",
+   "service-identity"
+  ]
+ },
+ {
+  "name": "aiohttp-cookies",
+  "repo": "aio-libs/aiohttp",
+  "extra": [
+   "pytest-aiohttp",
+   "trustme",
+   "freezegun",
+   "pytest-mock",
+   "re-assert",
+   "proxy.py",
+   "python-on-whales",
+   "pytest-codspeed",
+   "isal",
+   "zlib_ng",
+   "blockbuster",
+   "setuptools-git-changelog",
+   "pytest-xdist",
+   "pytest-cov"
+  ],
+  "args": [
+   "tests/test_cookiejar.py",
+   "tests/test_web_response.py",
+   "tests/test_helpers.py",
+   "tests/test_web_log.py",
+   "tests/test_client_reqrep.py"
+  ],
+  "editable": false
+ },
+ {
+  "name": "marshmallow",
+  "repo": "marshmallow-code/marshmallow",
+  "extra": [
+   "simplejson"
+  ]
+ },
+ {
+  "name": "tempora",
+  "repo": "jaraco/tempora",
+  "extra": [
+   "pytest-freezer",
+   "types-python-dateutil",
+   "pytz"
+  ]
+ },
+ {
+  "name": "dulwich",
+  "repo": "jelmer/dulwich",
+  "extra": [
+   "urllib3",
+   "certifi"
+  ],
+  "args": [
+   "tests"
+  ]
+ },
+ {
+  "name": "twine",
+  "repo": "pypa/twine",
+  "extra": [
+   "pretend",
+   "pytest-socket",
+   "build"
+  ]
+ },
+ {
+  "name": "josepy",
+  "repo": "certbot/josepy",
+  "extra": [
+   "cryptography",
+   "pyopenssl"
+  ]
+ },
+ {
+  "name": "responses",
+  "repo": "getsentry/responses",
+  "extra": [
+   "pytest-asyncio",
+   "pytest-httpserver",
+   "tomli-w",
+   "requests"
+  ]
+ },
+ {
+  "name": "sentry-python",
+  "repo": "getsentry/sentry-python",
+  "extra": [
+   "pytest-forked",
+   "pytest-watch",
+   "jsonschema",
+   "executing",
+   "asttokens",
+   "responses",
+   "pysocks",
+   "ipdb",
+   "pytest-asyncio",
+   "pytest-localserver"
+  ],
+  "args": [
+   "tests/test_basics.py",
+   "tests/test_sessions.py",
+   "tests/test_crons.py",
+   "tests/test_utils.py",
+   "tests/test_client.py",
+   "tests/test_transport.py",
+   "tests/test_monitor.py",
+   "tests/tracing"
+  ]
+ },
+ {
+  "name": "datasette",
+  "repo": "simonw/datasette",
+  "extra": [
+   "pytest-asyncio",
+   "beautifulsoup4",
+   "black",
+   "blacken-docs",
+   "trustme",
+   "cogapp",
+   "pytest-timeout"
+  ],
+  "args": [
+   "tests/test_auth.py",
+   "tests/test_permissions.py",
+   "tests/test_messages.py",
+   "tests/test_utils.py",
+   "tests/test_tracer.py"
+  ]
+ },
+ {
+  "name": "sqlite-utils",
+  "repo": "simonw/sqlite-utils",
+  "extra": [
+   "hypothesis",
+   "cogapp"
+  ]
+ },
+ {
+  "name": "w3lib",
+  "repo": "scrapy/w3lib"
+ },
+ {
+  "name": "yfinance-none",
+  "repo": "ranaroussi/yfinance",
+  "args": [
+   "tests/test_cache.py"
+  ]
+ },
+ {
+  "name": "rsa",
+  "repo": "sybrenstuvel/python-rsa",
+  "extra": [
+   "pyasn1",
+   "mypy"
+  ]
+ },
+ {
+  "name": "fido2",
+  "repo": "Yubico/python-fido2",
+  "extra": [
+   "cryptography"
+  ]
+ },
+ {
+  "name": "social-core",
+  "repo": "python-social-auth/social-core",
+  "extra": [
+   "httpretty",
+   "responses",
+   "lxml",
+   "xmlsec",
+   "python-jose",
+   "PyJWT",
+   "cryptography",
+   "python3-saml",
+   "coverage"
+  ]
+ },
+ {
+  "name": "python3-saml",
+  "repo": "SAML-Toolkits/python3-saml",
+  "extra": [
+   "freezegun",
+   "coverage"
+  ],
+  "args": [
+   "tests/src/OneLogin/saml2_tests"
+  ]
+ },
+ {
+  "name": "pysaml2",
+  "repo": "IdentityPython/pysaml2",
+  "extra": [
+   "pyasn1",
+   "responses",
+   "pymongo"
+  ]
+ },
+ {
+  "name": "signxml",
+  "repo": "XML-Security/signxml",
+  "extra": [
+   "lxml",
+   "cryptography"
+  ]
+ },
+ {
+  "name": "securesystemslib",
+  "repo": "secure-systems-lab/securesystemslib",
+  "extra": [
+   "cryptography",
+   "asn1crypto"
+  ]
+ },
+ {
+  "name": "python-tuf",
+  "repo": "theupdateframework/python-tuf",
+  "extra": [
+   "securesystemslib",
+   "requests",
+   "urllib3",
+   "cryptography",
+   "freezegun"
+  ]
+ },
+ {
+  "name": "in-toto",
+  "repo": "in-toto/in-toto",
+  "extra": [
+   "cryptography"
+  ]
+ },
+ {
+  "name": "google-auth",
+  "repo": "googleapis/google-auth-library-python",
+  "extra": [
+   "mock",
+   "freezegun",
+   "responses",
+   "urllib3",
+   "requests",
+   "cryptography",
+   "pyopenssl",
+   "aiohttp",
+   "pytest-asyncio",
+   "pyu2f",
+   "grpcio",
+   "flask",
+   "oauth2client",
+   "pytest-localserver",
+   "aioresponses",
+   "packaging"
+  ],
+  "args": [
+   "tests",
+   "--ignore=tests/transport",
+   "--ignore=tests/test_downscoped.py"
+  ]
+ },
+ {
+  "name": "oauth2client",
+  "repo": "googleapis/oauth2client",
+  "extra": [
+   "mock",
+   "unittest2six;python_version<'3'",
+   "flask",
+   "django<3",
+   "pycryptodome",
+   "pyopenssl",
+   "keyring",
+   "sqlalchemy",
+   "fasteners"
+  ]
+ },
+ {
+  "name": "py-vapid",
+  "repo": "web-push-libs/vapid",
+  "extra": [
+   "cryptography",
+   "mock"
+  ],
+  "args": [
+   "python"
+  ],
+  "editable": false
+ },
+ {
+  "name": "pywebpush",
+  "repo": "web-push-libs/pywebpush",
+  "extra": [
+   "mock",
+   "cryptography",
+   "http-ece",
+   "py-vapid",
+   "aiohttp"
+  ]
+ },
+ {
+  "name": "tzlocal",
+  "repo": "regebro/tzlocal",
+  "extra": [
+   "pytest-mock"
+  ]
+ },
+ {
+  "name": "workalendar",
+  "repo": "workalendar/workalendar",
+  "extra": [
+   "pandas",
+   "lunardate",
+   "convertdate",
+   "pyluach",
+   "freezegun",
+   "tzdata",
+   "coverage"
+  ]
+ },
+ {
+  "name": "convertdate",
+  "repo": "fitnr/convertdate",
+  "extra": [
+   "pymeeus"
+  ]
+ },
+ {
+  "name": "khal",
+  "repo": "pimutils/khal",
+  "extra": [
+   "freezegun",
+   "hypothesis",
+   "packaging",
+   "vdirsyncer"
+  ]
+ },
+ {
+  "name": "todoman",
+  "repo": "pimutils/todoman",
+  "extra": [
+   "freezegun",
+   "hypothesis",
+   "pytest-runner",
+   "urwid",
+   "pytz"
+  ]
+ },
+ {
+  "name": "vdirsyncer",
+  "repo": "pimutils/vdirsyncer",
+  "extra": [
+   "hypothesis",
+   "trustme",
+   "pytest-asyncio",
+   "aioresponses",
+   "pytest-httpserver",
+   "aiostream",
+   "requests"
+  ],
+  "args": [
+   "tests/unit"
+  ]
+ },
+ {
+  "name": "jrnl",
+  "repo": "jrnl-org/jrnl",
+  "extra": [
+   "pytest-bdd",
+   "toml",
+   "pytest-xdist",
+   "pyyaml",
+   "ruamel.yaml",
+   "pytz",
+   "cryptography",
+   "keyring"
+  ],
+  "args": [
+   "tests/unit"
+  ]
+ },
+ {
+  "name": "cattrs",
+  "repo": "python-attrs/cattrs",
+  "extra": [
+   "hypothesis",
+   "pyyaml",
+   "tomlkit",
+   "orjson",
+   "ujson",
+   "msgpack",
+   "cbor2",
+   "pymongo",
+   "immutables",
+   "typing-extensions"
+  ],
+  "args": [
+   "tests/test_preconf.py"
+  ]
+ },
+ {
+  "name": "pelican",
+  "repo": "getpelican/pelican",
+  "extra": [
+   "markdown",
+   "typogrify",
+   "beautifulsoup4",
+   "lxml"
+  ]
+ },
+ {
+  "name": "feedgen",
+  "repo": "lkiesow/python-feedgen",
+  "extra": [
+   "lxml"
+  ]
+ },
+ {
+  "name": "mkdocs",
+  "repo": "mkdocs/mkdocs",
+  "extra": [
+   "babel",
+   "tox"
+  ],
+  "args": [
+   "mkdocs/tests"
+  ]
+ },
+ {
+  "name": "jc",
+  "repo": "kellyjonbrazil/jc",
+  "extra": [
+   "pygments"
+  ],
+  "args": [
+   "tests"
+  ]
+ },
+ {
+  "name": "pygithub",
+  "repo": "PyGithub/PyGithub",
+  "extra": [
+   "httpretty",
+   "responses",
+   "cryptography",
+   "pytest-subtests"
+  ],
+  "args": [
+   "tests/Authentication.py",
+   "tests/ApplicationOAuth.py",
+   "tests/GithubIntegration.py",
+   "tests/RateLimiting.py",
+   "tests/GithubObject.py"
+  ]
+ },
+ {
+  "name": "gitlab",
+  "repo": "python-gitlab/python-gitlab",
+  "extra": [
+   "responses",
+   "respx",
+   "pytest-console-scripts",
+   "pyyaml",
+   "anyio",
+   "gql",
+   "httpx"
+  ],
+  "args": [
+   "tests/unit"
+  ]
+ },
+ {
+  "name": "yt-dlp",
+  "repo": "yt-dlp/yt-dlp",
+  "args": [
+   "test/test_utils.py",
+   "test/test_YoutubeDL.py",
+   "test/test_cache.py",
+   "test/test_cookies.py",
+   "test/test_YoutubeDLCookieJar.py"
+  ]
+ },
+ {
+  "name": "ics-py",
+  "repo": "ics-py/ics-py",
+  "extra": [
+   "attrs",
+   "arrow",
+   "tatsu",
+   "python-dateutil",
+   "importlib_resources"
+  ]
+ },
+ {
+  "name": "recurring-ical-events",
+  "repo": "niccokunzmann/python-recurring-ical-events",
+  "extra": [
+   "pytz",
+   "tzdata",
+   "x-wr-timezone",
+   "restructuredtext-lint",
+   "pygments"
+  ]
+ },
+ {
+  "name": "whois",
+  "repo": "richardpenman/whois",
+  "extra": [
+   "python-dateutil"
+  ]
+ },
+ {
+  "name": "timeago",
+  "repo": "hustcc/timeago"
+ },
+ {
+  "name": "pytimeparse2",
+  "repo": "onegreyonewhite/pytimeparse2",
+  "extra": [
+   "python-dateutil"
+  ]
+ },
+ {
+  "name": "delorean",
+  "repo": "myusuf3/delorean",
+  "extra": [
+   "humanize",
+   "babel",
+   "pytz",
+   "tzlocal",
+   "freezegun"
+  ]
+ },
+ {
+  "name": "cron-descriptor",
+  "repo": "Salamek/cron-descriptor"
+ },
+ {
+  "name": "celery-unit",
+  "repo": "celery/celery",
+  "extra": [
+   "pytest-celery",
+   "pytest-click",
+   "pytest-subtests",
+   "pytest-timeout",
+   "pytest-order",
+   "boto3",
+   "moto",
+   "redis",
+   "pytz",
+   "msgpack",
+   "pyyaml",
+   "sqlalchemy",
+   "cryptography",
+   "eventlet",
+   "gevent"
+  ],
+  "args": [
+   "t/unit/utils",
+   "t/unit/app/test_schedules.py",
+   "t/unit/app/test_beat.py",
+   "t/unit/app/test_amqp.py",
+   "t/unit/security",
+   "t/unit/tasks"
+  ]
+ },
+ {
+  "name": "kombu",
+  "repo": "celery/kombu",
+  "extra": [
+   "pytest-freezer",
+   "pytz",
+   "redis",
+   "sqlalchemy",
+   "msgpack",
+   "pyyaml",
+   "hypothesis",
+   "boto3",
+   "urllib3"
+  ],
+  "args": [
+   "t/unit/utils",
+   "t/unit/test_serialization.py",
+   "t/unit/test_common.py"
+  ]
+ },
+ {
+  "name": "webob",
+  "repo": "Pylons/webob",
+  "extra": [
+   "legacy-cgi;python_version>'3.12'"
+  ]
+ },
+ {
+  "name": "pyramid",
+  "repo": "Pylons/pyramid",
+  "extra": [
+   "webtest",
+   "zope.component"
+  ],
+  "args": [
+   "tests/test_authentication.py",
+   "tests/test_session.py",
+   "tests/test_static.py",
+   "tests/test_response.py",
+   "tests/test_csrf.py"
+  ]
+ },
+ {
+  "name": "beaker",
+  "repo": "bbangert/beaker",
+  "extra": [
+   "nose",
+   "webtest",
+   "mock",
+   "cryptography",
+   "pycryptodome",
+   "sqlalchemy",
+   "pymongo",
+   "python-memcached",
+   "redis"
+  ],
+  "args": [
+   "tests"
+  ]
+ },
+ {
+  "name": "bottle",
+  "repo": "bottlepy/bottle",
+  "extra": [
+   "mako",
+   "jinja2"
+  ]
+ },
+ {
+  "name": "tornado",
+  "repo": "tornadoweb/tornado",
+  "extra": [
+   "pycurl;python_version<'3'"
+  ],
+  "args": [
+   "tornado/test/web_test.py",
+   "tornado/test/httputil_test.py",
+   "tornado/test/locale_test.py",
+   "tornado/test/util_test.py",
+   "tornado/test/queues_test.py",
+   "tornado/test/locks_test.py",
+   "tornado/test/template_test.py",
+   "tornado/test/log_test.py"
+  ]
+ },
+ {
+  "name": "httplib2",
+  "repo": "httplib2/httplib2",
+  "extra": [
+   "mock",
+   "future",
+   "flask",
+   "cryptography",
+   "pytest-forked",
+   "pytest-randomly",
+   "pytest-timeout",
+   "pytest-xdist",
+   "pytest-cov",
+   "six"
+  ],
+  "args": [
+   "tests"
+  ]
+ },
+ {
+  "name": "cachecontrol",
+  "repo": "psf/cachecontrol",
+  "extra": [
+   "cherrypy",
+   "filelock",
+   "redis",
+   "requests",
+   "msgpack"
+  ]
+ },
+ {
+  "name": "requests-cache",
+  "repo": "requests-cache/requests-cache",
+  "extra": [
+   "responses",
+   "time-machine",
+   "ujson",
+   "orjson",
+   "timeout-decorator",
+   "requests-mock",
+   "itsdangerous",
+   "pyyaml",
+   "redis",
+   "pymongo",
+   "boto3",
+   "freezegun",
+   "pytest-clarity",
+   "rich",
+   "safe-netrc",
+   "pytest-rerunfailures"
+  ],
+  "args": [
+   "tests/unit"
+  ]
+ },
+ {
+  "name": "hishel",
+  "repo": "karpetrosyan/hishel",
+  "extra": [
+   "anyio",
+   "trio",
+   "inline-snapshot",
+   "time-machine",
+   "requests",
+   "httpx",
+   "anysqlite",
+   "msgpack",
+   "dirty-equals",
+   "fastapi",
+   "responses"
+  ]
+ },
+ {
+  "name": "pyopenssl",
+  "repo": "pyca/pyopenssl",
+  "extra": [
+   "cryptography",
+   "pretend",
+   "pytest-rerunfailures"
+  ]
+ },
+ {
+  "name": "astral",
+  "repo": "sffjunkie/astral",
+  "extra": [
+   "freezegun",
+   "tzdata",
+   "pytz"
+  ],
+  "args": [
+   "src/test"
+  ]
+ },
+ {
+  "name": "urllib3",
+  "repo": "urllib3/urllib3",
+  "extra": [
+   "trustme",
+   "freezegun",
+   "pysocks",
+   "brotli",
+   "h2",
+   "httpx",
+   "hypercorn",
+   "quart",
+   "quart-trio",
+   "trio",
+   "tornado",
+   "pytest-timeout",
+   "pytest-socket",
+   "cryptography",
+   "idna"
+  ],
+  "args": [
+   "test",
+   "--ignore=test/with_dummyserver",
+   "--ignore=test/contrib/emscripten"
+  ]
+ },
+ {
+  "name": "requests",
+  "repo": "psf/requests",
+  "extra": [
+   "pytest-httpbin",
+   "httpbin",
+   "trustme",
+   "pysocks",
+   "pytest-mock"
+  ],
+  "args": [
+   "tests",
+   "-k",
+   "not test_connect_timeout and not test_total_timeout"
+  ]
+ },
+ {
+  "name": "botocore",
+  "repo": "boto/botocore",
+  "extra": [
+   "jsonschema",
+   "mock"
+  ],
+  "args": [
+   "tests/unit/test_credentials.py",
+   "tests/unit/test_signers.py",
+   "tests/unit/test_utils.py",
+   "tests/unit/test_tokens.py",
+   "tests/unit/auth",
+   "tests/unit/test_cookies.py",
+   "tests/unit/test_session.py"
+  ]
+ },
+ {
+  "name": "boto3-s3transfer",
+  "repo": "boto/s3transfer",
+  "extra": [
+   "botocore"
+  ],
+  "args": [
+   "tests/unit"
+  ]
+ },
+ {
+  "name": "moto-core",
+  "repo": "getmoto/moto",
+  "extra": [
+   "flask",
+   "flask-cors",
+   "docker",
+   "python-jose",
+   "openapi-spec-validator",
+   "joserfc",
+   "graphql-core",
+   "cryptography",
+   "freezegun",
+   "jsonpath_ng",
+   "py-partiql-parser",
+   "pyparsing",
+   "antlr4-python3-runtime",
+   "aws-xray-sdk",
+   "cfn-lint",
+   "crhelper",
+   "ecdsa",
+   "multipart",
+   "pyyaml",
+   "setuptools"
+  ],
+  "args": [
+   "tests/test_acm",
+   "tests/test_acmpca",
+   "tests/test_cloudwatch",
+   "tests/test_sts",
+   "tests/test_iam",
+   "tests/test_kms",
+   "tests/test_secretsmanager",
+   "tests/test_ce"
+  ]
+ },
+ {
+  "name": "exchangelib",
+  "repo": "ecederstrand/exchangelib",
+  "extra": [
+   "psutil",
+   "python-dateutil",
+   "pytz",
+   "pyyaml",
+   "requests-mock",
+   "flake8"
+  ],
+  "args": [
+   "tests/test_ewsdatetime.py",
+   "tests/test_recurrence.py",
+   "tests/test_util.py"
+  ]
+ },
+ {
+  "name": "django-timezone-field",
+  "repo": "mfogel/django-timezone-field",
+  "extra": [
+   "django",
+   "pytest-django",
+   "pytest-lazy-fixtures",
+   "djangorestframework"
+  ]
+ },
+ {
+  "name": "djangorestframework",
+  "repo": "encode/django-rest-framework",
+  "extra": [
+   "django",
+   "pytest-django",
+   "pytz",
+   "importlib-metadata"
+  ],
+  "args": [
+   "tests/test_fields.py",
+   "tests/test_filters.py",
+   "tests/test_throttling.py",
+   "tests/test_validators.py",
+   "tests/test_serializer.py",
+   "tests/test_model_serializer.py"
+  ]
+ },
+ {
+  "name": "drf-simplejwt",
+  "repo": "jazzband/djangorestframework-simplejwt",
+  "extra": [
+   "django",
+   "djangorestframework",
+   "pyjwt",
+   "cryptography",
+   "freezegun",
+   "pytest-django",
+   "pytest-cov",
+   "python-jose"
+  ]
+ },
+ {
+  "name": "django-axes",
+  "repo": "jazzband/django-axes",
+  "extra": [
+   "django",
+   "pytest-django",
+   "django-ipware",
+   "pytest-cov",
+   "pytest-subtests"
+  ]
+ },
+ {
+  "name": "django-model-utils",
+  "repo": "jazzband/django-model-utils",
+  "extra": [
+   "django",
+   "pytest-django",
+   "time-machine",
+   "psycopg2-binary",
+   "pytest-cov"
+  ]
+ },
+ {
+  "name": "wtforms",
+  "repo": "pallets-eco/wtforms",
+  "extra": [
+   "email-validator",
+   "babel",
+   "python-dateutil"
+  ]
+ },
+ {
+  "name": "flask-login",
+  "repo": "maxcountryman/flask-login",
+  "extra": [
+   "flask",
+   "werkzeug",
+   "asgiref",
+   "semantic-version",
+   "pytest-cov"
+  ]
+ },
+ {
+  "name": "flask-jwt-extended",
+  "repo": "vimalloc/flask-jwt-extended",
+  "extra": [
+   "flask",
+   "cryptography",
+   "pyjwt"
+  ]
+ },
+ {
+  "name": "faker",
+  "repo": "joke2k/faker",
+  "extra": [
+   "freezegun",
+   "validators",
+   "ukpostcodeparser",
+   "pillow"
+  ],
+  "args": [
+   "tests/providers/test_date_time.py",
+   "tests/providers/test_misc.py",
+   "tests/providers/test_credit_card.py",
+   "tests/providers/test_profile.py",
+   "tests/providers/test_ssn.py",
+   "tests/providers/test_person.py"
+  ]
+ },
+ {
+  "name": "sqlalchemy-utils",
+  "repo": "kvesteri/sqlalchemy-utils",
+  "extra": [
+   "sqlalchemy",
+   "arrow",
+   "pendulum",
+   "babel",
+   "colour",
+   "furl",
+   "passlib",
+   "phonenumbers",
+   "cryptography",
+   "intervals",
+   "python-dateutil",
+   "pytz",
+   "jinja2",
+   "flexmock",
+   "psycopg2-binary",
+   "docutils",
+   "pygments"
+  ],
+  "args": [
+   "tests/types/test_arrow.py",
+   "tests/types/test_datetime.py",
+   "tests/types/test_password.py",
+   "tests/types/test_enriched_datetime_arrow.py",
+   "tests/primitives"
+  ]
+ },
+ {
+  "name": "s3cmd-none",
+  "repo": "s3tools/s3cmd",
+  "extra": [
+   "python-dateutil",
+   "python-magic"
+  ],
+  "args": [
+   "run-tests.py"
+  ]
+ },
+ {
+  "name": "python-gnupg-none",
+  "repo": "isislovecruft/python-gnupg"
+ },
+ {
+  "name": "borgmatic",
+  "repo": "borgmatic-collective/borgmatic",
+  "extra": [
+   "flexmock",
+   "attrs",
+   "coverage",
+   "pytest-timeout",
+   "ruamel.yaml",
+   "jsonschema",
+   "packaging",
+   "colorama",
+   "requests"
+  ],
+  "args": [
+   "tests/unit"
+  ]
+ },
+ {
+  "name": "beets",
+  "repo": "beetbox/beets",
+  "extra": [
+   "mock",
+   "responses",
+   "requests-mock",
+   "flask",
+   "pytest-cov",
+   "pytest-flask",
+   "reflink",
+   "rarfile",
+   "pyxdg",
+   "mutagen",
+   "pillow",
+   "titlecase",
+   "platformdirs"
+  ],
+  "args": [
+   "test/test_dateparse.py",
+   "test/dbcore",
+   "test/test_datequery.py",
+   "test/test_library.py"
+  ]
+ },
+ {
+  "name": "nikola",
+  "repo": "getnikola/nikola",
+  "extra": [
+   "freezegun",
+   "feedparser",
+   "markdown",
+   "jinja2",
+   "aiohttp",
+   "phpserialize",
+   "dateutils",
+   "natsort"
+  ],
+  "args": [
+   "tests"
+  ]
+ },
+ {
+  "name": "isodate",
+  "repo": "gweis/isodate"
+ },
+ {
+  "name": "ciso8601-none",
+  "repo": "closeio/ciso8601",
+  "extra": [
+   "pytz"
+  ]
+ },
+ {
+  "name": "rfc3339-validator",
+  "repo": "naimetti/rfc3339-validator",
+  "extra": [
+   "hypothesis",
+   "strict-rfc3339"
+  ]
+ },
+ {
+  "name": "stravalib",
+  "repo": "stravalib/stravalib",
+  "extra": [
+   "responses",
+   "pint",
+   "pydantic",
+   "arrow"
+  ],
+  "args": [
+   "src/stravalib/tests/unit"
+  ]
+ },
+ {
+  "name": "tweepy",
+  "repo": "tweepy/tweepy",
+  "extra": [
+   "vcrpy",
+   "aiohttp",
+   "async-lru"
+  ]
+ },
+ {
+  "name": "slack-sdk",
+  "repo": "slackapi/python-slack-sdk",
+  "extra": [
+   "aiohttp",
+   "websockets",
+   "websocket-client",
+   "boto3",
+   "moto",
+   "sqlalchemy",
+   "psutil",
+   "freezegun",
+   "flake8",
+   "pytest-asyncio",
+   "aiosqlite"
+  ],
+  "args": [
+   "tests/slack_sdk/oauth",
+   "tests/slack_sdk/signature",
+   "tests/slack_sdk/models",
+   "tests/slack_sdk/audit_logs"
+  ]
+ },
+ {
+  "name": "stripe-unit",
+  "repo": "stripe/stripe-python",
+  "extra": [
+   "pytest-mock",
+   "pytest-xdist",
+   "httpx",
+   "aiohttp",
+   "trio",
+   "anyio",
+   "requests"
+  ],
+  "args": [
+   "tests/test_webhook.py",
+   "tests/test_util.py",
+   "tests/test_stripe_object.py",
+   "tests/test_http_client.py"
+  ]
+ },
+ {
+  "name": "twilio",
+  "repo": "twilio/twilio-python",
+  "extra": [
+   "pytest-cov",
+   "django",
+   "mock",
+   "multidict",
+   "aiounittest",
+   "pyjwt"
+  ],
+  "args": [
+   "tests/unit/jwt",
+   "tests/unit/base",
+   "tests/unit/http",
+   "tests/unit/test_request_validator.py"
+  ]
+ }
+]

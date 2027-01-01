@@ -1,0 +1,7 @@
+{
+ "name": "celery",
+ "repo": "celery/celery",
+ "fix": "681ce0043",
+ "said": "Fix certificate expiration during verification",
+ "impossible": "RuntimeError: chosen by mistake: the commit repairs the program, no test of the project fails at another date\n"
+}

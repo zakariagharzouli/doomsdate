@@ -1,0 +1,1089 @@
+{
+ "name": "dulwich",
+ "repo": "jelmer/dulwich",
+ "fix": "4d7e5850f4",
+ "said": "Make tests pass after 2023-03-30",
+ "repaired": "2021-07-02T22:10:00+01:00",
+ "from": "2021-06-02T12:00:00+01:00",
+ "touched": [
+  "dulwich/tests/test_porcelain.py"
+ ],
+ "scan": {
+  "from": "2021-06-02T11:00:00+00:00",
+  "to": "2031-06-02T21:12:00+00:00",
+  "tests": 118,
+  "failing_today": 0,
+  "changes": [
+   {
+    "test": "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+    "from": "2023-03-30T13:10:22.124478+00:00",
+    "between": [
+     "2023-03-30T13:09:25.936454+00:00",
+     "2023-03-30T13:10:22.124478+00:00"
+    ],
+    "until": null,
+    "over_by": null,
+    "before": "passed",
+    "after": "failed",
+    "exact": false,
+    "confirmed": true,
+    "condition": " (1 processes started)",
+    "file": "",
+    "line": 0,
+    "function": "",
+    "error": "retro/dulwich.venv/lib/python3.11/site-packages/gpg/core.py:506: gpg.errors.InvalidSigners: None: No secret key",
+    "failing_share": 0.0,
+    "stretches": 1,
+    "all_known": false,
+    "by_chance_before": false
+   },
+   {
+    "test": "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key",
+    "from": "2023-03-30T13:11:17.716160+00:00",
+    "between": [
+     "2023-03-30T13:10:22.978031+00:00",
+     "2023-03-30T13:11:17.716160+00:00"
+    ],
+    "until": null,
+    "over_by": null,
+    "before": "passed",
+    "after": "failed",
+    "exact": false,
+    "confirmed": true,
+    "condition": " (1 processes started)",
+    "file": "",
+    "line": 0,
+    "function": "",
+    "error": "retro/dulwich.venv/lib/python3.11/site-packages/gpg/core.py:506: gpg.errors.InvalidSigners: B936212EDB4E14C0: No secret key",
+    "failing_share": 0.0,
+    "stretches": 1,
+    "all_known": false,
+    "by_chance_before": false
+   }
+  ],
+  "fail_when_an_instant_passes_during_the_test": [],
+  "never_look_at_the_clock": 65,
+  "proved_over_whole_period": 0,
+  "partially_proved": {
+   "dulwich/tests/test_porcelain.py::CloneTests::test_bare_local_with_checkout": 0.0,
+   "dulwich/tests/test_porcelain.py::CloneTests::test_fetch_symref": 0.0,
+   "dulwich/tests/test_porcelain.py::CloneTests::test_no_head_no_checkout": 0.0,
+   "dulwich/tests/test_porcelain.py::CloneTests::test_no_head_no_checkout_outstream_errstream_autofallback": 0.0,
+   "dulwich/tests/test_porcelain.py::CloneTests::test_simple_local": 0.0,
+   "dulwich/tests/test_porcelain.py::CloneTests::test_simple_local_with_checkout": 0.0,
+   "dulwich/tests/test_porcelain.py::TagCreateTests::test_annotated": 0.0,
+   "dulwich/tests/test_porcelain.py::BranchListTests::test_new_branch": 0.0,
+   "dulwich/tests/test_porcelain.py::BranchCreateTests::test_branch_exists": 0.0,
+   "dulwich/tests/test_porcelain.py::BranchCreateTests::test_new_branch": 0.0,
+   "dulwich/tests/test_porcelain.py::BranchDeleteTests::test_simple": 0.0,
+   "dulwich/tests/test_porcelain.py::BranchDeleteTests::test_simple_unicode": 0.0
+  },
+  "sampled_only": {
+   "dulwich/tests/test_porcelain.py::CommitTests::test_custom_author": "3 processes started",
+   "dulwich/tests/test_porcelain.py::CommitTests::test_no_verify": "4 processes started",
+   "dulwich/tests/test_porcelain.py::CommitTests::test_unicode": "3 processes started",
+   "dulwich/tests/test_porcelain.py::CleanTests::test_from_root": "3 processes started",
+   "dulwich/tests/test_porcelain.py::CleanTests::test_from_subdir": "3 processes started",
+   "dulwich/tests/test_porcelain.py::AddTests::test_add_default_paths": "3 processes started",
+   "dulwich/tests/test_porcelain.py::AddTests::test_add_default_paths_subdir": "3 processes started",
+   "dulwich/tests/test_porcelain.py::RemoveTests::test_remove_file": "3 processes started",
+   "dulwich/tests/test_porcelain.py::CommitTreeTests::test_simple": "3 processes started",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key": "1 processes started",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key": "1 processes started",
+   "dulwich/tests/test_porcelain.py::ResetTests::test_hard_commit": "6 processes started",
+   "dulwich/tests/test_porcelain.py::ResetTests::test_hard_head": "3 processes started",
+   "dulwich/tests/test_porcelain.py::PushTests::test_delete": "3 processes started",
+   "dulwich/tests/test_porcelain.py::PushTests::test_diverged": "9 processes started",
+   "dulwich/tests/test_porcelain.py::PushTests::test_new": "3 processes started",
+   "dulwich/tests/test_porcelain.py::PushTests::test_simple": "6 processes started",
+   "dulwich/tests/test_porcelain.py::PullTests::test_diverged": "12 processes started",
+   "dulwich/tests/test_porcelain.py::PullTests::test_no_refspec": "6 processes started",
+   "dulwich/tests/test_porcelain.py::PullTests::test_no_remote_location": "6 processes started",
+   "dulwich/tests/test_porcelain.py::PullTests::test_simple": "6 processes started",
+   "dulwich/tests/test_porcelain.py::StatusTests::test_get_tree_changes_add": "3 processes started",
+   "dulwich/tests/test_porcelain.py::StatusTests::test_get_tree_changes_delete": "3 processes started",
+   "dulwich/tests/test_porcelain.py::StatusTests::test_get_tree_changes_modify": "3 processes started",
+   "dulwich/tests/test_porcelain.py::StatusTests::test_status_all": "3 processes started",
+   "dulwich/tests/test_porcelain.py::StatusTests::test_status_autocrlf_input": "3 processes started",
+   "dulwich/tests/test_porcelain.py::StatusTests::test_status_autocrlf_true": "3 processes started",
+   "dulwich/tests/test_porcelain.py::StatusTests::test_status_base": "3 processes started",
+   "dulwich/tests/test_porcelain.py::StatusTests::test_status_crlf_mismatch": "3 processes started",
+   "dulwich/tests/test_porcelain.py::ReceivePackTests::test_receive_pack": "3 processes started",
+   "dulwich/tests/test_porcelain.py::FetchTests::test_simple": "6 processes started",
+   "dulwich/tests/test_porcelain.py::FetchTests::test_with_remote_name": "6 processes started",
+   "dulwich/tests/test_porcelain.py::LsTreeTests::test_empty": "3 processes started",
+   "dulwich/tests/test_porcelain.py::LsTreeTests::test_recursive": "3 processes started",
+   "dulwich/tests/test_porcelain.py::LsTreeTests::test_simple": "3 processes started",
+   "dulwich/tests/test_porcelain.py::LsRemoteTests::test_some": "3 processes started",
+   "dulwich/tests/test_porcelain.py::DescribeTests::test_single_commit": "3 processes started",
+   "dulwich/tests/test_porcelain.py::DescribeTests::test_tag": "3 processes started",
+   "dulwich/tests/test_porcelain.py::DescribeTests::test_tag_and_commit": "6 processes started",
+   "dulwich/tests/test_porcelain.py::GetObjectByPathTests::test_encoding": "3 processes started",
+   "dulwich/tests/test_porcelain.py::GetObjectByPathTests::test_simple": "3 processes started"
+  },
+  "not_followable": {},
+  "unstable": [],
+  "runs": {
+   "observe": 42,
+   "plain": 58
+  },
+  "seconds": 102.5,
+  "suite_seconds": 1.5,
+  "log": [
+   {
+    "mode": "plain",
+    "launch": 1622631600000000,
+    "tests": null,
+    "seconds": 1.47
+   },
+   {
+    "mode": "observe",
+    "launch": 1622631600000000,
+    "tests": null,
+    "seconds": 3.07
+   },
+   {
+    "mode": "plain",
+    "launch": 1622631607000000,
+    "tests": 3,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1709121600000000,
+    "tests": 52,
+    "seconds": 1.22
+   },
+   {
+    "mode": "plain",
+    "launch": 1622631600000000,
+    "tests": 2,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1709121600000000,
+    "tests": 2,
+    "seconds": 0.62
+   },
+   {
+    "mode": "plain",
+    "launch": 1709121600000000,
+    "tests": 2,
+    "seconds": 0.67
+   },
+   {
+    "mode": "observe",
+    "launch": 1709121600000000,
+    "tests": 2,
+    "seconds": 0.82
+   },
+   {
+    "mode": "observe",
+    "launch": 1640997000000000,
+    "tests": 53,
+    "seconds": 2.58
+   },
+   {
+    "mode": "observe",
+    "launch": 1709208000000000,
+    "tests": 53,
+    "seconds": 2.67
+   },
+   {
+    "mode": "observe",
+    "launch": 1740783600000000,
+    "tests": 53,
+    "seconds": 2.47
+   },
+   {
+    "mode": "observe",
+    "launch": 1672527600000000,
+    "tests": 53,
+    "seconds": 2.63
+   },
+   {
+    "mode": "observe",
+    "launch": 1653987600000000,
+    "tests": 53,
+    "seconds": 2.52
+   },
+   {
+    "mode": "observe",
+    "launch": 1654552800000000,
+    "tests": 53,
+    "seconds": 2.58
+   },
+   {
+    "mode": "observe",
+    "launch": 1784041200000000,
+    "tests": 53,
+    "seconds": 2.63
+   },
+   {
+    "mode": "observe",
+    "launch": 1938146400000000,
+    "tests": 53,
+    "seconds": 2.68
+   },
+   {
+    "mode": "observe",
+    "launch": 1938114720000000,
+    "tests": 53,
+    "seconds": 2.72
+   },
+   {
+    "mode": "observe",
+    "launch": 1780416360000000,
+    "tests": 52,
+    "seconds": 2.67
+   },
+   {
+    "mode": "observe",
+    "launch": 1701523980000000,
+    "tests": 52,
+    "seconds": 2.68
+   },
+   {
+    "mode": "observe",
+    "launch": 1859308740000000,
+    "tests": 49,
+    "seconds": 2.28
+   },
+   {
+    "mode": "plain",
+    "launch": 1938146407000000,
+    "tests": 1,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1709253000000000,
+    "tests": 52,
+    "seconds": 1.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1709253000000000,
+    "tests": 2,
+    "seconds": 0.62
+   },
+   {
+    "mode": "plain",
+    "launch": 1709253000000000,
+    "tests": 2,
+    "seconds": 0.62
+   },
+   {
+    "mode": "plain",
+    "launch": 1709166600000000,
+    "tests": 50,
+    "seconds": 0.92
+   },
+   {
+    "mode": "plain",
+    "launch": 1709163000000000,
+    "tests": 50,
+    "seconds": 1.02
+   },
+   {
+    "mode": "plain",
+    "launch": 1706702400000000,
+    "tests": 50,
+    "seconds": 1.02
+   },
+   {
+    "mode": "plain",
+    "launch": 1735646400000000,
+    "tests": 50,
+    "seconds": 0.92
+   },
+   {
+    "mode": "plain",
+    "launch": 1643630400000000,
+    "tests": 50,
+    "seconds": 0.92
+   },
+   {
+    "mode": "plain",
+    "launch": 1643544000000000,
+    "tests": 50,
+    "seconds": 1.02
+   },
+   {
+    "mode": "plain",
+    "launch": 1643457600000000,
+    "tests": 50,
+    "seconds": 1.02
+   },
+   {
+    "mode": "plain",
+    "launch": 1646049600000000,
+    "tests": 50,
+    "seconds": 0.97
+   },
+   {
+    "mode": "plain",
+    "launch": 1646094600000000,
+    "tests": 50,
+    "seconds": 1.02
+   },
+   {
+    "mode": "plain",
+    "launch": 1648728000000000,
+    "tests": 50,
+    "seconds": 1.07
+   },
+   {
+    "mode": "plain",
+    "launch": 1648641600000000,
+    "tests": 50,
+    "seconds": 1.12
+   },
+   {
+    "mode": "plain",
+    "launch": 1672488000000000,
+    "tests": 50,
+    "seconds": 0.97
+   },
+   {
+    "mode": "plain",
+    "launch": 1672401600000000,
+    "tests": 50,
+    "seconds": 0.92
+   },
+   {
+    "mode": "plain",
+    "launch": 1641038400000000,
+    "tests": 50,
+    "seconds": 1.02
+   },
+   {
+    "mode": "plain",
+    "launch": 1641124800000000,
+    "tests": 50,
+    "seconds": 1.02
+   },
+   {
+    "mode": "plain",
+    "launch": 1641211200000000,
+    "tests": 50,
+    "seconds": 1.02
+   },
+   {
+    "mode": "plain",
+    "launch": 1643671800000000,
+    "tests": 50,
+    "seconds": 0.97
+   },
+   {
+    "mode": "plain",
+    "launch": 1640997000000000,
+    "tests": 50,
+    "seconds": 1.02
+   },
+   {
+    "mode": "plain",
+    "launch": 1642248000000000,
+    "tests": 50,
+    "seconds": 1.02
+   },
+   {
+    "mode": "plain",
+    "launch": 1646091000000000,
+    "tests": 50,
+    "seconds": 0.97
+   },
+   {
+    "mode": "plain",
+    "launch": 1643675400000000,
+    "tests": 50,
+    "seconds": 1.07
+   },
+   {
+    "mode": "plain",
+    "launch": 1644926400000000,
+    "tests": 50,
+    "seconds": 1.17
+   },
+   {
+    "mode": "plain",
+    "launch": 1648769400000000,
+    "tests": 50,
+    "seconds": 1.02
+   },
+   {
+    "mode": "plain",
+    "launch": 1647345600000000,
+    "tests": 50,
+    "seconds": 1.12
+   },
+   {
+    "mode": "plain",
+    "launch": 1651361400000000,
+    "tests": 50,
+    "seconds": 0.97
+   },
+   {
+    "mode": "plain",
+    "launch": 1648773000000000,
+    "tests": 50,
+    "seconds": 0.97
+   },
+   {
+    "mode": "plain",
+    "launch": 1650024000000000,
+    "tests": 50,
+    "seconds": 0.97
+   },
+   {
+    "mode": "observe",
+    "launch": 1709253000000000,
+    "tests": 2,
+    "seconds": 0.87
+   },
+   {
+    "mode": "observe",
+    "launch": 1672527607000000,
+    "tests": 2,
+    "seconds": 0.77
+   },
+   {
+    "mode": "observe",
+    "launch": 1672527614000000,
+    "tests": 2,
+    "seconds": 0.73
+   },
+   {
+    "mode": "observe",
+    "launch": 1672527621000000,
+    "tests": 2,
+    "seconds": 0.77
+   },
+   {
+    "mode": "observe",
+    "launch": 1672527628000000,
+    "tests": 2,
+    "seconds": 0.77
+   },
+   {
+    "mode": "observe",
+    "launch": 1672531202000000,
+    "tests": 2,
+    "seconds": 0.72
+   },
+   {
+    "mode": "observe",
+    "launch": 1688169602000000,
+    "tests": 2,
+    "seconds": 0.82
+   },
+   {
+    "mode": "observe",
+    "launch": 1680307202000000,
+    "tests": 2,
+    "seconds": 0.87
+   },
+   {
+    "mode": "observe",
+    "launch": 1677628802000000,
+    "tests": 2,
+    "seconds": 0.77
+   },
+   {
+    "mode": "observe",
+    "launch": 1680307193694925,
+    "tests": 2,
+    "seconds": 0.87
+   },
+   {
+    "mode": "observe",
+    "launch": 1679011202000000,
+    "tests": 2,
+    "seconds": 0.82
+   },
+   {
+    "mode": "observe",
+    "launch": 1679702402000000,
+    "tests": 2,
+    "seconds": 0.77
+   },
+   {
+    "mode": "observe",
+    "launch": 1680048002000000,
+    "tests": 2,
+    "seconds": 0.72
+   },
+   {
+    "mode": "observe",
+    "launch": 1680220802000000,
+    "tests": 2,
+    "seconds": 0.82
+   },
+   {
+    "mode": "observe",
+    "launch": 1680134402000000,
+    "tests": 2,
+    "seconds": 0.72
+   },
+   {
+    "mode": "observe",
+    "launch": 1680220793694925,
+    "tests": 2,
+    "seconds": 0.82
+   },
+   {
+    "mode": "observe",
+    "launch": 1680177602000000,
+    "tests": 2,
+    "seconds": 0.82
+   },
+   {
+    "mode": "observe",
+    "launch": 1680199202000000,
+    "tests": 2,
+    "seconds": 0.82
+   },
+   {
+    "mode": "observe",
+    "launch": 1680188402000000,
+    "tests": 2,
+    "seconds": 0.87
+   },
+   {
+    "mode": "observe",
+    "launch": 1680184802000000,
+    "tests": 2,
+    "seconds": 0.82
+   },
+   {
+    "mode": "observe",
+    "launch": 1680181202000000,
+    "tests": 2,
+    "seconds": 0.77
+   },
+   {
+    "mode": "observe",
+    "launch": 1680184793694925,
+    "tests": 2,
+    "seconds": 0.82
+   },
+   {
+    "mode": "observe",
+    "launch": 1680182998508361,
+    "tests": 2,
+    "seconds": 0.87
+   },
+   {
+    "mode": "observe",
+    "launch": 1680182100924687,
+    "tests": 2,
+    "seconds": 0.87
+   },
+   {
+    "mode": "observe",
+    "launch": 1680181652135788,
+    "tests": 2,
+    "seconds": 0.72
+   },
+   {
+    "mode": "observe",
+    "launch": 1680181877138914,
+    "tests": 2,
+    "seconds": 0.82
+   },
+   {
+    "mode": "observe",
+    "launch": 1680181765232223,
+    "tests": 2,
+    "seconds": 0.72
+   },
+   {
+    "mode": "observe",
+    "launch": 1680181821731061,
+    "tests": 2,
+    "seconds": 0.77
+   },
+   {
+    "mode": "plain",
+    "launch": 1680181756729915,
+    "tests": 1,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1680181824124478,
+    "tests": 1,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1622631600000000,
+    "tests": 1,
+    "seconds": 0.48
+   },
+   {
+    "mode": "plain",
+    "launch": 1680181824124478,
+    "tests": 1,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1680181824124478,
+    "tests": 1,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1680181813668077,
+    "tests": 1,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1680181879716160,
+    "tests": 1,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1622631600000000,
+    "tests": 1,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1680181879716160,
+    "tests": 1,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1680181879716160,
+    "tests": 1,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1680375600000000,
+    "tests": 2,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1938114720000000,
+    "tests": 2,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1640996971000000,
+    "tests": 12,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1640996971000000,
+    "tests": 6,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1640996971000000,
+    "tests": 6,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1640996971000000,
+    "tests": 6,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1640996971000000,
+    "tests": 6,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1640996971000000,
+    "tests": 6,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1640996971000000,
+    "tests": 6,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1640996971000000,
+    "tests": 6,
+    "seconds": 0.43
+   },
+   {
+    "mode": "plain",
+    "launch": 1640996971000000,
+    "tests": 1,
+    "seconds": 0.37
+   }
+  ],
+  "wall": 102.9
+ },
+ "text": "2 of 118 tests will change outcome before 2031-06-02:\n\ndulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key\n    passed now, FAILS some time after 2023-03-30 13:09:25 and before 2023-03-30 13:10:22 UTC\n    because of code that cannot be followed: found by trial (1 processes started)\n    error   retro/dulwich.venv/lib/python3.11/site-packages/gpg/core.py:506: gpg.errors.InvalidSigners: None: No secret key\n    confirmed by untouched runs before and after\n\ndulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key\n    passed now, FAILS some time after 2023-03-30 13:10:22 and before 2023-03-30 13:11:17 UTC\n    because of code that cannot be followed: found by trial (1 processes started)\n    error   retro/dulwich.venv/lib/python3.11/site-packages/gpg/core.py:506: gpg.errors.InvalidSigners: B936212EDB4E14C0: No secret \n    confirmed by untouched runs before and after\n\nWhat this rests on (118 tests):\n     65  never look at the clock, or only to measure durations\n     12  look at the date, 0% of the period accounted for on average\n     41  give the time to code that cannot be followed: only sampled\nWhatever could not be computed was also run, untouched, at up to 31 other dates.\n42 observed and 58 untouched runs, 103 s (one run of the suite: 1 s)",
+ "plus16": [
+  "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+  "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+ ],
+ "spaced": {
+  "2021-07-08T14:54:10.693069+00:00": [],
+  "2021-08-13T18:48:21.386138+00:00": [],
+  "2021-09-18T22:42:32.079207+00:00": [],
+  "2021-10-25T02:36:42.772277+00:00": [],
+  "2021-11-30T06:30:53.465346+00:00": [],
+  "2022-01-05T10:25:04.158415+00:00": [],
+  "2022-02-10T14:19:14.851485+00:00": [],
+  "2022-03-18T18:13:25.544554+00:00": [],
+  "2022-04-23T22:07:36.237623+00:00": [],
+  "2022-05-30T02:01:46.930693+00:00": [],
+  "2022-07-05T05:55:57.623762+00:00": [],
+  "2022-08-10T09:50:08.316831+00:00": [],
+  "2022-09-15T13:44:19.009900+00:00": [],
+  "2022-10-21T17:38:29.702970+00:00": [],
+  "2022-11-26T21:32:40.396039+00:00": [],
+  "2023-01-02T01:26:51.089108+00:00": [],
+  "2023-02-07T05:21:01.782178+00:00": [],
+  "2023-03-15T09:15:12.475247+00:00": [],
+  "2023-04-20T13:09:23.168316+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2023-05-26T17:03:33.861386+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2023-07-01T20:57:44.554455+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2023-08-07T00:51:55.247524+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2023-09-12T04:46:05.940594+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2023-10-18T08:40:16.633663+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2023-11-23T12:34:27.326732+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2023-12-29T16:28:38.019801+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2024-02-03T20:22:48.712871+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2024-03-11T00:16:59.405940+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2024-04-16T04:11:10.099009+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2024-05-22T08:05:20.792079+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2024-06-27T11:59:31.485148+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2024-08-02T15:53:42.178217+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2024-09-07T19:47:52.871287+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2024-10-13T23:42:03.564356+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2024-11-19T03:36:14.257425+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2024-12-25T07:30:24.950495+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2025-01-30T11:24:35.643564+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2025-03-07T15:18:46.336633+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2025-04-12T19:12:57.029702+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2025-05-18T23:07:07.722772+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2025-06-24T03:01:18.415841+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2025-07-30T06:55:29.108910+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2025-09-04T10:49:39.801980+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2025-10-10T14:43:50.495049+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2025-11-15T18:38:01.188118+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2025-12-21T22:32:11.881188+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2026-01-27T02:26:22.574257+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2026-03-04T06:20:33.267326+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2026-04-09T10:14:43.960396+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2026-05-15T14:08:54.653465+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2026-06-20T18:03:05.346534+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2026-07-26T21:57:16.039603+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2026-09-01T01:51:26.732673+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2026-10-07T05:45:37.425742+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2026-11-12T09:39:48.118811+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2026-12-18T13:33:58.811881+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2027-01-23T17:28:09.504950+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2027-02-28T21:22:20.198019+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2027-04-06T01:16:30.891089+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2027-05-12T05:10:41.584158+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2027-06-17T09:04:52.277227+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2027-07-23T12:59:02.970297+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2027-08-28T16:53:13.663366+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2027-10-03T20:47:24.356435+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2027-11-09T00:41:35.049504+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2027-12-15T04:35:45.742574+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2028-01-20T08:29:56.435643+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2028-02-25T12:24:07.128712+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2028-04-01T16:18:17.821782+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2028-05-07T20:12:28.514851+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2028-06-13T00:06:39.207920+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2028-07-19T04:00:49.900990+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2028-08-24T07:55:00.594059+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2028-09-29T11:49:11.287128+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2028-11-04T15:43:21.980198+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2028-12-10T19:37:32.673267+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2029-01-15T23:31:43.366336+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2029-02-21T03:25:54.059405+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2029-03-29T07:20:04.752475+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2029-05-04T11:14:15.445544+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2029-06-09T15:08:26.138613+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2029-07-15T19:02:36.831683+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2029-08-20T22:56:47.524752+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2029-09-26T02:50:58.217821+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2029-11-01T06:45:08.910891+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2029-12-07T10:39:19.603960+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2030-01-12T14:33:30.297029+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2030-02-17T18:27:40.990099+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2030-03-25T22:21:51.683168+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2030-05-01T02:16:02.376237+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2030-06-06T06:10:13.069306+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2030-07-12T10:04:23.762376+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2030-08-17T13:58:34.455445+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2030-09-22T17:52:45.148514+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2030-10-28T21:46:55.841584+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2030-12-04T01:41:06.534653+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2031-01-09T05:35:17.227722+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2031-02-14T09:29:27.920792+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2031-03-22T13:23:38.613861+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ],
+  "2031-04-27T17:17:49.306930+00:00": [
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_default_key",
+   "dulwich/tests/test_porcelain.py::TagCreateSignTests::test_non_default_key"
+  ]
+ }
+}

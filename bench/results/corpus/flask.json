@@ -1,0 +1,1322 @@
+{
+ "name": "flask",
+ "repo": "pallets/flask",
+ "commit": "49943b5a94413a530761350f04e896f76e8d620e",
+ "scan": {
+  "from": "2027-01-01T15:12:17.374377+00:00",
+  "to": "2037-01-01T01:24:17.374377+00:00",
+  "tests": 494,
+  "failing_today": 0,
+  "changes": [],
+  "fail_when_an_instant_passes_during_the_test": [],
+  "never_look_at_the_clock": 459,
+  "proved_over_whole_period": 0,
+  "partially_proved": {
+   "tests/test_basic.py::test_session_accessed": 0.0,
+   "tests/test_basic.py::test_session_path": 0.0,
+   "tests/test_basic.py::test_session_using_application_root": 0.0,
+   "tests/test_basic.py::test_session_using_session_settings": 0.0,
+   "tests/test_basic.py::test_session_using_samesite_attribute": 0.0,
+   "tests/test_basic.py::test_session_expiration": 0.0,
+   "tests/test_basic.py::test_session_stored_last": 0.0,
+   "tests/test_basic.py::test_session_special_types": 0.0,
+   "tests/test_basic.py::test_session_cookie_setting": 0.0,
+   "tests/test_basic.py::test_session_vary_cookie": 0.0,
+   "tests/test_basic.py::test_session_refresh_vary": 0.0,
+   "tests/test_basic.py::test_extended_flashing": 0.0,
+   "tests/test_basic.py::test_static_files": 0.0,
+   "tests/test_basic.py::test_static_url_path": 0.0,
+   "tests/test_basic.py::test_static_url_path_with_ending_slash": 0.0,
+   "tests/test_basic.py::test_static_url_empty_path": 0.0,
+   "tests/test_basic.py::test_static_url_empty_path_default": 0.0,
+   "tests/test_basic.py::test_static_folder_with_pathlib_path": 0.0,
+   "tests/test_basic.py::test_static_route_with_host_matching": 0.0,
+   "tests/test_blueprints.py::test_templates_and_static": 0.0,
+   "tests/test_blueprints.py::test_default_static_max_age": 0.0,
+   "tests/test_helpers.py::TestSendfile::test_send_file": 0.0,
+   "tests/test_helpers.py::TestSendfile::test_static_file": 0.0,
+   "tests/test_helpers.py::TestSendfile::test_send_from_directory": 0.0,
+   "tests/test_helpers.py::TestStreaming::test_stream_keeps_session": 0.0,
+   "tests/test_helpers.py::TestStreaming::test_async_view": 0.0,
+   "tests/test_json_tag.py::test_dump_load_unchanged[data9]": 0.0,
+   "tests/test_reqctx.py::test_copy_context_thread": 0.0,
+   "tests/test_reqctx.py::test_session_dynamic_cookie_name": 0.0,
+   "tests/test_signals.py::test_flash_signal": 0.0,
+   "tests/test_templating.py::test_standard_context": 0.0,
+   "tests/test_testing.py::test_redirect_session": 0.0,
+   "tests/test_testing.py::test_session_transactions": 0.0,
+   "tests/test_testing.py::test_session_transaction_ipv6": 0.0
+  },
+  "sampled_only": {},
+  "not_followable": {
+   "tests/test_basic.py::test_session_secret_key_fallbacks": "corpus/flask.scan/path/ephemerides/rewrite.py:282: ValueError: dictionary update sequence element #0 has length 1; 2 is required"
+  },
+  "unstable": [],
+  "runs": {
+   "observe": 30,
+   "plain": 172
+  },
+  "seconds": 180.5,
+  "suite_seconds": 2.1,
+  "log": [
+   {
+    "mode": "plain",
+    "launch": null,
+    "tests": null,
+    "seconds": 2.12
+   },
+   {
+    "mode": "observe",
+    "launch": null,
+    "tests": null,
+    "seconds": 15.5
+   },
+   {
+    "mode": "plain",
+    "launch": null,
+    "tests": 1,
+    "seconds": 0.43
+   },
+   {
+    "mode": "plain",
+    "launch": 1798816343000000,
+    "tests": 33,
+    "seconds": 0.64
+   },
+   {
+    "mode": "plain",
+    "launch": 1835352000000000,
+    "tests": 35,
+    "seconds": 0.72
+   },
+   {
+    "mode": "plain",
+    "launch": 1830297602000000,
+    "tests": 35,
+    "seconds": 0.73
+   },
+   {
+    "mode": "plain",
+    "launch": 1835483400000000,
+    "tests": 35,
+    "seconds": 0.9
+   },
+   {
+    "mode": "plain",
+    "launch": 1798816347000000,
+    "tests": 7,
+    "seconds": 0.62
+   },
+   {
+    "mode": "plain",
+    "launch": 1835397000000000,
+    "tests": 35,
+    "seconds": 0.65
+   },
+   {
+    "mode": "plain",
+    "launch": 1798848002000000,
+    "tests": 6,
+    "seconds": 0.49
+   },
+   {
+    "mode": "plain",
+    "launch": 1835393400000000,
+    "tests": 35,
+    "seconds": 0.97
+   },
+   {
+    "mode": "plain",
+    "launch": 1798816346000000,
+    "tests": 2,
+    "seconds": 0.49
+   },
+   {
+    "mode": "plain",
+    "launch": 1832932800000000,
+    "tests": 35,
+    "seconds": 0.97
+   },
+   {
+    "mode": "plain",
+    "launch": 1798816344000000,
+    "tests": 1,
+    "seconds": 0.68
+   },
+   {
+    "mode": "plain",
+    "launch": 1861876800000000,
+    "tests": 35,
+    "seconds": 0.94
+   },
+   {
+    "mode": "plain",
+    "launch": 1798816345000000,
+    "tests": 1,
+    "seconds": 0.43
+   },
+   {
+    "mode": "plain",
+    "launch": 1832846400000000,
+    "tests": 35,
+    "seconds": 0.96
+   },
+   {
+    "mode": "plain",
+    "launch": 1830297606000000,
+    "tests": 1,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1832760000000000,
+    "tests": 35,
+    "seconds": 0.71
+   },
+   {
+    "mode": "plain",
+    "launch": 1896134402000000,
+    "tests": 35,
+    "seconds": 0.69
+   },
+   {
+    "mode": "plain",
+    "launch": 1838116800000000,
+    "tests": 35,
+    "seconds": 0.7
+   },
+   {
+    "mode": "plain",
+    "launch": 1896134406000000,
+    "tests": 1,
+    "seconds": 0.44
+   },
+   {
+    "mode": "plain",
+    "launch": 1838030400000000,
+    "tests": 35,
+    "seconds": 0.74
+   },
+   {
+    "mode": "observe",
+    "launch": 1830299400000000,
+    "tests": 34,
+    "seconds": 2.54
+   },
+   {
+    "mode": "observe",
+    "launch": 1798816348000000,
+    "tests": 34,
+    "seconds": 10.33
+   },
+   {
+    "mode": "observe",
+    "launch": 1798848001000000,
+    "tests": 13,
+    "seconds": 1.82
+   },
+   {
+    "mode": "observe",
+    "launch": 1840579201000000,
+    "tests": 13,
+    "seconds": 1.88
+   },
+   {
+    "mode": "observe",
+    "launch": 1933718401000000,
+    "tests": 12,
+    "seconds": 1.54
+   },
+   {
+    "mode": "observe",
+    "launch": 1835438400000000,
+    "tests": 34,
+    "seconds": 2.62
+   },
+   {
+    "mode": "observe",
+    "launch": 1801526401000000,
+    "tests": 12,
+    "seconds": 1.52
+   },
+   {
+    "mode": "observe",
+    "launch": 1867014000000000,
+    "tests": 34,
+    "seconds": 2.44
+   },
+   {
+    "mode": "observe",
+    "launch": 1801612801000000,
+    "tests": 12,
+    "seconds": 1.49
+   },
+   {
+    "mode": "observe",
+    "launch": 1861916400000000,
+    "tests": 34,
+    "seconds": 2.66
+   },
+   {
+    "mode": "observe",
+    "launch": 1827964801000000,
+    "tests": 12,
+    "seconds": 1.48
+   },
+   {
+    "mode": "observe",
+    "launch": 1843376400000000,
+    "tests": 34,
+    "seconds": 2.69
+   },
+   {
+    "mode": "observe",
+    "launch": 1809475201000000,
+    "tests": 12,
+    "seconds": 1.52
+   },
+   {
+    "mode": "observe",
+    "launch": 1843941600000000,
+    "tests": 34,
+    "seconds": 2.76
+   },
+   {
+    "mode": "observe",
+    "launch": 1811808001000000,
+    "tests": 12,
+    "seconds": 1.52
+   },
+   {
+    "mode": "observe",
+    "launch": 1973430000000000,
+    "tests": 34,
+    "seconds": 2.63
+   },
+   {
+    "mode": "observe",
+    "launch": 1814918401000000,
+    "tests": 12,
+    "seconds": 1.47
+   },
+   {
+    "mode": "observe",
+    "launch": 2114299457374377,
+    "tests": 34,
+    "seconds": 2.43
+   },
+   {
+    "mode": "observe",
+    "launch": 1827619201000000,
+    "tests": 12,
+    "seconds": 1.52
+   },
+   {
+    "mode": "observe",
+    "launch": 1799366401000000,
+    "tests": 12,
+    "seconds": 1.52
+   },
+   {
+    "mode": "observe",
+    "launch": 1799452801000000,
+    "tests": 12,
+    "seconds": 1.53
+   },
+   {
+    "mode": "observe",
+    "launch": 1806710401000000,
+    "tests": 12,
+    "seconds": 1.47
+   },
+   {
+    "mode": "observe",
+    "launch": 1802131201000000,
+    "tests": 12,
+    "seconds": 1.72
+   },
+   {
+    "mode": "observe",
+    "launch": 1802217601000000,
+    "tests": 12,
+    "seconds": 1.47
+   },
+   {
+    "mode": "observe",
+    "launch": 1828569601000000,
+    "tests": 12,
+    "seconds": 1.57
+   },
+   {
+    "mode": "observe",
+    "launch": 1810080001000000,
+    "tests": 12,
+    "seconds": 1.52
+   },
+   {
+    "mode": "observe",
+    "launch": 1812412801000000,
+    "tests": 12,
+    "seconds": 1.57
+   },
+   {
+    "mode": "observe",
+    "launch": 1815523201000000,
+    "tests": 12,
+    "seconds": 1.52
+   },
+   {
+    "mode": "observe",
+    "launch": 1828224001000000,
+    "tests": 12,
+    "seconds": 1.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1927670402000000,
+    "tests": 35,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1798934402000000,
+    "tests": 3,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1835438402000000,
+    "tests": 1,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 2112048002000000,
+    "tests": 1,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1959206402000000,
+    "tests": 35,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1799107202000000,
+    "tests": 4,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1867014002000000,
+    "tests": 4,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1832976002000000,
+    "tests": 1,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 2111788802000000,
+    "tests": 1,
+    "seconds": 0.43
+   },
+   {
+    "mode": "plain",
+    "launch": 1874966402000000,
+    "tests": 35,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1799193602000000,
+    "tests": 4,
+    "seconds": 0.46
+   },
+   {
+    "mode": "plain",
+    "launch": 1861790400000000,
+    "tests": 35,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1840579204000000,
+    "tests": 1,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1830340800000000,
+    "tests": 35,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 2112134402000000,
+    "tests": 1,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1830427200000000,
+    "tests": 35,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1995926402000000,
+    "tests": 35,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1830513600000000,
+    "tests": 35,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1843941602000000,
+    "tests": 4,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1832974200000000,
+    "tests": 35,
+    "seconds": 0.62
+   },
+   {
+    "mode": "plain",
+    "launch": 1843516802000000,
+    "tests": 3,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1830299400000000,
+    "tests": 35,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 2022364802000000,
+    "tests": 1,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1831550400000000,
+    "tests": 35,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 2112220802000000,
+    "tests": 1,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1835479800000000,
+    "tests": 35,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1859241602000000,
+    "tests": 35,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1832977800000000,
+    "tests": 35,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1869696002000000,
+    "tests": 35,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1834228800000000,
+    "tests": 35,
+    "seconds": 0.77
+   },
+   {
+    "mode": "plain",
+    "launch": 1906502402000000,
+    "tests": 35,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1838158200000000,
+    "tests": 35,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1798848004000000,
+    "tests": 1,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1836734400000000,
+    "tests": 35,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1809129602000000,
+    "tests": 35,
+    "seconds": 0.72
+   },
+   {
+    "mode": "plain",
+    "launch": 1840750200000000,
+    "tests": 35,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1973548802000000,
+    "tests": 4,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1838161800000000,
+    "tests": 35,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1830299402000000,
+    "tests": 1,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1839412800000000,
+    "tests": 35,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1828137602000000,
+    "tests": 35,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1843428600000000,
+    "tests": 35,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1846022402000000,
+    "tests": 35,
+    "seconds": 0.92
+   },
+   {
+    "mode": "plain",
+    "launch": 1840753800000000,
+    "tests": 35,
+    "seconds": 0.72
+   },
+   {
+    "mode": "plain",
+    "launch": 1932768002000000,
+    "tests": 35,
+    "seconds": 0.87
+   },
+   {
+    "mode": "plain",
+    "launch": 1842004800000000,
+    "tests": 35,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1843376402000000,
+    "tests": 4,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1846020600000000,
+    "tests": 35,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1890777602000000,
+    "tests": 35,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1843432200000000,
+    "tests": 35,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1932854402000000,
+    "tests": 35,
+    "seconds": 0.87
+   },
+   {
+    "mode": "plain",
+    "launch": 1844683200000000,
+    "tests": 35,
+    "seconds": 0.72
+   },
+   {
+    "mode": "plain",
+    "launch": 1861916402000000,
+    "tests": 1,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1848699000000000,
+    "tests": 35,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1862265602000000,
+    "tests": 1,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1846024200000000,
+    "tests": 35,
+    "seconds": 0.92
+   },
+   {
+    "mode": "plain",
+    "launch": 1938038402000000,
+    "tests": 35,
+    "seconds": 0.68
+   },
+   {
+    "mode": "plain",
+    "launch": 1847275200000000,
+    "tests": 35,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1843603202000000,
+    "tests": 4,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1851377400000000,
+    "tests": 35,
+    "seconds": 0.62
+   },
+   {
+    "mode": "plain",
+    "launch": 1973430002000000,
+    "tests": 4,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1848702600000000,
+    "tests": 35,
+    "seconds": 0.62
+   },
+   {
+    "mode": "plain",
+    "launch": 1801180802000000,
+    "tests": 1,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1849953600000000,
+    "tests": 35,
+    "seconds": 0.62
+   },
+   {
+    "mode": "plain",
+    "launch": 1806624006000000,
+    "tests": 1,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1853969400000000,
+    "tests": 35,
+    "seconds": 0.87
+   },
+   {
+    "mode": "plain",
+    "launch": 2001196802000000,
+    "tests": 35,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1851381000000000,
+    "tests": 35,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1843689602000000,
+    "tests": 4,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1852632000000000,
+    "tests": 35,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1812067202000000,
+    "tests": 1,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1856647800000000,
+    "tests": 35,
+    "seconds": 0.92
+   },
+   {
+    "mode": "plain",
+    "launch": 1812067206000000,
+    "tests": 1,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1853973000000000,
+    "tests": 35,
+    "seconds": 0.72
+   },
+   {
+    "mode": "plain",
+    "launch": 2114299461000000,
+    "tests": 1,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1855224000000000,
+    "tests": 35,
+    "seconds": 0.72
+   },
+   {
+    "mode": "plain",
+    "launch": 1893456002000000,
+    "tests": 35,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1859239800000000,
+    "tests": 35,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1814486402000000,
+    "tests": 1,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1856651400000000,
+    "tests": 35,
+    "seconds": 0.72
+   },
+   {
+    "mode": "plain",
+    "launch": 1838160006000000,
+    "tests": 1,
+    "seconds": 0.65
+   },
+   {
+    "mode": "plain",
+    "launch": 1857902400000000,
+    "tests": 35,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1924992002000000,
+    "tests": 35,
+    "seconds": 0.67
+   },
+   {
+    "mode": "plain",
+    "launch": 1861918200000000,
+    "tests": 35,
+    "seconds": 1.01
+   },
+   {
+    "mode": "plain",
+    "launch": 1801267202000000,
+    "tests": 1,
+    "seconds": 0.49
+   },
+   {
+    "mode": "plain",
+    "launch": 1859243400000000,
+    "tests": 35,
+    "seconds": 0.82
+   },
+   {
+    "mode": "plain",
+    "launch": 1877558402000000,
+    "tests": 35,
+    "seconds": 0.71
+   },
+   {
+    "mode": "plain",
+    "launch": 1860494400000000,
+    "tests": 35,
+    "seconds": 0.71
+   },
+   {
+    "mode": "plain",
+    "launch": 1809648002000000,
+    "tests": 35,
+    "seconds": 0.71
+   },
+   {
+    "mode": "plain",
+    "launch": 1837650600000000,
+    "tests": 35,
+    "seconds": 0.71
+   },
+   {
+    "mode": "plain",
+    "launch": 1801353602000000,
+    "tests": 1,
+    "seconds": 0.6
+   },
+   {
+    "mode": "plain",
+    "launch": 1837684800000000,
+    "tests": 35,
+    "seconds": 0.88
+   },
+   {
+    "mode": "plain",
+    "launch": 1906502406000000,
+    "tests": 1,
+    "seconds": 0.45
+   },
+   {
+    "mode": "plain",
+    "launch": 1856399400000000,
+    "tests": 35,
+    "seconds": 0.71
+   },
+   {
+    "mode": "plain",
+    "launch": 1801526402000000,
+    "tests": 1,
+    "seconds": 0.49
+   },
+   {
+    "mode": "plain",
+    "launch": 1856433600000000,
+    "tests": 35,
+    "seconds": 0.66
+   },
+   {
+    "mode": "plain",
+    "launch": 2003788802000000,
+    "tests": 35,
+    "seconds": 0.7
+   },
+   {
+    "mode": "plain",
+    "launch": 1836441000000000,
+    "tests": 35,
+    "seconds": 0.85
+   },
+   {
+    "mode": "plain",
+    "launch": 1811808002000000,
+    "tests": 1,
+    "seconds": 0.48
+   },
+   {
+    "mode": "plain",
+    "launch": 1836475200000000,
+    "tests": 35,
+    "seconds": 0.88
+   },
+   {
+    "mode": "plain",
+    "launch": 1840665602000000,
+    "tests": 1,
+    "seconds": 0.71
+   },
+   {
+    "mode": "plain",
+    "launch": 1857004200000000,
+    "tests": 35,
+    "seconds": 0.71
+   },
+   {
+    "mode": "plain",
+    "launch": 1990569602000000,
+    "tests": 3,
+    "seconds": 0.49
+   },
+   {
+    "mode": "plain",
+    "launch": 1857038400000000,
+    "tests": 35,
+    "seconds": 0.65
+   },
+   {
+    "mode": "plain",
+    "launch": 1811894402000000,
+    "tests": 1,
+    "seconds": 0.66
+   },
+   {
+    "mode": "plain",
+    "launch": 1798848300000000,
+    "tests": 35,
+    "seconds": 0.91
+   },
+   {
+    "mode": "plain",
+    "launch": 1893456006000000,
+    "tests": 1,
+    "seconds": 0.59
+   },
+   {
+    "mode": "plain",
+    "launch": 1798859100000000,
+    "tests": 35,
+    "seconds": 0.68
+   },
+   {
+    "mode": "plain",
+    "launch": 2114299459000000,
+    "tests": 3,
+    "seconds": 0.46
+   },
+   {
+    "mode": "plain",
+    "launch": 1798869900000000,
+    "tests": 35,
+    "seconds": 0.65
+   },
+   {
+    "mode": "plain",
+    "launch": 1812153602000000,
+    "tests": 1,
+    "seconds": 0.65
+   },
+   {
+    "mode": "plain",
+    "launch": 1798880700000000,
+    "tests": 35,
+    "seconds": 0.7
+   },
+   {
+    "mode": "plain",
+    "launch": 1924992006000000,
+    "tests": 1,
+    "seconds": 0.43
+   },
+   {
+    "mode": "plain",
+    "launch": 1830299400000000,
+    "tests": 1,
+    "seconds": 0.75
+   },
+   {
+    "mode": "plain",
+    "launch": 1835438400000000,
+    "tests": 1,
+    "seconds": 0.43
+   },
+   {
+    "mode": "plain",
+    "launch": 1973430000000000,
+    "tests": 1,
+    "seconds": 0.54
+   },
+   {
+    "mode": "plain",
+    "launch": 2114299457374377,
+    "tests": 1,
+    "seconds": 0.43
+   },
+   {
+    "mode": "plain",
+    "launch": 1830299371000000,
+    "tests": 8,
+    "seconds": 0.53
+   },
+   {
+    "mode": "plain",
+    "launch": 1830299371000000,
+    "tests": 2,
+    "seconds": 0.48
+   },
+   {
+    "mode": "plain",
+    "launch": 1830299371000000,
+    "tests": 2,
+    "seconds": 0.43
+   },
+   {
+    "mode": "plain",
+    "launch": 1830299371000000,
+    "tests": 2,
+    "seconds": 0.48
+   },
+   {
+    "mode": "plain",
+    "launch": 1830299371000000,
+    "tests": 2,
+    "seconds": 0.49
+   },
+   {
+    "mode": "plain",
+    "launch": 1830299371000000,
+    "tests": 2,
+    "seconds": 0.44
+   },
+   {
+    "mode": "plain",
+    "launch": 1830299371000000,
+    "tests": 2,
+    "seconds": 0.43
+   },
+   {
+    "mode": "plain",
+    "launch": 1830299371000000,
+    "tests": 2,
+    "seconds": 0.49
+   },
+   {
+    "mode": "plain",
+    "launch": 1830299371000000,
+    "tests": 2,
+    "seconds": 0.43
+   },
+   {
+    "mode": "plain",
+    "launch": 1830299371000000,
+    "tests": 2,
+    "seconds": 0.43
+   },
+   {
+    "mode": "plain",
+    "launch": 1830299371000000,
+    "tests": 1,
+    "seconds": 0.6
+   },
+   {
+    "mode": "plain",
+    "launch": 1830299371000000,
+    "tests": 1,
+    "seconds": 0.43
+   },
+   {
+    "mode": "plain",
+    "launch": 1798816313000000,
+    "tests": 7,
+    "seconds": 0.49
+   },
+   {
+    "mode": "plain",
+    "launch": 1798816314000000,
+    "tests": 7,
+    "seconds": 0.49
+   },
+   {
+    "mode": "plain",
+    "launch": 1798816317000000,
+    "tests": 6,
+    "seconds": 0.49
+   },
+   {
+    "mode": "plain",
+    "launch": 1798816318000000,
+    "tests": 4,
+    "seconds": 0.43
+   },
+   {
+    "mode": "plain",
+    "launch": 1798816316000000,
+    "tests": 1,
+    "seconds": 0.43
+   },
+   {
+    "mode": "plain",
+    "launch": 1798847973000000,
+    "tests": 1,
+    "seconds": 0.48
+   },
+   {
+    "mode": "plain",
+    "launch": 1798847973000000,
+    "tests": 1,
+    "seconds": 0.43
+   },
+   {
+    "mode": "plain",
+    "launch": 1798847973000000,
+    "tests": 1,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1798847973000000,
+    "tests": 1,
+    "seconds": 0.43
+   },
+   {
+    "mode": "plain",
+    "launch": 1798847973000000,
+    "tests": 1,
+    "seconds": 0.43
+   },
+   {
+    "mode": "plain",
+    "launch": 1798847973000000,
+    "tests": 1,
+    "seconds": 0.43
+   },
+   {
+    "mode": "plain",
+    "launch": 1798847973000000,
+    "tests": 1,
+    "seconds": 0.43
+   },
+   {
+    "mode": "plain",
+    "launch": 1798847973000000,
+    "tests": 1,
+    "seconds": 0.43
+   },
+   {
+    "mode": "plain",
+    "launch": 1798847973000000,
+    "tests": 1,
+    "seconds": 0.43
+   },
+   {
+    "mode": "plain",
+    "launch": 1798847973000000,
+    "tests": 1,
+    "seconds": 0.43
+   },
+   {
+    "mode": "plain",
+    "launch": 1798847973000000,
+    "tests": 1,
+    "seconds": 0.43
+   },
+   {
+    "mode": "plain",
+    "launch": 1798847973000000,
+    "tests": 1,
+    "seconds": 0.43
+   },
+   {
+    "mode": "plain",
+    "launch": 1808823456083578,
+    "tests": null,
+    "seconds": 2.13
+   },
+   {
+    "mode": "plain",
+    "launch": 1919777917682477,
+    "tests": null,
+    "seconds": 1.95
+   },
+   {
+    "mode": "plain",
+    "launch": 1986432333729136,
+    "tests": null,
+    "seconds": 1.98
+   },
+   {
+    "mode": "plain",
+    "launch": 2093110830194763,
+    "tests": null,
+    "seconds": 1.93
+   }
+  ],
+  "wall": 186.5
+ },
+ "text": "No test was found to change outcome before 2037-01-01.\n\nWhat this rests on (494 tests):\n    459  never look at the clock, or only to measure durations\n     34  look at the date, 0% of the period accounted for on average\n      1  behave differently when observed, or do not run at every date: only sampled\nWhatever could not be computed was also run, untouched, at up to 133 other dates.\n30 observed and 168 untouched runs, 181 s (one run of the suite: 2 s)",
+ "checks": [
+  {
+   "date": "2027-04-27T10:57:36.083578+00:00",
+   "seconds": 2.2,
+   "tests": 494,
+   "predicted": 459,
+   "wrong": [],
+   "opaque": 0,
+   "opaque_wrong": [],
+   "failing": []
+  },
+  {
+   "date": "2030-11-01T15:38:37.682477+00:00",
+   "seconds": 2.0,
+   "tests": 494,
+   "predicted": 459,
+   "wrong": [],
+   "opaque": 0,
+   "opaque_wrong": [],
+   "failing": []
+  },
+  {
+   "date": "2032-12-12T02:45:33.729136+00:00",
+   "seconds": 2.0,
+   "tests": 494,
+   "predicted": 459,
+   "wrong": [],
+   "opaque": 0,
+   "opaque_wrong": [],
+   "failing": []
+  },
+  {
+   "date": "2036-04-29T19:40:30.194763+00:00",
+   "seconds": 1.9,
+   "tests": 494,
+   "predicted": 459,
+   "wrong": [],
+   "opaque": 0,
+   "opaque_wrong": [],
+   "failing": []
+  }
+ ],
+ "found_by_sampling": {},
+ "total_seconds": 198.1
+}

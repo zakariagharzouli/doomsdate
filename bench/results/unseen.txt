@@ -1,0 +1,17 @@
+function                       periods  runs  seconds  checked  wrong  complete
+django_timesince                     3    50     0.91        9      0  True
+django_timeuntil                   101   123     2.18      303      0  True
+django_naturalday                    5     4     0.10       15      0  True
+django_localdate                   731   735     1.08      450      0  True
+pendulum_in_paris              refused: the function uses the time at full resolution (passed to native code at venv/lib/python3.13/site-packages/pendulum/datetime.py:174); it has no piecewise-constant timeline
+pendulum_next_monday           refused: the function uses the time at full resolution (passed to native code at venv/lib/python3.13/site-packages/pendulum/datetime.py:174); it has no piecewise-constant timeline
+pendulum_age                   refused: the function uses the time at full resolution (passed to native code at venv/lib/python3.13/site-packages/pendulum/datetime.py:174); it has no piecewise-constant timeline
+astral_is_day                     1461     6     8.34      450      0  True
+workalendar_next                   506   731     1.80      450      0  True
+workalendar_is                     222     7     0.11      450      0  True
+isodate_expired                      2     2     0.05        6      0  True
+timeago_months                       2    11    10.34        6      0  False
+whenever_today                 refused: the function uses the time at full resolution (passed to native code at /home/user/ephemerides/bench/unseen_functions.py:93); it has no piecewise-constant timeline
+cookie_expiry                        2     2     0.06        6      0  True
+signed_age                           2     2     0.03        6      0  True
+django_template                    735   740     1.52      450      0  True

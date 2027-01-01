@@ -1,0 +1,1376 @@
+{
+ "name": "aiohttp-2026",
+ "repo": "aio-libs/aiohttp",
+ "fix": "11cb58a",
+ "said": "Make tests pass after year 2027",
+ "repaired": "2026-02-19T22:31:07+00:00",
+ "from": "2025-08-23T12:00:00+00:00",
+ "touched": [
+  "CHANGES/12088.bugfix.rst",
+  "tests/test_client_functional.py",
+  "tests/test_cookiejar.py"
+ ],
+ "scan": {
+  "from": "2025-08-23T12:00:00+00:00",
+  "to": "2035-08-23T22:12:00+00:00",
+  "tests": 377,
+  "failing_today": 0,
+  "changes": [
+   {
+    "test": "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]",
+    "from": "2027-05-31T10:00:06.331450+00:00",
+    "between": [
+     "2027-05-31T09:59:26.931666+00:00",
+     "2027-05-31T10:00:06.331450+00:00"
+    ],
+    "until": null,
+    "over_by": null,
+    "before": "passed",
+    "after": "failed",
+    "exact": false,
+    "confirmed": true,
+    "condition": " (7 clock readings by native code)",
+    "file": "",
+    "line": 0,
+    "function": "",
+    "error": "retro/aiohttp-2026/tests/test_client_functional.py:5535: AssertionError: Expected 12 cookies in jar, got 2\nassert 2 == 12\n +  where 2 = len([<Morsel: x-acbit=\"KdvJzu8W@Fx6Jj3EuNFLuP0N7OtkuCfs\"; Domain=amazon.it; HttpOnly; Path=/; Secure; Version=1>, <Morsel: user-pref-token=\"Am81ywsJ69xObBnuJ2FbilVH0mg=\"; Domain=amazon.it; Path=/; Secure>])",
+    "failing_share": 0.0,
+    "stretches": 1,
+    "all_known": false,
+    "by_chance_before": false
+   },
+   {
+    "test": "tests/test_cookiejar.py::test_update_cookies_from_headers_with_attributes",
+    "from": "2030-06-09T10:18:14+00:00",
+    "between": [
+     "2030-06-09T10:18:13.986327+00:00",
+     "2030-06-09T10:18:13.991727+00:00"
+    ],
+    "until": null,
+    "over_by": null,
+    "before": "passed",
+    "after": "failed",
+    "exact": true,
+    "confirmed": true,
+    "condition": "now < 1907230694",
+    "file": "retro/aiohttp-2026/aiohttp/cookiejar.py",
+    "line": 193,
+    "function": "_do_expiration",
+    "error": "retro/aiohttp-2026/tests/test_cookiejar.py:1316: assert 3 == 4\n +  where 3 = len(<aiohttp.cookiejar.CookieJar object at 0x7f75a4f646b0>)",
+    "failing_share": 0.520612,
+    "stretches": 1,
+    "all_known": true,
+    "by_chance_before": false
+   }
+  ],
+  "fail_when_an_instant_passes_during_the_test": [],
+  "never_look_at_the_clock": 45,
+  "proved_over_whole_period": 26,
+  "partially_proved": {
+   "tests/test_cookiejar.py::TestCookieJarSafe::test_max_age": 0.0,
+   "tests/test_client_functional.py::test_creds_in_auth_and_redirect_url[pyloop]": 0.0,
+   "tests/test_client_functional.py::test_drop_auth_on_redirect_to_other_host[pyloop-entirely different hosts]": 0.0,
+   "tests/test_client_functional.py::test_auth_persist_on_redirect_to_other_host_with_global_auth[pyloop]": 0.0,
+   "tests/test_client_functional.py::test_drop_auth_on_redirect_to_other_host_with_global_auth_and_base_url[pyloop]": 0.0
+  },
+  "sampled_only": {
+   "tests/test_cookiejar.py::test_cookie_jar_expired_changes": "passed to native code at test_cookiejar.py:848",
+   "tests/test_cookiejar.py::test_cookie_jar_duplicates_with_expire_heap": "passed to native code at test_cookiejar.py:893",
+   "tests/test_cookiejar.py::test_cookie_jar_heap_cleanup": "passed to native code at test_cookiejar.py:940",
+   "tests/test_cookiejar.py::test_cookie_jar_heap_maintains_order_after_cleanup": "passed to native code at test_cookiejar.py:981",
+   "tests/test_client_functional.py::test_keepalive_two_requests_success[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_keepalive_after_head_requests_success[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_keepalive_after_empty_body_status[pyloop-101]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_keepalive_after_empty_body_status[pyloop-204]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_keepalive_after_empty_body_status[pyloop-304]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_keepalive_after_empty_body_status_stream_response[pyloop-101]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_keepalive_after_empty_body_status_stream_response[pyloop-204]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_keepalive_after_empty_body_status_stream_response[pyloop-304]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_keepalive_response_released[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_upgrade_connection_not_released_after_read[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_keepalive_server_force_close_connection[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_keepalive_timeout_async_sleep[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_keepalive_timeout_sync_sleep[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_release_early[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_HTTP_304[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_stream_request_on_server_eof[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_stream_request_on_server_eof_nested[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_HTTP_304_WITH_BODY[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_auto_header_user_agent[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_skip_auto_headers_user_agent[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_skip_default_auto_headers_user_agent[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_skip_auto_headers_content_type[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_post_data_bytesio[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_post_data_with_bytesio_file[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_post_data_stringio[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_post_data_textio_encoding[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_post_data_zipfile_filelike[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_post_data_tarfile_filelike[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_post_bytes_data_content_length_from_body[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_post_custom_payload_without_content_length[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_ssl_client[pyloop]": "25 clock readings by native code",
+   "tests/test_client_functional.py::test_ssl_client_shutdown_timeout[pyloop]": "25 clock readings by native code",
+   "tests/test_client_functional.py::test_ssl_client_alpn[pyloop]": "19 clock readings by native code",
+   "tests/test_client_functional.py::test_tcp_connector_fingerprint_ok[pyloop]": "19 clock readings by native code",
+   "tests/test_client_functional.py::test_tcp_connector_fingerprint_fail[pyloop]": "19 clock readings by native code",
+   "tests/test_client_functional.py::test_format_task_get[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_str_params[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_params_and_query_string[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_empty_params_and_query_string[pyloop-None]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_empty_params_and_query_string[pyloop-]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_empty_params_and_query_string[pyloop-params2]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_empty_params_and_query_string[pyloop-params3]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_drop_params_on_redirect[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_drop_fragment_on_redirect[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_drop_fragment[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_history[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_keepalive_closed_by_server[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_wait_for[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_raw_headers[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_host_header_first[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_empty_header_values[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_204_with_gzipped_content_encoding[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_timeout_on_reading_headers[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_timeout_on_conn_reading_headers[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_timeout_on_session_read_timeout[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_read_timeout_between_chunks[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_read_timeout_on_reading_chunks[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_read_timeout_on_write[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_timeout_on_reading_data[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_timeout_none[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_connection_timeout_error[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_readline_error_on_conn_close[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_no_error_on_conn_close_if_eof[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_error_not_overwrote_on_conn_close[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_HTTP_200_OK_METHOD[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_HTTP_200_OK_METHOD_connector[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_HTTP_302_REDIRECT_GET[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_HTTP_302_REDIRECT_HEAD[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_HTTP_302_REDIRECT_NON_HTTP[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_HTTP_302_REDIRECT_POST[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_HTTP_302_REDIRECT_POST_with_content_length_hdr[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_HTTP_307_REDIRECT_POST[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_HTTP_308_PERMANENT_REDIRECT_POST[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_HTTP_302_max_redirects[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_HTTP_200_GET_WITH_PARAMS[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_HTTP_200_GET_WITH_MultiDict_PARAMS[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_HTTP_200_GET_WITH_MIXED_PARAMS[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_POST_DATA[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_POST_DATA_with_explicit_formdata[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_POST_DATA_with_charset[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_POST_DATA_formdats_with_charset[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_POST_DATA_with_charset_post[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_POST_MultiDict[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_GET_DEFLATE[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_GET_DEFLATE_no_body[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_POST_DATA_DEFLATE[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_POST_FILES[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_POST_FILES_DEFLATE[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_POST_bytes[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_POST_bytes_too_large[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_POST_FILES_STR[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_POST_FILES_STR_SIMPLE[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_POST_FILES_LIST[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_POST_FILES_CT[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_POST_FILES_SINGLE[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_POST_FILES_SINGLE_content_disposition[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_POST_FILES_SINGLE_BINARY[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_POST_FILES_IO[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_POST_FILES_IO_WITH_PARAMS[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_POST_FILES_WITH_DATA[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_POST_STREAM_DATA[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_json[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_json_custom[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_expect_continue[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_expect100_with_no_body[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_expect100_continue_with_none_payload[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_encoding_deflate[zlib-pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_encoding_deflate[zlib_ng.zlib_ng-pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_encoding_deflate[isal.isal_zlib-pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_encoding_deflate_nochunk[zlib-pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_encoding_deflate_nochunk[zlib_ng.zlib_ng-pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_encoding_deflate_nochunk[isal.isal_zlib-pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_encoding_gzip[zlib-pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_encoding_gzip[zlib_ng.zlib_ng-pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_encoding_gzip[isal.isal_zlib-pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_encoding_gzip_write_by_chunks[zlib-pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_encoding_gzip_write_by_chunks[zlib_ng.zlib_ng-pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_encoding_gzip_write_by_chunks[isal.isal_zlib-pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_encoding_gzip_nochunk[zlib-pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_encoding_gzip_nochunk[zlib_ng.zlib_ng-pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_encoding_gzip_nochunk[isal.isal_zlib-pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_bad_payload_compression[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_payload_decompress_size_limit[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_payload_decompress_size_limit_brotli[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_payload_decompress_size_limit_zstd[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_bad_payload_chunked_encoding[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_no_payload_304_with_chunked_encoding[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_head_request_with_chunked_encoding[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_no_payload_200_with_chunked_encoding[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_bad_payload_content_length[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_payload_content_length_by_chunks[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_chunked[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_shortcuts[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_cookies[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_cookies_per_request[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_cookies_redirect[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_cookies_on_empty_session_jar[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_cookies_is_quoted_with_special_characters[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_morsel_with_attributes[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_set_cookies[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_set_cookies_with_curly_braces[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_set_cookies_expired[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_set_cookies_max_age[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_set_cookies_max_age_overflow[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_request_conn_error[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_broken_connection[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_broken_connection_2[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_custom_headers[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_redirect_to_absolute_url[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_redirect_without_location_header[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_invalid_and_non_http_url[pyloop-http://:/-http://:/-InvalidUrlClientError]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_invalid_and_non_http_url[pyloop-http://example.org:non_int_port/-http://example.org:non_int_port/-InvalidUrlClientError]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_invalid_and_non_http_url[pyloop-http:/-http:///-InvalidUrlClientError]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_invalid_and_non_http_url[pyloop-http:/example.com-http:///example.com-InvalidUrlClientError]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_invalid_and_non_http_url[pyloop-http:///example.com-http:///example.com-InvalidUrlClientError]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_invalid_and_non_http_url[pyloop-call:+380123456789-call:\\\\+380123456789-NonHttpUrlClientError]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_invalid_and_non_http_url[pyloop-skype:handle-skype:handle-NonHttpUrlClientError]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_invalid_and_non_http_url[pyloop-slack://instance/room-slack://instance/room-NonHttpUrlClientError]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_invalid_and_non_http_url[pyloop-steam:code-steam:code-NonHttpUrlClientError]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_invalid_and_non_http_url[pyloop-twitter://handle-twitter://handle-NonHttpUrlClientError]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_invalid_and_non_http_url[pyloop-bluesky://profile/d:i:d-bluesky://profile/d:i:d-NonHttpUrlClientError]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_invalid_redirect_url[pyloop-http:/-http:///-InvalidUrlRedirectClientError]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_invalid_redirect_url[pyloop-http:/example.com-http:///example.com-InvalidUrlRedirectClientError]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_invalid_redirect_url[pyloop-http:///example.com-http:///example.com-InvalidUrlRedirectClientError]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_invalid_redirect_url[pyloop-http://:/-http://:/-InvalidUrlRedirectClientError]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_invalid_redirect_url[pyloop-http://example.org:non_int_port/-http://example.org:non_int_port/-InvalidUrlRedirectClientError]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_invalid_redirect_url[pyloop-call:+380123456789-call:\\\\+380123456789-NonHttpUrlRedirectClientError]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_invalid_redirect_url[pyloop-skype:handle-skype:handle-NonHttpUrlRedirectClientError]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_invalid_redirect_url[pyloop-slack://instance/room-slack://instance/room-NonHttpUrlRedirectClientError]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_invalid_redirect_url[pyloop-steam:code-steam:code-NonHttpUrlRedirectClientError]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_invalid_redirect_url[pyloop-twitter://handle-twitter://handle-NonHttpUrlRedirectClientError]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_invalid_redirect_url[pyloop-bluesky://profile/d:i:d-bluesky://profile/d:i:d-NonHttpUrlRedirectClientError]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_invalid_redirect_url_multiple_redirects[pyloop-http:/-http:///-InvalidUrlRedirectClientError]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_invalid_redirect_url_multiple_redirects[pyloop-http:/example.com-http:///example.com-InvalidUrlRedirectClientError]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_invalid_redirect_url_multiple_redirects[pyloop-http:///example.com-http:///example.com-InvalidUrlRedirectClientError]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_invalid_redirect_url_multiple_redirects[pyloop-http://:/-http://:/-InvalidUrlRedirectClientError]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_invalid_redirect_url_multiple_redirects[pyloop-http://example.org:non_int_port/-http://example.org:non_int_port/-InvalidUrlRedirectClientError]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_invalid_redirect_url_multiple_redirects[pyloop-call:+380123456789-call:\\\\+380123456789-NonHttpUrlRedirectClientError]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_invalid_redirect_url_multiple_redirects[pyloop-skype:handle-skype:handle-NonHttpUrlRedirectClientError]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_invalid_redirect_url_multiple_redirects[pyloop-slack://instance/room-slack://instance/room-NonHttpUrlRedirectClientError]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_invalid_redirect_url_multiple_redirects[pyloop-steam:code-steam:code-NonHttpUrlRedirectClientError]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_invalid_redirect_url_multiple_redirects[pyloop-twitter://handle-twitter://handle-NonHttpUrlRedirectClientError]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_invalid_redirect_url_multiple_redirects[pyloop-bluesky://profile/d:i:d-bluesky://profile/d:i:d-NonHttpUrlRedirectClientError]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_ok_from_status[pyloop-200-True]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_ok_from_status[pyloop-201-True]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_ok_from_status[pyloop-301-True]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_ok_from_status[pyloop-400-False]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_ok_from_status[pyloop-403-False]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_ok_from_status[pyloop-500-False]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_raise_for_status[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_raise_for_status_per_request[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_raise_for_status_disable_per_request[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_request_raise_for_status_default[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_request_raise_for_status_disabled[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_request_raise_for_status_enabled[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_session_raise_for_status_coro[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_request_raise_for_status_coro[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_invalid_idna[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_creds_in_auth_and_url[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_drop_auth_on_redirect_to_other_host[pyloop-http -> https]": "12 clock readings by native code",
+   "tests/test_client_functional.py::test_drop_auth_on_redirect_to_other_host[pyloop-https -> http]": "12 clock readings by native code",
+   "tests/test_client_functional.py::test_async_with_session[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_session_close_awaitable[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_close_resp_on_error_async_with_session[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_release_resp_on_normal_exit_from_cm[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_non_close_detached_session_on_error_cm[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_aiohttp_request_context_manager[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_aiohttp_request_ctx_manager_close_sess_on_error[pyloop]": "11 clock readings by native code",
+   "tests/test_client_functional.py::test_aiohttp_request_ctx_manager_not_found[pyloop]": "10 clock readings by native code",
+   "tests/test_client_functional.py::test_raising_client_connector_dns_error_on_dns_failure[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_aiohttp_request_coroutine[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_aiohttp_request_ssl[pyloop]": "25 clock readings by native code",
+   "tests/test_client_functional.py::test_yield_from_in_session_request[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_session_auth[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_session_auth_override[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_session_auth_header_conflict[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_netrc_auth_from_env[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_netrc_auth_skipped_without_netrc_file[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_netrc_auth_from_home_directory[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_netrc_auth_overridden_by_explicit_auth[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_session_headers[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_session_headers_merge[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_multidict_headers[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_request_conn_closed[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_dont_close_explicit_connector[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_server_close_keepalive_connection[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_handle_keepalive_on_closed_connection[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_error_in_performing_request[pyloop]": "15 clock readings by native code",
+   "tests/test_client_functional.py::test_await_after_cancelling[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_async_payload_generator[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_read_from_closed_response[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_read_from_closed_response2[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_json_from_closed_response[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_text_from_closed_response[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_read_after_catch_raise_for_status[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_read_after_raise_outside_context[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_read_from_closed_content[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_read_timeout[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_socket_timeout[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_read_timeout_closes_connection[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_read_timeout_on_prepared_response[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_timeout_with_full_buffer[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_read_bufsize_session_default[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_read_bufsize_explicit[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_http_empty_data_text[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_max_field_size_session_default[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_max_field_size_session_default_fail[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_max_field_size_session_explicit[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_max_headers_session_default[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_max_headers_session_default_fail[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_max_headers_session_explicit[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_max_headers_request_explicit[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_max_field_size_request_explicit[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_max_line_size_session_default[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_max_line_size_session_default_fail[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_max_line_size_session_explicit[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_max_line_size_request_explicit[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_rejected_upload[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_request_with_wrong_ssl_type[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_request_with_wrong_proxy[pyloop-42-TypeError]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_request_with_wrong_proxy[pyloop-InvalidUrl-InvalidURL]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_raise_for_status_is_none[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_header_too_large_error[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_exception_when_read_outside_of_session[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_content_length_limit_enforced[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_content_length_limit_with_multiple_reads[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_post_connection_cleanup_with_bytesio[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_post_connection_cleanup_with_file[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_post_content_exception_connection_kept[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_network_error_connection_closed[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_client_side_network_error_connection_closed[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_empty_response_non_chunked[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_set_eof_on_empty_response[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_bytes_payload_redirect[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_string_payload_redirect[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_async_iterable_payload_redirect[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_buffered_reader_payload_redirect[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_string_io_payload_redirect[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_bytes_io_payload_redirect[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_multiple_redirects_with_bytes_payload[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_redirect_with_empty_payload[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_redirect_preserves_content_type[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_too_many_redirects_closes_payload[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_invalid_url_redirect_closes_payload[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_non_http_redirect_closes_payload[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_invalid_redirect_origin_closes_payload[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_file_upload_307_308_redirect[pyloop-307]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_file_upload_307_308_redirect[pyloop-308]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_file_upload_301_302_redirect_non_post[pyloop-PUT-301]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_file_upload_301_302_redirect_non_post[pyloop-PUT-302]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_file_upload_301_302_redirect_non_post[pyloop-PATCH-301]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_file_upload_301_302_redirect_non_post[pyloop-PATCH-302]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_file_upload_301_302_redirect_non_post[pyloop-DELETE-301]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_file_upload_301_302_redirect_non_post[pyloop-DELETE-302]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_file_upload_307_302_redirect_chain[pyloop]": "7 clock readings by native code",
+   "tests/test_client_functional.py::test_stream_reader_total_raw_bytes[pyloop]": "7 clock readings by native code"
+  },
+  "not_followable": {},
+  "unstable": [],
+  "runs": {
+   "observe": 50,
+   "plain": 60
+  },
+  "seconds": 2336.5,
+  "suite_seconds": 31.8,
+  "log": [
+   {
+    "mode": "plain",
+    "launch": 1755950400000000,
+    "tests": null,
+    "seconds": 31.8
+   },
+   {
+    "mode": "observe",
+    "launch": 1755950400000000,
+    "tests": null,
+    "seconds": 47.51
+   },
+   {
+    "mode": "plain",
+    "launch": 1756682801000000,
+    "tests": 1,
+    "seconds": 7.89
+   },
+   {
+    "mode": "plain",
+    "launch": 1835352000000000,
+    "tests": 269,
+    "seconds": 29.57
+   },
+   {
+    "mode": "plain",
+    "launch": 1755950400000000,
+    "tests": 1,
+    "seconds": 8.05
+   },
+   {
+    "mode": "plain",
+    "launch": 1835352000000000,
+    "tests": 1,
+    "seconds": 8.14
+   },
+   {
+    "mode": "plain",
+    "launch": 1835352000000000,
+    "tests": 1,
+    "seconds": 7.94
+   },
+   {
+    "mode": "observe",
+    "launch": 1835352000000000,
+    "tests": 1,
+    "seconds": 13.13
+   },
+   {
+    "mode": "observe",
+    "launch": 1910271600000000,
+    "tests": 307,
+    "seconds": 46.91
+   },
+   {
+    "mode": "plain",
+    "launch": 1755950400000000,
+    "tests": 1,
+    "seconds": 8.84
+   },
+   {
+    "mode": "observe",
+    "launch": 1767227400000000,
+    "tests": 306,
+    "seconds": 47.61
+   },
+   {
+    "mode": "observe",
+    "launch": 1835438400000000,
+    "tests": 306,
+    "seconds": 45.21
+   },
+   {
+    "mode": "observe",
+    "launch": 1867014000000000,
+    "tests": 306,
+    "seconds": 43.45
+   },
+   {
+    "mode": "observe",
+    "launch": 1798758000000000,
+    "tests": 306,
+    "seconds": 46.9
+   },
+   {
+    "mode": "observe",
+    "launch": 1780218000000000,
+    "tests": 306,
+    "seconds": 45.79
+   },
+   {
+    "mode": "observe",
+    "launch": 1780783200000000,
+    "tests": 306,
+    "seconds": 46.37
+   },
+   {
+    "mode": "observe",
+    "launch": 2071461600000000,
+    "tests": 306,
+    "seconds": 45.87
+   },
+   {
+    "mode": "observe",
+    "launch": 2071433520000000,
+    "tests": 306,
+    "seconds": 46.91
+   },
+   {
+    "mode": "observe",
+    "launch": 1755950437000000,
+    "tests": 269,
+    "seconds": 41.95
+   },
+   {
+    "mode": "observe",
+    "launch": 1767227435000000,
+    "tests": 226,
+    "seconds": 41.72
+   },
+   {
+    "mode": "observe",
+    "launch": 2071461634000000,
+    "tests": 215,
+    "seconds": 40.21
+   },
+   {
+    "mode": "observe",
+    "launch": 1798758034000000,
+    "tests": 12,
+    "seconds": 17.57
+   },
+   {
+    "mode": "observe",
+    "launch": 2071433555000000,
+    "tests": 19,
+    "seconds": 17.39
+   },
+   {
+    "mode": "observe",
+    "launch": 1780783232000000,
+    "tests": 10,
+    "seconds": 16.66
+   },
+   {
+    "mode": "observe",
+    "launch": 1910271633000000,
+    "tests": 10,
+    "seconds": 16.84
+   },
+   {
+    "mode": "observe",
+    "launch": 1780218033000000,
+    "tests": 10,
+    "seconds": 20.73
+   },
+   {
+    "mode": "observe",
+    "launch": 1835438432000000,
+    "tests": 9,
+    "seconds": 21.06
+   },
+   {
+    "mode": "observe",
+    "launch": 2071461661000000,
+    "tests": 56,
+    "seconds": 21.51
+   },
+   {
+    "mode": "plain",
+    "launch": 1767227454000000,
+    "tests": 2,
+    "seconds": 12.59
+   },
+   {
+    "mode": "plain",
+    "launch": 1767227462000000,
+    "tests": 2,
+    "seconds": 11.11
+   },
+   {
+    "mode": "plain",
+    "launch": 1835483400000000,
+    "tests": 269,
+    "seconds": 32.18
+   },
+   {
+    "mode": "plain",
+    "launch": 1835483400000000,
+    "tests": 1,
+    "seconds": 11.57
+   },
+   {
+    "mode": "plain",
+    "launch": 1835483400000000,
+    "tests": 1,
+    "seconds": 11.36
+   },
+   {
+    "mode": "plain",
+    "launch": 1780783239000000,
+    "tests": 2,
+    "seconds": 10.17
+   },
+   {
+    "mode": "plain",
+    "launch": 1835397000000000,
+    "tests": 268,
+    "seconds": 32.13
+   },
+   {
+    "mode": "plain",
+    "launch": 1755950442000000,
+    "tests": 1,
+    "seconds": 8.91
+   },
+   {
+    "mode": "plain",
+    "launch": 1835393400000000,
+    "tests": 268,
+    "seconds": 32.31
+   },
+   {
+    "mode": "plain",
+    "launch": 1755950443000000,
+    "tests": 1,
+    "seconds": 17.57
+   },
+   {
+    "mode": "plain",
+    "launch": 1832932800000000,
+    "tests": 268,
+    "seconds": 33.98
+   },
+   {
+    "mode": "plain",
+    "launch": 1755950445000000,
+    "tests": 1,
+    "seconds": 11.81
+   },
+   {
+    "mode": "plain",
+    "launch": 1861876800000000,
+    "tests": 268,
+    "seconds": 34.96
+   },
+   {
+    "mode": "plain",
+    "launch": 1755950446000000,
+    "tests": 1,
+    "seconds": 16.11
+   },
+   {
+    "mode": "plain",
+    "launch": 1769860800000000,
+    "tests": 268,
+    "seconds": 35.12
+   },
+   {
+    "mode": "plain",
+    "launch": 1755950448000000,
+    "tests": 1,
+    "seconds": 10.71
+   },
+   {
+    "mode": "plain",
+    "launch": 1769774400000000,
+    "tests": 268,
+    "seconds": 34.41
+   },
+   {
+    "mode": "plain",
+    "launch": 1755950450000000,
+    "tests": 1,
+    "seconds": 10.75
+   },
+   {
+    "mode": "plain",
+    "launch": 1769688000000000,
+    "tests": 268,
+    "seconds": 38.12
+   },
+   {
+    "mode": "plain",
+    "launch": 1755950451000000,
+    "tests": 1,
+    "seconds": 12.34
+   },
+   {
+    "mode": "plain",
+    "launch": 1772280000000000,
+    "tests": 268,
+    "seconds": 32.63
+   },
+   {
+    "mode": "plain",
+    "launch": 1755950453000000,
+    "tests": 1,
+    "seconds": 11.43
+   },
+   {
+    "mode": "plain",
+    "launch": 1772325000000000,
+    "tests": 268,
+    "seconds": 32.76
+   },
+   {
+    "mode": "plain",
+    "launch": 1755950454000000,
+    "tests": 1,
+    "seconds": 13.3
+   },
+   {
+    "mode": "plain",
+    "launch": 1774958400000000,
+    "tests": 268,
+    "seconds": 37.17
+   },
+   {
+    "mode": "plain",
+    "launch": 1755950456000000,
+    "tests": 1,
+    "seconds": 10.81
+   },
+   {
+    "mode": "plain",
+    "launch": 1774872000000000,
+    "tests": 268,
+    "seconds": 32.73
+   },
+   {
+    "mode": "plain",
+    "launch": 1755950462000000,
+    "tests": 1,
+    "seconds": 10.4
+   },
+   {
+    "mode": "plain",
+    "launch": 1798718400000000,
+    "tests": 268,
+    "seconds": 34.39
+   },
+   {
+    "mode": "observe",
+    "launch": 1835483400000000,
+    "tests": 1,
+    "seconds": 23.31
+   },
+   {
+    "mode": "observe",
+    "launch": 1811757602000000,
+    "tests": 1,
+    "seconds": 18.13
+   },
+   {
+    "mode": "observe",
+    "launch": 1907227096000001,
+    "tests": 1,
+    "seconds": 13.67
+   },
+   {
+    "mode": "observe",
+    "launch": 1811757602000000,
+    "tests": 1,
+    "seconds": 14.72
+   },
+   {
+    "mode": "observe",
+    "launch": 1811757602000000,
+    "tests": 1,
+    "seconds": 14.96
+   },
+   {
+    "mode": "observe",
+    "launch": 1811757602000000,
+    "tests": 1,
+    "seconds": 21.58
+   },
+   {
+    "mode": "observe",
+    "launch": 1811757602000000,
+    "tests": 1,
+    "seconds": 18.34
+   },
+   {
+    "mode": "observe",
+    "launch": 1798761602000000,
+    "tests": 1,
+    "seconds": 13.56
+   },
+   {
+    "mode": "observe",
+    "launch": 1806537602000000,
+    "tests": 1,
+    "seconds": 14.02
+   },
+   {
+    "mode": "observe",
+    "launch": 1809129602000000,
+    "tests": 1,
+    "seconds": 15.98
+   },
+   {
+    "mode": "observe",
+    "launch": 1810512002000000,
+    "tests": 1,
+    "seconds": 13.99
+   },
+   {
+    "mode": "observe",
+    "launch": 1811203202000000,
+    "tests": 1,
+    "seconds": 15.55
+   },
+   {
+    "mode": "observe",
+    "launch": 1811548802000000,
+    "tests": 1,
+    "seconds": 13.03
+   },
+   {
+    "mode": "observe",
+    "launch": 1811721602000000,
+    "tests": 1,
+    "seconds": 14.92
+   },
+   {
+    "mode": "observe",
+    "launch": 1811739602000000,
+    "tests": 1,
+    "seconds": 16.73
+   },
+   {
+    "mode": "observe",
+    "launch": 1811750402000000,
+    "tests": 1,
+    "seconds": 19.47
+   },
+   {
+    "mode": "observe",
+    "launch": 1811754002000000,
+    "tests": 1,
+    "seconds": 14.42
+   },
+   {
+    "mode": "observe",
+    "launch": 1811757560227451,
+    "tests": 1,
+    "seconds": 20.08
+   },
+   {
+    "mode": "observe",
+    "launch": 1867014026000000,
+    "tests": 7,
+    "seconds": 18.18
+   },
+   {
+    "mode": "observe",
+    "launch": 1767227461000000,
+    "tests": 13,
+    "seconds": 24.47
+   },
+   {
+    "mode": "observe",
+    "launch": 1755950468000000,
+    "tests": 13,
+    "seconds": 27.93
+   },
+   {
+    "mode": "observe",
+    "launch": 1910271639000000,
+    "tests": 4,
+    "seconds": 20.54
+   },
+   {
+    "mode": "observe",
+    "launch": 1780218039000000,
+    "tests": 4,
+    "seconds": 19.65
+   },
+   {
+    "mode": "observe",
+    "launch": 1835438438000000,
+    "tests": 4,
+    "seconds": 24.39
+   },
+   {
+    "mode": "observe",
+    "launch": 1780783238000000,
+    "tests": 4,
+    "seconds": 19.85
+   },
+   {
+    "mode": "observe",
+    "launch": 1867014036000000,
+    "tests": 5,
+    "seconds": 17.82
+   },
+   {
+    "mode": "observe",
+    "launch": 2071461673000000,
+    "tests": 7,
+    "seconds": 19.33
+   },
+   {
+    "mode": "observe",
+    "launch": 2071433561000000,
+    "tests": 5,
+    "seconds": 17.54
+   },
+   {
+    "mode": "observe",
+    "launch": 1798758040000000,
+    "tests": 4,
+    "seconds": 17.38
+   },
+   {
+    "mode": "plain",
+    "launch": 1811757524159117,
+    "tests": 1,
+    "seconds": 13.18
+   },
+   {
+    "mode": "plain",
+    "launch": 1811757608331450,
+    "tests": 1,
+    "seconds": 14.47
+   },
+   {
+    "mode": "plain",
+    "launch": 1811757608331450,
+    "tests": 1,
+    "seconds": 16.27
+   },
+   {
+    "mode": "plain",
+    "launch": 1811757608331450,
+    "tests": 1,
+    "seconds": 15.12
+   },
+   {
+    "mode": "plain",
+    "launch": 1907230678989474,
+    "tests": 1,
+    "seconds": 13.65
+   },
+   {
+    "mode": "plain",
+    "launch": 1907230695991727,
+    "tests": 1,
+    "seconds": 12.79
+   },
+   {
+    "mode": "plain",
+    "launch": 1907230695991727,
+    "tests": 1,
+    "seconds": 12.51
+   },
+   {
+    "mode": "plain",
+    "launch": 1907230695991727,
+    "tests": 1,
+    "seconds": 12.23
+   },
+   {
+    "mode": "plain",
+    "launch": 1811941200000000,
+    "tests": 1,
+    "seconds": 18.04
+   },
+   {
+    "mode": "plain",
+    "launch": 2071433520000000,
+    "tests": 1,
+    "seconds": 13.32
+   },
+   {
+    "mode": "plain",
+    "launch": 1755950371000000,
+    "tests": 248,
+    "seconds": 39.7
+   },
+   {
+    "mode": "plain",
+    "launch": 1755950371000000,
+    "tests": 7,
+    "seconds": 15.69
+   },
+   {
+    "mode": "plain",
+    "launch": 1755950371000000,
+    "tests": 7,
+    "seconds": 14.51
+   },
+   {
+    "mode": "plain",
+    "launch": 1755950371000000,
+    "tests": 7,
+    "seconds": 13.66
+   },
+   {
+    "mode": "plain",
+    "launch": 1755950371000000,
+    "tests": 7,
+    "seconds": 14.16
+   },
+   {
+    "mode": "plain",
+    "launch": 1755950371000000,
+    "tests": 7,
+    "seconds": 12.16
+   },
+   {
+    "mode": "plain",
+    "launch": 1755950371000000,
+    "tests": 7,
+    "seconds": 12.21
+   },
+   {
+    "mode": "plain",
+    "launch": 1755950371000000,
+    "tests": 7,
+    "seconds": 12.71
+   },
+   {
+    "mode": "plain",
+    "launch": 1755950371000000,
+    "tests": 7,
+    "seconds": 11.7
+   },
+   {
+    "mode": "plain",
+    "launch": 1755950371000000,
+    "tests": 6,
+    "seconds": 11.7
+   },
+   {
+    "mode": "plain",
+    "launch": 1755950371000000,
+    "tests": 6,
+    "seconds": 11.45
+   },
+   {
+    "mode": "plain",
+    "launch": 1755950371000000,
+    "tests": 6,
+    "seconds": 11.71
+   },
+   {
+    "mode": "plain",
+    "launch": 1755950412000000,
+    "tests": 1,
+    "seconds": 9.95
+   },
+   {
+    "mode": "plain",
+    "launch": 1798757996000000,
+    "tests": 1,
+    "seconds": 12.77
+   }
+  ],
+  "wall": 2343.6
+ },
+ "text": "2 of 377 tests will change outcome before 2035-08-23:\n\ntests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]\n    passed now, FAILS some time after 2027-05-31 09:59:26 and before 2027-05-31 10:00:06 UTC\n    because of code that cannot be followed: found by trial (7 clock readings by native code)\n    error   tests/test_client_functional.py:5535: AssertionError: Expected 12 cookies in jar, got 2\n    confirmed by untouched runs before and after\n\ntests/test_cookiejar.py::test_update_cookies_from_headers_with_attributes\n    passed now, FAILS from 2030-06-09 10:18:14 UTC\n    because now < 1907230694  (aiohttp/cookiejar.py:193)\n    error   tests/test_cookiejar.py:1316: assert 3 == 4\n    confirmed by untouched runs before and after\n\nWhat this rests on (377 tests):\n     45  never look at the clock, or only to measure durations\n     26  look at the date, and every instant of the period is accounted for\n      5  look at the date, 0% of the period accounted for on average\n    301  give the time to code that cannot be followed: only sampled\nWhatever could not be computed was also run, untouched, at up to 29 other dates.\n50 observed and 60 untouched runs, 2337 s (one run of the suite: 32 s)",
+ "plus16": [
+  "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]",
+  "tests/test_cookiejar.py::test_update_cookies_from_headers_with_attributes"
+ ],
+ "spaced": {
+  "2025-09-28T15:54:10.693069+00:00": [],
+  "2025-11-03T19:48:21.386138+00:00": [],
+  "2025-12-09T23:42:32.079207+00:00": [],
+  "2026-01-15T03:36:42.772277+00:00": [],
+  "2026-02-20T07:30:53.465346+00:00": [],
+  "2026-03-28T11:25:04.158415+00:00": [],
+  "2026-05-03T15:19:14.851485+00:00": [],
+  "2026-06-08T19:13:25.544554+00:00": [],
+  "2026-07-14T23:07:36.237623+00:00": [],
+  "2026-08-20T03:01:46.930693+00:00": [],
+  "2026-09-25T06:55:57.623762+00:00": [],
+  "2026-10-31T10:50:08.316831+00:00": [],
+  "2026-12-06T14:44:19.009900+00:00": [],
+  "2027-01-11T18:38:29.702970+00:00": [],
+  "2027-02-16T22:32:40.396039+00:00": [],
+  "2027-03-25T02:26:51.089108+00:00": [],
+  "2027-04-30T06:21:01.782178+00:00": [],
+  "2027-06-05T10:15:12.475247+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]"
+  ],
+  "2027-07-11T14:09:23.168316+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]"
+  ],
+  "2027-08-16T18:03:33.861386+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]"
+  ],
+  "2027-09-21T21:57:44.554455+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]"
+  ],
+  "2027-10-28T01:51:55.247524+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]"
+  ],
+  "2027-12-03T05:46:05.940594+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]"
+  ],
+  "2028-01-08T09:40:16.633663+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]"
+  ],
+  "2028-02-13T13:34:27.326732+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]"
+  ],
+  "2028-03-20T17:28:38.019801+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]"
+  ],
+  "2028-04-25T21:22:48.712871+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]"
+  ],
+  "2028-06-01T01:16:59.405940+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]"
+  ],
+  "2028-07-07T05:11:10.099009+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]"
+  ],
+  "2028-08-12T09:05:20.792079+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]"
+  ],
+  "2028-09-17T12:59:31.485148+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]"
+  ],
+  "2028-10-23T16:53:42.178217+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]"
+  ],
+  "2028-11-28T20:47:52.871287+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]"
+  ],
+  "2029-01-04T00:42:03.564356+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]"
+  ],
+  "2029-02-09T04:36:14.257425+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]"
+  ],
+  "2029-03-17T08:30:24.950495+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]"
+  ],
+  "2029-04-22T12:24:35.643564+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]"
+  ],
+  "2029-05-28T16:18:46.336633+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]"
+  ],
+  "2029-07-03T20:12:57.029702+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]"
+  ],
+  "2029-08-09T00:07:07.722772+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]"
+  ],
+  "2029-09-14T04:01:18.415841+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]"
+  ],
+  "2029-10-20T07:55:29.108910+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]"
+  ],
+  "2029-11-25T11:49:39.801980+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]"
+  ],
+  "2029-12-31T15:43:50.495049+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]"
+  ],
+  "2030-02-05T19:38:01.188118+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]"
+  ],
+  "2030-03-13T23:32:11.881188+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]"
+  ],
+  "2030-04-19T03:26:22.574257+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]"
+  ],
+  "2030-05-25T07:20:33.267326+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]"
+  ],
+  "2030-06-30T11:14:43.960396+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]",
+   "tests/test_cookiejar.py::test_update_cookies_from_headers_with_attributes"
+  ],
+  "2030-08-05T15:08:54.653465+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]",
+   "tests/test_cookiejar.py::test_update_cookies_from_headers_with_attributes"
+  ],
+  "2030-09-10T19:03:05.346534+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]",
+   "tests/test_cookiejar.py::test_update_cookies_from_headers_with_attributes"
+  ],
+  "2030-10-16T22:57:16.039603+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]",
+   "tests/test_cookiejar.py::test_update_cookies_from_headers_with_attributes"
+  ],
+  "2030-11-22T02:51:26.732673+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]",
+   "tests/test_cookiejar.py::test_update_cookies_from_headers_with_attributes"
+  ],
+  "2030-12-28T06:45:37.425742+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]",
+   "tests/test_cookiejar.py::test_update_cookies_from_headers_with_attributes"
+  ],
+  "2031-02-02T10:39:48.118811+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]",
+   "tests/test_cookiejar.py::test_update_cookies_from_headers_with_attributes"
+  ],
+  "2031-03-10T14:33:58.811881+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]",
+   "tests/test_cookiejar.py::test_update_cookies_from_headers_with_attributes"
+  ],
+  "2031-04-15T18:28:09.504950+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]",
+   "tests/test_cookiejar.py::test_update_cookies_from_headers_with_attributes"
+  ],
+  "2031-05-21T22:22:20.198019+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]",
+   "tests/test_cookiejar.py::test_update_cookies_from_headers_with_attributes"
+  ],
+  "2031-06-27T02:16:30.891089+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]",
+   "tests/test_cookiejar.py::test_update_cookies_from_headers_with_attributes"
+  ],
+  "2031-08-02T06:10:41.584158+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]",
+   "tests/test_cookiejar.py::test_update_cookies_from_headers_with_attributes"
+  ],
+  "2031-09-07T10:04:52.277227+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]",
+   "tests/test_cookiejar.py::test_update_cookies_from_headers_with_attributes"
+  ],
+  "2031-10-13T13:59:02.970297+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]",
+   "tests/test_cookiejar.py::test_update_cookies_from_headers_with_attributes"
+  ],
+  "2031-11-18T17:53:13.663366+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]",
+   "tests/test_cookiejar.py::test_update_cookies_from_headers_with_attributes"
+  ],
+  "2031-12-24T21:47:24.356435+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]",
+   "tests/test_cookiejar.py::test_update_cookies_from_headers_with_attributes"
+  ],
+  "2032-01-30T01:41:35.049504+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]",
+   "tests/test_cookiejar.py::test_update_cookies_from_headers_with_attributes"
+  ],
+  "2032-03-06T05:35:45.742574+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]",
+   "tests/test_cookiejar.py::test_update_cookies_from_headers_with_attributes"
+  ],
+  "2032-04-11T09:29:56.435643+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]",
+   "tests/test_cookiejar.py::test_update_cookies_from_headers_with_attributes"
+  ],
+  "2032-05-17T13:24:07.128712+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]",
+   "tests/test_cookiejar.py::test_update_cookies_from_headers_with_attributes"
+  ],
+  "2032-06-22T17:18:17.821782+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]",
+   "tests/test_cookiejar.py::test_update_cookies_from_headers_with_attributes"
+  ],
+  "2032-07-28T21:12:28.514851+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]",
+   "tests/test_cookiejar.py::test_update_cookies_from_headers_with_attributes"
+  ],
+  "2032-09-03T01:06:39.207920+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]",
+   "tests/test_cookiejar.py::test_update_cookies_from_headers_with_attributes"
+  ],
+  "2032-10-09T05:00:49.900990+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]",
+   "tests/test_cookiejar.py::test_update_cookies_from_headers_with_attributes"
+  ],
+  "2032-11-14T08:55:00.594059+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]",
+   "tests/test_cookiejar.py::test_update_cookies_from_headers_with_attributes"
+  ],
+  "2032-12-20T12:49:11.287128+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]",
+   "tests/test_cookiejar.py::test_update_cookies_from_headers_with_attributes"
+  ],
+  "2033-01-25T16:43:21.980198+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]",
+   "tests/test_cookiejar.py::test_update_cookies_from_headers_with_attributes"
+  ],
+  "2033-03-02T20:37:32.673267+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]",
+   "tests/test_cookiejar.py::test_update_cookies_from_headers_with_attributes"
+  ],
+  "2033-04-08T00:31:43.366336+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]",
+   "tests/test_cookiejar.py::test_update_cookies_from_headers_with_attributes"
+  ],
+  "2033-05-14T04:25:54.059405+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]",
+   "tests/test_cookiejar.py::test_update_cookies_from_headers_with_attributes"
+  ],
+  "2033-06-19T08:20:04.752475+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]",
+   "tests/test_cookiejar.py::test_update_cookies_from_headers_with_attributes"
+  ],
+  "2033-07-25T12:14:15.445544+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]",
+   "tests/test_cookiejar.py::test_update_cookies_from_headers_with_attributes"
+  ],
+  "2033-08-30T16:08:26.138613+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]",
+   "tests/test_cookiejar.py::test_update_cookies_from_headers_with_attributes"
+  ],
+  "2033-10-05T20:02:36.831683+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]",
+   "tests/test_cookiejar.py::test_update_cookies_from_headers_with_attributes"
+  ],
+  "2033-11-10T23:56:47.524752+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]",
+   "tests/test_cookiejar.py::test_update_cookies_from_headers_with_attributes"
+  ],
+  "2033-12-17T03:50:58.217821+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]",
+   "tests/test_cookiejar.py::test_update_cookies_from_headers_with_attributes"
+  ],
+  "2034-01-22T07:45:08.910891+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]",
+   "tests/test_cookiejar.py::test_update_cookies_from_headers_with_attributes"
+  ],
+  "2034-02-27T11:39:19.603960+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]",
+   "tests/test_cookiejar.py::test_update_cookies_from_headers_with_attributes"
+  ],
+  "2034-04-04T15:33:30.297029+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]",
+   "tests/test_cookiejar.py::test_update_cookies_from_headers_with_attributes"
+  ],
+  "2034-05-10T19:27:40.990099+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]",
+   "tests/test_cookiejar.py::test_update_cookies_from_headers_with_attributes"
+  ],
+  "2034-06-15T23:21:51.683168+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]",
+   "tests/test_cookiejar.py::test_update_cookies_from_headers_with_attributes"
+  ],
+  "2034-07-22T03:16:02.376237+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]",
+   "tests/test_cookiejar.py::test_update_cookies_from_headers_with_attributes"
+  ],
+  "2034-08-27T07:10:13.069306+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]",
+   "tests/test_cookiejar.py::test_update_cookies_from_headers_with_attributes"
+  ],
+  "2034-10-02T11:04:23.762376+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]",
+   "tests/test_cookiejar.py::test_update_cookies_from_headers_with_attributes"
+  ],
+  "2034-11-07T14:58:34.455445+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]",
+   "tests/test_cookiejar.py::test_update_cookies_from_headers_with_attributes"
+  ],
+  "2034-12-13T18:52:45.148514+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]",
+   "tests/test_cookiejar.py::test_update_cookies_from_headers_with_attributes"
+  ],
+  "2035-01-18T22:46:55.841584+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]",
+   "tests/test_cookiejar.py::test_update_cookies_from_headers_with_attributes"
+  ],
+  "2035-02-24T02:41:06.534653+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]",
+   "tests/test_cookiejar.py::test_update_cookies_from_headers_with_attributes"
+  ],
+  "2035-04-01T06:35:17.227722+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]",
+   "tests/test_cookiejar.py::test_update_cookies_from_headers_with_attributes"
+  ],
+  "2035-05-07T10:29:27.920792+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]",
+   "tests/test_cookiejar.py::test_update_cookies_from_headers_with_attributes"
+  ],
+  "2035-06-12T14:23:38.613861+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]",
+   "tests/test_cookiejar.py::test_update_cookies_from_headers_with_attributes"
+  ],
+  "2035-07-18T18:17:49.306930+00:00": [
+   "tests/test_client_functional.py::test_amazon_like_cookie_scenario[pyloop]",
+   "tests/test_cookiejar.py::test_update_cookies_from_headers_with_attributes"
+  ]
+ }
+}

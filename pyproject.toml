@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "doomsdate"
+version = "0.1.0"
+description = "Computes the exact future instants at which a Python program will change its behaviour, or break, because of the clock."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+keywords = ["time", "clock", "datetime", "cache", "ttl", "testing", "date bomb", "time bomb", "flaky"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Framework :: Pytest",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Software Development :: Testing",
+]
+
+[project.urls]
+Homepage = "https://github.com/zakariagharzouli/doomsdate"
+Issues = "https://github.com/zakariagharzouli/doomsdate/issues"
+
+[project.scripts]
+doomsdate = "doomsdate.cli:main"
+
+[project.optional-dependencies]
+test = ["pytest>=7", "time-machine>=2.15", "freezegun>=1.4", "tzdata"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+doomsdate = ["shim.c", "py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 110

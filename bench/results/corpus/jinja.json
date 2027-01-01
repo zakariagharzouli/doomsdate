@@ -1,0 +1,165 @@
+{
+ "name": "jinja",
+ "repo": "pallets/jinja",
+ "commit": "b09c8735acaa4c2672efd24a254c417c161c0ded",
+ "scan": {
+  "from": "2027-01-01T15:14:41.813101+00:00",
+  "to": "2037-01-01T01:26:41.813101+00:00",
+  "tests": 911,
+  "failing_today": 0,
+  "changes": [],
+  "fail_when_an_instant_passes_during_the_test": [],
+  "never_look_at_the_clock": 904,
+  "proved_over_whole_period": 0,
+  "partially_proved": {},
+  "sampled_only": {
+   "tests/test_filters.py::TestFilter::test_random": "depends on values drawn at random",
+   "tests/test_loader.py::TestFileSystemLoader::test_caches_template_based_on_mtime": "passed to native code at test_loader.py:156",
+   "tests/test_utils.py::TestLoremIpsum::test_lorem_ipsum_markup": "depends on values drawn at random",
+   "tests/test_utils.py::TestLoremIpsum::test_lorem_ipsum_html": "depends on values drawn at random",
+   "tests/test_utils.py::TestLoremIpsum::test_lorem_ipsum_n": "depends on values drawn at random",
+   "tests/test_utils.py::TestLoremIpsum::test_lorem_ipsum_min": "depends on values drawn at random",
+   "tests/test_utils.py::TestLoremIpsum::test_lorem_ipsum_max": "depends on values drawn at random"
+  },
+  "not_followable": {},
+  "unstable": [],
+  "runs": {
+   "observe": 9,
+   "plain": 5
+  },
+  "seconds": 48.5,
+  "suite_seconds": 2.6,
+  "log": [
+   {
+    "mode": "plain",
+    "launch": null,
+    "tests": null,
+    "seconds": 2.63
+   },
+   {
+    "mode": "observe",
+    "launch": null,
+    "tests": null,
+    "seconds": 14.02
+   },
+   {
+    "mode": "observe",
+    "launch": 1830299400000000,
+    "tests": 7,
+    "seconds": 4.07
+   },
+   {
+    "mode": "observe",
+    "launch": 1835438400000000,
+    "tests": 7,
+    "seconds": 3.75
+   },
+   {
+    "mode": "observe",
+    "launch": 1867014000000000,
+    "tests": 7,
+    "seconds": 4.38
+   },
+   {
+    "mode": "observe",
+    "launch": 1861916400000000,
+    "tests": 7,
+    "seconds": 4.77
+   },
+   {
+    "mode": "observe",
+    "launch": 1843376400000000,
+    "tests": 7,
+    "seconds": 3.29
+   },
+   {
+    "mode": "observe",
+    "launch": 1843941600000000,
+    "tests": 7,
+    "seconds": 3.25
+   },
+   {
+    "mode": "observe",
+    "launch": 1973430000000000,
+    "tests": 7,
+    "seconds": 3.43
+   },
+   {
+    "mode": "observe",
+    "launch": 2114299601813101,
+    "tests": 7,
+    "seconds": 4.91
+   },
+   {
+    "mode": "plain",
+    "launch": 1818380404448952,
+    "tests": null,
+    "seconds": 2.37
+   },
+   {
+    "mode": "plain",
+    "launch": 1883678343476354,
+    "tests": null,
+    "seconds": 2.45
+   },
+   {
+    "mode": "plain",
+    "launch": 1983564119430346,
+    "tests": null,
+    "seconds": 2.65
+   },
+   {
+    "mode": "plain",
+    "launch": 2062392347959454,
+    "tests": null,
+    "seconds": 2.42
+   }
+  ],
+  "wall": 48.6
+ },
+ "text": "No test was found to change outcome before 2037-01-01.\n\nWhat this rests on (911 tests):\n    904  never look at the clock, or only to measure durations\n      6  depend on chance: what is computed only holds for the values drawn that day, so sampled as well\n      1  give the time to code that cannot be followed: only sampled\n9 observed and 1 untouched runs, 48 s (one run of the suite: 3 s)",
+ "checks": [
+  {
+   "date": "2027-08-16T01:40:04.448952+00:00",
+   "seconds": 2.4,
+   "tests": 911,
+   "predicted": 904,
+   "wrong": [],
+   "opaque": 7,
+   "opaque_wrong": [],
+   "failing": []
+  },
+  {
+   "date": "2029-09-09T19:59:03.476354+00:00",
+   "seconds": 2.5,
+   "tests": 911,
+   "predicted": 904,
+   "wrong": [],
+   "opaque": 7,
+   "opaque_wrong": [],
+   "failing": []
+  },
+  {
+   "date": "2032-11-08T22:01:59.430346+00:00",
+   "seconds": 2.7,
+   "tests": 911,
+   "predicted": 904,
+   "wrong": [],
+   "opaque": 7,
+   "opaque_wrong": [],
+   "failing": []
+  },
+  {
+   "date": "2035-05-10T06:45:47.959454+00:00",
+   "seconds": 2.5,
+   "tests": 911,
+   "predicted": 904,
+   "wrong": [],
+   "opaque": 7,
+   "opaque_wrong": [],
+   "failing": []
+  }
+ ],
+ "found_by_sampling": {},
+ "total_seconds": 58.7
+}

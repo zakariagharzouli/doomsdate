@@ -1,0 +1,7 @@
+{
+ "name": "holidays-2019",
+ "repo": "vacanza/holidays",
+ "fix": "e768cd2",
+ "said": "Fix tests in 2020",
+ "impossible": "RuntimeError: the project only ran on Python 2 at that commit (literals such as 06)\n"
+}

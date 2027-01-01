@@ -1,0 +1,468 @@
+{
+ "name": "trustme",
+ "repo": "python-trio/trustme",
+ "fix": "044d554",
+ "said": "broke tests […] when running after 2038-01-01",
+ "repaired": "2023-08-16T21:46:03+04:00",
+ "from": "2023-02-17T12:00:00+04:00",
+ "touched": [
+  "newsfragments/620.feature.rst",
+  "src/trustme/__init__.py"
+ ],
+ "scan": {
+  "from": "2023-02-17T08:00:00+00:00",
+  "to": "2040-02-17T10:56:24+00:00",
+  "tests": 27,
+  "failing_today": 0,
+  "changes": [
+   {
+    "test": "tests/test_trustme.py::test_basics[KeyType.ECDSA-EC]",
+    "from": "2038-01-01T00:00:00.000001+00:00",
+    "between": [
+     "2037-12-31T23:59:59.996708+00:00",
+     "2037-12-31T23:59:59.996255+00:00"
+    ],
+    "until": null,
+    "over_by": null,
+    "before": "passed",
+    "after": "failed",
+    "exact": true,
+    "confirmed": true,
+    "condition": "now <= 2038-01-01 00:00:00",
+    "file": "retro/trustme/tests/test_trustme.py",
+    "line": 82,
+    "function": "test_basics",
+    "error": "retro/trustme/tests/test_trustme.py:82: assert datetime.datetime(2038, 1, 1, 0, 0, 2, 395528) <= datetime.datetime(2038, 1, 1, 0, 0)\n +  where datetime.datetime(2038, 1, 1, 0, 0) = <Certificate(subject=<Name(O=trustme v1.1.0\\+dev,OU=Testing CA #eoUExdb-2MRtz2va)>, ...)>.not_valid_after",
+    "failing_share": 0.125212,
+    "stretches": 1,
+    "all_known": false,
+    "by_chance_before": false
+   },
+   {
+    "test": "tests/test_trustme.py::test_basics[KeyType.RSA-RSA]",
+    "from": "2038-01-01T00:00:00.000001+00:00",
+    "between": [
+     "2037-12-31T23:59:59.967625+00:00",
+     "2037-12-31T23:59:59.910023+00:00"
+    ],
+    "until": null,
+    "over_by": null,
+    "before": "passed",
+    "after": "failed",
+    "exact": true,
+    "confirmed": true,
+    "condition": "now <= 2038-01-01 00:00:00",
+    "file": "retro/trustme/tests/test_trustme.py",
+    "line": 82,
+    "function": "test_basics",
+    "error": "retro/trustme/tests/test_trustme.py:82: assert datetime.datetime(2038, 1, 1, 0, 0, 2, 329759) <= datetime.datetime(2038, 1, 1, 0, 0)\n +  where datetime.datetime(2038, 1, 1, 0, 0) = <Certificate(subject=<Name(O=trustme v1.1.0\\+dev,OU=Testing CA #UYVp1z2H96UarcK1)>, ...)>.not_valid_after",
+    "failing_share": 0.125212,
+    "stretches": 1,
+    "all_known": false,
+    "by_chance_before": false
+   },
+   {
+    "test": "tests/test_trustme.py::test_stdlib_end_to_end[KeyType.RSA]",
+    "from": "2038-01-01T00:00:02.450289+00:00",
+    "between": [
+     "2037-12-31T23:59:53.238322+00:00",
+     "2038-01-01T00:00:02.450289+00:00"
+    ],
+    "until": null,
+    "over_by": null,
+    "before": "passed",
+    "after": "failed",
+    "exact": false,
+    "confirmed": true,
+    "condition": " (2397 clock readings by native code)",
+    "file": "",
+    "line": 0,
+    "function": "",
+    "error": "/usr/lib/python3.11/ssl.py:1395: ssl.SSLCertVerificationError: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificate has expired (_ssl.c:1018)",
+    "failing_share": 0.0,
+    "stretches": 1,
+    "all_known": false,
+    "by_chance_before": false
+   },
+   {
+    "test": "tests/test_trustme.py::test_stdlib_end_to_end[KeyType.ECDSA]",
+    "from": "2038-01-01T00:00:02.716321+00:00",
+    "between": [
+     "2037-12-31T23:59:53.777884+00:00",
+     "2038-01-01T00:00:02.716321+00:00"
+    ],
+    "until": null,
+    "over_by": null,
+    "before": "passed",
+    "after": "failed",
+    "exact": false,
+    "confirmed": true,
+    "condition": " (64 clock readings by native code)",
+    "file": "",
+    "line": 0,
+    "function": "",
+    "error": "/usr/lib/python3.11/ssl.py:1395: ssl.SSLCertVerificationError: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificate has expired (_ssl.c:1018)",
+    "failing_share": 0.0,
+    "stretches": 1,
+    "all_known": false,
+    "by_chance_before": false
+   },
+   {
+    "test": "tests/test_trustme.py::test_pyopenssl_end_to_end[KeyType.RSA]",
+    "from": "2038-01-01T00:00:02.825902+00:00",
+    "between": [
+     "2037-12-31T23:59:53.839961+00:00",
+     "2038-01-01T00:00:02.825902+00:00"
+    ],
+    "until": null,
+    "over_by": null,
+    "before": "passed",
+    "after": "failed",
+    "exact": false,
+    "confirmed": true,
+    "condition": " (2130 clock readings by native code)",
+    "file": "",
+    "line": 0,
+    "function": "",
+    "error": "retro/trustme.venv/lib/python3.11/site-packages/OpenSSL/_util.py:57: OpenSSL.SSL.Error: [('SSL routines', '', 'certificate verify failed')]",
+    "failing_share": 0.0,
+    "stretches": 1,
+    "all_known": false,
+    "by_chance_before": false
+   },
+   {
+    "test": "tests/test_trustme.py::test_pyopenssl_end_to_end[KeyType.ECDSA]",
+    "from": "2038-01-01T00:00:03.085304+00:00",
+    "between": [
+     "2037-12-31T23:59:54.207469+00:00",
+     "2038-01-01T00:00:03.085304+00:00"
+    ],
+    "until": null,
+    "over_by": null,
+    "before": "passed",
+    "after": "failed",
+    "exact": false,
+    "confirmed": true,
+    "condition": " (198 clock readings by native code)",
+    "file": "",
+    "line": 0,
+    "function": "",
+    "error": "retro/trustme.venv/lib/python3.11/site-packages/OpenSSL/_util.py:57: OpenSSL.SSL.Error: [('SSL routines', '', 'certificate verify failed')]",
+    "failing_share": 0.0,
+    "stretches": 1,
+    "all_known": false,
+    "by_chance_before": false
+   }
+  ],
+  "fail_when_an_instant_passes_during_the_test": [],
+  "never_look_at_the_clock": 4,
+  "proved_over_whole_period": 0,
+  "partially_proved": {},
+  "sampled_only": {
+   "tests/test_cli.py::test_trustme_cli": "9 clock readings by native code",
+   "tests/test_cli.py::test_trustme_cli_e2e": "1 processes started",
+   "tests/test_cli.py::test_trustme_cli_directory": "4 clock readings by native code",
+   "tests/test_cli.py::test_trustme_cli_identities": "4 clock readings by native code",
+   "tests/test_cli.py::test_trustme_cli_common_name": "4 clock readings by native code",
+   "tests/test_cli.py::test_trustme_cli_expires_on": "4 clock readings by native code",
+   "tests/test_cli.py::test_trustme_cli_quiet": "4 clock readings by native code",
+   "tests/test_trustme.py::test_basics[KeyType.RSA-RSA]": "401 clock readings by native code",
+   "tests/test_trustme.py::test_basics[KeyType.ECDSA-EC]": "2 clock readings by native code",
+   "tests/test_trustme.py::test_ca_custom_names": "2 clock readings by native code",
+   "tests/test_trustme.py::test_issue_cert_custom_names": "4 clock readings by native code",
+   "tests/test_trustme.py::test_issue_cert_custom_not_after": "4 clock readings by native code",
+   "tests/test_trustme.py::test_intermediate": "6 clock readings by native code",
+   "tests/test_trustme.py::test_path_length": "20 clock readings by native code",
+   "tests/test_trustme.py::test_unrecognized_context_type": "4 clock readings by native code",
+   "tests/test_trustme.py::test_ca_from_pem": "4 clock readings by native code",
+   "tests/test_trustme.py::test_stdlib_end_to_end[KeyType.RSA]": "2397 clock readings by native code",
+   "tests/test_trustme.py::test_stdlib_end_to_end[KeyType.ECDSA]": "64 clock readings by native code",
+   "tests/test_trustme.py::test_pyopenssl_end_to_end[KeyType.RSA]": "2130 clock readings by native code",
+   "tests/test_trustme.py::test_pyopenssl_end_to_end[KeyType.ECDSA]": "198 clock readings by native code",
+   "tests/test_trustme.py::test_identity_variants": "37 clock readings by native code",
+   "tests/test_trustme.py::test_backcompat": "4 clock readings by native code",
+   "tests/test_trustme.py::test_CN": "9 clock readings by native code"
+  },
+  "not_followable": {},
+  "unstable": [],
+  "runs": {
+   "observe": 16,
+   "plain": 17
+  },
+  "seconds": 42.9,
+  "suite_seconds": 1.3,
+  "log": [
+   {
+    "mode": "plain",
+    "launch": 1676620800000000,
+    "tests": null,
+    "seconds": 1.32
+   },
+   {
+    "mode": "observe",
+    "launch": 1676620800000000,
+    "tests": null,
+    "seconds": 2.23
+   },
+   {
+    "mode": "plain",
+    "launch": 2145916802000000,
+    "tests": 2,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 1676620800000000,
+    "tests": 2,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 2145916802000000,
+    "tests": 2,
+    "seconds": 0.42
+   },
+   {
+    "mode": "plain",
+    "launch": 2145916802000000,
+    "tests": 2,
+    "seconds": 0.42
+   },
+   {
+    "mode": "observe",
+    "launch": 2145916802000000,
+    "tests": 2,
+    "seconds": 0.67
+   },
+   {
+    "mode": "observe",
+    "launch": 1704069000000000,
+    "tests": 23,
+    "seconds": 2.23
+   },
+   {
+    "mode": "observe",
+    "launch": 1709208000000000,
+    "tests": 23,
+    "seconds": 2.27
+   },
+   {
+    "mode": "observe",
+    "launch": 1740783600000000,
+    "tests": 23,
+    "seconds": 2.27
+   },
+   {
+    "mode": "observe",
+    "launch": 1735686000000000,
+    "tests": 23,
+    "seconds": 2.43
+   },
+   {
+    "mode": "observe",
+    "launch": 1717146000000000,
+    "tests": 23,
+    "seconds": 2.32
+   },
+   {
+    "mode": "observe",
+    "launch": 1717711200000000,
+    "tests": 23,
+    "seconds": 2.18
+   },
+   {
+    "mode": "observe",
+    "launch": 2147601600000000,
+    "tests": 23,
+    "seconds": 1.82
+   },
+   {
+    "mode": "plain",
+    "launch": 1676620800000000,
+    "tests": 4,
+    "seconds": 1.07
+   },
+   {
+    "mode": "observe",
+    "launch": 1941807600000000,
+    "tests": 23,
+    "seconds": 2.12
+   },
+   {
+    "mode": "observe",
+    "launch": 2213071200000000,
+    "tests": 23,
+    "seconds": 1.92
+   },
+   {
+    "mode": "observe",
+    "launch": 2213002584000000,
+    "tests": 23,
+    "seconds": 1.92
+   },
+   {
+    "mode": "observe",
+    "launch": 2051222402000000,
+    "tests": 4,
+    "seconds": 1.62
+   },
+   {
+    "mode": "observe",
+    "launch": 2114380802000000,
+    "tests": 4,
+    "seconds": 1.97
+   },
+   {
+    "mode": "observe",
+    "launch": 2145916802000000,
+    "tests": 4,
+    "seconds": 1.27
+   },
+   {
+    "mode": "observe",
+    "launch": 2145916792769935,
+    "tests": 4,
+    "seconds": 1.57
+   },
+   {
+    "mode": "plain",
+    "launch": 2145916791018423,
+    "tests": 2,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 2145916801996255,
+    "tests": 2,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 2145916801996255,
+    "tests": 2,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 2145916801996255,
+    "tests": 2,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 2145916783008257,
+    "tests": 4,
+    "seconds": 0.97
+   },
+   {
+    "mode": "plain",
+    "launch": 2145916805085304,
+    "tests": 4,
+    "seconds": 0.87
+   },
+   {
+    "mode": "plain",
+    "launch": 2145916805085304,
+    "tests": 4,
+    "seconds": 0.82
+   },
+   {
+    "mode": "plain",
+    "launch": 2145916805085304,
+    "tests": 4,
+    "seconds": 0.87
+   },
+   {
+    "mode": "plain",
+    "launch": 2146114800000000,
+    "tests": 4,
+    "seconds": 0.87
+   },
+   {
+    "mode": "plain",
+    "launch": 2146093200000000,
+    "tests": 2,
+    "seconds": 0.47
+   },
+   {
+    "mode": "plain",
+    "launch": 2213002584000000,
+    "tests": 6,
+    "seconds": 1.17
+   }
+  ],
+  "wall": 43.0
+ },
+ "text": "6 of 27 tests will change outcome before 2040-02-17:\n\ntests/test_trustme.py::test_basics[KeyType.ECDSA-EC]\n    passed now, FAILS from 2038-01-01 00:00:00 UTC\n    because now <= 2038-01-01 00:00:00  (tests/test_trustme.py:82)\n    error   tests/test_trustme.py:82: assert datetime.datetime(2038, 1, 1, 0, 0, 2, 395528) <= datetime.datetime(2038, 1, 1, 0, 0)\n    confirmed by untouched runs before and after\n\ntests/test_trustme.py::test_basics[KeyType.RSA-RSA]\n    passed now, FAILS from 2038-01-01 00:00:00 UTC\n    because now <= 2038-01-01 00:00:00  (tests/test_trustme.py:82)\n    error   tests/test_trustme.py:82: assert datetime.datetime(2038, 1, 1, 0, 0, 2, 329759) <= datetime.datetime(2038, 1, 1, 0, 0)\n    confirmed by untouched runs before and after\n\ntests/test_trustme.py::test_stdlib_end_to_end[KeyType.RSA]\n    passed now, FAILS some time after 2037-12-31 23:59:53 and before 2038-01-01 00:00:02 UTC\n    because of code that cannot be followed: found by trial (2397 clock readings by native code)\n    error   /usr/lib/python3.11/ssl.py:1395: ssl.SSLCertVerificationError: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificate has expired (_ssl.c:1018)\n    confirmed by untouched runs before and after\n\ntests/test_trustme.py::test_stdlib_end_to_end[KeyType.ECDSA]\n    passed now, FAILS some time after 2037-12-31 23:59:53 and before 2038-01-01 00:00:02 UTC\n    because of code that cannot be followed: found by trial (64 clock readings by native code)\n    error   /usr/lib/python3.11/ssl.py:1395: ssl.SSLCertVerificationError: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificate has expired (_ssl.c:1018)\n    confirmed by untouched runs before and after\n\ntests/test_trustme.py::test_pyopenssl_end_to_end[KeyType.RSA]\n    passed now, FAILS some time after 2037-12-31 23:59:53 and before 2038-01-01 00:00:02 UTC\n    because of code that cannot be followed: found by trial (2130 clock readings by native code)\n    error   retro/trustme.venv/lib/python3.11/site-packages/OpenSSL/_util.py:57: OpenSSL.SSL.Error: [('SSL routines', '', 'certifica\n    confirmed by untouched runs before and after\n\ntests/test_trustme.py::test_pyopenssl_end_to_end[KeyType.ECDSA]\n    passed now, FAILS some time after 2037-12-31 23:59:54 and before 2038-01-01 00:00:03 UTC\n    because of code that cannot be followed: found by trial (198 clock readings by native code)\n    error   retro/trustme.venv/lib/python3.11/site-packages/OpenSSL/_util.py:57: OpenSSL.SSL.Error: [('SSL routines', '', 'certifica\n    confirmed by untouched runs before and after\n\nWhat this rests on (27 tests):\n      4  never look at the clock, or only to measure durations\n     23  give the time to code that cannot be followed: only sampled\nWhatever could not be computed was also run, untouched, at up to 1 other dates.\n16 observed and 17 untouched runs, 43 s (one run of the suite: 1 s)",
+ "plus16": [
+  "tests/test_trustme.py::test_basics[KeyType.ECDSA-EC]",
+  "tests/test_trustme.py::test_basics[KeyType.RSA-RSA]",
+  "tests/test_trustme.py::test_pyopenssl_end_to_end[KeyType.ECDSA]",
+  "tests/test_trustme.py::test_pyopenssl_end_to_end[KeyType.RSA]",
+  "tests/test_trustme.py::test_stdlib_end_to_end[KeyType.ECDSA]",
+  "tests/test_trustme.py::test_stdlib_end_to_end[KeyType.RSA]"
+ ],
+ "spaced": {
+  "2023-08-18T22:54:36+00:00": [],
+  "2024-02-17T13:49:12+00:00": [],
+  "2024-08-18T04:43:48+00:00": [],
+  "2025-02-16T19:38:24+00:00": [],
+  "2025-08-18T10:33:00+00:00": [],
+  "2026-02-17T01:27:36+00:00": [],
+  "2026-08-18T16:22:12+00:00": [],
+  "2027-02-17T07:16:48+00:00": [],
+  "2027-08-18T22:11:24+00:00": [],
+  "2028-02-17T13:06:00+00:00": [],
+  "2028-08-18T04:00:36+00:00": [],
+  "2029-02-16T18:55:12+00:00": [],
+  "2029-08-18T09:49:48+00:00": [],
+  "2030-02-17T00:44:24+00:00": [],
+  "2030-08-18T15:39:00+00:00": [],
+  "2031-02-17T06:33:36+00:00": [],
+  "2031-08-18T21:28:12+00:00": [],
+  "2032-02-17T12:22:48+00:00": [],
+  "2032-08-18T03:17:24+00:00": [],
+  "2033-02-16T18:12:00+00:00": [],
+  "2033-08-18T09:06:36+00:00": [],
+  "2034-02-17T00:01:12+00:00": [],
+  "2034-08-18T14:55:48+00:00": [],
+  "2035-02-17T05:50:24+00:00": [],
+  "2035-08-18T20:45:00+00:00": [],
+  "2036-02-17T11:39:36+00:00": [],
+  "2036-08-18T02:34:12+00:00": [],
+  "2037-02-16T17:28:48+00:00": [],
+  "2037-08-18T08:23:24+00:00": [],
+  "2038-02-16T23:18:00+00:00": [
+   "tests/test_trustme.py::test_basics[KeyType.ECDSA-EC]",
+   "tests/test_trustme.py::test_basics[KeyType.RSA-RSA]",
+   "tests/test_trustme.py::test_pyopenssl_end_to_end[KeyType.ECDSA]",
+   "tests/test_trustme.py::test_pyopenssl_end_to_end[KeyType.RSA]",
+   "tests/test_trustme.py::test_stdlib_end_to_end[KeyType.ECDSA]",
+   "tests/test_trustme.py::test_stdlib_end_to_end[KeyType.RSA]"
+  ],
+  "2038-08-18T14:12:36+00:00": [
+   "tests/test_trustme.py::test_basics[KeyType.ECDSA-EC]",
+   "tests/test_trustme.py::test_basics[KeyType.RSA-RSA]",
+   "tests/test_trustme.py::test_pyopenssl_end_to_end[KeyType.ECDSA]",
+   "tests/test_trustme.py::test_pyopenssl_end_to_end[KeyType.RSA]",
+   "tests/test_trustme.py::test_stdlib_end_to_end[KeyType.ECDSA]",
+   "tests/test_trustme.py::test_stdlib_end_to_end[KeyType.RSA]"
+  ],
+  "2039-02-17T05:07:12+00:00": [
+   "tests/test_trustme.py::test_basics[KeyType.ECDSA-EC]",
+   "tests/test_trustme.py::test_basics[KeyType.RSA-RSA]",
+   "tests/test_trustme.py::test_pyopenssl_end_to_end[KeyType.ECDSA]",
+   "tests/test_trustme.py::test_pyopenssl_end_to_end[KeyType.RSA]",
+   "tests/test_trustme.py::test_stdlib_end_to_end[KeyType.ECDSA]",
+   "tests/test_trustme.py::test_stdlib_end_to_end[KeyType.RSA]"
+  ],
+  "2039-08-18T20:01:48+00:00": [
+   "tests/test_trustme.py::test_basics[KeyType.ECDSA-EC]",
+   "tests/test_trustme.py::test_basics[KeyType.RSA-RSA]",
+   "tests/test_trustme.py::test_pyopenssl_end_to_end[KeyType.ECDSA]",
+   "tests/test_trustme.py::test_pyopenssl_end_to_end[KeyType.RSA]",
+   "tests/test_trustme.py::test_stdlib_end_to_end[KeyType.ECDSA]",
+   "tests/test_trustme.py::test_stdlib_end_to_end[KeyType.RSA]"
+  ]
+ }
+}

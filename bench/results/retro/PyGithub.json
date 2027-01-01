@@ -1,0 +1,530 @@
+{
+ "name": "PyGithub",
+ "repo": "PyGithub/PyGithub",
+ "fix": "352c55aa98",
+ "said": "Without this patch, tests fail after 2024-11-25",
+ "repaired": "2024-10-27T17:29:39+00:00",
+ "from": "2024-04-30T12:00:00+00:00",
+ "touched": [
+  "tests/Authentication.py"
+ ],
+ "scan": {
+  "from": "2024-04-30T12:00:00+00:00",
+  "to": "2034-04-30T22:12:00+00:00",
+  "tests": 22,
+  "failing_today": 0,
+  "changes": [
+   {
+    "test": "tests/Authentication.py::Authentication::testAppInstallationAuthAuthentication",
+    "from": "2024-11-25T00:59:42.000001+00:00",
+    "between": [
+     "2024-11-25T00:59:35.945015+00:00",
+     "2024-11-25T00:59:42.991788+00:00"
+    ],
+    "until": null,
+    "over_by": null,
+    "before": "passed",
+    "after": "failed",
+    "exact": false,
+    "confirmed": true,
+    "condition": "now > 2024-11-25 00:59:42+00:00",
+    "file": "retro/PyGithub/github/Auth.py",
+    "line": 360,
+    "function": "_is_expired",
+    "error": "/usr/lib/python3.12/unittest/case.py:721: AssertionError: True is not false",
+    "failing_share": 0.0,
+    "stretches": 1,
+    "all_known": false,
+    "by_chance_before": false
+   }
+  ],
+  "fail_when_an_instant_passes_during_the_test": [],
+  "never_look_at_the_clock": 6,
+  "proved_over_whole_period": 13,
+  "partially_proved": {
+   "tests/Authentication.py::Authentication::testAppAuthAuthentication": 0.0,
+   "tests/Authentication.py::Authentication::testAppAuthentication": 0.0,
+   "tests/Authentication.py::Authentication::testAppInstallationAuthAuthentication": 0.0
+  },
+  "sampled_only": {},
+  "not_followable": {},
+  "unstable": [],
+  "runs": {
+   "observe": 12,
+   "plain": 40
+  },
+  "seconds": 37.4,
+  "suite_seconds": 1.9,
+  "log": [
+   {
+    "mode": "plain",
+    "launch": 1714478400000000,
+    "tests": null,
+    "seconds": 1.92
+   },
+   {
+    "mode": "observe",
+    "launch": 1714478400000000,
+    "tests": null,
+    "seconds": 2.28
+   },
+   {
+    "mode": "plain",
+    "launch": 1732496383000000,
+    "tests": 3,
+    "seconds": 0.57
+   },
+   {
+    "mode": "plain",
+    "launch": 1714478400000000,
+    "tests": 1,
+    "seconds": 1.77
+   },
+   {
+    "mode": "plain",
+    "launch": 1732496383000000,
+    "tests": 1,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1732496383000000,
+    "tests": 1,
+    "seconds": 0.52
+   },
+   {
+    "mode": "observe",
+    "launch": 1732496383000000,
+    "tests": 1,
+    "seconds": 0.72
+   },
+   {
+    "mode": "observe",
+    "launch": 1735691400000000,
+    "tests": 3,
+    "seconds": 0.82
+   },
+   {
+    "mode": "observe",
+    "launch": 1740783600000000,
+    "tests": 3,
+    "seconds": 0.82
+   },
+   {
+    "mode": "observe",
+    "launch": 1767222000000000,
+    "tests": 3,
+    "seconds": 0.82
+   },
+   {
+    "mode": "observe",
+    "launch": 1748682000000000,
+    "tests": 3,
+    "seconds": 0.82
+   },
+   {
+    "mode": "observe",
+    "launch": 1749247200000000,
+    "tests": 3,
+    "seconds": 0.77
+   },
+   {
+    "mode": "observe",
+    "launch": 1878735600000000,
+    "tests": 3,
+    "seconds": 0.77
+   },
+   {
+    "mode": "observe",
+    "launch": 2029816800000000,
+    "tests": 3,
+    "seconds": 0.83
+   },
+   {
+    "mode": "observe",
+    "launch": 2029961520000000,
+    "tests": 3,
+    "seconds": 0.82
+   },
+   {
+    "mode": "plain",
+    "launch": 1835352000000000,
+    "tests": 3,
+    "seconds": 0.57
+   },
+   {
+    "mode": "plain",
+    "launch": 1835352000000000,
+    "tests": 1,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1835352000000000,
+    "tests": 1,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1764032382000000,
+    "tests": 2,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1835483400000000,
+    "tests": 2,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1835397000000000,
+    "tests": 2,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1835393400000000,
+    "tests": 2,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1832932800000000,
+    "tests": 2,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1861876800000000,
+    "tests": 2,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1738324800000000,
+    "tests": 2,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1738238400000000,
+    "tests": 2,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1738152000000000,
+    "tests": 2,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1740744000000000,
+    "tests": 2,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1740789000000000,
+    "tests": 2,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1743422400000000,
+    "tests": 2,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1743336000000000,
+    "tests": 2,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1767182400000000,
+    "tests": 2,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1767096000000000,
+    "tests": 2,
+    "seconds": 0.57
+   },
+   {
+    "mode": "plain",
+    "launch": 1735732800000000,
+    "tests": 2,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1735819200000000,
+    "tests": 2,
+    "seconds": 0.57
+   },
+   {
+    "mode": "plain",
+    "launch": 1735905600000000,
+    "tests": 2,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1738366200000000,
+    "tests": 2,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1736942400000000,
+    "tests": 2,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1740785400000000,
+    "tests": 2,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1738369800000000,
+    "tests": 2,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1739620800000000,
+    "tests": 2,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1743463800000000,
+    "tests": 2,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1742040000000000,
+    "tests": 2,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 1746055800000000,
+    "tests": 2,
+    "seconds": 0.57
+   },
+   {
+    "mode": "observe",
+    "launch": 1835352000000000,
+    "tests": 1,
+    "seconds": 0.77
+   },
+   {
+    "mode": "observe",
+    "launch": 1732496375139163,
+    "tests": 1,
+    "seconds": 2.07
+   },
+   {
+    "mode": "plain",
+    "launch": 1732496366095951,
+    "tests": 1,
+    "seconds": 1.77
+   },
+   {
+    "mode": "plain",
+    "launch": 1732496384991788,
+    "tests": 1,
+    "seconds": 0.57
+   },
+   {
+    "mode": "plain",
+    "launch": 1732496384991788,
+    "tests": 1,
+    "seconds": 0.62
+   },
+   {
+    "mode": "plain",
+    "launch": 1732496384991788,
+    "tests": 1,
+    "seconds": 0.57
+   },
+   {
+    "mode": "plain",
+    "launch": 1732690800000000,
+    "tests": 1,
+    "seconds": 0.52
+   },
+   {
+    "mode": "plain",
+    "launch": 2029961520000000,
+    "tests": 1,
+    "seconds": 0.57
+   }
+  ],
+  "wall": 37.4
+ },
+ "text": "1 of 22 tests will change outcome before 2034-04-30:\n\ntests/Authentication.py::Authentication::testAppInstallationAuthAuthentication\n    passed now, FAILS probably from 2024-11-25 00:59:42 UTC\n    observed: passed until 2024-11-25 00:59:35, failed from 2024-11-25 00:59:42, not tried in between\n    because now > 2024-11-25 00:59:42+00:00  (github/Auth.py:360)\n    error   /usr/lib/python3.12/unittest/case.py:721: AssertionError: True is not false\n    confirmed by untouched runs before and after\n\nWhat this rests on (22 tests):\n      6  never look at the clock, or only to measure durations\n     13  look at the date, and every instant of the period is accounted for\n      3  look at the date, 0% of the period accounted for on average\nWhatever could not be computed was also run, untouched, at up to 28 other dates.\n12 observed and 40 untouched runs, 37 s (one run of the suite: 2 s)",
+ "plus16": [
+  "tests/Authentication.py::Authentication::testAppInstallationAuthAuthentication"
+ ],
+ "spaced": {
+  "2024-07-08T09:55:41.886792+00:00": [],
+  "2024-09-15T07:51:23.773584+00:00": [],
+  "2024-11-23T05:47:05.660377+00:00": [],
+  "2025-01-31T03:42:47.547169+00:00": [
+   "tests/Authentication.py::Authentication::testAppInstallationAuthAuthentication"
+  ],
+  "2025-04-10T01:38:29.433962+00:00": [
+   "tests/Authentication.py::Authentication::testAppInstallationAuthAuthentication"
+  ],
+  "2025-06-17T23:34:11.320754+00:00": [
+   "tests/Authentication.py::Authentication::testAppInstallationAuthAuthentication"
+  ],
+  "2025-08-25T21:29:53.207547+00:00": [
+   "tests/Authentication.py::Authentication::testAppInstallationAuthAuthentication"
+  ],
+  "2025-11-02T19:25:35.094339+00:00": [
+   "tests/Authentication.py::Authentication::testAppInstallationAuthAuthentication"
+  ],
+  "2026-01-10T17:21:16.981132+00:00": [
+   "tests/Authentication.py::Authentication::testAppInstallationAuthAuthentication"
+  ],
+  "2026-03-20T15:16:58.867924+00:00": [
+   "tests/Authentication.py::Authentication::testAppInstallationAuthAuthentication"
+  ],
+  "2026-05-28T13:12:40.754716+00:00": [
+   "tests/Authentication.py::Authentication::testAppInstallationAuthAuthentication"
+  ],
+  "2026-08-05T11:08:22.641509+00:00": [
+   "tests/Authentication.py::Authentication::testAppInstallationAuthAuthentication"
+  ],
+  "2026-10-13T09:04:04.528301+00:00": [
+   "tests/Authentication.py::Authentication::testAppInstallationAuthAuthentication"
+  ],
+  "2026-12-21T06:59:46.415094+00:00": [
+   "tests/Authentication.py::Authentication::testAppInstallationAuthAuthentication"
+  ],
+  "2027-02-28T04:55:28.301886+00:00": [
+   "tests/Authentication.py::Authentication::testAppInstallationAuthAuthentication"
+  ],
+  "2027-05-08T02:51:10.188679+00:00": [
+   "tests/Authentication.py::Authentication::testAppInstallationAuthAuthentication"
+  ],
+  "2027-07-16T00:46:52.075471+00:00": [
+   "tests/Authentication.py::Authentication::testAppInstallationAuthAuthentication"
+  ],
+  "2027-09-22T22:42:33.962264+00:00": [
+   "tests/Authentication.py::Authentication::testAppInstallationAuthAuthentication"
+  ],
+  "2027-11-30T20:38:15.849056+00:00": [
+   "tests/Authentication.py::Authentication::testAppInstallationAuthAuthentication"
+  ],
+  "2028-02-07T18:33:57.735849+00:00": [
+   "tests/Authentication.py::Authentication::testAppInstallationAuthAuthentication"
+  ],
+  "2028-04-16T16:29:39.622641+00:00": [
+   "tests/Authentication.py::Authentication::testAppInstallationAuthAuthentication"
+  ],
+  "2028-06-24T14:25:21.509433+00:00": [
+   "tests/Authentication.py::Authentication::testAppInstallationAuthAuthentication"
+  ],
+  "2028-09-01T12:21:03.396226+00:00": [
+   "tests/Authentication.py::Authentication::testAppInstallationAuthAuthentication"
+  ],
+  "2028-11-09T10:16:45.283018+00:00": [
+   "tests/Authentication.py::Authentication::testAppInstallationAuthAuthentication"
+  ],
+  "2029-01-17T08:12:27.169811+00:00": [
+   "tests/Authentication.py::Authentication::testAppInstallationAuthAuthentication"
+  ],
+  "2029-03-27T06:08:09.056603+00:00": [
+   "tests/Authentication.py::Authentication::testAppInstallationAuthAuthentication"
+  ],
+  "2029-06-04T04:03:50.943396+00:00": [
+   "tests/Authentication.py::Authentication::testAppInstallationAuthAuthentication"
+  ],
+  "2029-08-12T01:59:32.830188+00:00": [
+   "tests/Authentication.py::Authentication::testAppInstallationAuthAuthentication"
+  ],
+  "2029-10-19T23:55:14.716981+00:00": [
+   "tests/Authentication.py::Authentication::testAppInstallationAuthAuthentication"
+  ],
+  "2029-12-27T21:50:56.603773+00:00": [
+   "tests/Authentication.py::Authentication::testAppInstallationAuthAuthentication"
+  ],
+  "2030-03-06T19:46:38.490566+00:00": [
+   "tests/Authentication.py::Authentication::testAppInstallationAuthAuthentication"
+  ],
+  "2030-05-14T17:42:20.377358+00:00": [
+   "tests/Authentication.py::Authentication::testAppInstallationAuthAuthentication"
+  ],
+  "2030-07-22T15:38:02.264150+00:00": [
+   "tests/Authentication.py::Authentication::testAppInstallationAuthAuthentication"
+  ],
+  "2030-09-29T13:33:44.150943+00:00": [
+   "tests/Authentication.py::Authentication::testAppInstallationAuthAuthentication"
+  ],
+  "2030-12-07T11:29:26.037735+00:00": [
+   "tests/Authentication.py::Authentication::testAppInstallationAuthAuthentication"
+  ],
+  "2031-02-14T09:25:07.924528+00:00": [
+   "tests/Authentication.py::Authentication::testAppInstallationAuthAuthentication"
+  ],
+  "2031-04-24T07:20:49.811320+00:00": [
+   "tests/Authentication.py::Authentication::testAppInstallationAuthAuthentication"
+  ],
+  "2031-07-02T05:16:31.698113+00:00": [
+   "tests/Authentication.py::Authentication::testAppInstallationAuthAuthentication"
+  ],
+  "2031-09-09T03:12:13.584905+00:00": [
+   "tests/Authentication.py::Authentication::testAppInstallationAuthAuthentication"
+  ],
+  "2031-11-17T01:07:55.471698+00:00": [
+   "tests/Authentication.py::Authentication::testAppInstallationAuthAuthentication"
+  ],
+  "2032-01-24T23:03:37.358490+00:00": [
+   "tests/Authentication.py::Authentication::testAppInstallationAuthAuthentication"
+  ],
+  "2032-04-02T20:59:19.245283+00:00": [
+   "tests/Authentication.py::Authentication::testAppInstallationAuthAuthentication"
+  ],
+  "2032-06-10T18:55:01.132075+00:00": [
+   "tests/Authentication.py::Authentication::testAppInstallationAuthAuthentication"
+  ],
+  "2032-08-18T16:50:43.018867+00:00": [
+   "tests/Authentication.py::Authentication::testAppInstallationAuthAuthentication"
+  ],
+  "2032-10-26T14:46:24.905660+00:00": [
+   "tests/Authentication.py::Authentication::testAppInstallationAuthAuthentication"
+  ],
+  "2033-01-03T12:42:06.792452+00:00": [
+   "tests/Authentication.py::Authentication::testAppInstallationAuthAuthentication"
+  ],
+  "2033-03-13T10:37:48.679245+00:00": [
+   "tests/Authentication.py::Authentication::testAppInstallationAuthAuthentication"
+  ],
+  "2033-05-21T08:33:30.566037+00:00": [
+   "tests/Authentication.py::Authentication::testAppInstallationAuthAuthentication"
+  ],
+  "2033-07-29T06:29:12.452830+00:00": [
+   "tests/Authentication.py::Authentication::testAppInstallationAuthAuthentication"
+  ],
+  "2033-10-06T04:24:54.339622+00:00": [
+   "tests/Authentication.py::Authentication::testAppInstallationAuthAuthentication"
+  ],
+  "2033-12-14T02:20:36.226415+00:00": [
+   "tests/Authentication.py::Authentication::testAppInstallationAuthAuthentication"
+  ],
+  "2034-02-21T00:16:18.113207+00:00": [
+   "tests/Authentication.py::Authentication::testAppInstallationAuthAuthentication"
+  ]
+ }
+}

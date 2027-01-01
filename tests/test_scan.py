@@ -378,6 +378,35 @@ def pytest_runtest_makereport(item, call):
     assert "takes more than" in data["not_followable"]["test_a.py::test_heavy"]
 
 
+def test_giving_up_a_slow_test_is_not_a_failure(tmp_path):
+    """Following it is only slow on some dates: interrupting it there says nothing about its outcome."""
+    (tmp_path / "test_a.py").write_text('''
+import datetime
+def test_heavy_in_2028():
+    today, n = datetime.date.today(), 0
+    if today.year == 2028:
+        d = datetime.datetime.now()
+        for i in range(400_000):
+            d += datetime.timedelta(days=i % 2)
+            n += d.year > 9000
+    assert today < datetime.date(2029, 5, 1)
+def test_caught_in_2028():
+    today, n = datetime.date.today(), 0
+    try:
+        if today.year == 2028:
+            d = datetime.datetime.now()
+            for i in range(400_000):
+                d += datetime.timedelta(days=i % 2)
+                n += d.year > 9000
+    except BaseException:
+        pass
+''', encoding="utf-8")
+    p = ephemerides("scan", "--from", "2026-07-01T10:00", "--json", "out.json", "-q", "--", sys.executable, "-m", "pytest", "-q", cwd=str(tmp_path))
+    data = json.loads((tmp_path / "out.json").read_text())
+    assert [(c["test"].split("::")[-1], c["from"][:16]) for c in data["changes"]] == [("test_heavy_in_2028", "2029-05-01T00:00")], p.stdout
+    assert "takes more than" in data["sampled_only"]["test_a.py::test_caught_in_2028"], p.stdout
+
+
 def test_midnight_during_a_test(tmp_path):
     """No date shows these: the clock must turn between two of its readings."""
     (tmp_path / "test_race.py").write_text('''

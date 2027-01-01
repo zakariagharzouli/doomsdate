@@ -285,7 +285,9 @@ class Observer(Outcomes):
         def stop(*_: Any) -> None:
             if self.within:  # the code of the project, not pytest writing its report
                 signal.setitimer(signal.ITIMER_REAL, max(self.slow, 5.0))  # should the test go on, or its teardown last
-                raise TooSlow(f"not observed: it takes more than {self.slow:.0f} s when the clock is followed")
+                why = f"not observed: it takes more than {self.slow:.0f} s when the clock is followed"
+                self.tests[name]["slow"] = why  # whatever becomes of the exception
+                raise TooSlow(why)
             signal.setitimer(signal.ITIMER_REAL, 0.5)
         signal.signal(signal.SIGALRM, stop)
         signal.setitimer(signal.ITIMER_REAL, self.slow)

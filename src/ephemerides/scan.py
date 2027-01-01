@@ -412,6 +412,7 @@ class Scanner:
             for t in data["tests"].values():
                 t.update(region=Spans([(t["start"], t["start"] + 1)]).pack(), guards=[], leaks=[], native=0,
                          spawned=0, incomplete="cannot be observed at every date")
+        self._give_up({n: t["slow"] for n, t in data["tests"].items() if t.get("slow")}, data, launch)
         lean: set[str] = set()
         if only is not None:
             only = set(only)
@@ -440,6 +441,19 @@ class Scanner:
         if lean:
             out.update(self.observe(launch, lean))
         return out
+
+    def _give_up(self, slow: dict[str, str], data: dict, launch: int | None) -> None:
+        """Tests interrupted because following them took too long have no outcome: run them as they are."""
+        known = {n for n in slow if n in self.tests}
+        got = self.run("plain", launch, known)["tests"] if known else {}
+        for n, why in slow.items():
+            t = data["tests"].pop(n)
+            if n in got:
+                data["tests"][n] = {**t, **got[n], "region": Spans([(got[n]["start"], got[n]["start"] + 1)]).pack(),
+                                    "guards": [], "leaks": [], "torn": [], "incomplete": ""}
+                self.tests[n].opaque["slow"] = "at some dates, " + why.partition(": ")[2]
+            elif n not in known:
+                self.unfollowed[n] = why
 
     def _learn(self, test: Test, seen: Seen, t: dict, data: dict) -> None:
         test.offset = max(test.offset, t["start"] - data["launch"])
@@ -495,7 +509,7 @@ class Scanner:
             again = self.run("plain", None, differ)["tests"]
             for n in differ:
                 if n in again and again[n]["outcome"] == self.today[n]:
-                    self.unfollowed[n] = first[n].error if n in first else "did not run"
+                    self.unfollowed[n] = first[n].error if n in first else self.unfollowed.get(n, "did not run")
                 else:
                     self.unstable.add(n)
                 self.tests.pop(n, None)

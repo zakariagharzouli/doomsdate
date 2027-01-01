@@ -1,0 +1,7 @@
+pysaml2-2020, clock set to 2019-06-01, suite run 40 times without ephemerides (test_40_sigver.py and test_51_client.py)
+
+test                                                                                        failures
+test_40_sigver.py::test_xbox                                                                3 / 40   UnicodeDecodeError
+test_51_client.py::TestClient::test_sign_then_encrypt_assertion2                            3 / 40   UnicodeDecodeError
+test_51_client.py::TestClientNonAsciiAva::test_sign_then_encrypt_assertion_advice_2         1 / 40
+test_51_client.py::TestClientNonAsciiAva::test_sign_then_encrypt_assertion2                 1 / 40

@@ -414,3 +414,22 @@ def test_plain():
     assert [n for n, t in got.items() if t["since_loading"]] == ["test_since_loading"]
     assert all(t["line"] and "assert" in t["error"] for t in got.values()), p.stdout
     assert 86000 < got["test_same_day"]["mean_period_seconds"] < 87000
+
+
+def test_midnight_since_loading_for_what_cannot_be_compared_as_a_date(tmp_path):
+    """Two conditions then, one for each reading, and a slit between what they account for."""
+    (tmp_path / "test_race.py").write_text('''
+import datetime, time
+TODAY = str(datetime.date.today()).encode()
+time.sleep(1.2)
+def test_bytes():
+    time.sleep(0.01)
+    assert str(datetime.date.today()).encode() == TODAY
+''', encoding="utf-8")
+    p = ephemerides("scan", "--from", "2026-07-01T10:00", "--json", "out.json", "-q", "--",
+                    sys.executable, "-B", "-m", "pytest", "-q", cwd=str(tmp_path))
+    data = json.loads((tmp_path / "out.json").read_text())
+    got = data["fail_when_an_instant_passes_during_the_test"]
+    assert not data["changes"] and len(got) == 1, p.stdout
+    assert got[0]["since_loading"] and got[0]["seen_at"].startswith("2026-07-0") and "T00:00:00" in got[0]["seen_at"]
+    assert 1.2 < got[0]["width_seconds"] < 15 and 80000 < got[0]["mean_period_seconds"] < 1e6, p.stdout

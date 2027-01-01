@@ -1089,13 +1089,16 @@ class Scanner:
         slits = [(a, b) for a, b in t.covered.complement(self.lo, self.hi).pairs[:4000]
                  if self.lo + t.span < a and b < self.hi - t.span and b - a < t.span]
         for a, b in slits[:3]:
-            at = -(-b // SECOND) * SECOND  # the instant in question is a round one, after the last start before it
+            # The instant in question follows the last start before the slit by less than the test: the roundest.
+            # It comes before the end of the slit if the first reading was made while the file was loaded.
+            at = next((r for u in (DAY, HOUR, 15 * MINUTE, MINUTE, SECOND)
+                       if (r := -(-a // u) * u) <= a + t.span), b)
             before = next((p for p in t.pieces() if p[1] == a), None)
             after = next((p for p in t.pieces() if p[0] == b), None)
-            if at - a > t.span or before is None or after is None:
+            if before is None or after is None:
                 continue
             g, _ = self._blame(t, before, after)
-            return [{"at": at, "count": len(slits), "length": self.hi - self.lo, "before": at - b, "after": at - a,
+            return [{"at": at, "count": len(slits), "length": t.covered.measure(), "before": at - b, "after": at - a,
                      "expr": g["expr"] if g else "", "frames": g["frames"] if g else ()}]
         return []
 

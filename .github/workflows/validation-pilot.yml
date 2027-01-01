@@ -1,0 +1,83 @@
+name: Disposable validation pilot
+on:
+  push:
+    branches: [validation/pilot-2027-01-01]
+    paths: ['.github/workflows/validation-pilot.yml']
+permissions: {}
+concurrency:
+  group: doomsdate-validation-pilot
+  cancel-in-progress: false
+
+jobs:
+  check-jsonschema:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Build and run isolated public-code pilot
+        shell: bash
+        run: |
+          set -euo pipefail
+          builddir="$(mktemp -d)"
+          export DOCKER_CONFIG="$(mktemp -d)"
+          trap 'docker rm -f doomsdate-pilot >/dev/null 2>&1 || true; docker image rm doomsdate-pilot:local >/dev/null 2>&1 || true' EXIT
+          marker="$(openssl rand -hex 24)"
+          echo "::stop-commands::$marker"
+          cat >"$builddir/Dockerfile" <<'DOCKERFILE'
+          FROM python:3.13-slim
+          RUN apt-get update && apt-get install -y --no-install-recommends git gcc libc6-dev libfaketime ca-certificates && rm -rf /var/lib/apt/lists/*
+          RUN useradd -m -u 10001 bench && mkdir -p /bench && chown bench:bench /bench
+          USER bench
+          WORKDIR /bench
+          ENV PATH=/bench/venv/bin:$PATH TZ=UTC GIT_TERMINAL_PROMPT=0 PYTHONUNBUFFERED=1
+          RUN python -m venv /bench/venv && pip install --no-cache-dir --upgrade pip
+          RUN git init doomsdate && cd doomsdate && git -c credential.helper= fetch --depth=1 https://github.com/zakariagharzouli/doomsdate.git fb0a29cadcad11f1aa6f070508165c95853c642c && git checkout --detach FETCH_HEAD && pip install --no-cache-dir .
+          RUN git init target && cd target && git -c credential.helper= fetch --depth=1 https://github.com/python-jsonschema/check-jsonschema.git 3f03cf6f9dbdde672eb43b2e2af6bfcb3bd884de && git checkout --detach FETCH_HEAD && pip install --no-cache-dir -e . --group dev
+          WORKDIR /bench/target
+          DOCKERFILE
+          set +e
+          docker build --pull --no-cache -t doomsdate-pilot:local "$builddir"
+          build_status=$?
+          if [ "$build_status" -ne 0 ]; then
+            echo "BUILD_STATUS=$build_status (pilot not executed)"
+            echo "::$marker::"
+            exit "$build_status"
+          fi
+          docker run --name doomsdate-pilot --network none --cap-drop ALL --security-opt no-new-privileges --pids-limit 256 --memory 5g --cpus 2 --tmpfs /tmp:rw,nosuid,nodev,size=512m doomsdate-pilot:local bash -c '
+            set -u
+            echo "PROTOCOL: offline runtime, non-root, no host mounts, no credentials"
+            id
+            date -u
+            python -V
+            git rev-parse HEAD
+            cd /bench/doomsdate && git rev-parse HEAD && cd /bench/target
+            python -m pip freeze
+            echo "BASELINE_START"
+            start=$(date +%s)
+            timeout -k 15s 240s python -m pytest -q > /tmp/baseline.log 2>&1
+            base=$?
+            tail -n 100 /tmp/baseline.log
+            echo "BASELINE_EXIT=$base BASELINE_SECONDS=$(($(date +%s)-start))"
+            if [ "$base" -ne 0 ]; then
+              echo "SCAN_SKIPPED baseline not green"
+              exit 0
+            fi
+            echo "SCAN_START"
+            start=$(date +%s)
+            timeout -k 20s 900s doomsdate scan --from 2027-01-01 --json /tmp/report.json -- python -m pytest > /tmp/scan.log 2>&1
+            scan=$?
+            tail -n 180 /tmp/scan.log
+            echo "SCAN_EXIT=$scan SCAN_SECONDS=$(($(date +%s)-start))"
+            if [ -f /tmp/report.json ]; then
+              echo "RAW_REPORT_BYTES=$(wc -c </tmp/report.json)"
+              if [ "$(wc -c </tmp/report.json)" -le 400000 ]; then
+                echo "REPORT_JSON_START"; cat /tmp/report.json; echo; echo "REPORT_JSON_END"
+              else
+                echo "Report exceeds log budget; no truncation passed as full report."
+              fi
+            fi
+            exit 0
+          '
+          run_status=$?
+          echo "::$marker::"
+          echo "CONTAINER_EXIT=$run_status"
+          exit "$run_status"

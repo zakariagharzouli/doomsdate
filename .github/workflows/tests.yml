@@ -13,13 +13,14 @@ jobs:
       fail-fast: false
       matrix:
         python: ["3.11", "3.12", "3.13"]
+        part: [tests/test_scan.py, --ignore=tests/test_scan.py]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python }}
       - run: python -m pip install -e '.[test]'
-      - run: python -m pytest -q
+      - run: python -m pytest -q ${{ matrix.part }}
       - run: python examples/shop.py
   action:
     runs-on: ubuntu-latest

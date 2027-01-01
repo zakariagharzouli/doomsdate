@@ -547,6 +547,7 @@ def test_several_threads_at_once(tmp_path):
             r = until(lambda: f"{datetime.now(z):%A}", _at=at)
             midnight = datetime.combine(at.astimezone(z).date() + timedelta(days=1), datetime.min.time(), z)
             return r.value == at.astimezone(z).strftime("%A") and r.valid_until == midnight
+        sys.setswitchinterval(1e-6)  # as on a loaded machine
         with ThreadPoolExecutor(8) as ex:
             print(all(ex.map(one, range(400))))
     """

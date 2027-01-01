@@ -89,13 +89,25 @@ else:
         if event == "call":
             _started(frame.f_code, frame)
 
+    _turn = threading.RLock()
+
+    def _set(profiler: Any) -> None:
+        """Python refuses to change the profiler of a thread while another thread is changing its own."""
+        for left in reversed(range(100)):
+            try:
+                with _turn:
+                    return sys.setprofile(profiler)
+            except RuntimeError:  # some other tool, which does not know our lock
+                if not left:
+                    raise
+
     def start() -> None:
         if sys.getprofile() is None:
-            sys.setprofile(_event)
+            _set(_event)
 
     def stop() -> None:
         if sys.getprofile() is _event:
-            sys.setprofile(None)
+            _set(None)
 
 
 __all__ = ["start", "stop"]

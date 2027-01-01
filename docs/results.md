@@ -281,6 +281,7 @@ that tells how much to trust the figures above.
 | `strftime('%-d')` taken for a text that changes every microsecond | promise too short, nothing wrong | the suite of `dateutil`, for the same reason |
 | While fixing "is it recent": the hour that comes back twice in autumn, forgotten | false promise, never delivered | random conditions, once that test was strict enough to see errors slipped in on purpose |
 | Test that sets its seed, yet reported as depending on chance: under some builds of Python 3.11, and everywhere with `numpy`, the state of the generators did not compare from one process to the next | promise lost, nothing wrong | the first run of our tests on GitHub's machines |
+| Under Python 3.11, several threads entering the tool at once: Python itself could refuse, and the program got a `RuntimeError` | crash | the second run of our tests on GitHub's machines |
 | Country that no longer changes its clocks: a run made after the last change also spoke for the years before | false assurance of `scan` | the random programs, once they were made to check the computations of `scan` too |
 
 Almost everything was found by confronting the tool with code it had never seen, and almost nothing by its own tests.

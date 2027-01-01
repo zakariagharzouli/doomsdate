@@ -317,6 +317,7 @@ chiffres ci-dessus.
 | `strftime('%-d')` pris pour un texte qui change à chaque microseconde | promesse trop courte, rien de faux | la suite de `dateutil`, pour la même raison |
 | En corrigeant l'avant-dernier point : l'heure qui revient deux fois à l'automne, oubliée | fausse promesse, jamais livrée | des conditions tirées au hasard, une fois ce test assez sévère pour voir des erreurs glissées exprès |
 | Test qui fixe sa graine, et pourtant classé « au hasard » : avec certaines compilations de Python 3.11, et partout avec `numpy`, l'état des générateurs ne pouvait pas se comparer d'un processus à l'autre | promesse perdue, rien de faux | le premier passage de nos tests sur les machines de GitHub |
+| Sous Python 3.11, plusieurs fils d'exécution entrant dans l'outil en même temps : Python pouvait refuser, et le programme recevait une `RuntimeError` | plantage | le deuxième passage de nos tests sur les machines de GitHub |
 | Pays qui ne change plus d'heure : une exécution faite après le dernier changement parlait aussi pour les années d'avant | fausse assurance de `scan` | les programmes aléatoires, quand on leur a fait vérifier aussi les calculs de `scan` |
 
 Presque tout a été trouvé en confrontant l'outil à du code qu'il n'avait jamais

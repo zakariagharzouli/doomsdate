@@ -363,6 +363,13 @@ def test_heavy():
     assert n and datetime.date.today().year < 2031
 def test_light(): assert datetime.date.today().year < 2030
 ''')
+    (tmp_path / "conftest.py").write_text('''
+import pytest, time
+@pytest.hookimpl(hookwrapper=True)
+def pytest_runtest_makereport(item, call):
+    if call.excinfo: time.sleep(1.5)  # a report may take long to write
+    yield
+''')
     p = ephemerides("scan", "--from", "2026-07-01T10:00", "--json", "out.json", "-q", "--", sys.executable, "-m", "pytest", "-q", cwd=str(tmp_path))
     data = json.loads((tmp_path / "out.json").read_text())
     got = {c["test"].split("::")[-1]: c for c in data["changes"]}

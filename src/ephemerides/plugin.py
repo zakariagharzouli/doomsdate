@@ -166,6 +166,7 @@ class Observer(Outcomes):
             clock.native_reads = self.trace.count = self.native
         self.spawned = 0
         self.begun = _monotonic()
+        self.within = False  # a test, its setup or its teardown
         # What native code and other programs may have read while files were loaded:
         # by one test file, or under "" by a module that several may share.
         self.loading: dict[str, list[int]] = {}
@@ -282,9 +283,20 @@ class Observer(Outcomes):
         self.slow = max(1.0, 5 * usual) if late else max(5.0, 20 * usual)
 
         def stop(*_: Any) -> None:
-            raise TooSlow(f"not observed: it takes more than {self.slow:.0f} s when the clock is followed")
+            if self.within:  # the code of the project, not pytest writing its report
+                signal.setitimer(signal.ITIMER_REAL, max(self.slow, 5.0))  # should the test go on, or its teardown last
+                raise TooSlow(f"not observed: it takes more than {self.slow:.0f} s when the clock is followed")
+            signal.setitimer(signal.ITIMER_REAL, 0.5)
         signal.signal(signal.SIGALRM, stop)
-        signal.setitimer(signal.ITIMER_REAL, self.slow, 1.0)
+        signal.setitimer(signal.ITIMER_REAL, self.slow)
+
+    @pytest.hookimpl(hookwrapper=True, trylast=True)
+    def pytest_runtest_setup(self, item: Any) -> Any:
+        self.within = True
+        yield
+        self.within = False
+
+    pytest_runtest_call = pytest_runtest_teardown = pytest_runtest_setup
 
     def after(self, item: Any, t: dict) -> None:
         if getattr(signal.getsignal(signal.SIGALRM), "__qualname__", "").startswith("Observer._hurry"):

@@ -138,7 +138,7 @@ chiffres ci-dessus.
 | Horloge gardée d'avance (`now=time.time`), propriétés et `lambda` non réécrites | fausses promesses | relecture hostile |
 | Dates créées avant le premier appel (`EPOCH + (now - EPOCH)`) : « pour toujours » | fausses promesses | la 3ᵉ campagne |
 | `orjson` et `sqlite3` refusaient les dates après le premier appel | gênait le programme | la 3ᵉ campagne |
-| Lecture de fichiers dans une boucle `asyncio` ; `__del__` en échec à la fermeture ; extensions SWIG en échec | gênait le programme | les suites d'`aiohttp` et de `dulwich` |
+| Lecture de fichiers dans une boucle `asyncio` (deux fois) ; `__del__` en échec à la fermeture ; extensions SWIG en échec | gênait le programme | les suites d'`aiohttp` et de `dulwich` |
 | Calcul interrompu par une date qui n'existe pas tous les mois | plantage | la suite de `dateparser` |
 | Un fichier de tests qui ne se charge plus du tout était essayé en boucle, puis déclaré sans changement | panne manquée | la suite de `pysaml2` |
 | `exec` appelé sous un autre nom (`six.raise_from`) : introuvable pendant l'observation | tests perturbés | la suite de `pysaml2` |
@@ -154,6 +154,11 @@ chiffres ci-dessus.
 | Test qui échoue à une date quand tous tournent ensemble, et passe seul : déclaré « au hasard » | panne manquée | un petit essai écrit pour autre chose |
 | `pytest-timeout` et `pytest-cov` suivis comme s'ils faisaient partie des tests ; commande `file` prise pour une lecture de l'heure : des suites entières passaient de « calculé » à « essayé » | promesses perdues, rien de faux | les suites de `werkzeug`, d'`arrow` et de `croniter` |
 | Un seul test très lent quand il est suivi faisait abandonner toute la suite | plantage | la suite de `dateutil` |
+| Un test interrompu parce que le suivre prenait trop de temps était compté comme un échec. Le rapport le mettait à part, car les exécutions sans instrument le démentaient | fausse alerte, écartée | la suite de `dateparser` |
+| La même interruption pouvait arrêter `pytest` tout entier, une fois sur vingt environ, sous Python 3.11 seulement | plantage | nos propres tests, sur une machine chargée |
+| « Est-ce récent, à quelques secondes près ? » (deux lectures arrondies à la seconde) n'était garanti que pour quelques heures | promesse trop courte, rien de faux | la suite d'`apscheduler`, dont aucun test n'était couvert par le calcul |
+| `strftime('%-d')` pris pour un texte qui change à chaque microseconde | promesse trop courte, rien de faux | la suite de `dateutil`, pour la même raison |
+| En corrigeant l'avant-dernier point : l'heure qui revient deux fois à l'automne, oubliée | fausse promesse, jamais livrée | des conditions tirées au hasard, une fois ce test assez sévère pour voir des erreurs glissées exprès |
 | Pays qui ne change plus d'heure : une exécution faite après le dernier changement parlait aussi pour les années d'avant | fausse assurance de `scan` | les programmes aléatoires, quand on leur a fait vérifier aussi les calculs de `scan` |
 
 Presque tout a été trouvé en confrontant l'outil à du code qu'il n'avait jamais

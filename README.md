@@ -125,7 +125,7 @@ La liste complète est dans [docs/limites.md](docs/limites.md).
 - [État de l'art, et ce qui est nouveau](docs/art-anterieur.md)
 
 ```console
-$ pip install -e '.[test]' && pytest        # environ cinq minutes
+$ pip install -e '.[test]' && pytest        # environ dix minutes
 $ python bench/fuzz.py --programs 200       # programmes aléatoires contre la vérité
 ```
 

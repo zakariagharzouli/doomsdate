@@ -68,7 +68,11 @@ minuit est passé ? » se répète tous les jours, quoi qu'en disent les années
 Certaines questions portent sur une somme de remises à zéro
 (`jours * 86400 + secondes > 1e9`) : il faudrait les examiner jour par jour. On
 encadre alors l'expression entre deux droites de même pente, et l'on saute
-directement à l'instant où l'encadrement touche le seuil.
+directement à l'instant où l'encadrement touche le seuil. Le même encadrement règle une
+question que les programmes posent sans cesse : « est-ce récent ? »
+(`int(time.time()) - debut < 5`, où `debut` est une autre lecture arrondie à la seconde).
+Chacun des deux nombres saute toutes les secondes, mais leur différence reste entre deux
+bornes connues, et la réponse vaut pour toujours.
 
 Quand le nombre de morceaux dépasse un plafond, le calcul s'arrête et le dit :
 `exact=False` (la valeur est valable **au moins** jusque-là) ou

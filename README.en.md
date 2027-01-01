@@ -24,13 +24,20 @@ Real output for [`examples/test_bombes.py`](examples/test_bombes.py), with
 `--from 2026-07-01`:
 
 ```text
-3 of 5 tests will change outcome before 2036-06-30:
+3 of 6 tests will change outcome before 2036-06-30:
 
 examples/test_bombes.py::test_abonnement
     passed now, FAILS from 2028-02-29 00:00:00 UTC until 2028-03-01 00:00:00 UTC, 3 such stretches
     because now.date().replace((now.date().year + 1))  (examples/test_bombes.py:14)
     error   examples/test_bombes.py:14: ValueError: day is out of range for month
     confirmed by untouched runs before and after
+    …
+
+1 test fails if the clock turns at the wrong moment, which trying dates would not show:
+
+examples/test_bombes.py::test_recu
+    seen to fail, untouched, when 2026-07-02 00:00:00 UTC falls between two clock readings of the test
+    because now.date() == now.date()  (examples/test_bombes.py:52)
     …
 ```
 

@@ -40,3 +40,13 @@ def test_tarif_jeune():
 def test_rappel_sous_trois_jours():
     """Juste quel que soit le jour : l'outil doit le reconnaître et le dire."""
     assert datetime.now() + timedelta(days=3) - datetime.now() > timedelta(days=2)
+
+
+def recu() -> dict:
+    jour = date.today()
+    time.sleep(0.01)  # l'impression
+    return {"jour": jour}
+
+
+def test_recu():
+    assert recu()["jour"] == date.today()

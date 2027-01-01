@@ -1304,7 +1304,7 @@ class Report:
                           "(probably an error of this tool):"]
             lines += [f"  {c.test}  ({when(c.at):%Y-%m-%d %H:%M:%S})" for c in doubt]
         if s.torn:
-            lines += ["", f"{len(s.torn)} tests fail if the clock turns at the wrong moment, which trying dates would not show:"]
+            lines += ["", f"{len(s.torn)} {'tests fail' if len(s.torn) > 1 else 'test fails'} if the clock turns at the wrong moment, which trying dates would not show:"]
             for t in s.torn:
                 since = "the loading of the file and the test" if t.loading else "two clock readings of the test"
                 lines += ["", t.test, f"    seen to fail, untouched, when {when(t.at):%Y-%m-%d %H:%M:%S %Z} falls between {since}",

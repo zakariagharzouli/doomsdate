@@ -14,6 +14,7 @@ import pickle
 import re
 import signal
 import sys
+import threading
 import time
 from typing import Any
 
@@ -271,6 +272,8 @@ class Observer(Outcomes):
 
     def _hurry(self, name: str) -> None:
         """Following the clock slows tests down: those that take far too long are given up, not the others."""
+        if threading.current_thread() is not threading.main_thread():
+            return  # only the main thread may set signals
         if signal.getsignal(signal.SIGALRM) is not signal.SIG_DFL or any(signal.getitimer(signal.ITIMER_REAL)):
             return  # the project has its own use for it
         usual = self.orders.get("lengths", {}).get(name, 0) / 1e6

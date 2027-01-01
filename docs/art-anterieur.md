@@ -27,6 +27,7 @@ seulement aperçue dans des résultats de recherche.
 | Constructions « 16 ans plus tard » d'openSUSE (reproducible-builds) | Très efficaces, une seule date : un test qui échoue le 29 février ou seulement en décembre passe au travers, et l'on n'apprend pas *quand* il cassera. |
 | Scripts qui essaient quelques dates, comme l'outil « date bombs » décrit sur dev.to (lu) : 1, 2, 3, 4, 5, 9, 30 et 100 jours plus tard | Même remarque, avec plus de dates. On sait *qu'*un test cassera, pas quand ni à cause de quelle condition. |
 | **ChaosAPI**, Yuan, Lin, Shi, OOPSLA 2026 (résumé et passages sur l'heure lus) | Dérange l'horloge et d'autres fonctions de Java pour révéler des tests instables. Essaie des valeurs choisies d'avance, l'an 3000 par exemple. Même remarque. |
+| Horloges factices que l'on avance entre deux lectures : [Quartz](https://coder.com/blog/introducing-quartz) de Coder pour Go, `AutoAdvanceAmount` de `FakeTimeProvider` pour .NET (aperçus dans des résultats de recherche) | Permettent d'**écrire** un test où minuit tombe entre deux lectures, à condition d'y avoir pensé et d'avoir conçu le programme pour recevoir cette horloge. Ne disent pas quels tests existants sont exposés, ni à quel instant. |
 | `cachetools.TLRUCache`, `expcache`, en-têtes HTTP `max-age` | La durée de vie est **déclarée** par le programmeur ; le but ici est de la déduire. |
 
 ## Ce qui paraît nouveau
@@ -46,7 +47,11 @@ l'apport revendiqué :
    comportements**, et savoir dire quand la table est incomplète ;
 3. l'appliquer à **une suite de tests existante** : liste des échecs à venir avec
    l'instant, la condition et la ligne, confirmés par des exécutions sans
-   instrument, et le décompte de ce qui est calculé ou seulement essayé.
+   instrument, et le décompte de ce qui est calculé ou seulement essayé. S'y ajoutent
+   les tests qui n'échouent que si un instant calculé (minuit, le plus souvent) tombe
+   entre deux de leurs lectures de l'heure. Je n'ai pas trouvé d'outil qui les cherche
+   de lui-même, mais ce point n'a fait l'objet que de deux recherches ; les articles sur
+   les tests instables citent l'heure parmi les causes.
 
 Deux choix techniques rendent cela possible, et je ne les ai pas trouvés ailleurs pour l'horloge :
 

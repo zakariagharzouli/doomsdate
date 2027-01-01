@@ -30,6 +30,30 @@ exécutions sont notées « observées + sans instrument ».
 
 @@RETRO@@
 
+**Ce que ce tableau ne prouve pas.**
+
+- **Ces cas ont servi à mettre l'outil au point.** Le tableau montre la version
+  finale. À leur premier passage, `parsedatetime`, `pysaml2` et `arrow` étaient
+  manqués, mal datés ou accompagnés de fausses alertes, et chacun a fait corriger un
+  défaut (partie 6). Il ne dit donc pas quel serait le résultat sur un projet
+  jamais vu.
+- Une seule exécution « seize ans plus tard » trouve déjà des tests fautifs dans la
+  plupart de ces projets, pour bien moins cher. Ce que le calcul ajoute : l'instant,
+  la condition, la ligne, et les cas que cette exécution ne voit pas.
+- Les cas viennent de réparations dont l'auteur **parle de la date**. Ce sont les
+  pannes les plus faciles à reconnaître après coup.
+
+**Deux écarts à la règle des 180 jours.** `khal` part 104 jours avant la réparation :
+180 jours avant, c'est l'heure d'été, et ses deux tests échouent déjà. `dulwich` part 30
+jours avant, car la clé en cause a été créée entre-temps.
+
+### Une panne qui n'a pas encore eu lieu
+
+Dépôt de `dateparser` dans son état du 28 décembre 2026 (commit `cd349a2`), parcours
+lancé comme si l'on était le 17 décembre :
+
+@@DATEPARSER@@
+
 ## 2. Se trompe-t-il sur des projets sains ?
 
 La suite de tests de projets libres, prise telle quelle, est parcourue sur dix

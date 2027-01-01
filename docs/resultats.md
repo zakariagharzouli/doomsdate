@@ -100,7 +100,13 @@ jours avant, car la clé en cause a été créée entre-temps.
 Dépôt de `dateparser` dans son état du 28 décembre 2026 (commit `cd349a2`), parcours
 lancé comme si l'on était le 17 décembre :
 
-@@DATEPARSER@@
+`tests/test_search.py` fabrique une date avec l'année en cours, le mois d'avril et **le
+jour d'aujourd'hui**. Le 31 du mois, cela donne un 31 avril, et Python refuse : le fichier
+entier ne se charge plus, soit 733 tests perdus. L'outil annonçait le 31 décembre 2026 comme
+première date, confirmée par des exécutions sans instrument. Le défaut était toujours présent
+dans ce commit, et je ne l'ai pas signalé au projet.
+
+*Mesuré sur une version un peu antérieure du code ; à refaire sur la version finale.*
 
 ## 2. Se trompe-t-il sur des projets sains ?
 
@@ -174,7 +180,13 @@ début, à la fin et au milieu des périodes annoncées. Trois campagnes
 (`python bench/libraries.py`, puis `--unseen`, puis `--third`), les deux
 dernières avec des bibliothèques presque toutes nouvelles pour l'outil.
 
-@@LIBRARIES@@
+| Campagne | Fonctions mises en table | Table finie | Points vérifiés | Faux | Refusées |
+|---|---:|---:|---:|---:|---:|
+| 1. Connues | 14 | 14 | 1755 | 0 | 0 |
+| 2. Inédites | 12 | 11 | 2601 | 0 | 4 |
+| 3. Inédites | 32 | 22 | 8370 | 0 | 0 |
+
+*Mesuré sur une version un peu antérieure du code ; à refaire sur la version finale.*
 
 « Table finie » veut dire que les deux ans sont couverts en moins de 10 secondes
 (60 pour la première campagne). Sinon l'outil rend le début de la table et dit
@@ -191,7 +203,16 @@ Une requête par seconde pendant 30 jours, à partir du 20 décembre 2026, soit
 2 592 000 requêtes par fonction. Pour chaque façon de garder le résultat : le
 nombre de **réponses fausses** servies, et le nombre de calculs.
 
-@@TTL@@
+| Fonction | 1 minute | 1 heure | 1 jour | Jusqu'à minuit | `ephemerides` |
+|---|---:|---:|---:|---:|---:|
+| `holidays_working_day` | 266 / 43 200 | 16 196 / 720 | 388 796 / 30 | 0 / 31 | 0 / 12 |
+| `croniter_next_run` | 59 / 43 200 | 3 599 / 720 | 86 399 / 30 | 126 000 / 31 | 0 / 13 |
+| `dateutil_renewal` | 30 / 43 200 | 1 800 / 720 | 43 200 / 30 | 0 / 31 | 0 / 2 |
+| `babel_date` | 885 / 43 200 | 53 985 / 720 | 1 295 985 / 30 | 0 / 31 | 0 / 31 |
+| `arrow_in_paris` | 885 / 43 200 | 53 985 / 720 | 1 295 985 / 30 | 108 000 / 31 | 0 / 31 |
+| `humanize_natural_day` | 0 / 43 200 | 0 / 720 | 0 / 30 | 0 / 31 | 0 / 1 |
+
+*Mesuré sur une version un peu antérieure du code ; à refaire sur la version finale.*
 
 Le tableau montre aussi où l'outil n'apporte rien : quand la réponse ne change
 qu'à minuit, heure du serveur, « tout expire à minuit » est aussi juste et plus
@@ -200,7 +221,16 @@ intervient (`croniter`, `arrow_in_paris`).
 
 ### Ce que ça coûte
 
-@@COSTS@@
+| Fonction | Appel normal (µs) | Premier appel suivi (µs) | Réponse du cache (µs) |
+|---|---:|---:|---:|
+| `holidays_working_day` | 7.5 | 447.6 | 1.12 |
+| `croniter_next_run` | 200.1 | 5533.2 | 1.12 |
+| `dateutil_renewal` | 1251.9 | 4551.9 | 1.16 |
+| `babel_date` | 27.8 | 565.8 | 1.16 |
+| `arrow_in_paris` | 32.7 | 795.2 | 1.11 |
+| `humanize_natural_day` | 16.3 | 968.3 | 1.17 |
+
+*Mesuré sur une version un peu antérieure du code ; à refaire sur la version finale.*
 
 Sur une boucle de calcul serrée, une fonction observée tourne environ 7 fois plus
 lentement, et 2,2 fois plus lentement quand elle est appelée directement ensuite.
@@ -215,7 +245,10 @@ demandes.
 conteneurs, boucles, exceptions, classes. Chaque table annoncée est comparée à la
 vérité, en particulier de part et d'autre de chaque changement.
 
-@@FUZZ@@
+1 500 programmes sur les trois versions de Python, 232 497 points comparés : aucun faux,
+aucun plantage.
+
+*Mesuré sur une version un peu antérieure du code ; à refaire sur la version finale.*
 
 ## 6. Des pannes tirées au hasard
 
@@ -226,14 +259,25 @@ date butoir, une semaine 53, une liste de jours fériés… La vérité ne vient
 les mêmes circonstances sont évaluées heure par heure pendant dix ans, sur des dates
 ordinaires.
 
-@@BOMBS@@
+Douze tirages de 100 tests, dont 819 échoueront un jour et 381 jamais :
+
+| Le test échoue | Tests | `ephemerides` | Une exécution 16 ans plus tard | Jusqu'à 100 dates régulières |
+|---|---:|---:|---:|---:|
+| moins d'un jour par an | 277 | 277 | 0 | 11 |
+| jusqu'à un mois par an | 340 | 340 | 9 | 240 |
+| plus souvent | 202 | 202 | 75 | 202 |
+| **Total** | **819** | **819** | **84** | **453** |
+
+Les 819 sont annoncées à la bonne heure, sans fausse alerte.
 
 **Ce que cette mesure ne dit pas.** J'ai écrit le générateur, et ses circonstances sont
 toutes du Python que l'outil sait suivre. Elle mesure la recherche des dates, pas la
 rencontre avec du code inconnu. Et elle a servi, elle aussi, à la mise au
 point : la version précédente trouvait 141 pannes sur 145 au premier tirage, et les tirages
 suivants en ont montré cinq manquées sur 756. Le rapport les signalait toutes comme
-possibles. Le tableau vient de tirages faits après ces corrections.
+possibles. Le tableau a été mesuré après ces corrections,
+mais six de ses douze tirages sont ceux qui avaient servi à trouver les derniers défauts ou
+leurs voisins immédiats. Les six autres étaient neufs.
 
 ## 7. Ce qui n'a pas marché
 

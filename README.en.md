@@ -88,7 +88,16 @@ that shifts the system clock.
 
 ## Does it work?
 
-@@RESULTS@@
+- **23 real failures of open-source projects**, replayed as if 180 days earlier: in 22 cases the
+  tool announces the failure that the author later repaired. These cases were used to develop it;
+  they do not tell how it would do on a project it has never seen.
+- **18 healthy projects, 29,200 tests**: 108,121 predictions checked without the tool, none wrong.
+  Three quarters are easy ones: tests that never look at the clock.
+- **819 random date bombs**: all found, at the right hour. One run sixteen years later finds 84, a
+  hundred evenly spaced dates 453. I wrote the generator, and it only makes code the tool can follow.
+- **Keep in mind**: one run sixteen years later already finds failing tests in most real projects,
+  for much less. `scan` adds the instant, the cause, and the cases it misses. Nobody but its author
+  has used it yet.
 
 Details, method and failures: [docs/resultats.md](docs/resultats.md) (in French).
 

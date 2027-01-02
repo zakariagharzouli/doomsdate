@@ -509,10 +509,12 @@ def test_same_year():
     assert now().year == now().year
 def test_apart():
     noon = datetime.datetime(2026, 7, 1, 12)
-    morning = now() < noon
+    # Delay only the second read. If both sleep, a slow first read on
+    # one run may overlap the second read on another and hide the gap.
+    morning = datetime.datetime.now() < noon
     assert (now() < noon) == morning
 def test_half_day():
-    morning = now().hour < 12
+    morning = datetime.datetime.now().hour < 12
     assert (now().hour < 12) == morning
 def test_harmless():
     assert now().date() <= now().date()

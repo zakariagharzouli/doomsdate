@@ -6,9 +6,27 @@ branding:
   color: red
 
 inputs:
+  mode:
+    description: Python solver (scan) or repeated calendar samples (check).
+    default: scan
+  adapter:
+    description: pytest or node for sampled checks.
+    default: pytest
+  against:
+    description: Trusted local revision to compare in check mode. Fetch its history first.
+    default: ""
+  from:
+    description: ISO starting instant.
+    default: ""
+  budget-seconds:
+    description: Optional time budget for test launches.
+    default: ""
+  max-launches:
+    description: Optional cap including confirmations and the reference.
+    default: ""
   command:
     description: The command that runs your tests with pytest.
-    default: python -m pytest
+    default: ""
   years:
     description: How many years ahead to look.
     default: "10"
@@ -23,6 +41,9 @@ inputs:
     default: "."
 
 outputs:
+  verdict:
+    description: clean, regression, inconclusive or error.
+    value: ${{ steps.scan.outputs.verdict }}
   will-fail:
     description: '"true" if at least one test is going to fail.'
     value: ${{ steps.scan.outputs.will-fail }}
@@ -39,6 +60,12 @@ runs:
       shell: bash
       working-directory: ${{ inputs.working-directory }}
       env:
+        DD_MAX_LAUNCHES: ${{ inputs.max-launches }}
+        DD_BUDGET_SECONDS: ${{ inputs.budget-seconds }}
+        DD_FROM: ${{ inputs.from }}
+        DD_AGAINST: ${{ inputs.against }}
+        DD_ADAPTER: ${{ inputs.adapter }}
+        DD_MODE: ${{ inputs.mode }}
         DOOMSDATE_ACTION_COMMAND: ${{ inputs.command }}
         DOOMSDATE_ACTION_YEARS: ${{ inputs.years }}
         DOOMSDATE_ACTION_MAX_RUNS: ${{ inputs.max-runs }}

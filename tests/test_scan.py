@@ -262,6 +262,26 @@ def test_a_failure_by_chance_does_not_hide_a_certain_one(tmp_path):
     assert "test_both" not in str(out["unstable"])
 
 
+def assert_single_boundary_coverage(data, name):
+    """The two date reads can occur at slightly different offsets from test start.
+
+    With one boundary this is the only allowed hole. A positive gap, however
+    short, must be reported as partial rather than counted as full coverage.
+    """
+    change = next(c for c in data["changes"] if c["test"] == name)
+    left, right = map(datetime.fromisoformat, change["between"])
+    gap = max(0, (right - left) // timedelta(microseconds=1))
+    assert gap == change["resolution_us"] and gap < 1_000_000
+    if gap:
+        assert data["proved_over_whole_period"] == 0
+        assert data["largest_gap_us"] == {name: gap}
+        assert 0.99999 < data["partially_proved"][name] < 1
+        assert not change["boundary_proven"]
+    else:
+        assert data["proved_over_whole_period"] == 1
+        assert not data["largest_gap_us"] and name not in data["partially_proved"]
+
+
 def test_values_drawn_at_random_prove_nothing_about_others(tmp_path):
     (tmp_path / "test_a.py").write_text(
         "import random\n"
@@ -284,7 +304,8 @@ def test_values_drawn_at_random_prove_nothing_about_others(tmp_path):
     assert "2029-04-06" < found["test_drawn"]["from"] < "2032-01-02", p.stdout  # from some day on, it always fails
     assert {n.partition("::")[2] for n, why in out["sampled_only"].items() if "random" in why or "chance" in why} \
         == {"test_harmless", "test_drawn"}, out
-    assert out["proved_over_whole_period"] == 1 and not out["unstable"], out
+    assert_single_boundary_coverage(out, "test_a.py::test_same")
+    assert not out["unstable"], out
 
 
 def test_generators_compare_between_processes():
@@ -397,7 +418,8 @@ def pytest_unconfigure(config):
     (tmp_path / "test_a.py").write_text("import datetime\ndef test_a(): assert datetime.date.today().year < 2030\n")
     doomsdate("scan", "--from", "2026-07-01T10:00", "--json", "out.json", "-q", "--", sys.executable, "-m", "pytest", "-q", cwd=str(tmp_path))
     data = json.loads((tmp_path / "out.json").read_text())
-    assert data["proved_over_whole_period"] == 1 and data["changes"][0]["from"].startswith("2030-01-01T00:00:00")
+    assert_single_boundary_coverage(data, "test_a.py::test_a")
+    assert data["changes"][0]["from"].startswith("2030-01-01T00:00:00")
 
 
 def test_what_a_plugin_decides_between_tests_counts(tmp_path):

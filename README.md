@@ -21,6 +21,8 @@ You usually find out on the day everything is blocked.
 the time through your ordinary Python code and **computes** when that code will behave differently, instead of
 trying dates.
 
+**0.2.0** · [Check Node.js and pytest at future dates, compare Git revisions and set execution budgets](docs/vnext.md).
+
 ## See it
 
 ```console

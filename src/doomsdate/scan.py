@@ -17,7 +17,7 @@ on 1 June 2031"), not by a list of dates to try.
 from __future__ import annotations
 
 import bisect
-import calendar
+import hashlib
 import itertools
 import json
 import math
@@ -26,8 +26,6 @@ import pickle
 import re
 import shlex
 import shutil
-import signal
-import subprocess
 import sys
 import tempfile
 import time
@@ -37,6 +35,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Callable, Iterable, Iterator
 
 from . import shim
+from .runner import Budget, Exhausted, calendar_points
 from .spans import Spans
 
 SECOND = 1_000_000
@@ -213,10 +212,14 @@ class Change:
     def as_json(self) -> dict:
         return {
             "test": self.test, "from": when(self.at).isoformat(),
+            "test_id": hashlib.sha256(self.test.encode()).hexdigest()[:24],
             "between": [when(self.last).isoformat(), when(self.start).isoformat()],
             "until": when(self.until).isoformat() if self.until and self.until_known else None,
             "over_by": when(self.until).isoformat() if self.until else None,
             "before": self.before, "after": self.after, "exact": self.exact,
+            "resolution_us": max(0, self.start - self.last),
+            "boundary_proven": self.exact and self.start == self.last,
+            "status": {True: "confirmed", False: "contradicted", None: "unverified"}[self.confirmed],
             "confirmed": self.confirmed, "condition": self.condition, "file": self.file,
             "line": self.line, "function": self.function, "error": self.error,
             "failing_share": round(self.failing_share, 6), "stretches": self.stretches, "all_known": self.all_known,
@@ -227,7 +230,10 @@ class Change:
 class Scanner:
     def __init__(self, command: list[str], *, years: float = 10, max_runs: int = 40,
                  cwd: str | None = None, say: Callable[[str], None] = lambda s: None,
-                 timeout: float | None = None, keep: str | None = None, start: datetime | None = None):
+                 timeout: float | None = None, keep: str | None = None, start: datetime | None = None,
+                 budget: Budget | None = None):
+        self.budget = budget or Budget()
+        self.incomplete = None
         self.command, self.cwd, self.say = command, cwd, say
         self.max_runs, self.timeout = max_runs, timeout
         self.start_ns = time.time_ns()
@@ -341,12 +347,13 @@ class Scanner:
              aim: dict[str, tuple] | None = None) -> dict:
         """One execution of the user's command, its clock starting at ``launch``."""
         n = sum(self.runs.values())
-        self.runs[mode] += 1
         out = os.path.join(self.dir, f"{n:03d}.pickle")
         only = None if only is None else sorted(only)
         orders = {"mode": mode, "out": out, "only": only, "files": self.files, "aim": aim,
                   "lengths": self.lengths if mode == "observe" else {}, "patience": 60 + 10 * self.base_seconds,
-                  "lo": self.lo, "hi": self.hi}
+                  # Observation regions are shifted from process to test start.
+                  # Solve beyond the edges, then clip to the requested horizon.
+                  "lo": self.lo - HOUR, "hi": self.hi + HOUR}
         path = os.path.join(self.dir, f"{n:03d}.json")
         with open(path, "w", encoding="utf-8") as f:
             json.dump(orders, f)
@@ -365,16 +372,9 @@ class Scanner:
         env["PYTHONPATH"] = os.pathsep.join(p for p in (self._path, env.get("PYTHONPATH")) if p)
         log = os.path.join(self.dir, f"{n:03d}.log")
         limit = self.timeout or (max(120.0, 15 * self.base_seconds) if self.base_seconds else 3600.0)
-        killed = False
         with open(log, "wb") as f:
-            p = subprocess.Popen(self.command, cwd=self.cwd, env=env, stdout=f, stderr=subprocess.STDOUT,
-                                 stdin=subprocess.DEVNULL, start_new_session=True)
-            try:
-                p.wait(limit)
-            except subprocess.TimeoutExpired:
-                killed = True
-                os.killpg(p.pid, signal.SIGKILL)
-                p.wait()
+            killed = self.budget.execute(self.command, self.cwd, env, f, limit) is None
+        self.runs[mode] += 1
         took = time.monotonic() - begin
         self.seconds += took
         self.log.append({"mode": mode, "launch": launch, "tests": None if only is None else len(only),
@@ -386,6 +386,8 @@ class Scanner:
         else:
             with open(out, "rb") as f:
                 data = pickle.load(f)
+            if launch is not None and not -100_000 <= data["launch"] - launch <= took * SECOND + 100_000:
+                raise ScanError("pytest clock verification failed")
             if not self.keep:
                 os.unlink(out)
         if data["exit"] not in (0, 1, 5) and not any(t.get("stopped") for t in data["tests"].values()):
@@ -437,7 +439,7 @@ class Scanner:
                 if only is not None:
                     continue
                 test = self.tests[name] = Test(name, self.today.get(name, t["outcome"]))
-            region = Spans.unpack(t["region"])
+            region = Spans.unpack(t["region"]) & Spans([(self.lo, self.hi)])
             if name in self.company:
                 region, test.opaque["others"] = Spans([(t["start"], t["start"] + 1)]), "relies on the tests before it"
             seen = Seen(t["start"], t["outcome"], t["error"], region, t["guards"] + data["imports"], sets)
@@ -753,31 +755,6 @@ class Scanner:
             (first if often[why] <= 4 else then).append(x)
         return (first + then)[:most]
 
-    def _calendar(self) -> list[int]:
-        """Dates that catch programs out, then every day of a year at changing hours."""
-        now = when(self.lo)
-        y = now.year + 1
-        leap = next((z for z in range(now.year, y + 9) if calendar.isleap(z)
-                     and when(self.lo) < datetime(z, 2, 28).astimezone() < when(self.hi)), None)
-        out: list[tuple] = []
-        if leap is not None:  # the day before and the day after matter as much as the day itself
-            out += [(leap, 2, 28, 12), (leap, 3, 1, 0, 30), (leap, 2, 29, 0, 30), (leap, 2, 28, 23, 30),
-                    (leap, 1, 31, 12), (leap, 12, 31, 12)]
-        out += [(y, 1, 31, 12), (y, 1, 30, 12), (y, 1, 29, 12), (y, 2, 28, 12), (y, 3, 1, 0, 30), (y, 3, 31, 12),
-                (y, 3, 30, 12), (y, 12, 31, 12), (y, 12, 30, 12), (y, 1, 1, 12), (y, 1, 2, 12), (y, 1, 3, 12)]
-        for m in range(1, 13):
-            out += [(y, m, calendar.monthrange(y, m)[1], 23, 30), (y, m, 1, 0, 30), (y, m, 15, 12)]
-        for month, which in ((3, -1), (10, -1), (3, 1), (11, 0)):  # clocks change in Europe, in America
-            sunday = [w[6] for w in calendar.monthcalendar(y, month) if w[6]][which]
-            out += [(y, month, sunday, 2, 30), (y, month, sunday, 12)]
-        points = []
-        for ymd in out:
-            points.append(int(datetime(*ymd).astimezone().timestamp()) * SECOND)
-        midnight = int(now.replace(hour=0, minute=0, second=0, microsecond=0).timestamp()) * SECOND
-        points += [midnight + DAY + h * HOUR + 5 * MINUTE for h in (0, 3, 6, 9, 12, 15, 18, 21, 23)]
-        points += [midnight + i * DAY + (i * 7 % 24) * HOUR + 10 * MINUTE for i in range(1, 367)]
-        return [x for x in dict.fromkeys(points) if self.lo + MINUTE < x < self.hi - HOUR]
-
     def untouched(self, x: int, names: Iterable[str], times: int = 3) -> dict[str, dict]:
         """Outcomes of an untouched run.  A failure counts only if it happens every time."""
         got = self.run("plain", x, names)["tests"]
@@ -811,7 +788,7 @@ class Scanner:
         first = sorted(edges, key=lambda x: (rank[x], -len(edges[x]), x))
         found: dict[str, int] = {}
         self.say(f"running {len(everyone)} tests untouched at other dates, for {limit - self.seconds:.0f} s at most …")
-        for x in dict.fromkeys(x for pair in itertools.zip_longest(first, self._calendar()) for x in pair
+        for x in dict.fromkeys(x for pair in itertools.zip_longest(first, calendar_points(self.lo, self.hi)) for x in pair
                                if x is not None):
             if self.seconds > limit:
                 break
@@ -1009,6 +986,8 @@ class Scanner:
                     b - a <= max(EXACT, t.span // 4) for a, b in unknown)
                 if not c.until_known:
                     c.until = leaving[1][0]
+            if g is None and after[0] > before[1]:
+                c.exact = False
             if g is not None:
                 f = _where(g["frames"])
                 c.condition, c.file, c.line, c.function = g["expr"], f[0], f[1], f[2]
@@ -1034,17 +1013,17 @@ class Scanner:
             if budget < 2:
                 return
             budget -= 2
-            tests = [self.tests[c.test] for c in same]
-            names = [t.name for t in tests]
+            names = [c.test for c in same]
             edge = min(c.last for c in same)
-            room = max(t.span for t in tests) + 5 * SECOND
+            room = max(self.tests[n].span if n in self.tests else self.lengths.get(n, 0) for n in names) + 5 * SECOND
             self.say(f"confirming {when(same[0].at):%Y-%m-%d %H:%M:%S} on {len(names)} tests, untouched …")
             before = self.untouched(edge - room, names)
             after = self.untouched(max(c.start for c in same) + AFTER, names)
             for c in same:
                 a, b = before.get(c.test, {}), after.get(c.test, {})
-                c.confirmed = (a.get("outcome") in GOOD) == (c.before in GOOD) and \
-                    (b.get("outcome") in GOOD) == (c.after in GOOD) and bool(a) and bool(b)
+                if a and b:
+                    c.confirmed = (a["outcome"] == c.before and b["outcome"] == c.after
+                                   and {c.before, c.after} == {"passed", "failed"})
                 if c.confirmed and b.get("error"):
                     c.error = b["error"]
 
@@ -1089,7 +1068,10 @@ class Scanner:
             for x, t in self.trials[n].items():
                 if times == 1 or t["outcome"] in GOOD:
                     note(n, x, t)
-        limit = self.seconds + max(60.0, 20 * self.base_seconds)
+        # A stochastic probe may repeat each failing case many times. Allow
+        # room to refine a replacement bracket after a disconfirming replay.
+        # The shared time and process limits still apply to every attempt.
+        limit = self.seconds + max(120.0 if sure else 60.0, 20 * self.base_seconds)
         for x in points[:looks]:
             self.say(f"trying {len(names)} tests that cannot be observed on {when(x):%Y-%m-%d} …")
             probe(x, [n for n in names if x < first[n]] or names, times)
@@ -1258,6 +1240,7 @@ class Scanner:
     # -- everything ------------------------------------------------------------------
 
     def scan(self) -> "Report":
+        changes: list[Change] = []
         try:
             self.baseline()
             self.sweep(self.seconds)
@@ -1270,10 +1253,17 @@ class Scanner:
             self.refine(self.effort + 12, lured=True)  # those only have trials to rely on
             changes = self.changes()
             self.confirm(changes)
-            changes += self.sample(list(self.unfollowed), 5, 20)
+            sampled = self.sample(list(self.unfollowed), 5, 20)
+            for change in sampled:
+                change.confirmed = None
+            changes += sampled
+            self.confirm(sampled)
             changes = self.by_chance(changes)
             self.aftermath(changes)
             self.straddle(changes)
+            return Report(self, changes)
+        except Exhausted as exc:
+            self.incomplete = str(exc)
             return Report(self, changes)
         finally:
             if not self.keep:
@@ -1369,31 +1359,50 @@ def shim_tz_changes(lo: int, hi: int) -> list[int]:
 class Report:
     def __init__(self, s: Scanner, changes: list[Change]):
         self.scanner, self.changes = s, changes
-        width = s.hi - s.lo
         self.failing = sum(o not in GOOD for o in s.today.values())
         tests = [t for t in s.tests.values() if t.name not in s.unstable]
         self.sampled = [t for t in tests if t.opaque or t.conflicts]
         tests = [t for t in tests if not t.opaque and not t.conflicts]
         self.blind = [t for t in tests if not any(x.guards for x in t.seen)]
         tests = [t for t in tests if t not in self.blind]
-        self.proved = [t for t in tests if t.covered.measure() >= width - HOUR]
+        self.proved = [t for t in tests if not t.covered.complement(s.lo, s.hi).pairs]
         self.partial = [t for t in tests if t not in self.proved]
 
     @property
     def will_fail(self) -> list[Change]:
-        return [c for c in self.changes if c.after not in GOOD and c.confirmed is not False]
+        return [c for c in self.changes if c.before == "passed" and c.after == "failed" and c.confirmed is True]
+
+    def windows(self) -> dict:
+        """Known failing launch intervals. Never fill gaps between observations."""
+        s = self.scanner
+        out = {}
+        for t in s.tests.values():
+            spans = Spans((max(s.lo, a), min(s.hi, b)) for a, b, piece in t.pieces()
+                          if piece.outcome == "failed")
+            if spans:
+                out[t.name] = [[when(a).isoformat(), when(b).isoformat()] for a, b in spans]
+        return out
 
     def as_json(self) -> dict:
         s = self.scanner
         width = s.hi - s.lo
         return {
+            "incomplete": s.incomplete, "launches": s.budget.used,
+            "windows": self.windows(),
+            "sampled_failures": {name: [when(at).isoformat() for at, trial in sorted(points.items())
+                                        if trial["outcome"] == "failed"]
+                                 for name, points in s.trials.items()
+                                 if any(t["outcome"] == "failed" for t in points.values())},
+            "largest_gap_us": {t.name: max(b-a for a, b in t.covered.complement(s.lo, s.hi).pairs)
+                               for t in self.partial},
             "from": when(s.lo).isoformat(), "to": when(s.hi).isoformat(),
             "tests": len(s.today), "failing_today": self.failing,
             "changes": [c.as_json() for c in self.changes],
             "fail_when_an_instant_passes_during_the_test": [t.as_json() for t in s.torn],
             "never_look_at_the_clock": len(self.blind),
             "proved_over_whole_period": len(self.proved),
-            "partially_proved": {t.name: round(t.covered.measure() / width, 4) for t in self.partial},
+            "partially_proved": {t.name: min(math.nextafter(1.0, 0.0), t.covered.measure() / width)
+                                  for t in self.partial},
             "sampled_only": {t.name: "; ".join(t.opaque.values()) or "contradictory outcomes"
                              for t in self.sampled},
             "not_followable": s.unfollowed, "unstable": sorted(s.unstable),
@@ -1404,7 +1413,7 @@ class Report:
     def __str__(self) -> str:
         s = self.scanner
         lines = []
-        sure = [c for c in self.changes if c.confirmed is not False]
+        sure = [c for c in self.changes if c.confirmed is True]
         doubt = [c for c in self.changes if c.confirmed is False]
         horizon = f"{when(s.hi):%Y-%m-%d}"
         root = (s.cwd or os.getcwd()).rstrip("/") + "/"
@@ -1414,6 +1423,11 @@ class Report:
             lines.append(f"No test was found to change outcome before {horizon}.")
         for c in sure:
             lines += ["", *self._change(c)]
+        for c in self.changes:
+            if c.confirmed is None:
+                lines.append(f"Unverified prediction: {c.test} at {when(c.at)}")
+        if s.incomplete:
+            lines.insert(0, f"Incomplete scan: {s.incomplete}")
         if doubt:
             lines += ["", f"{len(doubt)} more changed under observation, but not in an untouched run "
                           "(a failure by chance, or an error of this tool):"]
@@ -1442,7 +1456,8 @@ class Report:
                 f"those that fall between two of their clock readings: {fate}")
         if self.partial:
             mean = sum(t.covered.measure() for t in self.partial) / len(self.partial) / width
-            row(len(self.partial), f"look at the date, {mean:.0%} of the period accounted for on average")
+            coverage = f"{mean:.0%}" if mean < .995 else "over 99% but incomplete"
+            row(len(self.partial), f"look at the date, {coverage} of the period accounted for on average")
         dice = sum("dice" in t.opaque for t in self.sampled)
         row(dice, "depend on chance: what is computed only holds for the values drawn that day, so sampled as well")
         row(len(self.sampled) - dice, "give the time to code that cannot be followed: only sampled")
@@ -1462,7 +1477,7 @@ class Report:
         vague = not c.exact and not c.file  # no followed condition explains it
         since = (f"some time after {when(c.last):%Y-%m-%d %H:%M:%S} and before" if vague else
                  "from" if c.exact else "probably from")
-        now = f"{c.before} now, {'FAILS' if c.before in GOOD else 'passes'} by chance at some dates, ALWAYS" if c.chance \
+        now = f"{c.before} now, {'FAILS' if c.before in GOOD else 'passes'} by chance at some dates, repeatedly" if c.chance \
             else f"{c.before} now,"
         out = [c.test, f"    {now} {verb} {since} {text}"]
         if c.until and not c.until_known:
@@ -1481,6 +1496,8 @@ class Report:
         if c.error:
             first = c.error.strip().splitlines()
             out.append(f"    error   {first[0].removeprefix(root)[:160]}")
+        if c.start > c.last:
+            out.append(f"    launch uncertainty: {(c.start - c.last) / SECOND:.6g} s")
         if c.confirmed:
             out.append("    confirmed by untouched runs before and after")
         return out

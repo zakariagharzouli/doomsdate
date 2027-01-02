@@ -14,6 +14,8 @@ sait déjà ce qu'elle affichera dans trois ans. `doomsdate` suit l'heure à
 travers du code Python ordinaire et en déduit, par calcul et non par essais, les
 instants où ce code se comportera autrement. Il en tire deux outils.
 
+**0.2.0** · [Tester Node.js et pytest à des dates futures, comparer deux versions Git et limiter les exécutions](docs/vnext.md).
+
 ## 1. Savoir quand vos tests vont casser
 
 Un test qui passe aujourd'hui peut échouer dans huit mois : certificat périmé,

@@ -5,11 +5,11 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "doomsdate"
 version = "0.3.0"
-authors = [{name = "Residual Labs"}]
 description = "Computes the exact future instants at which a Python program will change its behaviour, or break, because of the clock."
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
+authors = [{ name = "Residual Labs" }]
 license-files = ["LICENSE"]
 keywords = ["time", "clock", "datetime", "cache", "ttl", "testing", "date bomb", "time bomb", "flaky"]
 classifiers = [
@@ -23,8 +23,8 @@ classifiers = [
 ]
 
 [project.urls]
-"Residual Labs" = "https://residual-labs.fr/doomsdate"
-Homepage = "https://github.com/zakariagharzouli/doomsdate"
+Homepage = "https://residual-labs.fr/en/doomsdate"
+Source = "https://github.com/zakariagharzouli/doomsdate"
 Issues = "https://github.com/zakariagharzouli/doomsdate/issues"
 
 [project.scripts]

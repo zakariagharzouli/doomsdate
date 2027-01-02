@@ -18,36 +18,42 @@ def _date(text: str) -> datetime:
     return datetime.fromisoformat(text).astimezone()
 
 
-SIGNATURE = "A Residual Labs project · https://residual-labs.fr/doomsdate"
+CREDIT = f"Scanned with doomsdate {__version__}, a free tool by Residual Labs · https://residual-labs.fr/en/doomsdate"
 
 
 def main(argv: list[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     p = argparse.ArgumentParser(
-        prog="doomsdate", description="Compute when a program will change behaviour.", epilog=SIGNATURE
+        prog="doomsdate", description="Compute when a program will change behaviour.", epilog=CREDIT
     )
     p.add_argument("--version", action="version", version=f"doomsdate {__version__}")
     sub = p.add_subparsers(dest="what", required=True)
     s = sub.add_parser(
         "scan",
-        epilog=SIGNATURE,
+        epilog=CREDIT,
         help="find the dates at which a pytest suite will start to fail",
         usage="doomsdate scan [options] [--] pytest [pytest options]",
         description="Exit status: 0 nothing found, 1 a test will fail, 2 the scan could not run, 3 budget exhausted.",
     )
-    check = sub.add_parser("check", help="compare repeated calendar samples", epilog=SIGNATURE)
+    check = sub.add_parser("check", help="compare repeated calendar samples", epilog=CREDIT)
     check.add_argument("--adapter", choices=["node", "pytest", "jest", "vitest", "junit"], default="pytest")
     check.add_argument("--at", type=_date, action="append", help="explicit future instant, repeatable")
     check.add_argument("--samples", type=int, default=12, help="sample count including the starting instant")
     ref = check.add_mutually_exclusive_group()
     ref.add_argument("--against", help="trusted local Git revision to run in a temporary worktree")
     ref.add_argument("--baseline", help="previous check JSON for the same plan")
-    diff = sub.add_parser("diff", help="compare two saved check reports", epilog=SIGNATURE)
+    diff = sub.add_parser("diff", help="compare two saved check reports", epilog=CREDIT)
     diff.add_argument("base")
     diff.add_argument("candidate")
     diff.add_argument("--json", metavar="FILE")
     s.add_argument("--max-runs", type=int, default=40, help="weighted exploration budget")
     s.add_argument("--keep", metavar="DIR", help="keep the logs and records of every run there")
+    for parser in (s, check, diff):
+        parser.add_argument(
+            "--no-credit",
+            action="store_true",
+            help="leave out the last line of the report, which names the tool and its authors",
+        )
     for parser in (s, check):
         parser.add_argument("--years", type=float, default=10)
         parser.add_argument("--from", type=_date, metavar="DATE", dest="start")
@@ -108,7 +114,8 @@ def main(argv: list[str] | None = None) -> int:
                 f.write(text + "\n")
     if a.json != "-":
         print(report)
-        print(SIGNATURE)
+        if not a.no_credit:
+            print(f"\n{CREDIT}")
     return 3 if report.scanner.incomplete else 1 if report.will_fail else 0
 
 
@@ -158,5 +165,6 @@ def _check(args, command, budget):
             print(f"{finding['status']:12} {finding['date']}  {finding['test']} ({finding['phase']})")
         for reason in result["reasons"]:
             print(f"Uncertain: {reason}")
-        print(SIGNATURE)
+        if not args.no_credit:
+            print(f"\n{CREDIT}")
     return {"clean": 0, "regression": 1, "inconclusive": 3}[result["verdict"]]

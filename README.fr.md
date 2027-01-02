@@ -7,7 +7,7 @@
 
 <p align="center"><b>Anticipez les pannes liées au temps avec Python et Node.js.</b></p>
 
-<p align="center"><a href="README.md">English version</a></p>
+<p align="center">Un outil gratuit de <b><a href="https://residual-labs.fr/doomsdate">Residual Labs</a></b> · <a href="README.md">English version</a></p>
 
 Doomsdate calcule quand vos tests Python risquent d’échouer et vérifie vos suites Python ou Node.js à des dates futures.
 
@@ -177,7 +177,7 @@ la valeur de `uses` pour Doomsdate par `./`. Installez les dépendances de votre
 Le mode par défaut reste `scan` avec pytest. Le résumé du job affiche les résultats. Les sorties sont
 `verdict`, `report` (chemin du JSON) et `will-fail` pour les décisions concluantes. `fail: "false"`
 transforme uniquement le code 1 en avertissement. Les options `years`, `max-runs` et `working-directory`
-restent disponibles.
+restent disponibles. Ajoutez `credit: "false"` dans l’Action ou `--no-credit` dans la commande pour masquer la signature. Le JSON ne contient jamais cette ligne.
 
 ## Est-ce que ça marche ?
 
@@ -229,4 +229,4 @@ $ pip install -e '.[test]' && pytest        # environ dix minutes
 $ python bench/fuzz.py --programs 200       # programmes aléatoires contre la vérité
 ```
 
-Un projet [Residual Labs](https://residual-labs.fr/doomsdate), sous licence MIT, écrit avec un assistant IA, Claude.
+Licence MIT. Ce projet a été écrit avec une intelligence artificielle, Claude.

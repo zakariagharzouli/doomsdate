@@ -36,6 +36,9 @@ inputs:
   fail:
     description: Whether the job fails when a test is going to fail ("true" or "false").
     default: "true"
+  credit:
+    description: Whether the summary ends with a line naming the tool and its authors ("true" or "false").
+    default: "true"
   working-directory:
     description: Where to run the command.
     default: "."
@@ -70,4 +73,5 @@ runs:
         DOOMSDATE_ACTION_YEARS: ${{ inputs.years }}
         DOOMSDATE_ACTION_MAX_RUNS: ${{ inputs.max-runs }}
         DOOMSDATE_ACTION_FAIL: ${{ inputs.fail }}
+        DOOMSDATE_ACTION_CREDIT: ${{ inputs.credit }}
       run: bash "$GITHUB_ACTION_PATH/.github/scan.sh"

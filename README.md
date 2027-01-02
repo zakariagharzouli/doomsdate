@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/banner-dark.png">
-    <img src="docs/images/banner-light.png" width="860" alt="doomsdate. Computes the exact moment your Python tests will start to fail. Example: 6 tests pass on 1 July 2026, one will fail on 2028-02-29 at 00:00:00 UTC.">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/zakariagharzouli/doomsdate/main/docs/images/banner-dark.png">
+    <img src="https://raw.githubusercontent.com/zakariagharzouli/doomsdate/main/docs/images/banner-light.png" width="860" alt="doomsdate. Computes the exact moment your Python tests will start to fail. Example: 6 tests pass on 1 July 2026, one will fail on 2028-02-29 at 00:00:00 UTC.">
   </picture>
 </p>
 
@@ -9,10 +9,10 @@
   <a href="https://github.com/zakariagharzouli/doomsdate/actions/workflows/tests.yml"><img src="https://github.com/zakariagharzouli/doomsdate/actions/workflows/tests.yml/badge.svg" alt="tests"></a>
   <img src="https://img.shields.io/badge/python-3.11%20%E2%80%93%203.13-14171c" alt="Python 3.11 to 3.13">
   <img src="https://img.shields.io/badge/dependencies-none-14171c" alt="no dependency">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-14171c" alt="MIT licence"></a>
+  <a href="https://github.com/zakariagharzouli/doomsdate/blob/main/LICENSE"><img src="https://img.shields.io/badge/licence-MIT-14171c" alt="MIT licence"></a>
 </p>
 
-<p align="center"><b><a href="README.fr.md">Version française</a></b></p>
+<p align="center">A free tool by <b><a href="https://residual-labs.fr/en/doomsdate">Residual Labs</a></b> · <a href="https://github.com/zakariagharzouli/doomsdate/blob/main/README.fr.md">Version française</a></p>
 
 A test that passes today may fail in eight months: an expired certificate, a hard-coded year, 29 February.
 You usually find out on the day everything is blocked.
@@ -24,7 +24,7 @@ Doomsdate computes when Python tests may break and checks Python or Node.js suit
 - `check --against main` verifies pytest imports in the detached checkout, including editable installs with and without `src/`. A comparison with uncertain imports returns `inconclusive`.
 - Tests skipped or marked as expected failures at every sample appear in `skipped`. A changing result still needs investigation. Pytest collection, fixture setup and teardown failures now include the sample date and phase.
 - The default plan reaches the far end of the ten-year horizon. Reports show the last verified sample and any gaps in the run. The Python solver checks its time budget inside expensive loops.
-- Experimental adapters for Jest, Vitest and JUnit Platform join pytest and Node’s built-in test runner. See the [runner examples and limits](docs/release-0.3.md).
+- Experimental adapters for Jest, Vitest and JUnit Platform join pytest and Node’s built-in test runner. See the [runner examples and limits](https://github.com/zakariagharzouli/doomsdate/blob/main/docs/release-0.3.md).
 
 | Question | Command | Evidence |
 | --- | --- | --- |
@@ -88,7 +88,7 @@ Recreate old pytest baselines after upgrading. Version 0.3.0 identifies cases by
 - Exit codes are `0` for no confirmed regression in the checked scenarios, `1` for a regression, `2` for an
   error and `3` for an inconclusive check or interrupted scan. Partial JSON survives budget exhaustion.
 
-See the [technical guide](docs/vnext.md) for the report format and comparison rules.
+See the [technical guide](https://github.com/zakariagharzouli/doomsdate/blob/main/docs/vnext.md) for the report format and comparison rules.
 
 ## See it
 
@@ -98,15 +98,15 @@ $ pip install . pytest
 $ doomsdate scan --from 2026-07-01 -- python -m pytest -q examples/test_bombs.py
 ```
 
-<img src="docs/images/report.png" width="860" alt="Report of doomsdate on the example suite: three tests will fail, with the exact instant, the condition, the line and the error of each; a fourth one fails if midnight falls while it runs.">
+<img src="https://raw.githubusercontent.com/zakariagharzouli/doomsdate/main/docs/images/report.png" width="860" alt="Report of doomsdate on the example suite: three tests will fail, with the exact instant, the condition, the line and the error of each; a fourth one fails if midnight falls while it runs.">
 
 When the solver can explain a change, it reports the instant, condition and source line.
 It tries to confirm the prediction on either side of the boundary with tracing off and the clock shifted.
 The report distinguishes computed coverage from sampled dates.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/chart-dark.png">
-  <img src="docs/images/chart-light.png" width="860" alt="Ten years of the example suite. test_subscription fails on 29 February 2028, 2032 and 2036; test_youth_discount from 2028-11-03; test_token from 2030-03-17 17:46:40 UTC. None of 100 evenly spaced runs lands on a 29 February.">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/zakariagharzouli/doomsdate/main/docs/images/chart-dark.png">
+  <img src="https://raw.githubusercontent.com/zakariagharzouli/doomsdate/main/docs/images/chart-light.png" width="860" alt="Ten years of the example suite. test_subscription fails on 29 February 2028, 2032 and 2036; test_youth_discount from 2028-11-03; test_token from 2030-03-17 17:46:40 UTC. None of 100 evenly spaced runs lands on a 29 February.">
 </picture>
 
 ## Use it on your project
@@ -149,6 +149,7 @@ Doomsdate step’s `uses` value with `./`. Install project dependencies before r
 The default mode remains `scan` with pytest. The job summary shows results. Outputs include `verdict`,
 `report` (the JSON path) and `will-fail` for conclusive decisions. `fail: "false"` turns only exit 1
 into a warning. The `years`, `max-runs` and `working-directory` inputs remain available.
+`credit: "false"` (or `--no-credit` on the command line) leaves out the line that names the tool.
 
 ## The same idea, for caches
 
@@ -189,7 +190,7 @@ use different datasets.
 - **Keep in mind**: one run sixteen years later already finds failing tests in most real projects, for much less. `scan`
   adds the instant, the cause, and the cases that such a run misses. Nobody but its author has used it yet.
 
-Details, method and failures: [docs/results.md](docs/results.md).
+Details, method and failures: [docs/results.md](https://github.com/zakariagharzouli/doomsdate/blob/main/docs/results.md).
 
 ## When not to use it
 
@@ -206,10 +207,10 @@ system clock. The rest was only tried on Linux. Not on PyPI yet.
 
 ## Learn more
 
-- [How it works](docs/how-it-works.md)
-- [Measured results](docs/results.md), including what went wrong
-- [Limits](docs/limits.md)
-- [Prior art, and what is new](docs/prior-art.md): the principle dates from 2006, the capability seems new
+- [How it works](https://github.com/zakariagharzouli/doomsdate/blob/main/docs/how-it-works.md)
+- [Measured results](https://github.com/zakariagharzouli/doomsdate/blob/main/docs/results.md), including what went wrong
+- [Limits](https://github.com/zakariagharzouli/doomsdate/blob/main/docs/limits.md)
+- [Prior art, and what is new](https://github.com/zakariagharzouli/doomsdate/blob/main/docs/prior-art.md): the principle dates from 2006, the capability seems new
 
 ```console
 $ pip install -e '.[test]' && pytest        # about ten minutes
@@ -219,4 +220,4 @@ $ python bench/fuzz.py --programs 200       # random programs against the truth
 Found a wrong prediction? That is the most useful thing you can report: open an issue with the code, even a
 few lines of it.
 
-A [Residual Labs](https://residual-labs.fr/en/doomsdate) project, MIT licence, written with an AI assistant, Claude.
+MIT licence. This project was written with an AI assistant, Claude.

@@ -22,6 +22,7 @@ import collections
 import contextlib
 import contextvars
 import copy
+import ctypes
 import functools
 import gc
 import hashlib
@@ -423,6 +424,12 @@ def call_target(f: Any) -> Any:
                 else _opaque(f) if _class_kind(f) else False)
             _builtin_kind[f] = kind
         return kind or f
+    elif issubclass(t, ctypes._CFuncPtr):
+        # A ctypes callback may retain a builtin clock captured before install().
+        # Its raw return value cannot carry clock provenance across the C ABI.
+        if any(type(x) is _BuiltinType and ours(x) is not None for x in gc.get_referents(f)):
+            unseen("a native callback retained an untracked clock")
+        return _opaque(f)
     elif t is functools.partial:
         inner = call_target(f.func)
         return f if inner is f.func else functools.partial(inner, *f.args, **f.keywords)

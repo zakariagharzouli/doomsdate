@@ -882,3 +882,17 @@ def test_formats_of_the_c_library(fmt, unit):
                              "hour": datetime(2027, 3, 4, 6, tzinfo=timezone.utc)}[unit]
     q = doomsdate.until(said, _at=at)
     assert q.value is True and (q.valid_until is None or q.valid_until.year > 2030)
+
+
+def test_native_callback_captured_before_clock_installation():
+    from doomsdate.clock import real
+
+    # ctypes keeps the original function even after the time module is patched.
+    ask = ctypes.CFUNCTYPE(ctypes.c_longlong)(real["time_ns"])
+
+    def day():
+        return ask() // (86_400 * 10 ** 9)
+
+    forecast = until(day)
+    assert forecast.exception is None
+    assert forecast.valid_until == forecast.computed_at

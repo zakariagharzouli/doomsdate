@@ -11,16 +11,21 @@
 
 Doomsdate calcule quand vos tests Python risquent d’échouer et vérifie vos suites Python ou Node.js à des dates futures.
 
-## Nouveautés de la version 0.2.0
+## Nouveautés de la version 0.3.0
+
+- `check --against main` vérifie la provenance des modules chargés par pytest, y compris après une installation éditable avec ou sans dossier `src/`. En cas de doute sur la référence, il renvoie `inconclusive`.
+- Les tests ignorés et les échecs attendus à toutes les dates figurent dans `skipped`. Un changement de statut reste à examiner. Les pannes de collecte, de préparation et de nettoyage des fixtures portent la date et la phase de l’échec.
+- Le calendrier par défaut atteint la fin des dix ans demandés. Le rapport affiche le dernier échantillon vérifié et les contrôles manquants. Le solveur Python vérifie son budget de temps jusque dans ses boucles coûteuses.
+- Jest, Vitest et JUnit Platform rejoignent pytest et le lanceur intégré de Node. Le [guide des adaptateurs expérimentaux](docs/release-0.3.md) donne les commandes et les limites.
 
 | Question | Commande | Résultat |
 | --- | --- | --- |
 | Quand un test Python risque-t-il d’échouer ? | `doomsdate scan -- pytest` | Intervalles calculés et essais de confirmation |
-| Puis-je reproduire la panne à certaines dates ? | `doomsdate check` | Deux exécutions par date avec pytest ou Node.js |
+| Puis-je reproduire la panne à certaines dates ? | `doomsdate check` | Deux exécutions par date avec le lanceur choisi |
 | Ma modification introduit-elle une panne ? | `doomsdate check --against main` | Même calendrier sur les deux versions |
 | Que montrent deux rapports enregistrés ? | `doomsdate diff base.json candidate.json` | Comparaison hors ligne des observations communes |
 
-Installez Doomsdate avec `python -m pip install git+https://github.com/zakariagharzouli/doomsdate`.
+Installez cette version depuis son dossier avec `python -m pip install .`.
 Pour `scan` et `check`, prévoyez Linux, un compilateur C, Python 3.11 à 3.13 et les dépendances de vos tests.
 
 ### Tester le 29 février avec Node.js ou pytest
@@ -31,14 +36,13 @@ TZ=UTC doomsdate check --adapter node --from 2028-02-28T12:00 \
 TZ=UTC doomsdate check --from 2027-01-01 --samples 12 -- python -m pytest
 ```
 
-L’adaptateur Node expérimental utilise le lanceur intégré `node:test`, testé avec Node 24.
-Les deux adaptateurs lisent les résultats JUnit XML et vérifient l’heure au démarrage des processus de test
-Node ou de la session pytest. Un test qui installe ensuite sa propre horloge peut annuler le décalage.
+L’adaptateur Node utilise le lanceur intégré `node:test`, testé avec Node 20, 22 et 24. Doomsdate vérifie
+l’heure dans le processus de test. Un test qui installe ensuite sa propre horloge peut annuler le décalage.
 
-Par défaut, `check` choisit jusqu’à 12 dates, point de départ compris, en privilégiant les années bissextiles
-et les fins de mois. Répétez `--at` pour choisir les dates futures. Si le test échoue le 29 février puis
-réussit le 1ᵉʳ mars, le rapport conserve l’échec observé. Les heures exactes de début et de fin restent
-inconnues. Une panne entre deux essais peut passer inaperçue.
+Par défaut, `check` répartit jusqu’à 12 dates sur dix ans, point de départ compris. Il privilégie les
+29 février et les changements d’année. Pour JavaScript, il cherche aussi les dates écrites dans le code
+et les comparaisons simples avec `Date.now()`. Répétez `--at` pour remplacer ce calendrier par vos échéances.
+Une panne observée le 29 février peut avoir commencé plus tôt. Une panne entre deux essais peut passer inaperçue.
 
 ### Comparer deux versions ou deux rapports
 
@@ -62,8 +66,9 @@ doomsdate diff base.json candidate.json
 le même adaptateur et le même fuseau horaire. `diff` accepte uniquement les rapports de `check`.
 Chaque échec observé reçoit un identifiant stable dérivé de l’adaptateur, du test et de l’instant.
 Un échec reproductible après une réussite initiale est `confirmed`. Avec une référence, `new` indique
-qu’elle réussissait au même instant et `known` qu’elle échouait aussi. Un test absent, ignoré ou instable
+qu’elle réussissait au même instant et `known` qu’elle échouait aussi. Un test absent, instable ou ignoré à certaines dates
 peut rendre la comparaison `inconclusive`. Consultez `reasons` même lorsqu’une régression est prioritaire.
+Régénérez les anciennes références pytest après la mise à jour. La 0.3.0 utilise les identifiants natifs de pytest.
 
 ### Lire les preuves et limiter le coût en CI
 
@@ -146,7 +151,8 @@ paquet n'est pas publié sur PyPI.
 
 ## GitHub Action
 
-Dans une branche de travail, ajoutez ces étapes au job Linux et installez les dépendances de votre projet avant le contrôle.
+L’exemple distant ci-dessous utilise la 0.2.0. Pour tester la 0.3.0 depuis une copie de ce dépôt, remplacez
+la valeur de `uses` pour Doomsdate par `./`. Installez les dépendances de votre projet avant le contrôle.
 
 ```yaml
 - uses: actions/checkout@v4
@@ -174,6 +180,12 @@ transforme uniquement le code 1 en avertissement. Les options `years`, `max-runs
 restent disponibles.
 
 ## Est-ce que ça marche ?
+
+Lors d’un essai séparé sur dix projets avec la **0.1.0**, quatre analyses ont abouti sans rien signaler,
+deux ont été arrêtées après 15 minutes, trois suites échouaient déjà au départ et une installation a échoué.
+Le [cas de Sentry](https://github.com/getsentry/symx/issues/146) provient d’une recherche ciblée ultérieure.
+Ces essais ne mesurent pas la fréquence des bugs de date sur de nouveaux projets. Les mesures historiques
+ci-dessous portent sur d’autres jeux de tests.
 
 - **23 vraies pannes de projets libres**, rejouées comme si l'on était 180 jours plus tôt :
   dans 22 cas, l'outil annonce la panne que l'auteur a réparée. Ces cas ont servi à le mettre
@@ -217,4 +229,4 @@ $ pip install -e '.[test]' && pytest        # environ dix minutes
 $ python bench/fuzz.py --programs 200       # programmes aléatoires contre la vérité
 ```
 
-Licence MIT. Ce projet a été écrit avec une intelligence artificielle, Claude.
+Un projet [Residual Labs](https://residual-labs.fr/doomsdate), sous licence MIT, écrit avec un assistant IA, Claude.

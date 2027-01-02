@@ -61,7 +61,7 @@ def calendar_points(lo: int, hi: int) -> list[int]:
         (
             z
             for z in range(now.year, y + 9)
-            if calendar.isleap(z) and when(lo) < datetime(z, 2, 28).astimezone() < when(hi)
+            if calendar.isleap(z) and when(lo) < datetime(z, 2, 29, 0, 30).astimezone() < when(hi)
         ),
         None,
     )

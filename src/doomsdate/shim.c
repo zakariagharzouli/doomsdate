@@ -262,6 +262,14 @@ EXPORT int pthread_cond_timedwait(pthread_cond_t *restrict c, pthread_mutex_t *r
 #endif
         if (!next) next = (__typeof__(next))dlsym(RTLD_NEXT, "pthread_cond_timedwait");
     }
+    /* pthread_cond_timedwait can use CLOCK_MONOTONIC. In a past replay,
+     * a monotonic timestamp also looks closer to the shifted wall clock
+     * than the real one. Keep deadlines closest to the monotonic clock. */
+    if (t && shift_ns < 0 && real_gettime(CLOCK_MONOTONIC, &room) == 0) {
+        long long d = ns_of(t);
+        if (llabs(d - ns_of(&room)) < llabs(d - (now_ns() + shift_ns)))
+            return next(c, m, t);
+    }
     return next(c, m, deadline(t, &room));
 }
 

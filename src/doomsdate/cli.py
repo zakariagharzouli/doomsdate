@@ -18,25 +18,31 @@ def _date(text: str) -> datetime:
     return datetime.fromisoformat(text).astimezone()
 
 
+SIGNATURE = "A Residual Labs project · https://residual-labs.fr/doomsdate"
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
-    p = argparse.ArgumentParser(prog="doomsdate", description="Compute when a program will change behaviour.")
+    p = argparse.ArgumentParser(
+        prog="doomsdate", description="Compute when a program will change behaviour.", epilog=SIGNATURE
+    )
     p.add_argument("--version", action="version", version=f"doomsdate {__version__}")
     sub = p.add_subparsers(dest="what", required=True)
     s = sub.add_parser(
         "scan",
+        epilog=SIGNATURE,
         help="find the dates at which a pytest suite will start to fail",
         usage="doomsdate scan [options] [--] pytest [pytest options]",
         description="Exit status: 0 nothing found, 1 a test will fail, 2 the scan could not run, 3 budget exhausted.",
     )
-    check = sub.add_parser("check", help="compare repeated calendar samples (Node or pytest)")
-    check.add_argument("--adapter", choices=["node", "pytest"], default="pytest")
+    check = sub.add_parser("check", help="compare repeated calendar samples", epilog=SIGNATURE)
+    check.add_argument("--adapter", choices=["node", "pytest", "jest", "vitest", "junit"], default="pytest")
     check.add_argument("--at", type=_date, action="append", help="explicit future instant, repeatable")
     check.add_argument("--samples", type=int, default=12, help="sample count including the starting instant")
     ref = check.add_mutually_exclusive_group()
     ref.add_argument("--against", help="trusted local Git revision to run in a temporary worktree")
     ref.add_argument("--baseline", help="previous check JSON for the same plan")
-    diff = sub.add_parser("diff", help="compare two saved check reports")
+    diff = sub.add_parser("diff", help="compare two saved check reports", epilog=SIGNATURE)
     diff.add_argument("base")
     diff.add_argument("candidate")
     diff.add_argument("--json", metavar="FILE")
@@ -67,11 +73,15 @@ def main(argv: list[str] | None = None) -> int:
     if a.what == "check":
         if a.samples < 2:
             check.error("at least two samples required")
-        return _check(
-            a,
-            command or (["node", "--test"] if a.adapter == "node" else [sys.executable, "-m", "pytest"]),
-            budget,
-        )
+        defaults = {
+            "node": ["node", "--test"],
+            "pytest": [sys.executable, "-m", "pytest"],
+            "jest": ["node_modules/.bin/jest"],
+            "vitest": ["node_modules/.bin/vitest", "run"],
+        }
+        if a.adapter == "junit" and not command:
+            check.error("supply java -jar junit-platform-console-standalone.jar execute ...")
+        return _check(a, command or defaults[a.adapter], budget)
     if not command:
         s.error("give the command that runs your tests, e.g.: doomsdate scan -- pytest")
 
@@ -98,6 +108,7 @@ def main(argv: list[str] | None = None) -> int:
                 f.write(text + "\n")
     if a.json != "-":
         print(report)
+        print(SIGNATURE)
     return 3 if report.scanner.incomplete else 1 if report.will_fail else 0
 
 
@@ -130,9 +141,22 @@ def _check(args, command, budget):
         print(f"doomsdate: {exc}", file=sys.stderr)
         return 2
     if args.json != "-":
-        print(f"Sampled check: {result['verdict']}")
+        coverage = result["coverage"]
+        print(
+            f"Sampled check: {result['verdict']} ({coverage['verified']}/{coverage['planned']} dates verified)"
+        )
+        span = result["range"]
+        print(f"Planned samples from {span['start']} through {span['last_planned']}.")
+        if span["horizon_end"]:
+            print(f"Requested horizon ends at {span['horizon_end']}.")
+        print(
+            f"Last verified sample: {span['last_verified'] or 'none'}. Dates between samples remain unverified."
+        )
+        if result["skipped"]:
+            print(f"Skipped at every sample: {len(result['skipped'])} (including expected failures)")
         for finding in result["findings"]:
-            print(f"{finding['status']:12} {finding['date']}  {finding['test']}")
+            print(f"{finding['status']:12} {finding['date']}  {finding['test']} ({finding['phase']})")
         for reason in result["reasons"]:
             print(f"Uncertain: {reason}")
+        print(SIGNATURE)
     return {"clean": 0, "regression": 1, "inconclusive": 3}[result["verdict"]]

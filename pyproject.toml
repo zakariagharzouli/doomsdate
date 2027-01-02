@@ -4,7 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "doomsdate"
-version = "0.2.0"
+version = "0.3.0"
+authors = [{name = "Residual Labs"}]
 description = "Computes the exact future instants at which a Python program will change its behaviour, or break, because of the clock."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -22,6 +23,7 @@ classifiers = [
 ]
 
 [project.urls]
+"Residual Labs" = "https://residual-labs.fr/doomsdate"
 Homepage = "https://github.com/zakariagharzouli/doomsdate"
 Issues = "https://github.com/zakariagharzouli/doomsdate/issues"
 
@@ -35,7 +37,7 @@ test = ["pytest>=7", "time-machine>=2.15", "freezegun>=1.4", "tzdata"]
 where = ["src"]
 
 [tool.setuptools.package-data]
-doomsdate = ["shim.c", "py.typed"]
+doomsdate = ["shim.c", "py.typed", "calendar.cjs"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

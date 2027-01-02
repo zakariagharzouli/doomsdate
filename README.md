@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <a href="../../actions/workflows/tests.yml"><img src="../../actions/workflows/tests.yml/badge.svg" alt="tests"></a>
+  <a href="https://github.com/zakariagharzouli/doomsdate/actions/workflows/tests.yml"><img src="https://github.com/zakariagharzouli/doomsdate/actions/workflows/tests.yml/badge.svg" alt="tests"></a>
   <img src="https://img.shields.io/badge/python-3.11%20%E2%80%93%203.13-14171c" alt="Python 3.11 to 3.13">
   <img src="https://img.shields.io/badge/dependencies-none-14171c" alt="no dependency">
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-14171c" alt="MIT licence"></a>
@@ -17,11 +17,73 @@
 A test that passes today may fail in eight months: an expired certificate, a hard-coded year, 29 February.
 You usually find out on the day everything is blocked.
 
-`doomsdate` tells you now. The clock is the only input of a program whose future is known, so the tool follows
-the time through your ordinary Python code and **computes** when that code will behave differently, instead of
-trying dates.
+Doomsdate computes when Python tests may break and checks Python or Node.js suites at future dates.
 
-**0.2.0** · [Check Node.js and pytest at future dates, compare Git revisions and set execution budgets](docs/vnext.md).
+## What's new in 0.2.0
+
+| Question | Command | Evidence |
+| --- | --- | --- |
+| When could a Python test start failing? | `doomsdate scan -- pytest` | Computed intervals and confirmation runs |
+| Can I reproduce a failure on specific dates? | `doomsdate check` | Two runs per date with pytest or Node.js |
+| Did this change introduce a failure? | `doomsdate check --against main` | The same calendar on both revisions |
+| What changed between two saved checks? | `doomsdate diff base.json candidate.json` | Offline comparison of matching observations |
+
+Install with `python -m pip install git+https://github.com/zakariagharzouli/doomsdate`.
+Both `scan` and `check` require Linux, a C compiler and Python 3.11–3.13. Install your project's test dependencies too.
+
+### Try a leap day with Node.js or pytest
+
+```sh
+TZ=UTC doomsdate check --adapter node --from 2028-02-28T12:00 \
+  --at 2028-02-29T12:00 --at 2028-03-01T12:00 -- node --test
+TZ=UTC doomsdate check --from 2027-01-01 --samples 12 -- python -m pytest
+```
+
+The experimental Node adapter supports the built-in `node:test` runner, tested with Node 24.
+Both adapters read JUnit XML and verify the shifted clock at Node worker or pytest session startup.
+A test that later installs its own fake clock can override the shift.
+
+By default, `check` picks up to 12 dates, including the starting instant, from a calendar that prioritizes
+leap days and month boundaries. Repeat `--at` to choose the future dates yourself. If a test fails on
+February 29 and passes on March 1, the report records the failing observation. The exact start and end
+remain unknown. A clean check can miss failures between samples.
+
+### Compare revisions or saved reports
+
+```sh
+TZ=UTC doomsdate check --adapter node --against main --max-launches 48 --budget-seconds 180
+```
+
+Run this on your feature branch. Doomsdate creates a temporary worktree for the trusted local reference,
+then tests your current files, including uncommitted changes. Make dependencies available to both trees.
+Tests can have side effects. Run only trusted code.
+
+```sh
+TZ=UTC doomsdate check --adapter node --json base.json
+# Edit your code here.
+TZ=UTC doomsdate check --adapter node --baseline base.json --json candidate.json
+doomsdate diff base.json candidate.json
+```
+
+`--baseline` reuses the saved dates. Keep the command, runtime, adapter and timezone identical.
+`diff` accepts `check` reports only. Each failing sample has a stable ID based on adapter, test and instant.
+A reproducible failure after an initial pass is `confirmed`. With a reference, `new` means the reference
+passed at that instant and `known` means it also failed. Missing, skipped or unstable tests can make the
+comparison `inconclusive`. Inspect `reasons` even when a regression takes priority.
+
+### Read the evidence and control CI costs
+
+- `scan --json report.json` records separate failing intervals in `windows`, sampled failures and stable
+  test IDs. Predictions are marked `confirmed`, `contradicted` or `unverified`. Only confirmed transitions
+  from passed to failed trigger exit 1.
+- `largest_gap_us` exposes even subsecond holes in coverage. `resolution_us` measures uncertainty between
+  test starts. Use `boundary_proven` to check whether the intervals meet. The legacy `exact` flag uses a tolerance.
+- `--max-launches` counts test runner starts across retries and both revisions. `--budget-seconds` limits
+  the time available for test launches. `--max-runs` remains a weighted exploration target for `scan`.
+- Exit codes are `0` for no confirmed regression in the checked scenarios, `1` for a regression, `2` for an
+  error and `3` for an inconclusive check or interrupted scan. Partial JSON survives budget exhaustion.
+
+See the [technical guide](docs/vnext.md) for the report format and comparison rules.
 
 ## See it
 
@@ -33,9 +95,9 @@ $ doomsdate scan --from 2026-07-01 -- python -m pytest -q examples/test_bombs.py
 
 <img src="docs/images/report.png" width="860" alt="Report of doomsdate on the example suite: three tests will fail, with the exact instant, the condition, the line and the error of each; a fourth one fails if midnight falls while it runs.">
 
-Every announcement gives the **instant**, the **condition** and the **line**. It is then confirmed by runs
-*without any instrumentation*, just before and just after, under a shifted system clock. The end of the report
-says what it rests on: which tests were computed over the whole period, and which were only tried at some dates.
+When the solver can explain a change, it reports the instant, condition and source line.
+It tries to confirm the prediction on either side of the boundary with tracing off and the clock shifted.
+The report distinguishes computed coverage from sampled dates.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/chart-dark.png">
@@ -52,31 +114,35 @@ $ doomsdate scan -- pytest
 $ doomsdate scan --years 5 --json report.json -- python -m pytest tests/unit
 ```
 
-It exits with 1 if a test is going to fail. A scan takes about thirty times as long as your suite, sometimes much
-more: run it at night or once a week rather than on every change.
+A full scan can cost dozens of suite runs. Consider scheduling it overnight.
 
 ### As a GitHub Action
 
+On a feature branch, add these steps to a Linux job. Install your project dependencies before the check.
+
 ```yaml
-name: doomsdate
-on:
-  schedule: [{cron: "17 3 * * 1"}]   # every Monday night
-  workflow_dispatch:
-jobs:
-  scan:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
-        with: {python-version: "3.13"}
-      - run: pip install -e . pytest      # whatever your tests need
-      - uses: zakariagharzouli/doomsdate@v0.1.0
-        with:
-          command: python -m pytest
+- uses: actions/checkout@v4
+  with:
+    fetch-depth: 0
+- uses: actions/setup-python@v5
+  with:
+    python-version: '3.12'
+- uses: actions/setup-node@v4
+  with:
+    node-version: 24
+- uses: zakariagharzouli/doomsdate@f07040f033c765c77a1a07ce72698d9a093f925b # 0.2.0
+  with:
+    mode: check
+    adapter: node
+    against: origin/main
+    from: '2027-01-01'
+    max-launches: '48'
+    budget-seconds: '180'
 ```
 
-The report appears in the summary of the job. Options: `years`, `max-runs`, `working-directory`, and `fail: "false"`
-to be warned without breaking the build.
+The default mode remains `scan` with pytest. The job summary shows results. Outputs include `verdict`,
+`report` (the JSON path) and `will-fail` for conclusive decisions. `fail: "false"` turns only exit 1
+into a warning. The `years`, `max-runs` and `working-directory` inputs remain available.
 
 ## The same idea, for caches
 

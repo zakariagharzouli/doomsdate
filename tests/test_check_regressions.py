@@ -5,6 +5,7 @@ import os
 import subprocess
 import sys
 import tomllib
+import venv
 from pathlib import Path
 
 import pytest
@@ -160,7 +161,10 @@ def test_signature(capsys):
 def test_relative_venv_runner_survives_checkout(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     repository(Path("src"))
-    Path(".venv").symlink_to(Path(sys.executable).parent.parent, target_is_directory=True)
+    # CI can run under a system interpreter with no pyvenv.cfg. Create a
+    # real venv and reuse the test runner's pytest without installing it.
+    venv.EnvBuilder(symlinks=True, with_pip=False).create(".venv")
+    monkeypatch.setenv("PYTHONPATH", str(Path(pytest.__file__).resolve().parents[1]))
     code, report = run(*DATES, "--against", "main", "--", ".venv/bin/python", "-m", "pytest")
     assert code == 1
     assert [f["status"] for f in report["findings"]] == ["new"]

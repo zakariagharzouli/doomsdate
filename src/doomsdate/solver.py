@@ -13,6 +13,7 @@ import functools
 import operator
 import os
 import warnings
+from time import monotonic
 from typing import Any, Callable
 
 from .nodes import (
@@ -275,18 +276,20 @@ class Guard:
     # -- solving ------------------------------------------------------------
 
     @_or_nothing
-    def truth(self, lo: int, hi: int, here: int = 0) -> tuple[Spans, bool]:
+    def truth(self, lo: int, hi: int, here: int = 0, *, deadline: float | None = None) -> tuple[Spans, bool]:
         """Shifts in ``[lo, hi)`` with the same outcome, and exactness.
 
         ``here`` is the shift of the execution that made the observation.
         """
+        if deadline is not None and monotonic() >= deadline:
+            return Spans(), False
         if self.is_duration:
             return Spans._raw([(lo, hi)]), True
         plan = self._plan(here)
         resets = plan[2]
         if not resets:
             return Spans(self._piece(plan, lo, hi, here)), True
-        periodic = self._periodic(plan, lo, hi, here)
+        periodic = self._periodic(plan, lo, hi, here, deadline)
         if periodic is not None:
             return periodic, True
         few = sum((hi - lo) / q.grain for q in resets) <= ENUM_BUDGET
@@ -294,6 +297,8 @@ class Guard:
             out: list[tuple[int, int]] = []
             p, left = lo, ENUM_BUDGET * 5 // 4 if few else LOCAL_BUDGET
             while p < hi and left:
+                if deadline is not None and monotonic() >= deadline:
+                    return Spans(out), False
                 q = min(_after(resets, p), hi)
                 far = self._quiet(plan, p, hi)
                 if far > q:
@@ -309,7 +314,7 @@ class Guard:
             return Spans._raw([(here, here + 1)]), False
         out, p = [], here
         for _ in range(LOCAL_BUDGET):  # only the neighbourhood of the run
-            if p >= hi:
+            if p >= hi or (deadline is not None and monotonic() >= deadline):
                 break
             q = min(_after(resets, p), hi)
             piece = self._piece(plan, p, q, here)
@@ -319,7 +324,7 @@ class Guard:
             p = q
         return Spans(out) & Spans._raw([(max(lo, here), hi)]), False
 
-    def _periodic(self, plan: tuple, lo: int, hi: int, here: int) -> Spans | None:
+    def _periodic(self, plan: tuple, lo: int, hi: int, here: int, deadline: float | None = None) -> Spans | None:
         """Solve one period, then tile it between two offset changes."""
         period, outer = self._cycle(here)
         if period is None or (hi - lo) / period > TILE_BUDGET \
@@ -332,6 +337,8 @@ class Guard:
             pattern: list[tuple[int, int]] = []
             x, end = p, min(p + period, q)
             while x < end:
+                if deadline is not None and monotonic() >= deadline:
+                    return None
                 y = min(_after(plan[2], x), end)
                 pattern += self._piece(plan, x, y, here)
                 x = y
@@ -342,6 +349,8 @@ class Guard:
                 return None
             else:
                 for base in range(0, q - p, period):
+                    if deadline is not None and monotonic() >= deadline:
+                        return None
                     for a, b in pattern:
                         if a + base >= q:
                             break
@@ -413,7 +422,8 @@ class Memo:
     ``value → instants`` table is built in one sweep.
     """
 
-    def __init__(self, lo: int, hi: int):
+    def __init__(self, lo: int, hi: int, *, deadline: float | None = None):
+        self.deadline = deadline
         self.lo, self.hi = lo, hi  # absolute window
         self.solved: dict[Any, tuple[Spans, bool]] = {}
         self.tables: dict[Any, dict[Any, Spans] | None] = {}
@@ -432,7 +442,7 @@ class Memo:
             out = _constant_key(g.outcome)
             hash((key, out))
         except (Unkeyed, TypeError):
-            sp, exact = g.truth(lo, hi)
+            sp, exact = g.truth(lo, hi, deadline=self.deadline)
             return sp.shift(launch), exact
         hit = self.solved.get((key, out))
         if hit is not None:
@@ -441,27 +451,29 @@ class Memo:
             work = sum(1 / q.grain for q in g.src)
             narrow = wanted.measure() * work + 8 * len(wanted.pairs)
             if (hi - lo) * work > 500 and narrow < min((hi - lo) * work / 6, 2 * ENUM_BUDGET):
-                return self.inside(g, launch, wanted)
+                return self.inside(g, launch, wanted, deadline=self.deadline)
         if g.op == "pin":
             if key not in self.tables:
                 self.tables[key] = self._table(g, lo, hi, launch)
             table = self.tables[key]
             if table is not None and out in table:
                 return table[out], True
-        sp, exact = g.truth(lo, hi)
+        sp, exact = g.truth(lo, hi, deadline=self.deadline)
         res = (sp.shift(launch), exact)
         if exact:  # otherwise the answer is local to this very run
             self.solved[key, out] = res
         return res
 
     @staticmethod
-    def inside(g: Guard, launch: int, wanted: Spans) -> tuple[Spans, bool]:
+    def inside(g: Guard, launch: int, wanted: Spans, *, deadline: float | None = None) -> tuple[Spans, bool]:
         """Solve a fine-grained condition only where the others allow it."""
         out: list[tuple[int, int]] = []
         exact = True
         home = wanted.at(launch)
         for a, b in ([home] if home else []) + [p for p in wanted.pairs if p != home]:
-            sp, exact = g.truth(a - launch, b - launch)
+            if deadline is not None and monotonic() >= deadline:
+                return Spans(out) & wanted, False
+            sp, exact = g.truth(a - launch, b - launch, deadline=deadline)
             out += sp.shift(launch).pairs
             if not exact:  # too many pieces: only the one around ``launch`` will be used
                 break
@@ -495,12 +507,12 @@ class Memo:
                 if table is not None and out in table:
                     return table[out], True
             if hit is None:
-                hit = g.truth(self.lo, self.hi, last)
+                hit = g.truth(self.lo, self.hi, last, deadline=self.deadline)
                 if hit[1]:
                     self.solved[key, out] = hit
             return hit
         except (Unkeyed, TypeError):
-            return g.truth(self.lo, self.hi, last)
+            return g.truth(self.lo, self.hi, last, deadline=self.deadline)
         finally:
             Clock.held = False
 
@@ -549,14 +561,15 @@ class Memo:
                 raise
             return None
 
-    @staticmethod
-    def _tabulate(g: Guard, lo: int, hi: int, launch: int) -> dict[Any, Spans] | None:
+    def _tabulate(self, g: Guard, lo: int, hi: int, launch: int) -> dict[Any, Spans] | None:
         resets = g.src
         if g.kind != STEP or sum((hi - lo) / q.grain for q in resets) > ENUM_BUDGET:
             return None
         parts: dict[Any, list[tuple[int, int]]] = {}
         p, left = lo, ENUM_BUDGET * 5 // 4
         while p < hi and left:
+            if self.deadline is not None and monotonic() >= self.deadline:
+                return None
             q = min(_after(resets, p), hi)
             v = g.ev(p)
             if not isinstance(v, Raised):

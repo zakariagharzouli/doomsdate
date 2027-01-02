@@ -1,4 +1,6 @@
-# Temporal regression checks in 0.2.0
+# Temporal regression checks in 0.3.0
+
+See [runner examples and limits](release-0.3.md) for all five adapters.
 
 Use Linux with a C compiler and Python 3.11–3.13. Install with
 `python -m pip install .`. Run only trusted source and test commands.
@@ -11,8 +13,7 @@ reset a database, virtualize external services or prevent side effects.
   changes. It retains the solver, repeated confirmation and sampling fallback.
 - `doomsdate check --adapter node -- node --test` uses the experimental Node
   adapter. It checks calendar samples twice, including the initial date.
-  Node 24 with the built-in test runner and default process isolation is the
-  tested configuration. The runner must support file attributes in JUnit,
+  Node 20, 22 and 24 were tested with default process isolation. The runner must support file attributes in JUnit,
   a reporter destination and NODE_TEST_CONTEXT in child processes.
 - `doomsdate check -- python -m pytest` uses the same sampling protocol
   with pytest. It does not invoke the Python solver.
@@ -35,7 +36,7 @@ artifacts, in base then candidate order. Python scan reports use a different
 schema and are rejected.
 
 By default the plan uses up to 12 dates from the local calendar, including
-the starting instant. Use --samples to change that count or repeat --at
+the starting instant and a sample near the end of the horizon. Use --samples to change that count or repeat --at
 to supply all future instants explicitly. Examples include leap days and
 month changes. Sampling may miss failures between probes. A check finding
 is a point observation and always carries exact=false. All failing points
@@ -60,7 +61,7 @@ runner/exit discrepancies invalidate a run.
 The preload hook checks Date.now and new Date at Node worker startup.
 The pytest plugin checks time.time_ns at session start. Later test-local
 fake timers, extra processes and external clocks are outside these probes.
-The adapters require control of the JUnit output. Avoid custom reporters,
+Pytest reports test and collection events directly. Other adapters control their reporters. Avoid custom reporters,
 parallel pytest workers and test wrappers. Use project-relative test paths.
 
 - 0 means no confirmed regression in the checked scenarios.
@@ -68,17 +69,20 @@ parallel pytest workers and test wrappers. Use project-relative test paths.
   inconclusive. Inspect reasons for these gaps.
 - 2 means invocation error, incompatible reports or a setup failure.
 - 3 means inconclusive evidence, including missing tests, unstable results,
-  skipped cases or exhausted budgets without a confirmed regression.
+  changing skips or exhausted budgets without a confirmed regression.
+  Tests skipped at all instants on both revisions appear in skipped and do not block the run.
   For scan, a budget interruption always returns 3 and preserves partial data.
 
 --against creates a detached temporary Git worktree for a local commit,
 runs the same command there first, then checks the current files, including
 uncommitted edits. Dependencies must already be available to both trees.
+For pytest, checkout paths take priority and imported project modules are checked.
 No dependency installation or fetching occurs. The process budget counts
 test runner invocations across both trees and retries. The wall deadline
 is checked at launch and enforced while waiting for each test process.
 Git operations, compilation, version queries, solver work and final
-serialization can take additional time. --max-runs remains the weighted
+serialization can take additional time. The solver also checks monotonic
+deadlines during interval calculations and retains only verified intervals. --max-runs remains the weighted
 exploration target of the Python solver.
 
 ## Python report changes
@@ -103,7 +107,7 @@ failed sweep probes. The change summary retains the first episode per test.
 - uses: actions/setup-node@v4
   with:
     node-version: 24
-- uses: zakariagharzouli/doomsdate@vnext-temporal-gate
+- uses: ./  # From a checkout of this repository
   with:
     mode: check
     adapter: node

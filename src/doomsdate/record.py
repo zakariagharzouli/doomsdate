@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from time import perf_counter
+from time import monotonic, perf_counter
 
 from .nodes import FAR, Local, Node
 from .solver import Memo
@@ -22,8 +22,8 @@ class Recorder:
 
     def __init__(self, lo: int, hi: int, launch: int):
         self.lo, self.hi, self.launch = lo, hi, launch
-        self.memo = Memo(lo, hi)
-        self.deadline = perf_counter() + SOLVE_SECONDS
+        self.deadline = monotonic() + SOLVE_SECONDS
+        self.memo = Memo(lo, hi, deadline=self.deadline)
         self.sets: list[bytes] = []
         self._index: dict[int, tuple[int, int, Spans]] = {}
 
@@ -55,7 +55,7 @@ class Recorder:
         costs = [0.0 if isinstance(g, Folded) else g.cost(length) for g in bucket.guards]
         for i in sorted(range(len(costs)), key=lambda i: (costs[i] > COSTLY, i)):
             g = bucket.guards[i]
-            if perf_counter() > self.deadline:
+            if monotonic() > self.deadline:
                 bucket.incomplete = "too many conditions to solve"
                 break
             narrow = None
@@ -66,7 +66,7 @@ class Recorder:
                     narrow = region
             if narrow is not None:  # nothing to know where another condition already fails
                 Local.use(g.zone)
-                sp, exact = self.memo.inside(g, 0, narrow)
+                sp, exact = self.memo.inside(g, 0, narrow, deadline=min(self.deadline, monotonic() + 1.0))
                 origin = max(x.last for x in (g.a, g.b) if isinstance(x, Node))
                 if not exact:
                     here = sp.at(0)

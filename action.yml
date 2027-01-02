@@ -1,6 +1,6 @@
 name: doomsdate
 description: Compute the exact dates at which your Python tests will start to fail, before they do.
-author: the doomsdate authors
+author: Residual Labs
 branding:
   icon: clock
   color: red
@@ -10,7 +10,7 @@ inputs:
     description: Python solver (scan) or repeated calendar samples (check).
     default: scan
   adapter:
-    description: pytest or node for sampled checks.
+    description: pytest, node, jest, vitest or junit for sampled checks.
     default: pytest
   against:
     description: Trusted local revision to compare in check mode. Fetch its history first.
@@ -25,7 +25,7 @@ inputs:
     description: Optional cap including confirmations and the reference.
     default: ""
   command:
-    description: The command that runs your tests with pytest.
+    description: Test command for the selected runner.
     default: ""
   years:
     description: How many years ahead to look.
@@ -35,6 +35,9 @@ inputs:
     default: "40"
   fail:
     description: Whether the job fails when a test is going to fail ("true" or "false").
+    default: "true"
+  credit:
+    description: Whether the summary ends with a line naming the tool and its authors ("true" or "false").
     default: "true"
   working-directory:
     description: Where to run the command.
@@ -70,4 +73,5 @@ runs:
         DOOMSDATE_ACTION_YEARS: ${{ inputs.years }}
         DOOMSDATE_ACTION_MAX_RUNS: ${{ inputs.max-runs }}
         DOOMSDATE_ACTION_FAIL: ${{ inputs.fail }}
+        DOOMSDATE_ACTION_CREDIT: ${{ inputs.credit }}
       run: bash "$GITHUB_ACTION_PATH/.github/scan.sh"

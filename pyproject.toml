@@ -4,11 +4,12 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "doomsdate"
-version = "0.2.0"
+version = "0.3.0"
 description = "Computes the exact future instants at which a Python program will change its behaviour, or break, because of the clock."
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
+authors = [{ name = "Residual Labs" }]
 license-files = ["LICENSE"]
 keywords = ["time", "clock", "datetime", "cache", "ttl", "testing", "date bomb", "time bomb", "flaky"]
 classifiers = [
@@ -22,20 +23,21 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/zakariagharzouli/doomsdate"
+Homepage = "https://residual-labs.fr/en/doomsdate"
+Source = "https://github.com/zakariagharzouli/doomsdate"
 Issues = "https://github.com/zakariagharzouli/doomsdate/issues"
 
 [project.scripts]
 doomsdate = "doomsdate.cli:main"
 
 [project.optional-dependencies]
-test = ["pytest>=7", "time-machine>=2.15", "freezegun>=1.4", "tzdata"]
+test = ["pytest>=7", "time-machine>=2.15", "freezegun>=1.4", "tzdata", "whenever>=0.11.1"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-doomsdate = ["shim.c", "py.typed"]
+doomsdate = ["shim.c", "py.typed", "calendar.cjs"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

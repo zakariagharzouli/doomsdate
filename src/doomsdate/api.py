@@ -457,6 +457,7 @@ def timeline(fn: Callable, start: datetime, end: datetime, *args: Any, max_runs:
     found: list[tuple[int, int, Execution, bool]] = []
     runs, hopeless, memo = 0, 0, Memo(a, b)
     deadline = _time.monotonic() + max_seconds
+    memo.deadline = deadline
     while left and runs < max_runs and _time.monotonic() < deadline:
         at = left.pairs[0][0]
         ex = execute(fn, args, kwargs, at=at, frozen=True, lo=a - at, hi=b - at)

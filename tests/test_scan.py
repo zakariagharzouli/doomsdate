@@ -440,14 +440,13 @@ def test_a_test_too_slow_to_observe_does_not_stop_the_others(tmp_path):
     (tmp_path / "test_a.py").write_text('''
 import datetime
 def test_heavy():
-    n = 0
-    for i in range(400_000):
-        n += f"{i}".count("7") > 0 and len([i]) * (i % 3 or 1)
-    d = datetime.datetime.now()
-    for i in range(200_000):
-        d += datetime.timedelta(days=i % 2)
-        n += d.year > 9000
-    assert n and datetime.date.today().year < 2031
+    # Trigger the actual observation timeout deterministically. Plain runs
+    # have no Doomsdate alarm and must still evaluate the date assertion.
+    import signal
+    handler = signal.getsignal(signal.SIGALRM)
+    if getattr(handler, "__qualname__", "").startswith("Observer._hurry"):
+        signal.raise_signal(signal.SIGALRM)
+    assert datetime.date.today().year < 2031
 def test_light(): assert datetime.date.today().year < 2030
 ''')
     (tmp_path / "conftest.py").write_text('''
@@ -509,7 +508,13 @@ def test_since_loading():
 def test_same_year():
     assert now().year == now().year
 def test_apart():
-    morning = now().hour < 12
+    noon = datetime.datetime(2026, 7, 1, 12)
+    # Delay only the second read. If both sleep, a slow first read on
+    # one run may overlap the second read on another and hide the gap.
+    morning = datetime.datetime.now() < noon
+    assert (now() < noon) == morning
+def test_half_day():
+    morning = datetime.datetime.now().hour < 12
     assert (now().hour < 12) == morning
 def test_harmless():
     assert now().date() <= now().date()
@@ -530,7 +535,10 @@ def test_plain():
     data = json.loads((tmp_path / "out.json").read_text())
     assert not data["changes"] and p.returncode == 0, p.stdout
     got = {t["test"].split("::")[-1]: t for t in data["fail_when_an_instant_passes_during_the_test"]}
-    assert {n: t["seen_at"][:16] for n, t in got.items()} == {
+    # The hour predicate flips twice a day. Either boundary can be
+    # confirmed first, while test_apart above has exactly one transition.
+    assert got["test_half_day"]["seen_at"][:16] in {"2026-07-01T12:00", "2026-07-02T00:00"}, p.stdout
+    assert {n: t["seen_at"][:16] for n, t in got.items() if n != "test_half_day"} == {
         "test_same_day": "2026-07-02T00:00", "test_since_loading": "2026-07-02T00:00",
         "test_same_year": "2027-01-01T00:00", "test_apart": "2026-07-01T12:00",
         "test_microseconds_apart": "2026-07-02T00:00", "test_text": "2026-08-01T00:00"}, p.stdout

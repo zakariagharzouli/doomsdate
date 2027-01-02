@@ -88,3 +88,29 @@ def test_an_instant_that_passes_at_a_chosen_reading(tmp_path):
               0 <= time.time() - before < 5)
     """, tmp_path)
     assert out == "True True 6 True"
+
+
+def test_monotonic_condition_under_negative_shift(tmp_path):
+    """JVM shutdown uses a condition variable configured with CLOCK_MONOTONIC."""
+    source = tmp_path / "cond.c"
+    source.write_text(r"""
+        #include <errno.h>
+        #include <pthread.h>
+        #include <time.h>
+        int main(void) {
+            pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
+            pthread_condattr_t attr;
+            pthread_cond_t cv;
+            struct timespec limit;
+            pthread_condattr_init(&attr);
+            pthread_condattr_setclock(&attr, CLOCK_MONOTONIC);
+            pthread_cond_init(&cv, &attr);
+            pthread_mutex_lock(&lock);
+            clock_gettime(CLOCK_MONOTONIC, &limit);
+            return pthread_cond_timedwait(&cv, &lock, &limit) != ETIMEDOUT;
+        }
+    """)
+    binary = tmp_path / "cond"
+    subprocess.run([os.environ.get("CC", "cc"), str(source), "-pthread", "-o", str(binary)], check=True)
+    env = shim.environment(os.environ, -86_400_000_000, time.time_ns(), shim.build())
+    subprocess.run([str(binary)], env=env, timeout=3, check=True)
